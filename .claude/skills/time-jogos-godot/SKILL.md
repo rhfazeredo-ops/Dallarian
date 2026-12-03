@@ -42,6 +42,11 @@ com Gaussian splats). Detalhes técnicos em `tecnicas.md`; código reaproveitáv
   Dallarian: site https://rhfazeredo-ops.github.io/Dallarian/ — APK
   https://github.com/rhfazeredo-ops/Dallarian/releases/download/apk/dallarian.apk
 
+## Sprites e animação 2D
+- Ler `ferramentas-sprites.md` antes de fazer animação 2D. As skills `ai-game-art-pipeline` e `2dimg2motion`
+  (no mesmo `.claude/skills/`) dão o método; a geração de imagem vira prompt pronto para o ChatGPT, e o Claude
+  faz o recorte, o alinhamento, a folha, o GIF de prévia e a montagem no jogo.
+
 ## Fluxo padrão
 1. Entender o pedido → olhar o código → fazer.
 2. Testar no Godot sem tela **no modo celular** (ver `tecnicas.md` → "Godot sem tela") e **olhar os prints**.
