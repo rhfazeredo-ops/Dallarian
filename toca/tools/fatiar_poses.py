@@ -15,7 +15,8 @@ for k in range(6):
     ys,xs=np.where(keep);Y0,Y1,X0,X1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
     rgba=np.dstack([a[y0:y1,x0:x1],np.where(keep,255,0)]).astype('uint8')[Y0:Y1,X0:X1]
     cells.append(Image.fromarray(rgba,'RGBA'))
-esc=ALVO/cells[0].height
+REF=int(sys.argv[4]) if len(sys.argv)>4 else 0
+esc=ALVO/cells[REF].height
 for k,im in enumerate(cells):
     w,h=max(1,round(im.width*esc)),max(1,round(im.height*esc))
     # média de cor só dos pixels opacos (evita borda cinza), alfa por limiar

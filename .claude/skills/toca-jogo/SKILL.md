@@ -133,3 +133,12 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Ideias do dono para depois: negociar de verdade entre jogadores; mapa bem maior com muitos pontos (referência: mapa interativo do Dam Battlegrounds).
 - Mira (pedido do dono): segurar ATIRAR mostra a linha de mira no chão (branca = mira automática). Arrastar o dedo a partir do botão mira na mão (linha amarela);
   há uma ajuda leve: se um robô estiver num cone estreito (cos > .96) na direção, o tiro vai nele. `IN.mira` = direção na tela; `EU.alvo.falso` = ponto sem robô.
+
+## Texturas do dono para envelopar (dez/2026)
+- Ideia do dono: ele gera no ChatGPT folhas de TEXTURA chapada (vista de frente, sem perspectiva/sombra, grade 4x4 com linha preta) e eu faço as formas 3D e envelopo.
+  `tools/fatiar_tex.py` → `art/tex/*.png` (128 px): paredes (tijolo, tábuas, metal, concreto), telhados, reboco/papel de parede, pisos, escada,
+  decalques com alfa (portas, janelas) e faces de contêiner (militar, armário, geladeira, cômoda, baú, ferramentas, maleta, barril, estante, computador).
+- `texArq(nome,rx,ry)` clona a textura com repetição própria; ATENÇÃO: clone feito antes do carregamento fica sem imagem — no onLoad copiar `c.image` para cada clone.
+- `bxF(par,w,h,d,[+x,-x,topo,baixo,frente,trás],...)` para caixa com material por face.
+- 2ª folha de poses do herói (passo B, passagem, corrida A/B, caído, recarregando) entra em `art/heroi_poses2` (escala pela pose de lado, índice 1).
+- Pendente: casas de 2 andares com escada (o jogo hoje é todo em um plano; precisa de andar no y para jogador/robôs/colisão).

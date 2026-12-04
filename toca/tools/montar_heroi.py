@@ -4,6 +4,7 @@ import json,numpy as np
 from PIL import Image
 FW,FH,PX,PY=156,112,96,108
 P={k:Image.open(f'art/heroi_poses/p{k}.png') for k in range(1,7)}
+Q={k:Image.open(f'art/heroi_poses2/p{k}.png') for k in range(1,7)}  # 2ª folha: passo B, passagem, corrida A/B, caído, recarregando
 def ancora(im):
     a=np.asarray(im)[...,3]>0;ys,xs=np.where(a);b=ys.max();pe=xs[ys>=b-12];return int(np.median(pe)),b
 def quadro(im,dy=0,rot=0,dx=0):
@@ -19,16 +20,17 @@ def respira(im):  # tronco desce 1 px (a partir da cintura), pés parados
 A={
  'idle':[(quadro(P[1]),420),(quadro(respira(P[1])),420)],
  'costas':[(quadro(P[3]),420),(quadro(respira(P[3])),420)],
- 'walk':[(quadro(P[4]),150),(quadro(P[2],dy=-1),130),(quadro(P[4]),150),(quadro(P[2],dy=-1),130)],
- 'run':[(quadro(P[4],dx=2),95),(quadro(P[2],dy=-2),85),(quadro(P[4],dx=2),95),(quadro(P[2],dy=-2),85)],
+ 'walk':[(quadro(P[4]),140),(quadro(Q[2],dy=-1),120),(quadro(Q[1]),140),(quadro(P[2],dy=-1),120)],
+ 'run':[(quadro(Q[3]),95),(quadro(Q[2],dy=-3),80),(quadro(Q[4]),95),(quadro(P[2],dy=-3),80)],
  'shoot':[(quadro(P[5]),70),(quadro(P[5],dx=-1),60),(quadro(P[2]),90)],
  'hurt':[(quadro(P[6]),90),(quadro(P[6],dx=-1),90),(quadro(P[6]),120)],
- 'death':[(quadro(P[6]),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(P[6],rot=82,dx=22),900)],
+ 'death':[(quadro(P[6]),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(Q[5],dx=-10),900)],
+ 'reload':[(quadro(Q[6]),300),(quadro(Q[6],dy=1),300)],
 }
 n=max(len(v) for v in A.values());sheet=Image.new('RGBA',(FW*n,FH*len(A)),(0,0,0,0));J={'image':'heroi.png','frameW':FW,'frameH':FH,'pivo':[PX,PY],'facing':'right','contorno':False,'anims':{}}
 for r,(nm,fr) in enumerate(A.items()):
     for i,(im,_) in enumerate(fr):sheet.paste(im,(i*FW,r*FH))
-    J['anims'][nm]={'row':r,'frames':[[i*FW,r*FH,FW,FH] for i in range(len(fr))],'durations_ms':[d for _,d in fr],'loop':nm in('idle','costas','walk','run')}
+    J['anims'][nm]={'row':r,'frames':[[i*FW,r*FH,FW,FH] for i in range(len(fr))],'durations_ms':[d for _,d in fr],'loop':nm in('idle','costas','walk','run','reload')}
 sheet.save('art/heroi.png',optimize=True);json.dump(J,open('art/heroi.json','w'))
 import os;os.makedirs('art/preview',exist_ok=True)
 for nm,fr in A.items():
