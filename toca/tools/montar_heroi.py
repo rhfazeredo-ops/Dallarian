@@ -1,0 +1,37 @@
+# Monta art/heroi.png + heroi.json a partir das poses recortadas (art/heroi_poses/pN.png).
+# Animação feita só com as poses-chave desenhadas (troca de pose + balanço de 1 px); a morte gira a pose de dano.
+import json,numpy as np
+from PIL import Image
+FW,FH,PX,PY=156,112,96,108
+P={k:Image.open(f'art/heroi_poses/p{k}.png') for k in range(1,7)}
+def ancora(im):
+    a=np.asarray(im)[...,3]>0;ys,xs=np.where(a);b=ys.max();pe=xs[ys>=b-12];return int(np.median(pe)),b
+def quadro(im,dy=0,rot=0,dx=0):
+    c=Image.new('RGBA',(FW,FH),(0,0,0,0))
+    if rot:
+        big=Image.new('RGBA',(200,200),(0,0,0,0));ax,ay=ancora(im);big.paste(im,(100-ax,100-ay),im)
+        big=big.rotate(rot,resample=Image.NEAREST,center=(100,100));a=np.asarray(big)[...,3]>0;ys,xs=np.where(a)
+        big=big.crop((0,0,200,ys.max()+1));c.paste(big,(PX-100+dx,PY-big.height+1),big);return c
+    ax,ay=ancora(im);c.paste(im,(PX-ax+dx,PY-ay+dy),im);return c
+def respira(im):  # tronco desce 1 px (a partir da cintura), pés parados
+    a=im.copy();h=a.height;cut=int(h*.62);top=a.crop((0,0,a.width,cut));n=Image.new('RGBA',a.size,(0,0,0,0))
+    n.paste(a.crop((0,cut,a.width,h)),(0,cut));n.paste(top,(0,1),top);return n
+A={
+ 'idle':[(quadro(P[1]),420),(quadro(respira(P[1])),420)],
+ 'costas':[(quadro(P[3]),420),(quadro(respira(P[3])),420)],
+ 'walk':[(quadro(P[4]),150),(quadro(P[2],dy=-1),130),(quadro(P[4]),150),(quadro(P[2],dy=-1),130)],
+ 'run':[(quadro(P[4],dx=2),95),(quadro(P[2],dy=-2),85),(quadro(P[4],dx=2),95),(quadro(P[2],dy=-2),85)],
+ 'shoot':[(quadro(P[5]),70),(quadro(P[5],dx=-1),60),(quadro(P[2]),90)],
+ 'hurt':[(quadro(P[6]),90),(quadro(P[6],dx=-1),90),(quadro(P[6]),120)],
+ 'death':[(quadro(P[6]),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(P[6],rot=82,dx=22),900)],
+}
+n=max(len(v) for v in A.values());sheet=Image.new('RGBA',(FW*n,FH*len(A)),(0,0,0,0));J={'image':'heroi.png','frameW':FW,'frameH':FH,'pivo':[PX,PY],'facing':'right','contorno':False,'anims':{}}
+for r,(nm,fr) in enumerate(A.items()):
+    for i,(im,_) in enumerate(fr):sheet.paste(im,(i*FW,r*FH))
+    J['anims'][nm]={'row':r,'frames':[[i*FW,r*FH,FW,FH] for i in range(len(fr))],'durations_ms':[d for _,d in fr],'loop':nm in('idle','costas','walk','run')}
+sheet.save('art/heroi.png',optimize=True);json.dump(J,open('art/heroi.json','w'))
+import os;os.makedirs('art/preview',exist_ok=True)
+for nm,fr in A.items():
+    ims=[Image.alpha_composite(Image.new('RGBA',(FW,FH),(90,140,100,255)),im).resize((FW*3,FH*3),Image.NEAREST) for im,_ in fr]
+    ims[0].save(f'art/preview/heroi_{nm}.gif',save_all=True,append_images=ims[1:],duration=[d for _,d in fr],loop=0)
+print(sheet.size)

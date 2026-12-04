@@ -105,3 +105,15 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Fundo: se existir `art/toca_fundo.png` (sala limpa, sem UI, sem personagem, 21:9) ele entra sozinho; senão usa gradiente.
 - Recorte da folha de conceito do ChatGPT: `toca/tools/fatiar_ref.py` (máscara pela cor do fundo + componentes conectados) → `art/ref/*.png`.
 - Testes: `teste-saque.js` tinha falha aleatória (pegava o 1º colete, que às vezes vinha do saque) — escolher sempre pelo id/raridade.
+
+## Regra de entrada na partida (dono, dez/2026)
+- O jogador entra SEMPRE sozinho — nunca com NPC aliado seguindo. Só entra acompanhado quando um amigo convida (duo, máx. 2).
+- O mapa tem o jogador + 9 sobreviventes (bots ou jogadores), em grupos de 1 ou 2. Online, cada jogador do duo tira um bot.
+- O dono quer poder escolher jogar com bots ou com jogadores (matchmaking público ainda não existe).
+- Ids: atores criados localmente para EU/remotos usam id >= 1e6, para não colidir com os ids dos bots do host (bug em que o convidado via 9 sobreviventes).
+
+## Herói em pixel art (dez/2026)
+- Poses do ChatGPT (folha 3x2: frente 3/4, lado, costas 3/4, passo, tiro, dano) → `tools/fatiar_poses.py` (reduz para 96 px nativos, BOX + limiar de alfa)
+  → `tools/montar_heroi.py` monta `art/heroi.png/json` (idle, costas, walk, run, shoot, hurt, death; frame 156x112, pivô 96,108, `contorno:false`).
+- Aliados e bots usam o mesmo herói com hue-rotate (SPRPAL). Parado olhando para cima usa a anim `costas`.
+- SpriteCook e downloads do Pixelwright são bloqueados pelo proxy deste ambiente: o upload/download falha (não gastar créditos).
