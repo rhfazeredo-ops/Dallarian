@@ -30,3 +30,12 @@ O Claude não gera imagem. Então a parte "image_gen" dessas skills vira PROMPT 
 - **bitmapflow**: gera quadros intermediários entre dois quadros (Rust, app com tela; serve de ideia).
 - **Spritesheet-Maker** (GPL-3): junta quadros em folha — o Claude já faz isso com Python/Pillow.
 - Específicas de outras engines (React, Unity, Rust/Bevy, Ebitengine, SpriteKit): não servem para nós.
+
+## Plugins conectados (dez/2026)
+- **Pixelwright** (MCP): estúdio de pixel art com rig e biblioteca de esqueletos/movimentos (humano, quadrúpede…).
+  No ambiente remoto o link do `export_build` é bloqueado pelo proxy: use `render_preview` com zoom 1 e fundo `none`
+  e monte as folhas com Pillow (tira: células de 48 px, 1 px entre colunas, faixa de rótulo de 21 px por linha).
+  Script pronto do TOCA: `/home/claude/toca/tools/build_sheets.py`. Não dá para duplicar personagem: variações de cor
+  saem por troca de paleta no script.
+- **SpriteCook** (MCP): geração e animação por IA, cobra créditos (grátis = 40; personagem 12, animação 14–20).
+- **Canva** `generate-image` para arte base; **CellCog** para modelos 3D GLB.

@@ -8,7 +8,10 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 ## O jogo
 - "Mini ARC Raiders" **só PvE**: as IAs tomaram a superfície; o jogador mora sozinho num bunker (**a toca**), sobe para
   saquear sucata/fios/baterias/núcleos, foge ou luta com robôs e **extrai** num elevador verde. Morreu = perde a mochila.
-- Até **10 sobreviventes** no mapa (esquadrão do jogador + outros; bots completam o que faltar).
+- Esquadrão é **sempre solo ou duo** (máximo 2; um convida o outro). O mapa tem até **10 sobreviventes** no total
+  (outros esquadrões; bots completam). Expedição de **20 minutos**.
+- Saque como no ARC Raiders: **casas com interior** (entra e o telhado some), **armários, baús e gavetas** com itens de
+  sobrevivência (curativo, kit médico, comida, água), **armas** e **equipamentos** (colete, mochila, granada, peças).
 - A toca melhora com o que se traz: bancada (armas), gerador (vida), mochila (espaço). Futuro: cidades subterrâneas
   com comércio entre NPCs e jogadores.
 - Robôs da fatia 1: **Vigia** (drone, dá o alarme e chama cães), **Cão** (rápido, em bando), **Atirador** (blindado,
@@ -58,3 +61,14 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   de amigo, amizades, convites), RLS ligado. Lobby/presença por Realtime `toca-lobby`; partida por canal
   `toca-raid-<id>`: cada celular manda a própria posição ~10x/s; o celular do líder simula os robôs e manda o estado.
 - Detalhes no `REDE.md` ao lado do jogo.
+
+## Rede ligada ao jogo (04/12)
+- `index.html` carrega supabase-js 2.119.1 + `rede.js`; sem rede/sem Supabase cai no modo offline (só solo).
+- Testar online sem servidor: `?rede=fake` troca o supabase-js por `teste/supabase-fake.js` (banco num **SharedWorker**,
+  Realtime por **BroadcastChannel**; o rede.js real roda em cima). `node teste/teste-rede.js` = 2 abas no mesmo contexto
+  do Playwright. Lições: banco fake no localStorage dá corrida entre abas (leitura atrasada) → SharedWorker; evento de
+  postgres_changes só depois de gravar; `#hudJogo` tem tamanho zero (filhos fixed) → esperar por `#ficha`.
+- Regra de autoridade: host simula robôs/bots/Colosso/caixas/drops; cliente manda tiros e `dano`; bala de robô e
+  artilharia o próprio alvo calcula; mordida vem do host. Detalhes no `REDE.md` (seção 6).
+- Sprites: `art/*.json` (quadro e pivô lidos do JSON, nada fixo), uma textura por quadro com NearestFilter e borda branca
+  de 1 px feita ao carregar; altura do sobrevivente 2,3 (escala = 2,3 / altura do idle). Sem `art/` volta aos recortes em código.
