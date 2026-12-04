@@ -157,3 +157,10 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   Na montagem a corrida alinha pela cabeça (x) e pelo TOPO (y) — os pés saem do chão sem o corpo pular. Corre a partir de 3.6 de velocidade; o ritmo segue a velocidade.
 - Móveis: 3ª folha (`ref/tex_moveis.png`): sofá, cobertor, travesseiro, mesa, tapete, fogão, pia, bancada, TV, quadro, prateleira, pôster, porta aberta e cortina (decalques).
   Quadros/pôsteres/prateleiras vão nas paredes de dentro (norte e oeste); a moldura de porta aberta vai no vão da porta.
+
+## Skins (dez/2026, decisão do dono)
+- Skin = personagem INTEIRO (não troca peça por peça). O mesmo visual aparece grande na toca (retrato) e na partida.
+- `VISUAIS` (lista de skins: id, nome, folha de sprites `arte`, retrato `ret`), `SAVE.skin`, `aplicarSkin()`; aba RAIDER abre o painel de skins. O botão INVENTÁRIO agora tem o id `aEquip`.
+- Para uma skin nova em sprite: 3 folhas do ChatGPT (6 poses base, 6 poses passo/recarga, 8 poses corrida) → mesmos scripts do herói → `art/<skin>.png/json`.
+- Primeira skin pedida: "Piloto" (capacete de astronauta retrô + jaqueta de aviador camuflada com gola de pelo), versão própria sem patches com texto nem personagens de terceiros.
+- Boneco 3D: o dono trouxe um pacote de animações FPS de um colega (dono "kharma" no tar); aguardando confirmar que o colega é o autor. Alternativa sem dúvida de licença: Quaternius (CC0).
