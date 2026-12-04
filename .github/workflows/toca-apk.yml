@@ -1,0 +1,49 @@
+name: APK do TOCA
+# Gera o APK lançador do TOCA (Capacitor). O APK quase nunca muda: o jogo vem do Supabase (bucket toca).
+# Só precisa instalar de novo quando mudar o lançador (toca/apk), o ícone ou as permissões.
+on:
+  push:
+    branches: [main]
+    paths: ["toca/apk/**", ".github/workflows/toca-apk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: toca-apk, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Montar o projeto Android
+        working-directory: toca/apk
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf www/jogo && cp -r ../jogo www/jogo   # cópia do jogo para quando estiver sem internet
+          npx cap add android
+          # jogo sempre deitado (horizontal) e tela cheia
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">/&<item name="android:windowFullscreen">true<\/item>/' android/app/src/main/res/values/styles.xml || true
+          # ícone do TOCA (troca o ícone padrão do Capacitor em todas as densidades)
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              cp recursos/icone-$d.png $RES/mipmap-$d/$n.png
+            done
+          done
+          npx cap sync android
+          # sempre a mesma chave (o APK novo instala por cima do antigo sem perder o save)
+          mkdir -p ~/.android && cp chave-debug.keystore ~/.android/debug.keystore
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
+          cp app/build/outputs/apk/debug/app-debug.apk ../../toca.apk
+      - name: Publicar em Releases
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release delete apk-toca --yes --cleanup-tag || true
+          gh release create apk-toca toca/toca.apk --prerelease --title "TOCA — APK" \
+            --notes "Instale uma vez: o jogo se atualiza sozinho pelo Supabase ao abrir (commit ${GITHUB_SHA::7})."
+          gh release edit apk-toca --draft=false --prerelease

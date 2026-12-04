@@ -1,0 +1,6 @@
+{
+  "appId": "com.rhfazeredo.toca",
+  "appName": "TOCA",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ff9f7a" }
+}

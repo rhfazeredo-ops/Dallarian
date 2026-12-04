@@ -1,0 +1,10 @@
+{
+  "name": "toca-apk",
+  "private": true,
+  "description": "APK do TOCA: lançador que baixa o jogo do Supabase (bucket toca) e se atualiza sozinho",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}
