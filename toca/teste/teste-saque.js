@@ -122,8 +122,9 @@ const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALHA') + ' ' + t); if (!c) f
   await ateQue(D, 'EU.hp>=540', 5000);
   ok(await D('EU.hp') >= 540, 'curativo curou (vida ' + await D('Math.round(EU.hp)') + ')');
   // veste o colete
-  const iCol = await D('S.inv.findIndex(i=>i&&i.t==="colete")');
+  const iCol = await D('S.inv.findIndex(i=>i&&i.t==="colete"&&i.r===2)');
   await pg.click(`#invC [data-ii="${iCol}"]`); await pg.click('#invC [data-ac="equip"]');
+  await ateQue(D, 'S.colete&&S.colete.r===2', 2000);
   ok(await D('S.colete&&S.colete.r===2'), 'colete raro vestido');
   await D('const h=EU.hp;ferir(EU,100);window.DANO=h-EU.hp');
   ok(await D('DANO') < 100, 'colete absorveu dano (levou ' + await D('Math.round(DANO)') + ' de 100)');

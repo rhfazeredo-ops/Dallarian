@@ -96,3 +96,12 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   condição (`ateQue`) e não por milissegundos. Tiro de teste dentro de casa some na parede no mesmo quadro.
 - Arte: o dono gostou de pixel art mais detalhada (personagens, armas, itens, robôs) — ícones atuais são recortes em
   canvas, provisórios.
+
+## Tela da toca (menu estilo pixel, dez/2026)
+- Modelo do dono: `toca/ref/toca_menu.png`. A toca agora é um MENU 2D por cima (o quarto 3D fica escondido): abas JOGAR/BANCADA/RAIDER/MERCADORES/RÁDIO/LOJA,
+  moedas = materiais do estoque, nível + apelido, Missões da Toca (metas persistentes), Transmissão (esquadrão ou "sinal" = subir solo),
+  personagem grande no centro (`art/ref/heroi.png`, `image-rendering:pixelated`), botões redondos, VOLTAR, INVENTÁRIO e INICIAR PARTIDA.
+- IDs antigos mantidos (testes dependem): `aSubir`, `aBanc`, `aEquip`, `aAmg`, `aEsq`, `estq`, `conta`. Offline esconde RÁDIO/Esquadrão.
+- Fundo: se existir `art/toca_fundo.png` (sala limpa, sem UI, sem personagem, 21:9) ele entra sozinho; senão usa gradiente.
+- Recorte da folha de conceito do ChatGPT: `toca/tools/fatiar_ref.py` (máscara pela cor do fundo + componentes conectados) → `art/ref/*.png`.
+- Testes: `teste-saque.js` tinha falha aleatória (pegava o 1º colete, que às vezes vinha do saque) — escolher sempre pelo id/raridade.
