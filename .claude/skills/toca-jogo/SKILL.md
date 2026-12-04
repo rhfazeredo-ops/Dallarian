@@ -142,3 +142,12 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - `bxF(par,w,h,d,[+x,-x,topo,baixo,frente,trás],...)` para caixa com material por face.
 - 2ª folha de poses do herói (passo B, passagem, corrida A/B, caído, recarregando) entra em `art/heroi_poses2` (escala pela pose de lado, índice 1).
 - Pendente: casas de 2 andares com escada (o jogo hoje é todo em um plano; precisa de andar no y para jogador/robôs/colisão).
+
+## PvPvE e extrações que fecham (dez/2026, pedido do dono)
+- O jogo agora é PvPvE: os 9 outros sobreviventes (bots, em grupos de 1–2) atacam quem não é do grupo deles e brigam com os robôs. `grpDe(o)`: 'eu' para mim e o meu duo; bots = nome do grupo.
+  Balas de sobrevivente (`nos`) acertam robôs e sobreviventes de outro grupo. Bot abatido morre de vez e larga saque (drop sincronizado). Tiro de bot vai ao convidado como código 12 (hostil).
+- 3 elevadores (Oeste, Leste, Norte). Fecham na metade, aos 3/4 e no fim da expedição (`FECHA`), ordem sorteada pela semente (igual no duo). Aviso 1 min antes; fechado fica vermelho e cinza no minimapa.
+  Linha "EXTRAÇÕES n · X fecha em m:ss" embaixo do tempo. O dono disse que pode ser "menos que 10/15/20 min" — ajustar `FECHA` se pedir.
+- Câmera mais longe (DIST 22) e personagens menores; HUD menor: vida embaixo à esquerda (acima do controle), arma/munição acima dos botões, botões menores.
+- Animação: âncora horizontal pelo centro da CABEÇA (corpo não pula de lado); andar usa a velocidade para o ritmo; correr só acima de 5.4 (adrenalina).
+  O dono acha a animação ainda ruim: precisa de ciclos completos (6–8 poses) desenhados.

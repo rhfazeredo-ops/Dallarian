@@ -5,15 +5,23 @@ from PIL import Image
 FW,FH,PX,PY=156,112,96,108
 P={k:Image.open(f'art/heroi_poses/p{k}.png') for k in range(1,7)}
 Q={k:Image.open(f'art/heroi_poses2/p{k}.png') for k in range(1,7)}  # 2ª folha: passo B, passagem, corrida A/B, caído, recarregando
-def ancora(im):
-    a=np.asarray(im)[...,3]>0;ys,xs=np.where(a);b=ys.max();pe=xs[ys>=b-12];return int(np.median(pe)),b
-def quadro(im,dy=0,rot=0,dx=0):
+def ancora(im,cab=True):
+    # x pelo centro da CABEÇA (o corpo não pula de lado entre quadros); y pela sola do pé
+    a=np.asarray(im)[...,3]>0;ys,xs=np.where(a);b=ys.max();t=ys.min()
+    if cab:
+        h=b-t;sel=(ys>=t+h*.08)&(ys<=t+h*.24);c=xs[sel]
+        # descarta a antena (coluna fina à esquerda): pega o maior bloco contínuo
+        if len(c):
+            v=np.bincount(c-c.min());cols=np.where(v>=3)[0]+c.min()
+            if len(cols):return int((cols.min()+cols.max())/2),b
+    pe=xs[ys>=b-12];return int(np.median(pe)),b
+def quadro(im,dy=0,rot=0,dx=0,pe=False):
     c=Image.new('RGBA',(FW,FH),(0,0,0,0))
     if rot:
-        big=Image.new('RGBA',(200,200),(0,0,0,0));ax,ay=ancora(im);big.paste(im,(100-ax,100-ay),im)
+        big=Image.new('RGBA',(200,200),(0,0,0,0));ax,ay=ancora(im,False);big.paste(im,(100-ax,100-ay),im)
         big=big.rotate(rot,resample=Image.NEAREST,center=(100,100));a=np.asarray(big)[...,3]>0;ys,xs=np.where(a)
         big=big.crop((0,0,200,ys.max()+1));c.paste(big,(PX-100+dx,PY-big.height+1),big);return c
-    ax,ay=ancora(im);c.paste(im,(PX-ax+dx,PY-ay+dy),im);return c
+    ax,ay=ancora(im,not pe);c.paste(im,(PX-ax+dx,PY-ay+dy),im);return c
 def respira(im):  # tronco desce 1 px (a partir da cintura), pés parados
     a=im.copy();h=a.height;cut=int(h*.62);top=a.crop((0,0,a.width,cut));n=Image.new('RGBA',a.size,(0,0,0,0))
     n.paste(a.crop((0,cut,a.width,h)),(0,cut));n.paste(top,(0,1),top);return n
@@ -21,10 +29,10 @@ A={
  'idle':[(quadro(P[1]),420),(quadro(respira(P[1])),420)],
  'costas':[(quadro(P[3]),420),(quadro(respira(P[3])),420)],
  'walk':[(quadro(P[4]),140),(quadro(Q[2],dy=-1),120),(quadro(Q[1]),140),(quadro(P[2],dy=-1),120)],
- 'run':[(quadro(Q[3]),95),(quadro(Q[2],dy=-3),80),(quadro(Q[4]),95),(quadro(P[2],dy=-3),80)],
+ 'run':[(quadro(Q[3],dy=-2),110),(quadro(Q[4]),110)],
  'shoot':[(quadro(P[5]),70),(quadro(P[5],dx=-1),60),(quadro(P[2]),90)],
- 'hurt':[(quadro(P[6]),90),(quadro(P[6],dx=-1),90),(quadro(P[6]),120)],
- 'death':[(quadro(P[6]),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(Q[5],dx=-10),900)],
+ 'hurt':[(quadro(P[6],pe=True),90),(quadro(P[6],dx=-1,pe=True),90),(quadro(P[6],pe=True),120)],
+ 'death':[(quadro(P[6],pe=True),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(Q[5],dx=-10,pe=True),900)],
  'reload':[(quadro(Q[6]),300),(quadro(Q[6],dy=1),300)],
 }
 n=max(len(v) for v in A.values());sheet=Image.new('RGBA',(FW*n,FH*len(A)),(0,0,0,0));J={'image':'heroi.png','frameW':FW,'frameH':FH,'pivo':[PX,PY],'facing':'right','contorno':False,'anims':{}}
