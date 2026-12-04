@@ -594,6 +594,26 @@ const IN={x:0,y:0,tiro:0};
 {const j=$('joy'),kn=$('knob');let id=null,cx0=0,cy0=0;const set=(x,y)=>{let dx=x-cx0,dy=y-cy0;const d=Math.hypot(dx,dy),mx=44;if(d>mx){dx*=mx/d;dy*=mx/d}kn.style.transform=`translate(${dx}px,${dy}px)`;IN.x=dx/mx;IN.y=dy/mx};
  addEventListener('pointerdown',e=>{if(id!==null||e.clientX>innerWidth*.45||e.target.closest('.bt,.pp,.big,.tela'))return;id=e.pointerId;const r=j.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>90){j.style.left=(e.clientX-56)+'px';j.style.top=(e.clientY-56)+'px';j.style.bottom='auto'}const r2=j.getBoundingClientRect();cx0=r2.left+r2.width/2;cy0=r2.top+r2.height/2;set(e.clientX,e.clientY)});
  addEventListener('pointermove',e=>{if(e.pointerId===id)set(e.clientX,e.clientY)});const up=e=>{if(e.pointerId!==id)return;id=null;IN.x=IN.y=0;kn.style.transform='';j.style.left='20px';j.style.top='';j.style.bottom='18px'};addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+/* GRANADA com mira: segurar mostra o arco pontilhado e o círculo de onde cai; arrastar o dedo escolhe direção e distância; soltar lança (voltar ao centro cancela) */
+const GALC=11,GMIRA=(()=>{const N=18,pos=new Float32Array(N*3),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:'#ffc21f',size:6,sizeAttenuation:false,transparent:true,opacity:.95,depthWrite:false,fog:false}));
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.92,1,40),new THREE.MeshBasicMaterial({color:'#ffc21f',transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;
+ const fill=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:'#ffc21f',transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide,fog:false}));fill.rotation.x=-Math.PI/2;
+ const g=new THREE.Group();g.add(pts,ring,fill);g.visible=false;g.renderOrder=4;scene.add(g);return{g,pts,pos,N,ring,fill}})();
+let GAIM=null;
+function gAlvo(){if(!GAIM||!EU)return null;let x,z;if(GAIM.v){const [wx,wz]=tela2mundo(GAIM.v[0],GAIM.v[1]),d=Math.min(GALC,1.5+GAIM.n*GALC);x=EU.x+wx*d;z=EU.z+wz*d}
+ else{const a=EU.alvo&&Math.hypot(EU.alvo.x-EU.x,EU.alvo.z-EU.z)<GALC?EU.alvo:{x:EU.x+(EU.fx||1)*6,z:EU.z+(EU.fz||0)*6};x=a.x;z=a.z}return{x:Math.max(1,Math.min(71,x)),z:Math.max(1,Math.min(71,z))}}
+function passoGMira(){const al=GAIM&&S&&!S.toca&&EU&&EU.vivo&&gAlvo();if(!al||GAIM.cancel){GMIRA.g.visible=false;return}
+ const t=contar('gpulso')&&!contar('gpregos')?'gpulso':'gpregos',r=t==='gpulso'?4:3.2,P=GMIRA.pos;GMIRA.g.visible=true;GMIRA.g.position.set(0,0,0);
+ for(let i=0;i<GMIRA.N;i++){const f=i/(GMIRA.N-1);P[i*3]=EU.x+(al.x-EU.x)*f;P[i*3+1]=1+Math.sin(Math.PI*f)*2.2-f*.8;P[i*3+2]=EU.z+(al.z-EU.z)*f}
+ GMIRA.pts.geometry.attributes.position.needsUpdate=true;GMIRA.ring.position.set(al.x,.07,al.z);GMIRA.fill.position.set(al.x,.06,al.z);GMIRA.ring.scale.setScalar(r);GMIRA.fill.scale.setScalar(r);
+ const c=t==='gpulso'?'#7fe8ff':'#ffc21f';GMIRA.pts.material.color.set(c);GMIRA.ring.material.color.set(c);GMIRA.fill.material.color.set(c)}
+{const b=$('bGran');let x0=0,y0=0,pid=null;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(!S||S.toca||S.fim)return;if(!contar('gpregos')&&!contar('gpulso')){msg('Sem granadas na mochila.',1000);return}x0=e.clientX;y0=e.clientY;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}GAIM={v:null,n:0,max:0,cancel:0};b.classList.add('on')});
+ b.addEventListener('pointermove',e=>{if(!GAIM||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0,d=Math.hypot(dx,dy);GAIM.max=Math.max(GAIM.max,d);
+  if(d>12){GAIM.v=[dx/d,dy/d];GAIM.n=Math.min(1,(d-12)/110);GAIM.cancel=0}else{GAIM.v=null;GAIM.cancel=GAIM.max>30?1:0}});
+ const solta=lanca=>{if(!GAIM)return;const al=gAlvo(),c=GAIM.cancel;GAIM=null;pid=null;b.classList.remove('on');if(lanca&&!c&&al)lancarGranada(null,al)};
+ b.addEventListener('pointerup',()=>solta(1));b.addEventListener('pointercancel',()=>solta(0))}
 /* ATIRAR: segurar atira com mira automática; arrastar o dedo a partir do botão mira na mão (linha de mira no chão) */
 {const b=$('bTiro');let x0=0,y0=0,pid=null;b.addEventListener('pointerdown',e=>{e.preventDefault();IN.tiro=1;IN.mira=null;x0=e.clientX;y0=e.clientY;pid=e.pointerId;try{b.setPointerCapture(pid)}catch(_){}b.classList.add('on')});
  b.addEventListener('pointermove',e=>{if(!IN.tiro||e.pointerId!==pid)return;const dx=e.clientX-x0,dy=e.clientY-y0,d=Math.hypot(dx,dy);if(d>14)IN.mira=[dx/d,dy/d];else if(d<8)IN.mira=null});
@@ -607,7 +627,7 @@ function passoMira(){const W=S&&!S.toca&&EU&&EU.vivo&&armaAt(),A=W&&ARMAS[W.t];i
  const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;let L=R;if(auto&&EU.alvo)L=Math.min(R,Math.hypot(EU.alvo.x-EU.x,EU.alvo.z-EU.z));
  MIRA.g.visible=true;MIRA.g.position.set(EU.x,.06,EU.z);MIRA.lg.rotation.y=-Math.atan2(dz,dx);MIRA.l.scale.x=Math.max(.5,L-.4);MIRA.r.position.set(dx*L,0,dz*L);
  const c=IN.mira?'#ffc21f':'#fff3dc';MIRA.l.material.color.set(c);MIRA.r.material.color.set(c)}
-$('bArma').onclick=()=>trocarMao();$('bMoch').onclick=()=>abrirInv();$('bCura').onclick=()=>usarCura();$('bGran').onclick=()=>lancarGranada();
+$('bArma').onclick=()=>trocarMao();$('bMoch').onclick=()=>abrirInv();$('bCura').onclick=()=>usarCura();
 $('bEsq').onclick=()=>{if(S.ecd>0)return;let [wx,wz]=tela2mundo(IN.x,IN.y);if(Math.hypot(wx,wz)<.2){wx=EU.fx||1;wz=EU.fz||0}const d=Math.hypot(wx,wz);EU.dx=wx/d*13;EU.dz=wz/d*13;S.dash=.26;S.ecd=2.2};
 let USAR=null;$('bUsar').onclick=()=>{if(USAR)USAR()};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;const m={a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[e.key];if(m){IN.x=m[0];IN.y=m[1]}if(e.key===' ')IN.tiro=1;if(e.key==='e'&&USAR)USAR();if(S&&!S.toca&&!S.fim){if(e.key==='i')INVA?fecharInv():abrirInv();if(e.key==='q')usarCura();if(e.key==='g')lancarGranada();if(e.key==='r')iniciarRecarga();if(e.key==='Tab'){e.preventDefault();trocarMao()}}});addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;if('adws'.includes(e.key)){IN.x=IN.y=0}if(e.key===' ')IN.tiro=0});
@@ -930,8 +950,8 @@ function arcoVoltaico(W,A,al){const ang=Math.atan2(al.z-EU.z,al.x-EU.x),pts=[[EU
  raio(pts,A.cor);if(NET)R.partida.tiro(EU.x,EU.z,ang,4)}
 /* ---- granadas ---- */
 const GR=[];
-function lancarGranada(t){if(!S||S.toca||S.fim||!EU||!EU.vivo)return;t=t||(contar('gpregos')?'gpregos':contar('gpulso')?'gpulso':null);if(!t||!contar(t)){msg('Sem granadas na mochila.',1000);return}if(S.gcd>0)return;S.gcd=.8;consumir(t,1);
- const al=EU.alvo&&Math.hypot(EU.alvo.x-EU.x,EU.alvo.z-EU.z)<11?EU.alvo:{x:EU.x+(EU.fx||1)*6,z:EU.z+(EU.fz||0)*6};
+function lancarGranada(t,alvo){if(!S||S.toca||S.fim||!EU||!EU.vivo)return;t=t||(contar('gpregos')?'gpregos':contar('gpulso')?'gpulso':null);if(!t||!contar(t)){msg('Sem granadas na mochila.',1000);return}if(S.gcd>0)return;S.gcd=.8;consumir(t,1);
+ const al=alvo||(EU.alvo&&Math.hypot(EU.alvo.x-EU.x,EU.alvo.z-EU.z)<11?EU.alvo:{x:EU.x+(EU.fx||1)*6,z:EU.z+(EU.fz||0)*6});
  const m=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),MC(t==='gpregos'?'#7a8a4a':'#2ec4b6'));m.position.set(EU.x,1,EU.z);MUNDO.g.add(m);GR.push({m,x0:EU.x,z0:EU.z,x1:al.x,z1:al.z,t:0,T:.75,k:t});hud();invRender()}
 function explosao(x,z,r,cor){if(!MUNDO)return;estouro(x,.8,z,cor,8);if(cor==='#9ae8ff'){fx('onda',x,.08,z,r*2,{t:.5,cresce:.5,chao:1})}else{fx('explosao',x,.05,z,r*1.5,{t:.5,cresce:.3});fx('fumaca',x,.3,z,r*1.5,{t:1.8,cresce:.5,sobe:.7})}const m=aviso(x,z,r,cor);m.material.opacity=.9;ARC.push({m,t:.45,T:.45,cresce:1})}
 /* ---- curas ---- */
@@ -1051,7 +1071,7 @@ function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;p
  if(EU){alvoC.lerp(new THREE.Vector3(EU.x+EU.vx*.2,0,EU.z+EU.vz*.2),Math.min(1,dt*5))}const d=MUNDO===TOCA?17:DIST;
  if(COL.spr){const r=COL.g.rotation.y;COL.spr.rotation.y=YAW-r;const sx=Math.sin(r)*Math.cos(YAW)-Math.cos(r)*Math.sin(YAW);if(Math.abs(sx)>.2)COL.spr.scale.x=sx<0?-1:1}
  cam.position.set(alvoC.x+d*Math.cos(PIT)*Math.sin(YAW),d*Math.sin(PIT),alvoC.z+d*Math.cos(PIT)*Math.cos(YAW));cam.lookAt(alvoC);sol.position.set(alvoC.x-14,24,alvoC.z+8);sol.target.position.copy(alvoC);
- passoBaloes(dt);passoMira();ren.render(scene,cam);nomes();requestAnimationFrame(loop)}
+ passoBaloes(dt);passoMira();passoGMira();ren.render(scene,cam);nomes();requestAnimationFrame(loop)}
 /* tela de título: um sobrevivente de papel */
 {const c=$('tituloC'),g=c.getContext('2d'),s=sobrev(CORES.eu,1);const k=Math.min(300/s.width,260/s.height);g.drawImage(s,(300-s.width*k)/2,260-s.height*k,s.width*k,s.height*k)}
 

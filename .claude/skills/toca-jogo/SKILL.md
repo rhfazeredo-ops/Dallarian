@@ -151,3 +151,5 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Câmera mais longe (DIST 22) e personagens menores; HUD menor: vida embaixo à esquerda (acima do controle), arma/munição acima dos botões, botões menores.
 - Animação: âncora horizontal pelo centro da CABEÇA (corpo não pula de lado); andar usa a velocidade para o ritmo; correr só acima de 5.4 (adrenalina).
   O dono acha a animação ainda ruim: precisa de ciclos completos (6–8 poses) desenhados.
+- Mira da granada (pedido do dono): segurar GRANADA mostra arco pontilhado (THREE.Points, tamanho fixo em pixels) e círculo do raio da explosão no chão;
+  arrastar escolhe direção e distância (até 11 m); soltar lança; voltar o dedo ao centro depois de arrastar cancela. Tiro = linha reta (tipo red dot).
