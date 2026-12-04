@@ -131,3 +131,5 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Referência do dono: HUD do ARC Raiders — só vida, escudo (colete), arma/munição e poucos itens. Estilo: escuro translúcido, linhas finas, barras retas finas, bússola no topo com o tempo.
 - Roda de interação (botão de balão, canto superior direito): Oi, Negociar?, Tchau, Cuidado. Mostra balão sobre o boneco, vai para o outro jogador pelo evento `fala`; bots perto respondem.
 - Ideias do dono para depois: negociar de verdade entre jogadores; mapa bem maior com muitos pontos (referência: mapa interativo do Dam Battlegrounds).
+- Mira (pedido do dono): segurar ATIRAR mostra a linha de mira no chão (branca = mira automática). Arrastar o dedo a partir do botão mira na mão (linha amarela);
+  há uma ajuda leve: se um robô estiver num cone estreito (cos > .96) na direção, o tiro vai nele. `IN.mira` = direção na tela; `EU.alvo.falso` = ponto sem robô.
