@@ -117,3 +117,12 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   → `tools/montar_heroi.py` monta `art/heroi.png/json` (idle, costas, walk, run, shoot, hurt, death; frame 156x112, pivô 96,108, `contorno:false`).
 - Aliados e bots usam o mesmo herói com hue-rotate (SPRPAL). Parado olhando para cima usa a anim `costas`.
 - SpriteCook e downloads do Pixelwright são bloqueados pelo proxy deste ambiente: o upload/download falha (não gastar créditos).
+
+## Mundo e efeitos em pixel art (dez/2026)
+- Peças da superfície: folha 4x3 do ChatGPT → `tools/fatiar_sup.py` → `art/sup/*.png` (casas, carros, barris, árvore, moita, poste, elevador, armário, baú).
+  No jogo viram cartazes virados para a câmera (`sprM`, mesmo giro dos personagens). Casas decorativas = cartaz + bloqueio do terreno + entram em `M.casas` (ficam transparentes na frente do jogador).
+- Chão e rua: texturas pixel geradas em canvas (`chao()`, `rua()`, `texPix` com NearestFilter), ~40 px por metro.
+- Casas com interior seguem 3D, mas com texturas pixel (`fachadaPix` tijolo/madeira, `rebocoPix`, `telhadoPix`, `tabuasPix`); cores vivas antigas passam por `mudo()` (paleta gasta).
+- Robôs: `tools/montar_robos.py` monta cao/vigia/atirador a partir de UMA imagem cada (movimento mecânico por deslocamento). Colosso = robo_tripe gigante (cartaz).
+- Efeitos: folha 4x3 com fundo preto → `tools/fatiar_fx.py` → `art/fx`. Luz (clarões, projétil, faíscas, explosão, raio, onda) usa blending aditivo, sem recorte;
+  fumaça, peças, óleo e escudo ganham alfa. `fx(nome,x,y,z,largura,{t,cresce,sobe,chao,ang,cor,alvo})`. Projétil é deitado no chão e girado na direção do tiro.
