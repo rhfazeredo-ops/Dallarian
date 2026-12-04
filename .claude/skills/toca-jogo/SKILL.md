@@ -1,0 +1,60 @@
+---
+name: toca-jogo
+description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D papercraft isométrico, APK que se atualiza sozinho, contas e esquadrão no Supabase). Use em qualquer tarefa do TOCA — gameplay, arte, sprites, rede, publicação.
+---
+
+# TOCA — manual do projeto
+
+## O jogo
+- "Mini ARC Raiders" **só PvE**: as IAs tomaram a superfície; o jogador mora sozinho num bunker (**a toca**), sobe para
+  saquear sucata/fios/baterias/núcleos, foge ou luta com robôs e **extrai** num elevador verde. Morreu = perde a mochila.
+- Até **10 sobreviventes** no mapa (esquadrão do jogador + outros; bots completam o que faltar).
+- A toca melhora com o que se traz: bancada (armas), gerador (vida), mochila (espaço). Futuro: cidades subterrâneas
+  com comércio entre NPCs e jogadores.
+- Robôs da fatia 1: **Vigia** (drone, dá o alarme e chama cães), **Cão** (rápido, em bando), **Atirador** (blindado,
+  escudo que recarrega, rajada de 3), **Colosso** (gigante 3D de papelão que anda pelo mapa e dispara artilharia em
+  círculos vermelhos).
+- Armas improvisadas-futuristas: **Rifle de pregos** (automático) e **Escopeta de sucata** (6 bolinhas). Próximas:
+  pistola de plasma remendada, lança de arco voltaico.
+
+## Visual (decidido com o dono)
+- **2.5D**: mundo 3D de papelão colorido (Three.js r128) + personagens e robôs como **recortes 2D** em pé, virados
+  para a câmera. Câmera **isométrica**: yaw 45°, inclinação 55°, distância ~16.
+- Papercraft colorido: céu coral `#ff9f7a`, papelão kraft, turquesa `#2ec4b6`, mostarda `#ffbf3c`, magenta `#ff4f8b`,
+  roxo `#7b5cff`, creme `#fff3dc`, contorno `#26182a`. Prédios com fachada pintada, bordas rasgadas, grão de papel.
+- Referências de mistura: clima do ARC Raiders, skins exageradas do Borderlands, robôs limpos com luzes do Destiny,
+  panos e deserto do Duna. Nunca copiar nomes, logos ou personagens desses jogos.
+- Prédios na frente do jogador ficam transparentes (corte de casa de bonecas).
+
+## Arquivos
+- Jogo: `/home/claude/toca/index.html` (página única; `art/` com sprites; `rede.js` = contas/amigos/esquadrão).
+- Publicação: pasta `toca/` neste repositório (cópia do jogo em `toca/jogo/`, launcher Capacitor em `toca/apk/`),
+  bucket público `toca` no Supabase (projeto `vopbcslkjwumphjqmlbl`), edge function `publicar-toca`, workflows
+  `toca-jogo.yml` e `toca-apk.yml`. APK: release `apk-toca` → `toca.apk`. O APK baixa a versão nova sozinho.
+- Save local: `localStorage['toca-save-v1']` {est, nv, subidas, extr}.
+
+## Arte e animação (plugins conectados)
+- **Pixelwright** (grátis no plano do dono): estúdio de pixel art com **rig/esqueleto** e biblioteca de movimentos
+  (`character_create` → `part_write` → `anim_write`). É o caminho principal para animação: o personagem não muda
+  entre quadros. O dono assiste pelo link do `studio_open`.
+- **SpriteCook**: gera sprites e anima por IA, mas **custa créditos** (plano grátis com 40; personagem 12, animação
+  14–20). Usar só quando o dono aprovar o gasto.
+- **Canva** `generate-image`: arte base/conceito; **CellCog**: gera modelos 3D GLB (props) se precisar.
+- Skills de método no repositório: `2dimg2motion` (travar identidade, arma sempre na mesma mão, grade com espaço) e
+  `ai-game-art-pipeline` (grade 2D, chroma, âncora nos pés, contact sheet). Ver `time-jogos-godot/ferramentas-sprites.md`.
+- Formato que o jogo espera em `art/`: `<nome>.png` (folha) + `<nome>.json` {frameW, frameH, anims:{idle:{frames:[[x,y,w,h]...],fps}}, pivo nos pés}.
+- O ChatGPT do dono é bom em imagem única e ruim em sequência: para animação, nunca pedir a sequência a ele.
+
+## Testar (sempre no modo celular deitado, 844×390)
+- Playwright com Chrome + swiftshader; servir o index.html por rota `https://test.local/` e trocar a linha
+  `resize();montar(SUP);` por `window.DBG=c=>eval(c);resize();montar(SUP);` para comandar o jogo por dentro
+  (`DBG('EU.x=..;IN.tiro=1')`). O script fica num bloco `{}` — sem isso as variáveis não são acessíveis.
+- O `dt` do laço tem de ser `Math.max(0, ...)`: o primeiro quadro depois de um clique pode vir negativo e quebrar
+  animações (bug real que deixou sprites brancos).
+- Olhar os prints antes de dizer que funciona.
+
+## Rede (etapas 2 e 3)
+- Supabase Auth (convidado anônimo + e-mail; Google depois). Tabelas com prefixo `toca_` (perfis com apelido e código
+  de amigo, amizades, convites), RLS ligado. Lobby/presença por Realtime `toca-lobby`; partida por canal
+  `toca-raid-<id>`: cada celular manda a própria posição ~10x/s; o celular do líder simula os robôs e manda o estado.
+- Detalhes no `REDE.md` ao lado do jogo.

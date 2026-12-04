@@ -10,3 +10,5 @@
 - Ao aprender algo novo que sirva para outros projetos, **acrescentar na skill** e fazer commit junto.
 - A heroína se chama **Rachel**; **Dallarian** é o continente e o nome do jogo.
 - A lore e o desenho do jogo ficam em `docs/GDD.md`.
+
+- Jogo **TOCA** (mini extração PvE, 2.5D papercraft, pasta `toca/`): ler a skill `.claude/skills/toca-jogo/`.
