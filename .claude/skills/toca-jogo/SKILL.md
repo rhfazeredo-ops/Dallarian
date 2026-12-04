@@ -153,3 +153,7 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   O dono acha a animação ainda ruim: precisa de ciclos completos (6–8 poses) desenhados.
 - Mira da granada (pedido do dono): segurar GRANADA mostra arco pontilhado (THREE.Points, tamanho fixo em pixels) e círculo do raio da explosão no chão;
   arrastar escolhe direção e distância (até 11 m); soltar lança; voltar o dedo ao centro depois de arrastar cancela. Tiro = linha reta (tipo red dot).
+- Corrida: folha de 8 poses do dono (4x2) → `fatiar_poses.py ref/heroi_corrida.png art/heroi_corrida 89 1 4 2` (corrida desenhada um pouco menor que em pé).
+  Na montagem a corrida alinha pela cabeça (x) e pelo TOPO (y) — os pés saem do chão sem o corpo pular. Corre a partir de 3.6 de velocidade; o ritmo segue a velocidade.
+- Móveis: 3ª folha (`ref/tex_moveis.png`): sofá, cobertor, travesseiro, mesa, tapete, fogão, pia, bancada, TV, quadro, prateleira, pôster, porta aberta e cortina (decalques).
+  Quadros/pôsteres/prateleiras vão nas paredes de dentro (norte e oeste); a moldura de porta aberta vai no vão da porta.

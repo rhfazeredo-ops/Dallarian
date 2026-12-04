@@ -4,6 +4,7 @@ import json,numpy as np
 from PIL import Image
 FW,FH,PX,PY=156,112,96,108
 P={k:Image.open(f'art/heroi_poses/p{k}.png') for k in range(1,7)}
+C={k:Image.open(f'art/heroi_corrida/p{k}.png') for k in range(1,9)}  # ciclo de corrida de 8 poses
 Q={k:Image.open(f'art/heroi_poses2/p{k}.png') for k in range(1,7)}  # 2ª folha: passo B, passagem, corrida A/B, caído, recarregando
 def ancora(im,cab=True):
     # x pelo centro da CABEÇA (o corpo não pula de lado entre quadros); y pela sola do pé
@@ -22,6 +23,10 @@ def quadro(im,dy=0,rot=0,dx=0,pe=False):
         big=big.rotate(rot,resample=Image.NEAREST,center=(100,100));a=np.asarray(big)[...,3]>0;ys,xs=np.where(a)
         big=big.crop((0,0,200,ys.max()+1));c.paste(big,(PX-100+dx,PY-big.height+1),big);return c
     ax,ay=ancora(im,not pe);c.paste(im,(PX-ax+dx,PY-ay+dy),im);return c
+def qtopo(im,bob=0):
+    # corrida: alinha pela cabeça (x) e pelo TOPO (y), para o corpo não pular quando os pés saem do chão
+    c=Image.new('RGBA',(FW,FH),(0,0,0,0));a=np.asarray(im)[...,3]>0;ys,xs=np.where(a);ax,_=ancora(im);t=ys.min()
+    c.paste(im,(PX-ax,PY-96+5-t+bob),im);return c
 def respira(im):  # tronco desce 1 px (a partir da cintura), pés parados
     a=im.copy();h=a.height;cut=int(h*.62);top=a.crop((0,0,a.width,cut));n=Image.new('RGBA',a.size,(0,0,0,0))
     n.paste(a.crop((0,cut,a.width,h)),(0,cut));n.paste(top,(0,1),top);return n
@@ -29,7 +34,7 @@ A={
  'idle':[(quadro(P[1]),420),(quadro(respira(P[1])),420)],
  'costas':[(quadro(P[3]),420),(quadro(respira(P[3])),420)],
  'walk':[(quadro(P[4]),140),(quadro(Q[2],dy=-1),120),(quadro(Q[1]),140),(quadro(P[2],dy=-1),120)],
- 'run':[(quadro(Q[3],dy=-2),110),(quadro(Q[4]),110)],
+ 'run':[(qtopo(C[k],[0,1,0,-1,0,1,0,-1][k-1]),85) for k in range(1,9)],
  'shoot':[(quadro(P[5]),70),(quadro(P[5],dx=-1),60),(quadro(P[2]),90)],
  'hurt':[(quadro(P[6],pe=True),90),(quadro(P[6],dx=-1,pe=True),90),(quadro(P[6],pe=True),120)],
  'death':[(quadro(P[6],pe=True),140),(quadro(P[6],rot=20,dx=6),120),(quadro(P[6],rot=50,dx=14),120),(quadro(Q[5],dx=-10,pe=True),900)],

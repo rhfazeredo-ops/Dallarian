@@ -14,6 +14,7 @@ def fatiar(src,out,nomes,decal=()):
         img.save(f'{out}/{nm}.png')
 fatiar('ref/tex_casas.png','art/tex',['tijolo','tabuas_v','metal_corrugado','concreto','telha','telhado_metal','reboco','papel_parede','piso_tabuas','piso_lajota','piso_concreto','escada','porta_madeira','porta_metal','janela','janela_quebrada'],decal=('porta_madeira','porta_metal','janela','janela_quebrada'))
 fatiar('ref/tex_caixas.png','art/tex',['mil_topo','mil_frente','mil_lado','caixote_madeira','armario_frente','armario_lado','geladeira','comoda','bau_frente','bau_topo','ferramentas','maleta','barril_lado','barril_topo','estante','computador'])
+fatiar('ref/tex_moveis.png','art/tex',['sofa_tecido','sofa_frente','cobertor','travesseiro','mesa_tampo','tapete','fogao_frente','fogao_topo','pia','bancada','tv','quadro','prateleira','porta_aberta','cortina','poster'],decal=('porta_aberta','cortina'))
 import glob
 for f in glob.glob('art/tex/*.png'):  # 128 px: leve para o celular
     i=Image.open(f);k=128/max(i.size);i=i.resize((max(1,round(i.width*k)),max(1,round(i.height*k))),Image.BOX);i.save(f,optimize=True)
