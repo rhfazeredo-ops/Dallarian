@@ -128,7 +128,18 @@ const shot = (pg, n) => pg.screenshot({ path: path.join(OUT, n + '.png') });
   // Beto pega um drop
   await D(B, 'const d=DROP[0];EU.x=d.m.position.x;EU.z=d.m.position.z');
   await espera(800);
-  ok(await D(B, 'Object.values(S.moch).reduce((a,b)=>a+b,0)') >= 1, 'Beto pegou item (confirmado pelo host)');
+  ok(await D(B, 'usados()') >= 1, 'Beto pegou item (confirmado pelo host)');
+  // saque: mesmo conteúdo nos contêineres; o host confirma quem pega cada item (os dois tentam o mesmo)
+  const cA = await D(A, 'JSON.stringify(SUP.cont.map(c=>c.it.map(i=>i.t+i.r)))'), cB = await D(B, 'JSON.stringify(SUP.cont.map(c=>c.it.map(i=>i.t+i.r)))');
+  ok(cA === cB && cA.length > 50, 'conteúdo dos contêineres igual nos dois celulares (semente)');
+  const uA = await D(A, 'usados()+contar("municao")'), uB = await D(B, 'usados()+contar("municao")');
+  await Promise.all([D(B, 'tirar(SUP.cont[0],0)'), D(A, 'tirar(SUP.cont[0],0)')]);
+  await espera(1200);
+  const tkA = await D(A, 'SUP.cont[0].it[0].tk'), tkB = await D(B, 'SUP.cont[0].it[0].tk');
+  const gA = (await D(A, 'usados()+contar("municao")')) > uA, gB = (await D(B, 'usados()+contar("municao")')) > uB;
+  ok(tkA && tkA === tkB && (gA !== gB), `item disputado ficou com um só (${gA ? 'Ana' : 'Beto'}), os dois concordam`);
+  await D(B, 'acao("abre",{c:1})'); await espera(600);
+  ok(await D(A, 'SUP.cont[1].ab') === 1, 'contêiner revistado pelo Beto abre para a Ana');
   ok(await D(A, 'DROP.length') === await D(B, 'DROP.length'), 'listas de drops iguais nos dois');
 
   // ---------- host sai (Ana extrai) -> Beto assume os robôs

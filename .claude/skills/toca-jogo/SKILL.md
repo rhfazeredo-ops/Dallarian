@@ -72,3 +72,27 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
   artilharia o próprio alvo calcula; mordida vem do host. Detalhes no `REDE.md` (seção 6).
 - Sprites: `art/*.json` (quadro e pivô lidos do JSON, nada fixo), uma textura por quadro com NearestFilter e borda branca
   de 1 px feita ao carregar; altura do sobrevivente 2,3 (escala = 2,3 / altura do idle). Sem `art/` volta aos recortes em código.
+
+## Saque estilo ARC Raiders (04/12)
+- **8 casas com interior** (`casaInt` + `mobiliar`), 1 ou 2 cômodos, uma por quarteirão, porta virada para a rua
+  alcançável (`s`/`e` = lados da câmera). Dentro: piso de tábuas, parede interna baixa, sofá/mesa/cama/estante.
+  Jogador dentro → telhado e chaminé somem e as paredes da frente baixam para 14% (`h.fr`, `h.cut`); as outras casas
+  seguem com a transparência antiga.
+- **Colisão fina**: paredes e móveis são retângulos em `M.pw` (por célula); `bloqueado()` = grid antigo + `naParede()`.
+  `M.res` marca o terreno das casas para barris/caixas/robôs não nascerem lá.
+- **Contêineres** (`SUP.cont`, `contVis`): armário, geladeira (porta), cômoda (gaveta), baú, caixa de ferramentas,
+  maleta médica, caixote militar (tampa). Tabela `TAB` (tempo 1–3 s, itens por tipo, militar com raridade melhor).
+  REVISTAR = barra de progresso (mexer cancela) + barulho que atrai robôs → janela de itens (toque / Pegar tudo).
+- **Itens** `ITD` com raridade `RAR` (comum/incomum/raro/épico, `RMULT` no dano). Armas são itens com `mun` no pente;
+  munição é item (reserva); sem munição = recarga lenta improvisada. Colete com durabilidade, mochila +4/6/8/12.
+- **Inventário** (botão MOCHILA, teclas i/q/g/r/Tab): 2 mãos, colete, mochila, grade; usar/equipar/largar. Atalhos CURA
+  (vida baixa → kit) e GRANADA com contador. O jogo NÃO pausa.
+- **Toca**: `SAVE.arm` (estoque) e `SAVE.load` (mãos, colete, mochila, 4 bolsos). Ao subir o loadout sai do save
+  (fica em risco); extraiu → equipados voltam equipados, materiais para `SAVE.est`, resto para o estoque e bolsos;
+  morreu → perde tudo. Sem arma → Rifle de pregos comum grátis.
+- Rede: ver REDE.md seção 7 (conteúdo pela semente; host confirma `tira`).
+- Testes: `node teste/teste-saque.js` (solo, prints 20–31) e `node teste/teste-rede.js` (inclui item disputado).
+  Lição: no swiftshader o dt é cortado em 0,05 → o tempo do jogo anda mais devagar que o real; nos testes esperar por
+  condição (`ateQue`) e não por milissegundos. Tiro de teste dentro de casa some na parede no mesmo quadro.
+- Arte: o dono gostou de pixel art mais detalhada (personagens, armas, itens, robôs) — ícones atuais são recortes em
+  canvas, provisórios.
