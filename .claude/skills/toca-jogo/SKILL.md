@@ -164,3 +164,15 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Para uma skin nova em sprite: 3 folhas do ChatGPT (6 poses base, 6 poses passo/recarga, 8 poses corrida) → mesmos scripts do herói → `art/<skin>.png/json`.
 - Primeira skin pedida: "Piloto" (capacete de astronauta retrô + jaqueta de aviador camuflada com gola de pelo), versão própria sem patches com texto nem personagens de terceiros.
 - Boneco 3D: o dono trouxe um pacote de animações FPS de um colega (dono "kharma" no tar); aguardando confirmar que o colega é o autor. Alternativa sem dúvida de licença: Quaternius (CC0).
+
+## Personagem 3D (dez/2026) — boneco com esqueleto e animações de rifle
+- O dono pediu o boneco 3D "já". Fonte: pacote de animações FPS que ele disse ter recebido de um colega (FBX ASCII 7.3, esqueleto de 60 ossos, boneco "Human_Sample 2.0").
+- Conversão SEM binário externo: `tools/conv.html` + `tools/conv.js` abrem os FBX no Chrome sem tela com o FBXLoader do three r128 (npm three@0.128.0),
+  reagrupam os triângulos por material (senão o exportador gera ~90 partes = 90 draw calls), exportam `art/3d/boneco.glb` e salvam as animações reamostradas a 20 fps
+  em `art/3d/anims.json` (só rotações + posição do quadril `spine1_loResSpine1`). Rodar o binário FBX2glTF baixado do npm foi barrado pela segurança — não insistir.
+- No jogo: `lib/GLTFLoader.js` e `lib/SkeletonUtils.js` (examples/js do r128; o sincronizar copia `lib/`). `boneco3D()` clona com SkeletonUtils, cor por material
+  (camisa = cor do time, pele, calça), mochila em caixa no osso das costas e rifle de caixas que a cada quadro fica na mão direita apontando para a esquerda (pegada de 2 mãos).
+  `animar3D()` escolhe idle/walk/run/shoot/reload/hurt/death com crossfade e vira o corpo para onde anda ou mira (360°). Bots abatidos usam `a.morto` para tocar a queda.
+- Filtro de pixel: o canvas inteiro desenha em `PIXEL=.62` da resolução e o CSS amplia com `image-rendering:pixelated`.
+- A toca mostra o MESMO boneco 3D grande (vitrine com renderizador próprio; arrastar gira).
+- O boneco de exemplo NÃO tem mapa UV aproveitável (UVs degenerados): textura pintada não encaixa. Próximo passo: gerar UV próprio por partes do corpo (projeção cilíndrica por osso) ou trocar por modelo com UV.

@@ -9,6 +9,9 @@ mkdir -p "$DESTINO"
 cp "$ORIGEM/index.html" "$DESTINO/index.html"
 cp "$ORIGEM/three.min.js" "$DESTINO/three.min.js"
 [ -f "$ORIGEM/rede.js" ] && cp "$ORIGEM/rede.js" "$DESTINO/rede.js" || rm -f "$DESTINO/rede.js"
+if [ -d "$ORIGEM/lib" ]; then
+  rm -rf "$DESTINO/lib" && cp -r "$ORIGEM/lib" "$DESTINO/lib"
+fi
 if [ -d "$ORIGEM/art" ]; then
   rm -rf "$DESTINO/art" && cp -r "$ORIGEM/art" "$DESTINO/art"
 fi
