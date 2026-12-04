@@ -128,7 +128,7 @@ input{user-select:text;-webkit-user-select:text;touch-action:auto}
 #tcFundo{position:absolute;inset:0;background:radial-gradient(ellipse 34% 46% at 52% 34%,#ffb35a55,transparent 70%),radial-gradient(ellipse 60% 22% at 52% 92%,#7a2e2a66,transparent 70%),linear-gradient(#2b2320 0 62%,#3a2c26 62% 63%,#241c1a 63%);background-size:cover;background-position:center;image-rendering:pixelated}
 #tcFundo.img{background:center/cover no-repeat}
 #tcFundo:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,#0008 100%)}
-#tcHeroi{position:absolute;left:50%;bottom:13vh;height:73vh;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 10px 8px #0009);pointer-events:none}
+#tcHeroi{position:absolute;left:57%;bottom:13vh;height:73vh;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 10px 8px #0009);pointer-events:none}
 #tcTopo{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:6px;padding:0 10px 0 52px;background:linear-gradient(#0c0a0ef2,#141016e0);border-bottom:2px solid #000}
 .tcRisco{position:absolute;left:8px;top:0;width:34px;height:46px;background:linear-gradient(115deg,transparent 40%,var(--am) 40% 52%,transparent 52% 62%,#2ec4b6 62% 70%,transparent 70%)}
 #tcAbas{display:flex;gap:2px;flex:1;min-width:0;overflow:hidden}
@@ -437,7 +437,7 @@ function estq(){const IC={sucata:'<i style="background:#c98a4a"></i>',fios:'<i s
  $('estq').innerHTML=Object.keys(ITENS).map(k=>`<span title="${ITENS[k][0]}">${IC[k]}${SAVE.est[k].toLocaleString('pt-BR')}</span>`).join('');
  const tot=Object.values(SAVE.est).reduce((x,v)=>x+v,0),M=[['Colete componentes em expedições',Math.min(tot,10),10],['Recupere núcleos de IA corrompidos',Math.min(SAVE.est.nucleo,3),3],['Extraia com vida da Superfície',Math.min(SAVE.extr,1),1]];
  $('tcMisL').innerHTML=M.map(([t,v,n])=>`<div class="mi${v>=n?' ok':''}"><b class="ck"></b><span>${t}</span><b></b><div class="br"><i style="width:${v/n*100}%"></i></div><small>${v}/${n}</small></div>`).join('');if(typeof botoesToca==='function')botoesToca()}
-function tocaFundo(){const i=new Image();i.onload=()=>{const f=$('tcFundo');f.classList.add('img');f.style.backgroundImage='url(art/toca_fundo.png)'};i.src='art/toca_fundo.png'}tocaFundo();
+function tocaFundo(){const i=new Image();i.onload=()=>{const f=$('tcFundo');f.classList.add('img');f.style.backgroundImage='url(art/toca_fundo.jpg)'};i.src='art/toca_fundo.jpg'}tocaFundo();
 const UPS={rifle:['Rifle de pregos','+20% de dano por nível'],escopeta:['Escopeta de sucata','+20% de dano por nível'],pistola:['Pistola de plasma','+20% de dano por nível'],lanca:['Lança de arco voltaico','+20% de dano por nível'],gerador:['Gerador da toca','+200 de vida máxima por nível'],mochila:['Mochila remendada','+4 espaços por nível']};
 const custo=(k)=>{const n=SAVE.nv[k];return{sucata:6*n,fios:k==='gerador'||k==='mochila'?2*n:n,bateria:k==='gerador'?n:0,nucleo:n>=3?1:0}};
 function bancada(){const c=$('painelC');c.className='pp';PAINEL='banc';c.innerHTML='<h3>Bancada</h3>'+Object.keys(UPS).map(k=>{const cu=custo(k),ok=Object.keys(cu).every(i=>SAVE.est[i]>=cu[i]),txt=Object.keys(cu).filter(i=>cu[i]).map(i=>cu[i]+' '+ITENS[i][0]).join(' · ');
