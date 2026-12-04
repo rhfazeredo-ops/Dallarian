@@ -126,3 +126,8 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Robôs: `tools/montar_robos.py` monta cao/vigia/atirador a partir de UMA imagem cada (movimento mecânico por deslocamento). Colosso = robo_tripe gigante (cartaz).
 - Efeitos: folha 4x3 com fundo preto → `tools/fatiar_fx.py` → `art/fx`. Luz (clarões, projétil, faíscas, explosão, raio, onda) usa blending aditivo, sem recorte;
   fumaça, peças, óleo e escudo ganham alfa. `fx(nome,x,y,z,largura,{t,cresce,sobe,chao,ang,cor,alvo})`. Projétil é deitado no chão e girado na direção do tiro.
+
+## HUD limpo e roda de interação (dez/2026)
+- Referência do dono: HUD do ARC Raiders — só vida, escudo (colete), arma/munição e poucos itens. Estilo: escuro translúcido, linhas finas, barras retas finas, bússola no topo com o tempo.
+- Roda de interação (botão de balão, canto superior direito): Oi, Negociar?, Tchau, Cuidado. Mostra balão sobre o boneco, vai para o outro jogador pelo evento `fala`; bots perto respondem.
+- Ideias do dono para depois: negociar de verdade entre jogadores; mapa bem maior com muitos pontos (referência: mapa interativo do Dam Battlegrounds).

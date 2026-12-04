@@ -70,6 +70,40 @@ button{font:inherit;color:inherit}
 .invD{border-left:3px dashed #26182a33;padding-left:10px;display:flex;flex-direction:column;gap:5px;overflow:auto}.invD h4{margin:0;font:900 15px Rubik}.invD p{margin:0;font:500 12px/1.3 Rubik}.invD .big{padding:7px 10px;min-height:42px;font-size:13px}
 .rar{display:inline-block;font:900 11px Rubik;border:2px solid var(--ink);border-radius:6px;padding:1px 6px}
 .cols2{display:grid;grid-template-columns:1fr 1.25fr;gap:14px}.cols2 p{margin:6px 0 4px;font:700 13px Rubik}.mats{display:flex;gap:10px;flex-wrap:wrap;font:900 14px Rubik}.mats span{display:flex;align-items:center;gap:3px}.mats img{width:28px;height:28px}
+
+/* ===== HUD limpo (referência ARC Raiders): escuro translúcido, linhas finas, só o essencial ===== */
+#hudJogo{--hb:#0d0b10b8;--hl:#ffffff2e;--tx:#efe6d6;color:var(--tx)}
+#hudJogo .pp{background:var(--hb);border:1px solid var(--hl);border-radius:4px;box-shadow:none;color:var(--tx)}
+#ficha{left:12px;top:10px;width:190px;padding:5px 8px;background:none!important;border:0!important}
+#ficha .nm span{display:none}#ficha .nm{font:900 12px Rubik,system-ui,sans-serif;text-shadow:0 1px 2px #000}#ficha .nm span{color:#bfb3a0;font-weight:700}
+#hudJogo .bar{height:6px;border:0;border-radius:1px;background:#ffffff26;margin-top:12px;overflow:visible}#hudJogo .bar i{border-radius:1px}
+#hudJogo .bar span{position:absolute;left:0;right:0;top:-2px;transform:translateY(-100%);font:700 9px Rubik,system-ui,sans-serif;color:#d8ccb8;text-shadow:0 1px 2px #000;text-align:right}
+#pvI{background:#f2ede4!important}#colI{background:#5ec8ff!important}#mochI{background:#c9a24a!important}#colB{height:5px!important}
+#hudJogo #mochB{height:4px}
+#mis{left:12px;top:84px;width:190px;padding:5px 8px;font-size:11px}#mis b{font:900 10.5px Rubik,system-ui,sans-serif;letter-spacing:.5px;color:#ffc21f}#mis p.ok::before{color:#ffc21f}
+#esq .mb{background:var(--hb);border:1px solid var(--hl);color:var(--tx);width:140px}#esq .mb canvas{border:1px solid var(--hl);background:#2a2430}
+#tempo{left:50%;right:auto;top:6px;transform:translateX(-50%);background:none!important;border:0!important;font:900 15px Rubik,system-ui,sans-serif;letter-spacing:1px;text-shadow:0 1px 3px #000;padding:0 0 3px;min-width:220px;text-align:center}
+#tempo::before{content:"N · · NE · · L · · SE · · S";display:block;font:700 9px Rubik,system-ui,sans-serif;letter-spacing:3px;color:#cfc3ae99;border-bottom:1px solid #ffffff33;margin-bottom:2px}
+#mini{border:2px solid #ffffff44;box-shadow:0 2px 10px #000a;background:#2a2420;width:96px;height:96px}
+#alerta{top:46px;background:#a8281ee6!important;border:0!important;font-size:12px;letter-spacing:.5px}
+#msg{top:70px;font:600 12.5px Rubik,system-ui,sans-serif}
+#extr{right:8px;top:112px}#extr i{border:0;background:#ffffff26;height:5px}#extr i b{background:#7cf06a}
+#arma{left:212px;right:auto;bottom:14px;transform:none;padding:4px 10px;gap:8px;font:700 11px Rubik,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px}#arma b{font:900 22px Rubik,system-ui,sans-serif;letter-spacing:0}
+#arma .rar{border:1px solid #ffffff44;color:#16121a;font-size:9px;padding:0 5px}
+#hudJogo .bt{background:#0d0b10a8!important;border:1.5px solid #ffffff40;box-shadow:0 2px 8px #0008;color:#efe6d6;font:700 7.5px Rubik,system-ui,sans-serif;letter-spacing:.4px}
+#hudJogo .bt:active,#hudJogo .bt.on{transform:scale(.94);box-shadow:none}
+#hudJogo .bt .n{background:#ffc21f;color:#16121a;right:-3px;top:-3px;min-width:18px;height:18px;font:900 10px/18px Rubik,system-ui,sans-serif}
+#bTiro{border:2px solid #ff6a5aaa!important;background:radial-gradient(#5a1a18cc,#1a0d10cc)!important}#bUsar{border-color:#7cf06aaa!important}
+#bMoch{top:auto;right:auto;left:150px;bottom:16px;width:48px;height:48px}
+#joy{background:#ffffff10;border:1.5px solid #ffffff30}#knob{background:#efe6d6cc;border:0}
+#carga{border:0;background:#ffffff26}
+#bFala{right:110px;top:10px;width:42px;height:42px}#bFala svg{width:20px;height:20px}
+#roda{position:fixed;inset:0;z-index:8;display:none;background:#0006}
+#roda .op{position:absolute;width:86px;height:86px;margin:-43px;border-radius:50%;background:#0d0b10e0;border:1.5px solid #ffffff55;color:#efe6d6;font:900 12px Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+#roda .op b{font-size:24px}#roda .op:active{background:#ffc21f;color:#16121a}
+#roda .cen{position:absolute;width:64px;height:64px;margin:-32px;border-radius:50%;border:1.5px dashed #ffffff55;display:grid;place-items:center;color:#efe6d6;font:700 10px Rubik,system-ui,sans-serif}
+.balao{position:absolute;transform:translate(-50%,-100%);background:#f2ede4;color:#16121a;font:900 13px Rubik,system-ui,sans-serif;padding:4px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 6px #0009}
+.balao:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#f2ede4}
 </style>
 <div id="hudJogo" style="display:none">
  <div class="ui pp" id="ficha"><div class="nm"><b id="fNm">Você</b><span id="fNv">Toca nv 1</span></div><div class="bar"><i id="pvI"></i><span id="pvT"></span></div><div class="bar"><i id="mochI"></i><span id="mochT"></span></div><div class="bar" id="colB" style="display:none"><i id="colI"></i><span id="colT"></span></div></div>
@@ -85,13 +119,14 @@ button{font:inherit;color:inherit}
  <button class="ui bt" id="bMoch" aria-label="Mochila"><span class="n" id="bMochN">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 8h10l1 13H6zM9 8V5h6v3M9 13h6"/></svg>MOCHILA</button>
  <button class="ui bt" id="bCura" aria-label="Usar cura"><span class="n" id="bCuraN">0</span><span id="bCuraI"></span>CURA</button>
  <button class="ui bt" id="bGran" aria-label="Lançar granada"><span class="n" id="bGranN">0</span><span id="bGranI"></span>GRANADA</button>
+ <button class="ui bt" id="bFala" aria-label="Interagir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></button>
  <div class="ui" id="joy"><div id="knob"></div></div>
  <button class="ui bt" id="bTiro" aria-label="Atirar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>ATIRAR</button>
  <button class="ui bt" id="bArma" aria-label="Trocar arma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 8h13l3 3-3 3H4zM8 14v4"/></svg>TROCAR</button>
  <button class="ui bt" id="bEsq" aria-label="Esquivar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 18c6 0 8-12 16-12M14 6h6v6"/></svg>ESQUIVA</button>
  <button class="ui bt" id="bUsar" aria-label="Usar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M8 12l3 3 5-6"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg><span id="usarT">USAR</span></button>
 </div>
-<div id="tags"></div>
+<div id="tags"></div><div id="roda"><div class="cen">fechar</div></div>
 <div class="ui pp" id="msg"></div>
 
 <style>
@@ -640,6 +675,7 @@ function aoEv(k,d,de){if(!S||S.toca||!MUNDO||!d)return;const eu=de===meuId();
   if(eu&&Math.random()<.5){S.maos.forEach(w=>{if(w)w.mun=ARMAS[w.t].pente});num(c.x,2,c.z,'munição cheia','y');hud()}}
  else if(k==='drop'){if(!DROP.some(o=>o.id===d.i))criaDrop(d.x,d.z,d.k,d.i,d.it)}
  else if(k==='pega'){const i=DROP.findIndex(o=>o.id===d.i);if(i<0)return;const o=DROP[i];MUNDO.g.remove(o.m);DROP.splice(i,1);if(eu&&!pegar(o.it||o.k))dropar(EU.x,EU.z,o.k,o.it||novoItem(o.k),1)}
+ else if(k==='fala'){if(!eu){const a=remAtor(de),F=FALAS.find(f=>f[0]===d.k);if(a&&F)balao(a,F[1]+' '+F[2])}}
  else if(k==='morto'){if(!souHost()){if(d.r==='C')colMorreu();else{const a=AT.find(o=>o.id===d.r&&o.sombra);if(a){fxMorteRobo(a);tirarAtor(a)}}}
   if(eu){S.kills++;if(S.mis.k&&S.mis.k===d.t){S.mis.c++;missao()}}}
  else if(k==='ferido'){if(d.u===meuId()&&EU.vivo)ferir(EU,d.q)}
@@ -966,9 +1002,21 @@ function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;p
  if(EU){alvoC.lerp(new THREE.Vector3(EU.x+EU.vx*.2,0,EU.z+EU.vz*.2),Math.min(1,dt*5))}const d=MUNDO===TOCA?17:DIST;
  if(COL.spr){const r=COL.g.rotation.y;COL.spr.rotation.y=YAW-r;const sx=Math.sin(r)*Math.cos(YAW)-Math.cos(r)*Math.sin(YAW);if(Math.abs(sx)>.2)COL.spr.scale.x=sx<0?-1:1}
  cam.position.set(alvoC.x+d*Math.cos(PIT)*Math.sin(YAW),d*Math.sin(PIT),alvoC.z+d*Math.cos(PIT)*Math.cos(YAW));cam.lookAt(alvoC);sol.position.set(alvoC.x-14,24,alvoC.z+8);sol.target.position.copy(alvoC);
- ren.render(scene,cam);nomes();requestAnimationFrame(loop)}
+ passoBaloes(dt);ren.render(scene,cam);nomes();requestAnimationFrame(loop)}
 /* tela de título: um sobrevivente de papel */
 {const c=$('tituloC'),g=c.getContext('2d'),s=sobrev(CORES.eu,1);const k=Math.min(300/s.width,260/s.height);g.drawImage(s,(300-s.width*k)/2,260-s.height*k,s.width*k,s.height*k)}
+
+/* ===== roda de interação: oi, negociar, tchau, cuidado ===== */
+const FALAS=[['oi','👋','Oi!'],['neg','🤝','Negociar?'],['tchau','✌️','Tchau!'],['cuid','⚠️','Cuidado!']],BALOES=[];
+function balao(a,t){if(!a)return;const e=document.createElement('div');e.className='balao';e.textContent=t;$('tags').appendChild(e);BALOES.push({a,e,t:2.6})}
+function passoBaloes(dt){for(let i=BALOES.length-1;i>=0;i--){const b=BALOES[i];b.t-=dt;const v=new THREE.Vector3(b.a.x,(b.a.voa||0)+2.9,b.a.z).project(cam);b.e.style.left=((v.x+1)/2*innerWidth)+'px';b.e.style.top=((1-v.y)/2*innerHeight)+'px';b.e.style.opacity=Math.min(1,b.t*2);if(b.t<=0||!b.a.b||!b.a.b.g.parent){b.e.remove();BALOES.splice(i,1)}}}
+function falar(k){const F=FALAS.find(f=>f[0]===k);if(!F||!EU||!S||S.toca)return;balao(EU,F[1]+' '+F[2]);if(NET)R.partida.evento('fala',{k});
+ // bots perto respondem (no modo solo e no celular do host)
+ if(!NET||souHost())AT.filter(o=>o.tipo==='sob'&&o.vivo&&!o.eu&&!o.rem&&!o.sombra&&Math.hypot(o.x-EU.x,o.z-EU.z)<9).slice(0,2).forEach((o,i)=>setTimeout(()=>{if(!o.vivo)return;const r=k==='neg'?(Math.random()<.5?'🤝 Agora não.':'🤝 Tenho sucata!'):k==='cuid'?'⚠️ Valeu!':k==='tchau'?'✌️ Até!':'👋 Oi!';balao(o,r)},700+i*500))}
+function abrirRoda(){const R0=$('roda');R0.querySelectorAll('.op').forEach(e=>e.remove());const cx=innerWidth/2,cy=innerHeight/2,r=Math.min(110,innerHeight*.3);
+ FALAS.forEach((f,i)=>{const an=-Math.PI/2+i*Math.PI/2,b=document.createElement('button');b.className='op';b.style.left=(cx+Math.cos(an)*r)+'px';b.style.top=(cy+Math.sin(an)*r)+'px';b.innerHTML=`<b>${f[1]}</b>${f[2]}`;b.onclick=e=>{e.stopPropagation();R0.style.display='none';falar(f[0])};R0.appendChild(b)});
+ R0.querySelector('.cen').style.left=cx+'px';R0.querySelector('.cen').style.top=cy+'px';R0.style.display='block'}
+$('roda').onclick=()=>{$('roda').style.display='none'};$('bFala').onclick=abrirRoda;
 resize();montar(SUP);requestAnimationFrame(loop);
 carregarArte().then(iniciarRede,iniciarRede);
 }
