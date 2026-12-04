@@ -483,7 +483,7 @@ function dmgArma(it){return ARMAS[it.t].dano*RMULT[it.r||0]*(1+.2*((SAVE.nv[it.t
 function maxPV(){return 1200+200*(SAVE.nv.gerador-1)}function capMoch(){return 10+4*(SAVE.nv.mochila-1)}
 const grpDe=o=>o.eu||o.rem?'eu':(o.grp||o.nm||'?');
 let IDA=0;function novo(M,tipo,o){const a=Object.assign({id:(o&&(o.eu||o.rem)?1e6:0)+(++IDA),tipo,x:0,z:0,vx:0,vz:0,face:1,v:0,hp:100,mx:100,cd:rnd(0,1),vivo:1,ph:0},o);
- const sp=tipo==='sob'&&B3D.ok?null:folhaDe(tipo,a.pal);if(tipo==='sob'&&B3D.ok){a.b=boneco3D(M,a.pal,a.x,a.z)}else if(sp){a.b=bonecoSpr(M,sp,a.x,a.z);if(tipo==='vigia')a.voa=1.5}
+ const sp=tipo==='sob'&&B3D.ok?null:folhaDe(tipo,a.pal);if(tipo==='sob'&&B3D.ok){a.b=boneco3D(M,a.pal,a.x,a.z,a.eu?skinAt().id:'sobrevivente')}else if(sp){a.b=bonecoSpr(M,sp,a.x,a.z);if(tipo==='vigia')a.voa=1.5}
  else if(tipo==='sob'){a.b=boneco(M,skin(a.pal),2.3,a.x,a.z)}else if(tipo==='vigia'){a.b=boneco(M,[ROBO.vigia],1.2,a.x,a.z);a.voa=1.5}else if(tipo==='cao'){a.b=boneco(M,[ROBO.cao],1.2,a.x,a.z)}else if(tipo==='atirador'){a.b=boneco(M,[ROBO.atirador],2.4,a.x,a.z)}
  AT.push(a);return a}
 const amigos=()=>AT.filter(a=>a.tipo==='sob'&&a.vivo&&!a.fora),robos=()=>AT.filter(a=>a.tipo!=='sob'&&a.vivo);
@@ -529,17 +529,70 @@ function ferir(a,d,deEu,quem){if(!a.vivo)return;
 /* ================= PERSONAGEM 3D (boneco com esqueleto + animações de rifle) ================= */
 const V3a=new THREE.Vector3(),V3b=new THREE.Vector3(),B3D={ok:0},A3={idle:'Standing_Idle_HipAimed_DH',walk:'Walk_Forward_HipAimed_DH',run:'Run_Forward_DH',shoot:'Stand_Shoot_HipAimed_DH',reload:'Standing_Reload_DH',hurt:'Impact_Standing_HipAimed_DH',death:'Standing_Death_01',gran:'Grenade_Toss_Standing',back:'Walk_Backward_DH'};
 const COR3={eu:'#a8501c',a1:'#7a2a44',a2:'#3a5a2a',o1:'#2a4268',o2:'#4e3466',r1:'#6a5020',r2:'#6a1e1e'},ESC3=.0124;
+/* ---- UV próprio por partes do corpo (o boneco do pacote não tem UV aproveitável) ----
+ Cada vértice vai para a parte do osso que mais o move; a parte é "desenrolada" como um cilindro em volta do seu eixo
+ (frente do corpo no meio da célula). Atlas 256x256 (pixel art): tronco, cabeça, braços, antebraços, coxas, canelas. */
+const ATL={tronco:[0,0,128,112],cab:[128,0,64,64],bracoR:[192,0,32,64],bracoL:[224,0,32,64],antR:[128,64,32,64],antL:[160,64,32,64],coxaR:[0,128,64,64],coxaL:[64,128,64,64],canR:[0,192,64,64],canL:[64,192,64,64]};
+function parteDoOsso(n){const L=/^left/.test(n)?'L':'R';if(/head1/.test(n))return'cab';if(/UpperArm/.test(n))return'braco'+L;if(/LowerArm|Hand|Finger|Thumb/.test(n))return'ant'+L;if(/UpperLeg/.test(n))return'coxa'+L;if(/LowerLeg|Foot|Toe/.test(n))return'can'+L;return'tronco'}
+function prepararUV(root){let mesh;root.traverse(n=>{if(n.isSkinnedMesh&&!mesh)mesh=n});if(!mesh)return;const meshes=[];root.traverse(n=>{if(n.isSkinnedMesh)meshes.push(n)});
+ const sk=mesh.skeleton,bp={},inv={};sk.bones.forEach((b,i)=>{const m=new THREE.Matrix4().copy(sk.boneInverses[i]).invert();bp[b.name]=new THREE.Vector3().setFromMatrixPosition(m);inv[b.name]=sk.boneInverses[i]});
+ const P=k=>bp[k],ax={tronco:[P('spine1_loResSpine1'),P('head1_neck')],cab:[P('head1_neck'),P('head1_head').clone().add(new THREE.Vector3(0,26,0))]};
+ ['R','L'].forEach(L=>{const s=L==='R'?'right':'left';ax['braco'+L]=[P(s+'Arm1_LoResUpperArm'),P(s+'Arm1_LoResLowerArm')];ax['ant'+L]=[P(s+'Arm1_LoResLowerArm'),P(s+'Finger2_Joint3')||P(s+'Arm1_LoResHand')];
+  ax['coxa'+L]=[P(s+'Leg1_LoResUpperLeg'),P(s+'Leg1_LoResLowerLeg')];ax['can'+L]=[P(s+'Leg1_LoResLowerLeg'),P(s+'Leg1_LoResFoot').clone().add(new THREE.Vector3(0,-9,0))]});
+ // extensão: a cabeça vai do pescoço ao topo; o antebraço inclui a mão
+ const v=new THREE.Vector3(),fr=new THREE.Vector3(0,0,1);
+ meshes.forEach(me=>{const G=me.geometry,pos=G.attributes.position,si=G.attributes.skinIndex,sw=G.attributes.skinWeight,n=pos.count,uvA=new Float32Array(n*2),bones=me.skeleton.bones;
+  for(let i=0;i<n;i++){let best=0,bw=-1;for(let k=0;k<4;k++){const w=sw.array[i*4+k];if(w>bw){bw=w;best=si.array[i*4+k]}}
+   const pt=parteDoOsso(bones[best].name),[a,b]=ax[pt],C=ATL[pt];v.fromBufferAttribute(pos,i).applyMatrix4(me.bindMatrix);
+   const e=new THREE.Vector3().subVectors(b,a),L2=e.lengthSq();let t=L2?new THREE.Vector3().subVectors(v,a).dot(e)/L2:0;t=Math.max(0,Math.min(1,t));
+   const eu=e.clone().normalize(),r=new THREE.Vector3().subVectors(v,a).addScaledVector(eu,-t*Math.sqrt(L2)),f0=fr.clone().addScaledVector(eu,-fr.dot(eu)).normalize(),s0=new THREE.Vector3().crossVectors(eu,f0);
+   let an=Math.atan2(r.dot(s0),r.dot(f0));const u=.5+an/(2*Math.PI);
+   uvA[i*2]=(C[0]+Math.max(.5,Math.min(C[2]-.5,u*C[2])))/256;uvA[i*2+1]=1-(C[1]+Math.max(.5,Math.min(C[3]-.5,(1-t)*C[3])))/256}
+  G.setAttribute('uv',new THREE.BufferAttribute(uvA,2))});
+ B3D.inv=inv;B3D.bp=bp}
+/* ---- pintura das skins (pixel art em canvas 256x256) ---- */
+const SKTX={};
+function pintarSkin(id,corTime){const k=id+'|'+(corTime||'');if(SKTX[k])return SKTX[k];const c=cvs(256,256),g=c.getContext('2d');const R=Math.random,px=(x,y,w,h,cor)=>{g.fillStyle=cor;g.fillRect(x|0,y|0,w|0,h|0)};
+ const ruido=(C,base,cores,n)=>{px(C[0],C[1],C[2],C[3],base);for(let i=0;i<n;i++)px(C[0]+R()*C[2],C[1]+R()*C[3],1+(R()<.3),1,cores[(R()*cores.length)|0])};
+ const camo=C=>{ruido(C,'#5a4a2e',['#4e4028','#665234'],C[2]*C[3]/6);const cs=['#3c4628','#7a6440','#2c2a1e'];for(let i=0;i<C[2]*C[3]/90;i++){const cx=C[0]+R()*C[2],cy=C[1]+R()*C[3],cor=cs[(R()*3)|0];for(let j=0;j<7;j++)px(cx+R()*7-3,cy+R()*5-2,3,2,cor)}};
+ const P=id==='piloto';const jaq=P?null:(corTime||'#a8501c'),esc=x=>{const q=new THREE.Color(x).multiplyScalar(.75);return '#'+q.getHexString()};
+ const tecido=C=>{if(P)camo(C);else ruido(C,jaq,[esc(jaq),'#'+new THREE.Color(jaq).multiplyScalar(1.15).getHexString()],C[2]*C[3]/5)};
+ // tronco: jaqueta, gola, zíper, broches
+ const T=ATL.tronco;tecido(T);ruido([T[0],T[1],T[2],16],'#d2c098',['#bca880','#e6d8b4'],260);px(T[0]+63,T[1]+16,2,T[3]-24,'#8a8a8a');px(T[0],T[1]+T[3]-8,T[2],8,P?'#3a3020':esc(jaq));
+ if(P){px(T[0]+52,T[1]+30,6,6,'#e8c020');px(T[0]+54,T[1]+32,2,2,'#2a2a2a');px(T[0]+70,T[1]+29,6,7,'#b8282a');px(T[0]+72,T[1]+30,2,5,'#f0f0f0');px(T[0]+71,T[1]+32,4,1,'#f0f0f0')}
+ else{px(T[0]+40,T[1]+26,14,10,'#26242a');px(T[0]+42,T[1]+28,4,4,'#5a7a80');px(T[0]+48,T[1]+28,4,4,'#5a7a80');px(T[0]+70,T[1]+40,10,12,esc(jaq));px(T[0]+20,T[1]+44,8,8,'#a8282a')}
+ // costas: alças da mochila
+ px(T[0]+8,T[1]+16,6,T[3]-30,'#3a2a1e');px(T[0]+114,T[1]+16,6,T[3]-30,'#3a2a1e');
+ // braços e antebraços (luva na ponta)
+ ['R','L'].forEach(L=>{const B=ATL['braco'+L],A=ATL['ant'+L];tecido(B);tecido(A);ruido([A[0],A[1]+A[3]*.62,A[2],A[3]*.38],'#1e1c20',['#2a282c','#141216'],60);
+  if(P&&L==='L'){px(B[0]+12,B[1]+14,8,8,'#16141a');px(B[0]+14,B[1]+16,4,4,'#d8d0c0')}if(!P&&L==='R')px(B[0]+12,B[1]+10,8,8,'#a8282a');
+  const X=ATL['coxa'+L],N=ATL['can'+L],calca=P?'#4a4a2e':'#38363a';ruido(X,calca,['#424228','#55553a','#302e32'],400);ruido(N,calca,['#424228','#55553a'],300);
+  px(N[0],N[1]+2,N[2],12,'#2e2a26');px(N[0]+24,N[1]+4,16,8,'#5a564e');ruido([N[0],N[1]+N[3]*.58,N[2],N[3]*.42],'#5a3a22',['#4a2e1a','#6a4628'],200);px(N[0],N[1]+N[3]-4,N[2],4,'#2a1c12')});
+ // cabeça: rosto e cabelo (no Piloto fica embaixo do capacete)
+ const H=ATL.cab;if(P){ruido(H,'#4a4a4e',['#3a3a3e','#5a5a5e'],200)}else{ruido(H,'#9a6a4a',['#8a5c3e','#a87656'],180);ruido([H[0],H[1],H[2],H[3]*.32],'#4a2e1e',['#3a2416','#5a3a26'],200);
+  px(H[0]+H[2]/2-12,H[1]+H[3]*.28,24,4,'#3a4a4e');px(H[0]+H[2]/2-10,H[1]+H[3]*.42,5,3,'#1a1414');px(H[0]+H[2]/2+5,H[1]+H[3]*.42,5,3,'#1a1414');ruido([H[0]+H[2]/2-14,H[1]+H[3]*.56,28,H[3]*.26],'#4a2e1e',['#3a2416','#5a3a26'],120);ruido([H[0],H[1]+H[3]*.84,H[2],H[3]*.16],'#2a2a2e',['#3a3a40'],40)}
+ const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.encoding=THREE.sRGBEncoding;return SKTX[k]=t}
+/* capacete do Piloto: casco + viseira espelhada + aba + luz vermelha; vai no osso da cabeça, com a frente para a frente do corpo */
+function capacete(o){const hb=o.getObjectByName('head1_head');if(!hb||!B3D.inv)return;const inv=B3D.inv['head1_head'],c=B3D.bp['head1_head'].clone().add(new THREE.Vector3(0,9,1)),loc=c.applyMatrix4(inv);
+ const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(inv)),G=new THREE.Group();G.position.copy(loc);G.quaternion.copy(q);
+ const casco=new THREE.Mesh(new THREE.SphereGeometry(14,14,10),MC('#c4c0b4'));casco.scale.set(1,1.08,1.05);G.add(casco);
+ const vis=new THREE.Mesh(new THREE.SphereGeometry(13.2,14,10,-Math.PI*.36,Math.PI*.72,Math.PI*.26,Math.PI*.36),new THREE.MeshPhongMaterial({color:'#0c0c10',shininess:90,specular:'#9aa0b0',skinning:false}));vis.position.set(0,0,2.2);vis.rotation.y=Math.PI/2;G.add(vis);
+ const aba=new THREE.Mesh(new THREE.BoxGeometry(22,3,6),MC('#8a8a90'));aba.position.set(0,-9,8);G.add(aba);
+ const luz=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),new THREE.MeshBasicMaterial({color:'#ff3030'}));luz.position.set(13.5,-2,3);G.add(luz);
+ const gola=new THREE.Mesh(new THREE.TorusGeometry(10,4,6,14),MC('#d2c098'));gola.rotation.x=Math.PI/2;gola.position.set(0,-17,-1);G.add(gola);
+ hb.add(G)}
 function carregar3D(){if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return Promise.resolve();const L=new THREE.GLTFLoader(),gl=u=>new Promise((ok,no)=>L.load(u,ok,null,no));
  return Promise.all([gl('art/3d/boneco.glb'),fetch('art/3d/anims.json').then(r=>r.json())]).then(([b,J])=>{B3D.base=b.scene;B3D.clips={};
-  for(const k in A3)if(J[A3[k]]){const c=THREE.AnimationClip.parse(J[A3[k]]);c.name=k;B3D.clips[k]=c}B3D.ok=1}).catch(e=>console.warn('3D indisponível',e))}
-function boneco3D(M,pal,x,z){const o=THREE.SkeletonUtils.clone(B3D.base);o.scale.setScalar(ESC3);const mats={};
- o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;const ms=(Array.isArray(n.material)?n.material:[n.material]).map(m=>{const c=new THREE.MeshLambertMaterial({color:/SKIN/i.test(m.name)?'#8a5a40':/PANTS/i.test(m.name)?'#2c2a2e':COR3[pal]||COR3.eu,skinning:true});mats[m.name]=c;return c});n.material=Array.isArray(n.material)?ms:ms[0]}});
+  for(const k in A3)if(J[A3[k]]){const c=THREE.AnimationClip.parse(J[A3[k]]);c.name=k;B3D.clips[k]=c}prepararUV(B3D.base);B3D.ok=1}).catch(e=>console.warn('3D indisponível',e))}
+function boneco3D(M,pal,x,z,skin){skin=skin||'sobrevivente';const o=THREE.SkeletonUtils.clone(B3D.base);o.scale.setScalar(ESC3);const mats={};
+ const mt=new THREE.MeshLambertMaterial({map:pintarSkin(skin,skin==='piloto'?null:COR3[pal]||COR3.eu),skinning:true});mats.corpo=mt;
+ o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;n.material=Array.isArray(n.material)?n.material.map(()=>mt):mt}});if(skin==='piloto')capacete(o);
  // rifle de plasma montado em caixas (eixo +Z = cano); a cada quadro fica na mão direita apontando para a esquerda (pegada de duas mãos)
  const rf=new THREE.Group(),cz=MC('#2e2c30'),cc=new THREE.MeshBasicMaterial({color:'#5ef0ff'}),bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;rf.add(q)};
  bx(.07,.1,.36,cz,0,0,.12);bx(.04,.04,.42,cz,0,.02,.5);bx(.05,.05,.3,cc,0,-.035,.3);bx(.06,.13,.06,cz,0,-.1,.08);bx(.06,.08,.2,MC('#6a4a30'),0,-.02,-.14);
  const g0=new THREE.Group();g0.add(rf);
  const rh=o.getObjectByName('rightArm1_LoResHand'),lh=o.getObjectByName('leftArm1_LoResHand');
- const esp=o.getObjectByName('spine1_loResSpine3');if(esp){const mo=new THREE.Mesh(new THREE.BoxGeometry(30,38,18),new THREE.MeshLambertMaterial({color:'#6a5034'}));mo.position.set(0,0,-18);esp.add(mo)}
+ const esp=o.getObjectByName('spine1_loResSpine3');if(esp&&skin!=='piloto'){const mo=new THREE.Mesh(new THREE.BoxGeometry(30,38,18),new THREE.MeshLambertMaterial({color:'#6a5034'}));mo.position.set(0,0,-18);esp.add(mo)}
  const g=new THREE.Group();g.add(o);g.add(g0);g.position.set(x,0,z);M.g.add(g);
  const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicMaterial({color:'#26182a',transparent:true,opacity:.3}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;sh.scale.y=.8;g.add(sh);
  const mixer=new THREE.AnimationMixer(o),acts={};for(const k in B3D.clips){const ac=mixer.clipAction(B3D.clips[k]);if(k==='death'||k==='hurt'||k==='shoot'||k==='gran'){ac.setLoop(THREE.LoopOnce);ac.clampWhenFinished=true}acts[k]=ac}
@@ -580,14 +633,14 @@ const UPS={rifle:['Rifle de pregos','+20% de dano por nível'],escopeta:['Escope
 const custo=(k)=>{const n=SAVE.nv[k];return{sucata:6*n,fios:k==='gerador'||k==='mochila'?2*n:n,bateria:k==='gerador'?n:0,nucleo:n>=3?1:0}};
 /* VISUAIS: cada skin é o personagem INTEIRO (folha de sprites própria + retrato grande da toca). Escolha salva em SAVE.skin. */
 const VISUAIS=[{id:'sobrevivente',n:'Sobrevivente',arte:'heroi',ret:'art/ref/heroi.png',d:'Jaqueta laranja, mochila com antena.'},
- {id:'piloto',n:'Piloto',arte:null,ret:null,d:'Capacete de astronauta e jaqueta de aviador.',breve:1}];
+ {id:'piloto',n:'Piloto',arte:'heroi',ret:'art/ref/heroi.png',d:'Capacete de astronauta e jaqueta de aviador.'}];
 const skinAt=()=>VISUAIS.find(k=>k.id===SAVE.skin&&!k.breve)||VISUAIS[0];
 /* boneco 3D grande no centro da toca (mesmo modelo da partida), parado com a arma; arrastar gira */
 const VIT={};function vitrine(){if(!B3D.ok)return;const cv=$('tcHeroi3D');if(!VIT.ren){VIT.ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false});VIT.ren.outputEncoding=THREE.sRGBEncoding;
   VIT.sc=new THREE.Scene();VIT.sc.add(new THREE.HemisphereLight('#ffe8c8','#3a2a20',.9));const d=new THREE.DirectionalLight('#ffd8a0',1);d.position.set(-2,4,4);VIT.sc.add(d);
   VIT.cam=new THREE.PerspectiveCamera(24,.65,.1,50);VIT.cam.position.set(0,1.4,6.2);VIT.cam.lookAt(0,1.05,0);VIT.M={g:new THREE.Group()};VIT.sc.add(VIT.M.g);
   let x0=null;cv.addEventListener('pointerdown',e=>{x0=e.clientX});addEventListener('pointerup',()=>{x0=null});cv.addEventListener('pointermove',e=>{if(x0!=null&&VIT.b){VIT.b.ry+=(e.clientX-x0)*.012;x0=e.clientX}})}
- if(VIT.b)VIT.M.g.remove(VIT.b.g);VIT.b=boneco3D(VIT.M,'eu',0,0);VIT.b.ry=.5;
+ if(VIT.b)VIT.M.g.remove(VIT.b.g);VIT.b=boneco3D(VIT.M,'eu',0,0,skinAt().id);VIT.b.ry=.5;
  const w=cv.clientWidth||300,h=cv.clientHeight||460;VIT.ren.setPixelRatio(PIXEL);VIT.ren.setSize(w,h,false);VIT.cam.aspect=w/h;VIT.cam.updateProjectionMatrix();cv.style.display='block';$('tcHeroi').style.display='none'}
 function passoVitrine(dt){if(!VIT.b||$('toca').style.display==='none')return;const B=VIT.b;B.o.rotation.y=B.ry;B.mixer.update(dt);B.o.updateMatrixWorld(true);
  const p=B.rh.getWorldPosition(V3a),q=B.lh.getWorldPosition(V3b);B.g.worldToLocal(p);B.g.worldToLocal(q);B.rf.position.copy(p);B.rf.lookAt(q.x,q.y,q.z);VIT.ren.render(VIT.sc,VIT.cam)}

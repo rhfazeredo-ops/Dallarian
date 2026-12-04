@@ -176,3 +176,8 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Filtro de pixel: o canvas inteiro desenha em `PIXEL=.62` da resolução e o CSS amplia com `image-rendering:pixelated`.
 - A toca mostra o MESMO boneco 3D grande (vitrine com renderizador próprio; arrastar gira).
 - O boneco de exemplo NÃO tem mapa UV aproveitável (UVs degenerados): textura pintada não encaixa. Próximo passo: gerar UV próprio por partes do corpo (projeção cilíndrica por osso) ou trocar por modelo com UV.
+- UV próprio (`prepararUV`): cada vértice vai para a parte do osso de maior peso e é desenrolado como cilindro em volta do eixo da parte (frente do corpo no meio da célula).
+  Atlas 256x256 `ATL` (tronco, cabeça, braços, antebraços, coxas, canelas). r128 não tem `getComponent` — ler `skinIndex.array[i*4+k]`.
+- `pintarSkin(id,cor)` pinta em pixel art: Sobrevivente (jaqueta na cor do time, gola de pelo, rosto com barba e óculos, calça cinza, botas, luvas) e Piloto
+  (jaqueta camuflada, broches de radiação e escudo, patch no braço, calça oliva). `capacete(o)` monta o capacete do Piloto no osso da cabeça
+  (posição/rotação pela boneInverse, frente = +Z do corpo). Skin do jogador = `SAVE.skin`; bots usam Sobrevivente na cor do grupo.
