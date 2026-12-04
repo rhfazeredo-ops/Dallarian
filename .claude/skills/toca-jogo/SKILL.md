@@ -181,3 +181,11 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - `pintarSkin(id,cor)` pinta em pixel art: Sobrevivente (jaqueta na cor do time, gola de pelo, rosto com barba e óculos, calça cinza, botas, luvas) e Piloto
   (jaqueta camuflada, broches de radiação e escudo, patch no braço, calça oliva). `capacete(o)` monta o capacete do Piloto no osso da cabeça
   (posição/rotação pela boneInverse, frente = +Z do corpo). Skin do jogador = `SAVE.skin`; bots usam Sobrevivente na cor do grupo.
+
+## Boneco Synty + animações em camadas (dez/2026)
+- Modelo: `PolygonSyntyCharacter` do ANIMATION Base Locomotion (pacote legítimo do dono, dono 0/0 no tar) → `art/3d/synty.glb` (texturas removidas no export: o GLTFExporter quebra com mapa sem imagem).
+- Pernas: Base Locomotion (idle, walk, run, sprint, andar/correr para trás). Tronco/braços e corpo inteiro (mirar, atirar, recarregar, dano, morte, granada): pacote FPS do colega,
+  RETARGET para o esqueleto da Synty em `tools/conv.html` (`retarget()`: rotação de mundo = fonte(t)·inv(fonte T-pose)·alvo T-pose, usando `T-Pose.fbx` do FPS e `A_TPose_Neut` da Synty; quadril só sobe/desce).
+- Em jogo as animações tocam em 2 camadas ao mesmo tempo: `lo_*` só com trilhas de Hips/pernas, `up_*` só com o resto; dano/morte/granada são corpo inteiro e apagam as camadas.
+  Andar para trás quando o movimento é contra a direção da mira. `tools/conv.js synty` refaz tudo.
+- UV próprio e capacete usam os nomes de ossos da Synty (Head, Neck, Spine_03, Shoulder/Elbow/Hand_L/R, dedos da direita terminam em `_1`).

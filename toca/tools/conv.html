@@ -4,6 +4,7 @@
 <script src="/FBXLoader.js"></script><script src="/GLTFExporter.js"></script>
 <script>
 window.carregar=async n=>{const b=await (await fetch('/in/'+n+'.fbx')).arrayBuffer();return new THREE.FBXLoader().parse(b,'')};
+window.ossos=async n=>{const o=await carregar(n);const r=[];o.traverse(x=>{if(x.isBone)r.push(x.name+'<'+(x.parent&&x.parent.name))});return r.join(' ')};
 window.info=async n=>{const o=await carregar(n);const bones=[];o.traverse(x=>{if(x.isBone)bones.push(x.name)});const meshes=[];o.traverse(x=>{if(x.isMesh)meshes.push(x.name+':'+(Array.isArray(x.material)?x.material.map(m=>m.name).join('|'):x.material.name)+':'+(x.geometry.attributes.position.count))});
  const bb=new THREE.Box3().setFromObject(o);return {anims:o.animations.map(a=>a.name+' '+a.duration.toFixed(2)+'s '+a.tracks.length),bones:bones.length,b0:bones.slice(0,6),meshes,size:bb.getSize(new THREE.Vector3()).toArray().map(v=>+v.toFixed(1))}};
 // clip -> JSON reamostrado (fps) e com casas decimais cortadas
@@ -11,10 +12,41 @@ window.clipJSON=async(n,fps)=>{const o=await carregar(n),c=o.animations[0];const
  J.tracks=J.tracks.filter(t=>!/\.scale$/.test(t.name)).map(t=>{const T=t.times,V=t.values,s=V.length/T.length,nt=[],nv=[];let last=-1;
   for(let i=0;i<T.length;i++){if(i===T.length-1||T[i]-last>=1/fps-1e-4){nt.push(+T[i].toFixed(3));for(let k=0;k<s;k++)nv.push(+V[i*s+k].toFixed(4));last=T[i]}}
   // posição só no osso raiz/quadril
-  return {name:t.name,type:t.type,times:nt,values:nv}}).filter(t=>!/\.position$/.test(t.name)||/spine1_loResSpine1\.position/i.test(t.name));
+  return {name:t.name,type:t.type,times:nt,values:nv}}).filter(t=>!/\.position$/.test(t.name)||/spine1_loResSpine1\.position|^Hips\.position/i.test(t.name));
  J.name=n;return JSON.stringify(J)};
 window.reagrupar=o=>{o.traverse(m=>{if(!m.isMesh||!Array.isArray(m.material))return;const g=m.geometry;if(g.index)return;const n=g.attributes.position.count,por={};
  g.groups.forEach(gr=>{(por[gr.materialIndex]=por[gr.materialIndex]||[]).push(gr)});const idx=[];g.clearGroups();
  Object.keys(por).sort((a,b)=>a-b).forEach(k=>{const ini=idx.length;por[k].forEach(gr=>{for(let i=gr.start;i<gr.start+gr.count;i++)idx.push(i)});g.addGroup(ini,idx.length-ini,+k)});g.setIndex(idx)})};
-window.modeloGLB=async n=>{const o=await carregar(n);o.animations=[];reagrupar(o);return await new Promise(ok=>new THREE.GLTFExporter().parse(o,r=>{const u=new Uint8Array(r);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));ok(btoa(s))},{binary:true}))};
+
+/* RETARGET por rotação de mundo: alvo = fonte(t) * inv(fonteDescanso) * alvoDescanso (as duas "poses de descanso" são T-poses equivalentes) */
+const MAPA={Hips:'spine1_loResSpine1',Spine_01:'spine1_loResSpine2',Spine_02:'spine1_loResSpine3',Spine_03:'spine1_loResSpine3',Neck:'head1_neck',Head:'head1_head',
+ UpperLeg_L:'leftLeg1_LoResUpperLeg',LowerLeg_L:'leftLeg1_LoResLowerLeg',Ankle_L:'leftLeg1_LoResFoot',Ball_L:'leftLeg1_LoResToe',
+ UpperLeg_R:'rightLeg1_LoResUpperLeg',LowerLeg_R:'rightLeg1_LoResLowerLeg',Ankle_R:'rightLeg1_LoResFoot',Ball_R:'rightLeg1_LoResToe',
+ Clavicle_L:'leftArm1_LoResClavical',Shoulder_L:'leftArm1_LoResUpperArm',Elbow_L:'leftArm1_LoResLowerArm',Hand_L:'leftArm1_LoResHand',
+ Clavicle_R:'rightArm1_LoResClavical',Shoulder_R:'rightArm1_LoResUpperArm',Elbow_R:'rightArm1_LoResLowerArm',Hand_R:'rightArm1_LoResHand',
+ Thumb_01:'leftThumb1_Joint1',Thumb_02:'leftThumb1_Joint2',Thumb_03:'leftThumb1_Joint3',IndexFinger_01:'leftFinger1_Joint1',IndexFinger_02:'leftFinger1_Joint2',IndexFinger_03:'leftFinger1_Joint3',Finger_01:'leftFinger3_Joint1',Finger_02:'leftFinger3_Joint2',Finger_03:'leftFinger3_Joint3',
+ Thumb_01_1:'rightThumb1_Joint1',Thumb_02_1:'rightThumb1_Joint2',Thumb_03_1:'rightThumb1_Joint3',IndexFinger_01_1:'rightFinger1_Joint1',IndexFinger_02_1:'rightFinger1_Joint2',IndexFinger_03_1:'rightFinger1_Joint3',Finger_01_1:'rightFinger3_Joint1',Finger_02_1:'rightFinger3_Joint2',Finger_03_1:'rightFinger3_Joint3'};
+const cache={};const ld=async n=>cache[n]||(cache[n]=await carregar(n));
+function ossosDe(o){const m={},l=[];o.traverse(x=>{if(x.isBone){m[x.name]=x;l.push(x)}});return{m,l}}
+function poseEm(o,clip,t){const mx=new THREE.AnimationMixer(o);const a=mx.clipAction(clip);a.play();mx.setTime(t);o.updateMatrixWorld(true);return mx}
+window.retarget=async(srcModel,srcRest,tgtModel,tgtRest,clipName,fps)=>{
+ const S=await ld(srcModel),Tg=await ld(tgtModel),cs=(await ld(clipName)).animations[0],rs=(await ld(srcRest)).animations[0],rt=(await ld(tgtRest)).animations[0];
+ const SB=ossosDe(S),TB=ossosDe(Tg);const q=()=>new THREE.Quaternion(),wq=b=>b.getWorldQuaternion(q());
+ // descanso
+ let mx=poseEm(S,rs,0);const sRest={};for(const k in SB.m)sRest[k]=wq(SB.m[k]);mx.stopAllAction();
+ mx=poseEm(Tg,rt,0);const tRest={},tRestLocal={},tRestPos={};for(const k in TB.m){tRest[k]=wq(TB.m[k]);tRestLocal[k]=TB.m[k].quaternion.clone();tRestPos[k]=TB.m[k].position.clone()}
+ const hipS=SB.m[MAPA.Hips],hipT=TB.m.Hips;mx.stopAllAction();
+ poseEm(S,rs,0);const sHip0=hipS.getWorldPosition(new THREE.Vector3());poseEm(Tg,rt,0);const tHip0=hipT.getWorldPosition(new THREE.Vector3());const esc=tHip0.y/Math.max(1e-3,sHip0.y);
+ const dur=cs.duration,N=Math.max(2,Math.round(dur*fps)+1),times=[],tr={};TB.l.forEach(b=>{if(MAPA[b.name])tr[b.name]=[]});const hp=[];
+ for(let i=0;i<N;i++){const t=Math.min(dur,i/fps);times.push(+t.toFixed(3));poseEm(S,cs,t);
+  // alvo: começa no descanso e vai descendo a hierarquia
+  TB.l.forEach(b=>{b.quaternion.copy(tRestLocal[b.name]);b.position.copy(tRestPos[b.name])});Tg.updateMatrixWorld(true);
+  TB.l.forEach(b=>{const sn=MAPA[b.name];if(!sn||!SB.m[sn])return;const sw=wq(SB.m[sn]);const tw=sw.clone().multiply(sRest[sn].clone().invert()).multiply(tRest[b.name]);
+   const pw=b.parent?wq(b.parent):q();b.quaternion.copy(pw.invert().multiply(tw));b.updateMatrixWorld(true);tr[b.name].push(...b.quaternion.toArray().map(v=>+v.toFixed(4)))});
+  const sp=hipS.getWorldPosition(new THREE.Vector3()).sub(sHip0).multiplyScalar(esc);const wp=tHip0.clone().add(new THREE.Vector3(0,sp.y,0));
+  const lp=hipT.parent?hipT.parent.worldToLocal(wp.clone()):wp;hp.push(+lp.x.toFixed(3),+lp.y.toFixed(3),+lp.z.toFixed(3))}
+ const tracks=Object.keys(tr).map(k=>({name:k+'.quaternion',type:'quaternion',times,values:tr[k]}));tracks.push({name:'Hips.position',type:'vector',times,values:hp});
+ return JSON.stringify({name:clipName,duration:dur,tracks,uuid:THREE.MathUtils.generateUUID(),blendMode:2500})};
+
+window.modeloGLB=async n=>{const o=await carregar(n);o.animations=[];reagrupar(o);o.traverse(m=>{if(m.material)(Array.isArray(m.material)?m.material:[m.material]).forEach(t=>{['map','normalMap','specularMap','emissiveMap','bumpMap','alphaMap','aoMap'].forEach(k=>t[k]=null)})});return await new Promise(ok=>new THREE.GLTFExporter().parse(o,r=>{const u=new Uint8Array(r);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));ok(btoa(s))},{binary:true}))};
 </script></body></html>
