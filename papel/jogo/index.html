@@ -669,8 +669,8 @@ const assetName=id=>id.startsWith('T:')?TER[id[2]]:id.startsWith('P:')?PTH[id[2]
 /* ================= arte do ChatGPT ================= */
 const ART={ok:false,pages:[],tiles:null,cat:null,cache:{},ui:null,ic:null};
 function loadArt(){const li=src=>new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=no;im.src=src});
- const itl=li('art/interior.webp').then(im=>{ART.itiles=im}).catch(()=>{});const bio=li('art/biomas.webp').then(im=>{ART.bio=im}).catch(()=>{});const extra=(j,img,slot)=>fetch(j).then(r=>r.json()).then(d=>li(img).then(im=>{ART[slot]={im,src:img,p:d.p||d,W:im.naturalWidth,H:im.naturalHeight}})).catch(e=>console.warn('sem',img,e));
- return Promise.all([itl,bio,extra('art/icons.json','art/icons.webp','ic'),extra('art/ui.json','art/ui.webp','ui')]).then(()=>fetch('art/catalog.json')).then(r=>r.json()).then(cat=>{ART.cat=cat;return Promise.all([...cat.pages.map(li),li(cat.tiles)]).then(ims=>{ART.tiles=ims.pop();ART.pages=ims;ART.ok=true;applyArt()})}).catch(e=>console.warn('arte não carregou',e))}
+ const itl=li('art/interior.webp').then(im=>{ART.itiles=im}).catch(()=>{});const gtl=li('art/guilda_tiles.webp').then(im=>{ART.gtiles=im}).catch(()=>{});const bio=li('art/biomas.webp').then(im=>{ART.bio=im}).catch(()=>{});const extra=(j,img,slot)=>fetch(j).then(r=>r.json()).then(d=>li(img).then(im=>{ART[slot]={im,src:img,p:d.p||d,W:im.naturalWidth,H:im.naturalHeight}})).catch(e=>console.warn('sem',img,e));
+ return Promise.all([itl,gtl,bio,extra('art/icons.json','art/icons.webp','ic'),extra('art/ui.json','art/ui.webp','ui')]).then(()=>fetch('art/catalog.json')).then(r=>r.json()).then(cat=>{ART.cat=cat;return Promise.all([...cat.pages.map(li),li(cat.tiles)]).then(ims=>{ART.tiles=ims.pop();ART.pages=ims;ART.ok=true;applyArt()})}).catch(e=>console.warn('arte não carregou',e))}
 function artDim(name,i){const sp=ART.cat.sprites[name],f=sp.f[i||0];return[f[3]/sp.ppt,f[4]/sp.ppt]}
 function artCanvas(name,i,mode){i=i||0;const key=name+':'+i+':'+(mode||'');if(ART.cache[key])return ART.cache[key];const f=ART.cat.sprites[name].f[i];const c=document.createElement('canvas');c.width=f[3];c.height=f[4];const g=c.getContext('2d');g.drawImage(ART.pages[f[0]],f[1],f[2],f[3],f[4],0,0,f[3],f[4]);
  if(mode==='grey'){const d=g.getImageData(0,0,c.width,c.height),q=d.data;for(let k=0;k<q.length;k+=4){const l=(q[k]*.3+q[k+1]*.59+q[k+2]*.11)*.8+10;q[k]=q[k+1]=q[k+2]=l}g.putImageData(d,0,0)}
@@ -715,6 +715,13 @@ grp('Pântano e bosque','build','casa_cogumelo=Casa_cogumelo',{col:1});
 grp('Montanha e ruínas','veg','pinheiro_neve=Pinheiro_nevado',{col:1,fw:1});
 grp('Montanha e ruínas','deco','rocha_neve=Rocha_nevada cristais=Cristais carrinho_mina=Carrinho_de_mina ponte_corda=Ponte_de_corda boneco_neve=Boneco_de_neve lenha_neve=Lenha_nevada totem_runas=Totem_rúnico coluna_hera=Coluna_com_hera estatua_cavaleiro=Estátua_do_cavaleiro altar_ruina=Altar_antigo muro_caido=Muro_caído tumba=Tumba obelisco=Obelisco fonte_seca=Fonte_seca escadaria_ruina=Escadaria_antiga',{col:1,fh:1});
 grp('Montanha e ruínas','build','entrada_mina=Entrada_da_mina acamp_mineiro=Acampamento_mineiro arco_ruina=Arco_em_ruínas portao_ferro=Portão_de_ferro',{col:1});
+/* Guilda dos Caçadores (pixel art, 20 px por quadrado): fw/fh = quadrados que ocupam; col = bloqueia */
+grp('Guilda','build','g_balcao_e=Balcão_da_guilda_(ponta_esq.) g_balcao_m=Balcão_da_guilda g_balcao_d=Balcão_da_guilda_(ponta_dir.) b_balcao_e=Balcão_do_bar_(ponta_esq.) b_balcao_m=Balcão_do_bar b_balcao_d=Balcão_do_bar_(ponta_dir.) g_estante=Estante_de_livros g_estante_baixa=Estante_de_pergaminhos g_bau_tranca=Baú_trancado g_armario_armas=Armário_de_armas g_corda=Corda_de_bloqueio b_barril_torneira=Barril_com_torneira b_prateleira=Prateleira_de_garrafas b_lareira=Lareira b_mesa_redonda=Mesa_redonda b_mesa_comprida=Mesa_comprida b_banco=Banco b_caixotes=Caixotes g_poltrona=Poltrona g_mesa_leitura=Mesa_de_leitura',{col:1,fw:2,fh:1});
+grp('Guilda','build','g_globo=Globo b_barril=Barril b_cesto_paes=Cesto_de_pães b_candelabro=Candelabro b_vaso=Vaso_com_planta',{col:1,fw:1,fh:1});
+grp('Guilda','deco','g_quadro=Quadro_de_missões g_janela=Janela_em_arco g_porta_dupla=Porta_dupla',{fw:2,fh:1});
+grp('Guilda','deco','g_luminaria=Luminária_de_parede g_trofeu_lobo=Troféu_de_lobo b_tocha=Tocha_de_parede b_estandarte=Estandarte_da_guilda',{fw:1,fh:1});
+grp('Guilda','deco','g_tapete=Tapete_da_guilda g_escada_desce=Escada_(descer) g_escada_sobe=Escada_(subir)',{flat:1,fw:2,fh:2});
+grp('Guilda','ent','n_bartolo=Taberneiro_Bartolo n_vesna=Lady_Vesna n_lina=Recepcionista_Lina n_abaco=Velho_Ábaco n_bardo=Bardo_Fino n_ivi=Caçadora_Ivi n_clandestino=Vendedor_clandestino n_fregues=Freguês',{npc:1,col:1,fw:1});
 AM.estatua_anjo={sec:'Eventos',L:'evt',n:'Estátua de renascer',statue:1,col:1,fw:1,fh:1,s:.34};
 AM.portao={sec:'Eventos',L:'evt',n:'Portão',fw:2,fitW:2.7,tr:1};
 AM.bau={sec:'Eventos',L:'inter',n:'Baú',col:1,chest:1,fw:1,s:.9};
@@ -737,7 +744,7 @@ function applyArt(){const S=ART.cat.sprites;
  TY.escada=Object.assign({},TY.escada,{fw:1,fh:2,sw:1,sh:2,flat:1,stairs:1,art:null,tileArt:1});
  for(const k in SPR)delete SPR[k];for(const k in TH)delete TH[k];
  const sec=n=>Object.keys(AM).filter(k=>AM[k].sec===n);
- ASSETS.assets=[['Natureza',sec('Natureza')],['Casas',sec('Casas')],['Vila',[...sec('Vila'),'escada']],['Objetos',sec('Objetos')],['Animais da vila',sec('Animais da vila')],['Acampamento',sec('Acampamento')],['Litoral',sec('Litoral')],['Pântano e bosque',sec('Pântano e bosque')],['Montanha e ruínas',sec('Montanha e ruínas')],['Interior',[...sec('Interior'),'tapete']],['NPCs',sec('NPCs')],['Monstros',sec('Monstros')],['Bichinhos',sec('Bichinhos')]];
+ ASSETS.assets=[['Natureza',sec('Natureza')],['Casas',sec('Casas')],['Vila',[...sec('Vila'),'escada']],['Objetos',sec('Objetos')],['Animais da vila',sec('Animais da vila')],['Acampamento',sec('Acampamento')],['Litoral',sec('Litoral')],['Pântano e bosque',sec('Pântano e bosque')],['Montanha e ruínas',sec('Montanha e ruínas')],['Interior',[...sec('Interior'),'tapete']],['Guilda',sec('Guilda')],['NPCs',sec('NPCs')],['Monstros',sec('Monstros')],['Bichinhos',sec('Bichinhos')]];
  ASSETS.eventos=[['Transições',['portao','porta','borda']],['Eventos',['evento','bau','estatua_anjo','inicio']]];
  ASSETS.terreno[0][1]=['T:g','T:G','T:h','T:t','T:s','T:a','T:l','T:r','T:n','T:f','T:p','T:c','T:w'];TER.G='Grama com flores'}
 const FEATH={};function featherTile(cc,rr){const key=cc+','+rr;if(FEATH[key])return FEATH[key];const S2=160,c=document.createElement('canvas');c.width=c.height=S2;const g=c.getContext('2d');g.drawImage(ART.tiles,cc*128+22,rr*128+22,84,84,0,0,S2,S2);
@@ -749,7 +756,16 @@ const assetLayer=id=>id.startsWith('T:')?(id==='T:w'?'agua':'ter'):id.startsWith
 /* ================= terreno ================= */
 const TCOL={g:'#69ad3c',G:'#4f9535',h:'#78bb45',t:'#c99556',s:'#cdbd9c',a:'#e7d29a',l:'#7a5a34',r:'#7d7f8a',n:'#eef4fa',f:'#6a3a52',p:'#b3aa98',c:'#55505c',m:'#b98552',x:'#4b3d52',w:'#69ad3c'};
 const PISO={madeira:[0,0],escura:[0,4],creme:[1,0],pedra:[1,4]},PAREDE={madeira:[2,0,3],pedra:[2,4,7],enxaimel:[3,0,3]};
-function intTile(g,m,k,x,y,B){const I=ART.itiles,T=(r,c)=>g.drawImage(I,c*128,r*128,128,128,x*B,y*B,B+.5,B+.5);
+/* chão e paredes da Guilda: cada célula do atlas vale 2x2 quadrados (160 px = 40 px de arte x4) */
+function gTile(g,m,k,x,y,B){const G=ART.gtiles,F=m.t,at=(xx,yy)=>xx<0||yy<0||xx>=m.w||yy>=m.h?'x':F[yy*m.w+xx];g.imageSmoothingEnabled=false;
+ const q=(cell,sx,sy)=>g.drawImage(G,(cell%4)*160+sx*80,Math.floor(cell/4)*160+sy*80,80,80,x*B,y*B,B+.5,B+.5);
+ if(k!=='x'){const v=hsh(x>>1,y>>1,61);q(v<.55?0:v<.85?1:2,x&1,y&1);g.imageSmoothingEnabled=true;return}
+ const vw=hsh(x>>1,7,62),wc=vw<.16?6:vw<.32?5:4;
+ if(at(x,y+1)!=='x'){q(wc,x&1,1)}else if(at(x,y+2)!=='x'&&at(x,y+1)==='x'&&y+2<m.h){q(wc,x&1,0)}
+ else if(m.grade&&at(x,y-1)!=='x'){q(10,x&1,0)}else if(m.grade&&at(x,y-2)!=='x'&&y>=2){q(10,x&1,1)}
+ else{g.fillStyle='#24150c';g.fillRect(x*B,y*B,B+.5,B+.5);g.fillStyle='#3d2514';g.fillRect(x*B,y*B+B*.82,B+.5,B*.18)}
+ g.imageSmoothingEnabled=true}
+function intTile(g,m,k,x,y,B){if(m.piso==='guilda'&&ART.gtiles){gTile(g,m,k,x,y,B);return}const I=ART.itiles,T=(r,c)=>g.drawImage(I,c*128,r*128,128,128,x*B,y*B,B+.5,B+.5);
  if(k==='m'){const pz=PISO[m.piso||'madeira'];T(pz[0],pz[1]+Math.floor(hsh(x,y,51)*4));return}
  const below=y+1<m.h?m.t[(y+1)*m.w+x]:'x';
  if(below!=='x'){const pw=PAREDE[m.parede||'madeira'];const left=x>0&&m.t[y*m.w+x-1]==='x',right=x+1<m.w&&m.t[y*m.w+x+1]==='x';let c=pw[1];if(m.parede==='enxaimel')c=pw[1]+Math.floor(hsh(x,y,52)*4);else if(!left)c=pw[1]+1;else if(!right)c=pw[1]+2;else if(hsh(x,y,53)>.78)c=pw[2];T(pw[0],c);return}
@@ -1091,25 +1107,34 @@ function sampleWorld(){
  maps.cidade.o=maps.cidade.o.filter(o=>!(o.k==='taberneira'||o.k==='bardo'));
  door(maps.floresta,'igreja',Ig);door(maps.floresta,'ferraria',Fr);door(maps.cidade,'taverna',Tv);
  Object.assign(maps,{taverna_int:Tv,igreja_int:Ig,ferraria_int:Fr});
- /* ===== Guilda dos Caçadores: o lobby é uma taverna de dois andares ===== */
- // térreo: salão com o balcão do taberneiro (compras, forja)
- const Gb=room('guilda_baixo','Guilda dos Caçadores · Salão',22,14,'escura','madeira');const gb=(k,x,y,p)=>addObj(Gb,k,x,y,p);
- gb('prateleira_pratos',5,2);gb('balcao_taverna',8,2);gb('barris_torneira',11,2);gb('prateleira_queijos',13,2);gb('placa_caneca',10,1);gb('lareira_caldeirao',17,2);gb('cesto_paes',15,3);
- gb('vendedor',10,4,{name:'Taberneiro Bartolo',balcao:1,fala:'O que vai ser, caçador? Poções, artefatos, ou quer que o Duran forje algo com o que você trouxe?'});
- gb('tapete',8,7);gb('mesa_taverna',3,6);gb('banco_comprido',3,8);gb('mesa_taverna',3,10);gb('mesa_taverna',16,6);gb('banco_comprido',16,8);gb('mesa_taverna',16,10);
- gb('barril',20,4);gb('barril',20,5);gb('vaso_planta',1,12);gb('vaso_planta',20,12);gb('candelabro',7,5);gb('candelabro',13,5);gb('estandarte',1,5);
- gb('bardo',13,8,{name:'Bardo Fino',fala:'♪ Canto a lenda dos heróis que reacenderam as estátuas da Guardiã… ♪'});gb('cacadora',5,9,{name:'Caçadora Ivi',fala:'Os lobos da pradaria estão cada vez mais ousados. Pegue uma missão lá em cima, com a Lina.'});gb('aldeao',18,9,{name:'Fregueses',fala:'Dizem que o Lobo Rei usa uma coroa de ferro… Saúde!'});
- gb('escada',2,2);gb('porta',2,3,{name:'Escada para o andar de cima',dest:'guilda_cima',entry:'Escada para o salão'});gb('inicio',11,10);
- gb('porta',11,13,{name:'Porta da Guilda',dest:'_missoes'});
- // andar de cima: dois balcões de missões e o cantinho de leitura do velho da lore
- const Gc=room('guilda_cima','Guilda dos Caçadores · Andar de cima',26,14,'escura','madeira');const gc=(k,x,y,p)=>addObj(Gc,k,x,y,p);
- gc('escada',2,11);gc('porta',2,10,{name:'Escada para o salão',dest:'guilda_baixo',entry:'Escada para o andar de cima'});
- gc('estandarte',4,1);gc('quadro_avisos',4,2);gc('balcao_loja',3,4);gc('moca',4,3,{name:'Lady Vesna',trancada:1,fala:'Missões de alto nível.'});gc('candelabro',7,3);
- gc('estandarte',12,1);gc('quadro_avisos',12,2);gc('balcao_loja',11,4);gc('joana',12,3,{name:'Recepcionista Lina',missoes:1,fala:'Bem-vindo à Guilda dos Caçadores! Para quem está começando, tenho missões de nível baixo. Escolha uma.'});gc('candelabro',15,3);
- gc('tapete',8,8);gc('banco_comprido',6,11);gc('banco_comprido',12,11);gc('vaso_planta',17,2);gc('vaso_planta',17,12);
+ /* ===== Guilda dos Caçadores: o lobby é uma taverna de dois andares (pixel art) ===== */
+ const sala=(id,name,w,h,grade)=>{const r=newMap(id,name,w,h,'m');r.piso='guilda';r.parede='guilda';if(grade)r.grade=1;const T=(x,y)=>{r.t[y*w+x]='x'};
+  for(let x=0;x<w;x++){T(x,0);T(x,1);T(x,2);T(x,h-1);if(grade)T(x,h-2)}for(let y=0;y<h;y++){T(0,y);T(w-1,y)}return r};
+ const bloq=(m,x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)m.c[y*m.w+x]=1};
+ // térreo: salão do bar
+ const Gb=sala('guilda_baixo','Guilda dos Caçadores · Salão',22,15);const gb=(k,x,y,p)=>addObj(Gb,k,x,y,p);
+ gb('g_escada_sobe',1,3);gb('porta',1,4,{name:'Escada para o andar de cima',dest:'guilda_cima',entry:'Escada para o salão'});gb('porta',2,4,{name:'Escada para o andar de cima',dest:'guilda_cima',entry:'Escada para o salão'});
+ gb('b_estandarte',4,2);gb('b_prateleira',6,3);gb('b_barril_torneira',9,3);gb('b_prateleira',12,3);gb('b_tocha',14,2);gb('b_barril',15,4);
+ gb('n_bartolo',10,5,{name:'Taberneiro Bartolo',balcao:1,fala:'O que vai ser, caçador? Poções, artefatos, ou quer que o Duran forje algo com o que você trouxe?'});
+ gb('b_balcao_e',6,6);gb('b_balcao_m',8,6);gb('b_balcao_m',10,6);gb('b_balcao_m',12,6);gb('b_balcao_d',14,6);bloq(Gb,5,3,5,6);bloq(Gb,16,3,16,6);
+ gb('b_lareira',18,3);gb('g_porta_dupla',19,2,{name:'Porta da Guilda'});gb('porta',19,3,{name:'Porta da Guilda',dest:'_missoes'});gb('b_cesto_paes',17,4);
+ gb('g_tapete',10,9);gb('b_mesa_redonda',3,9);gb('b_mesa_redonda',3,12);gb('b_mesa_comprida',16,9);gb('b_banco',16,10);gb('b_mesa_comprida',16,12);
+ gb('b_candelabro',8,8);gb('b_candelabro',13,8);gb('b_vaso',1,13);gb('b_vaso',20,13);gb('b_caixotes',19,6);
+ gb('n_fregues',18,11,{name:'Freguês',fala:'Dizem que o Lobo Rei usa uma coroa de ferro torta… Saúde!'});gb('n_bardo',13,11,{name:'Bardo Fino',fala:'♪ Canto a lenda dos heróis que reacenderam as estátuas da Guardiã… ♪'});gb('n_ivi',6,11,{name:'Caçadora Ivi',fala:'Os lobos da pradaria estão cada vez mais ousados. Pegue uma missão lá em cima, com a Lina.'});
+ gb('inicio',10,12);
+ // andar de cima: dois balcões de missões e o cantinho de leitura
+ const Gc=sala('guilda_cima','Guilda dos Caçadores · Andar de cima',26,15,1);const gc=(k,x,y,p)=>addObj(Gc,k,x,y,p);
+ gc('g_escada_desce',1,11);gc('porta',1,12,{name:'Escada para o salão',dest:'guilda_baixo',entry:'Escada para o andar de cima'});gc('porta',2,12,{name:'Escada para o salão',dest:'guilda_baixo',entry:'Escada para o andar de cima'});
+ // balcão da esquerda: Lady Vesna (alto nível, trancado)
+ gc('g_quadro',3,2);gc('b_estandarte',6,2);gc('g_bau_tranca',7,3);gc('n_vesna',5,4,{name:'Lady Vesna',trancada:1,fala:'Missões de alto nível.'});
+ gc('g_balcao_e',2,5);gc('g_balcao_m',4,5);gc('g_balcao_d',6,5);gc('g_corda',4,7);bloq(Gc,1,3,1,5);bloq(Gc,8,3,8,5);
+ // balcão do meio: Recepcionista Lina (iniciantes)
+ gc('g_quadro',11,2);gc('g_trofeu_lobo',14,2);gc('g_armario_armas',15,3);gc('n_lina',12,4,{name:'Recepcionista Lina',missoes:1,fala:'Bem-vindo à Guilda dos Caçadores! Para quem está começando, tenho missões de nível baixo. Escolha uma.'});
+ gc('g_balcao_e',10,5);gc('g_balcao_m',12,5);gc('g_balcao_d',14,5);bloq(Gc,9,3,9,5);bloq(Gc,16,3,16,5);
+ gc('g_tapete',9,9);gc('b_banco',5,10);gc('b_banco',13,10);gc('b_candelabro',17,8);gc('b_vaso',17,4);
  // corredor à direita: cantinho de leitura ao lado da janela
- gc('vitral',22,1);gc('estante_livros',19,2);gc('estante_livros',24,2);gc('poltrona',21,5);gc('mesa_redonda',23,6);gc('cadeira_int',23,8);gc('candelabro',19,6);gc('tapete',20,8);
- gc('idoso',22,5,{name:'Velho Ábaco',lore:1,fala:'Sente-se, caçador. Toda vez que você vier, eu conto um pedaço da história de Dallarian.'});
+ gc('g_janela',20,2);gc('g_luminaria',19,2);gc('g_luminaria',23,2);gc('g_estante',18,3);gc('g_estante',23,3);gc('g_estante_baixa',22,10);gc('g_globo',19,10);
+ gc('g_poltrona',20,6);gc('g_mesa_leitura',22,7);gc('n_abaco',21,5,{name:'Velho Ábaco',lore:1,fala:'Sente-se, caçador. Toda vez que você vier, eu conto um pedaço da história de Dallarian.'});
  Gb.vila=1;Gc.vila=1;Object.assign(maps,{guilda_baixo:Gb,guilda_cima:Gc});
  return{v:1,order:['floresta','casa_marta','igreja_int','ferraria_int','cidade','taverna_int','caverna',...Object.keys(GRID).filter(k=>!['floresta','cidade'].includes(k))],cur:'floresta',maps}}
 
@@ -1147,7 +1172,7 @@ function drawScene(ctx,m,vx,vy,z,W,H,opt){
   if((bx+t.sw-vx)*z<0||(bx-vx)*z>W||(by+t.sh-vy)*z<0||(by-vy)*z>H)continue;
   const im=t.chest&&opt.opened&&opt.opened.has(m.id+':'+o.id)?sprOpen():t.statue&&opt.lit&&!opt.lit.has(m.id+':'+o.id)?artCanvas(t.art,0,'grey'):spr(o.k);
   const fade=opt.fade&&!t.flat&&t.sh>1.3&&opt.fade.some(p=>p.x>bx+.15&&p.x<bx+t.sw-.15&&p.y<o.y+t.fh-.05&&p.y>by+.3);
-  list.push({y:t.flat?-1e6+o.y:o.y+t.fh+(t.marker?.01:0),f:()=>{if(fade)ctx.globalAlpha=.45;ctx.drawImage(im,(bx-vx)*z,(by-vy)*z,t.sw*z,t.sh*z);ctx.globalAlpha=1}})}
+  const pxa=t.art&&ART.cat&&ART.cat.sprites[t.art]&&ART.cat.sprites[t.art].px;list.push({y:t.flat?-1e6+o.y:o.y+t.fh+(t.marker?.01:0),f:()=>{if(fade)ctx.globalAlpha=.45;if(pxa)ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(bx-vx)*z,(by-vy)*z,t.sw*z,t.sh*z);ctx.imageSmoothingEnabled=true;ctx.globalAlpha=1}})}
  if(opt.extra)list.push(...opt.extra);
  list.sort((a,b)=>a.y-b.y);for(const d of list)d.f()}
 function thumb(m,W,H){const key=(m._tv||0)+'/'+(m._ov||0)+'/'+W+'x'+H;if(m._th&&m._th.key===key)return m._th.c;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#0d1119';g.fillRect(0,0,W,H);const z=Math.min(W/m.w,H/m.h),ox=(W-m.w*z)/2,oy=(H-m.h*z)/2;g.translate(ox,oy);drawScene(g,m,0,0,z,m.w*z,m.h*z,{thumb:1});m._th={key,c,z,ox,oy};return c}
@@ -1622,7 +1647,7 @@ function miEnd(win){const M=play.mi;if(!M||M.fim)return;M.fim=1;play.h.inv=99;co
  else html=`<h3>Missão falhou</h3><p>Você foi derrotado. Melhore seus artefatos na forja e tente de novo.</p>`;
  items();saveProg();miTrack();
  setTimeout(()=>{if(!play.on)return;closeDlg();play.dlg=9;const el=$('shop');el.innerHTML=`<div class="shead"><div><b>${win?'Vitória':'Derrota'}</b><span>${esc(M.nome||world.maps[M.id].name)} · Rank ${r}</span></div></div><div class="slist mires">${html}<button class="tbtn main" id="miVolta">Voltar para a vila</button></div>`;el.style.display='flex';$('miVolta').onclick=e=>{e.stopPropagation();closeShop()}},win?1100:300)}
-function miVoltar(){play.mi=null;play.fading=true;$('fade').style.opacity=1;setTimeout(()=>{play.h.hp=play.maxhp;play.h.inv=1;hearts();enterMap(world.maps.guilda_cima,null,[12,7]);$('fade').style.opacity=0;setTimeout(()=>{play.fading=false},250);saveProg()},350)}
+function miVoltar(){play.mi=null;play.fading=true;$('fade').style.opacity=1;setTimeout(()=>{play.h.hp=play.maxhp;play.h.inv=1;hearts();enterMap(world.maps.guilda_cima,null,[12,8]);$('fade').style.opacity=0;setTimeout(()=>{play.fading=false},250);saveProg()},350)}
 function miTrack(){const el=$('ctBox'),M=play.mi;if(!M){el.hidden=true;return}const nm=M.nome||world.maps[M.id].name;
  el.hidden=false;el.innerHTML=`<b><i>!</i>${esc(nm)} · Rank ${M.r}</b>${M.obj.map((o,i)=>`<p class="${M.prog[i]>=o.n?'ok':''}">${esc(o.t)} (${M.prog[i]}/${o.n})</p>`).join('')}${M.fim?'':'<button id="ctSair">Desistir</button>'}`;
  const b=$('ctSair');if(b)b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){miEnd(false)}else{b.dataset.ok=1;b.textContent='Toque de novo para desistir'}}}
@@ -1914,10 +1939,11 @@ function playStep(dt){const h=play.h,m=play.m;if(play.hs>0){play.hs-=dt;dt*=.12}
  play.fx.forEach(p=>{if(p.d>0){p.d-=dt;return}p.t-=dt;if(p.k==='sp'||p.k==='smk'){const f=Math.exp(-p.dr*dt);p.vx*=f;p.vy*=f;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}if(p.k==='p'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=3*dt}if(p.k==='num')p.y-=dt*1.4});play.fx=play.fx.filter(p=>p.t>0)}
 /* desenha um recorte de papel: balança ao andar, treme e avermelha ao levar dano */
 function drawCut(ctx,art,fi,x,y,vx,vy,z,o){const sp=ART.cat.sprites[art],f=sp.f[fi]||sp.f[0],s=o.s||1,w=f[3]/sp.ppt*s*z,hh=f[4]/sp.ppt*s*z;
+const PXA=!!sp.px;if(PXA)o=Object.assign({},o,{fixo:1});
  const sway=o.fixo?0:o.mv?Math.sin(o.ph)*.12:Math.sin(o.ph)*.025,bob=o.fixo?(o.mv?0:-Math.sin(o.ph)*.012*z):o.mv?Math.abs(Math.sin(o.ph))*.07*z:0,sh=o.shake>0?(Math.random()-.5)*.16*z:0;
  ctx.save();ctx.translate((x-vx)*z+sh,(y-vy)*z);ctx.fillStyle='rgba(20,30,10,.25)';ctx.beginPath();ctx.ellipse(0,0,(o.shw||w)*.32,(o.shw||w)*.1,0,0,P2);ctx.fill();
  ctx.rotate(sway+(o.atk>0&&!o.fixo?Math.sin(o.atk*30)*.22:0));if(o.flip)ctx.scale(-1,1);if(o.alpha!=null)ctx.globalAlpha=o.alpha;
- ctx.drawImage(artCanvas(art,fi,o.flash>0?'red':''),-w/2,-hh-bob,w,hh);ctx.restore()}
+ if(PXA)ctx.imageSmoothingEnabled=false;ctx.drawImage(artCanvas(art,fi,o.flash>0?'red':''),-w/2,-hh-bob,w,hh);ctx.imageSmoothingEnabled=true;ctx.restore()}
 const VIEW=[0,3,1,2];
 const FXL={glow:1,pillar:1,sp:1,smk:1,beam:1,stk:1};
 function drawFx(g,p,vx,vy,z){const k=Math.max(0,p.t/p.T),e=1-k,X=(p.x-vx)*z,Y=(p.y-vy)*z;g.save();

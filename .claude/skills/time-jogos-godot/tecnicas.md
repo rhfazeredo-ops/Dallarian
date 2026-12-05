@@ -972,3 +972,9 @@
   `catalog.json` como `<heroi>_and` (16) e `<heroi>_atk` (12); o jogo usa esses quadros se existirem e, senão,
   o balanço antigo. Teste: `papel/teste/teste-pal.cjs`. Das folhas do ChatGPT, descartar a que muda o personagem
   (ex.: tranças que ele não tem).
+- Pixel art a partir de folha do ChatGPT (Dallarian 2D, Guilda): `papel/teste/pixelar.py` + `montar_guilda.py`.
+  Recorta por fundo magenta, REDUZ cada peça para a grade do jogo (20 px de arte por quadrado, fator único por
+  folha para manter as proporções), trava uma paleta por folha (48-64 cores, median cut, sem dither), amplia 4x
+  com vizinho mais próximo e desenha com `imageSmoothingEnabled=false` (sprite com `px:1` no catálogo).
+  Tiles de chão/parede: cada célula vale 2x2 quadrados; parede com 2 linhas de altura, janela/viga sorteadas.
+  NPC atrás do balcão: NPC numa linha acima do balcão (ordem por y) + colisão por quadrado (`m.c`) fechando as pontas.
