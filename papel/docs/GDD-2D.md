@@ -210,3 +210,16 @@ Sequência de produção sugerida: protótipo de Aldren e HUD → combate de
 um herói → progressão e drops → primeira masmorra por contrato →
 expansão de conteúdo → avaliar cooperativo. As prioridades são uma
 proposta, não um cronograma aprovado.
+
+## Versão de missões (dez/2026)
+- Sem mundo aberto e sem PvP por enquanto. A Cidade de Dallarian é a única vila: taverna (Capitão Ulric, missões),
+  igreja (Irmã Clara, poções), ferraria (Duran: cria artefatos com materiais e aprimora), Contador Ábaco (lore).
+- Rank da conta por região (1 a 5). Missão cumprida na dificuldade do rank atual dá pontos (caçada 1, demais 2);
+  3 pontos sobem o rank. A região seguinte abre com Rank 2 na anterior.
+- 3 heróis iniciais (Paladino, Sacerdotisa, Maga de Fogo), troca no painel de missões; Ladino libera no Rank 3 e
+  Lâmina Solar no Rank 4. Ouro, artefatos, materiais e poções são da conta; nível e artefatos equipados, de cada herói.
+- Especial: tocar = normal; segurar ~0,6 s e soltar = versão carregada (gasta 1,6x de mana).
+- Região 1: Pradaria dos Lobos (detalhes em `bioma01-pradaria-dos-lobos.md`). 5 missões sorteadas (3 por visita,
+  mudam a cada volta): Controle da Matilha, Presas para a Ferreira (R2), Couro para o Curtidor, O Alfa de Caça (R3),
+  Uivo do Rei (R3). Matilha por rank: R1 só Lobo Cinzento; R2 entra Lobo de Presa Grande; R3 entra Loba Alfa
+  (uiva e chama 2 lobos). Rank 5: chefe com chance de Coração do Lobo Rei.
