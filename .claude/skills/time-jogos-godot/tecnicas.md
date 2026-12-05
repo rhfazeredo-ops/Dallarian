@@ -954,3 +954,14 @@
   Manchas de bioma com a mesma função de ruído e limites crescentes ficam aninhadas (cascalho → neve dentro).
 - Mapa do continente em imagem pronta: posicionar os pinos por % medida na própria arte e esconder as linhas de
   ligação (a arte já tem as trilhas). Cuidado com seletor `svg{display:none}` — some com os ícones também; usar `>svg`.
+
+## Efeitos de habilidade em camadas (Canvas 2D, aprendido no Dallarian 2D)
+- Um quadro desenhado (folha do ChatGPT) sozinho fica "chapado". Montar cada habilidade em camadas feitas por código:
+  brilho somado (`globalCompositeOperation='lighter'`), onda no chão (elipse que cresce com saída rápida),
+  marca no chão (rachadura/queimado) desenhada POR BAIXO dos personagens, coluna de luz, faíscas com rastro
+  (linha na direção da velocidade), poeira/fumaça clara, tremor de câmera, pausa de impacto (~0,06 s em câmera
+  lenta) e clarão de tela fraco.
+- Fundo do jogo claro estoura fácil com luz somada: brilho sem centro branco e alfa ~0,55; clarão de tela ≤ 0,16.
+- Fumaça escura em bolo vira "buraco cinza": poucas partículas, cor clara, espalhadas no raio do golpe.
+- Quadros do efeito trocados com transição (dois quadros misturados) + leve aumento no começo = bem mais suave.
+- Teste: `papel/teste/teste-fx.cjs` (expõe variáveis do bloco do jogo em `window.__T` ao servir o HTML).
