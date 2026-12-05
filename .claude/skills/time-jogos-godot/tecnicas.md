@@ -978,3 +978,10 @@
   com vizinho mais próximo e desenha com `imageSmoothingEnabled=false` (sprite com `px:1` no catálogo).
   Tiles de chão/parede: cada célula vale 2x2 quadrados; parede com 2 linhas de altura, janela/viga sorteadas.
   NPC atrás do balcão: NPC numa linha acima do balcão (ordem por y) + colisão por quadrado (`m.c`) fechando as pontas.
+- Herói em pixel art a partir do concept (Dallarian 2D, paladino 64 px): `papel/teste/paladino_px/`.
+  `pix2.py` separa cada pixel do concept reduzido por MATERIAL (ouro, prata, azul, pele, couro, gema, linha) pela
+  cor (HLS) e pinta com rampas fixas de 3-4 tons + maioria 3x3 para tirar pixel solto + contorno externo de 1 px:
+  fica com cara de pixel art de verdade (a redução direta fica "suja"). Rosto desenhado à mão (`rosto.py`).
+  `anima.py` anima por partes: pernas recortadas (frente/costas: metades levantam 2 px; lado: perna da frente
+  e cópia escurecida atrás, inclinadas em sentidos opostos), corpo sobe 1 px, martelo desenhado à mão e girado
+  pela pegada. As exportações do Pixelwright não chegam ao ambiente (download bloqueado): montar em Python.
