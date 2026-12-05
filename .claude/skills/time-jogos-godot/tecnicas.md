@@ -965,3 +965,10 @@
 - Fumaça escura em bolo vira "buraco cinza": poucas partículas, cor clara, espalhadas no raio do golpe.
 - Quadros do efeito trocados com transição (dois quadros misturados) + leve aumento no começo = bem mais suave.
 - Teste: `papel/teste/teste-fx.cjs` (expõe variáveis do bloco do jogo em `window.__T` ao servir o HTML).
+- Animação de herói 2D por direção (Dallarian 2D): folha 4x4 de andar (linhas frente/esquerda/direita/costas) e
+  3x4 de golpe (preparação/impacto/volta) do ChatGPT, fundo verde liso #5A8C64. Recorte por cor do fundo +
+  peças ligadas, cada quadro com os PÉS centralizados (média dos pixels nos 12% de baixo), mesma escala por folha
+  (golpe ~0,9x da escala do andar, porque o martelo erguido aumenta a altura). Vai para `atlas8.webp` e
+  `catalog.json` como `<heroi>_and` (16) e `<heroi>_atk` (12); o jogo usa esses quadros se existirem e, senão,
+  o balanço antigo. Teste: `papel/teste/teste-pal.cjs`. Das folhas do ChatGPT, descartar a que muda o personagem
+  (ex.: tranças que ele não tem).
