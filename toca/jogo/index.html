@@ -576,6 +576,36 @@ function pintarSkin(id,corTime){const k=id+'|'+(corTime||'');if(SKTX[k])return S
  const H=ATL.cab;if(P){ruido(H,'#4a4a4e',['#3a3a3e','#5a5a5e'],200)}else{ruido(H,'#9a6a4a',['#8a5c3e','#a87656'],180);ruido([H[0],H[1],H[2],H[3]*.32],'#4a2e1e',['#3a2416','#5a3a26'],200);
   px(H[0]+H[2]/2-12,H[1]+H[3]*.28,24,4,'#3a4a4e');px(H[0]+H[2]/2-10,H[1]+H[3]*.42,5,3,'#1a1414');px(H[0]+H[2]/2+5,H[1]+H[3]*.42,5,3,'#1a1414');ruido([H[0]+H[2]/2-14,H[1]+H[3]*.56,28,H[3]*.26],'#4a2e1e',['#3a2416','#5a3a26'],120);ruido([H[0],H[1]+H[3]*.84,H[2],H[3]*.16],'#2a2a2e',['#3a3a40'],40)}
  const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.encoding=THREE.sRGBEncoding;return SKTX[k]=t}
+/* ================= CORPO EM VOXEL (peças do avatar aberto do VoxEdit, recoloridas; cabeça feita aqui) =================
+ Cada peça é uma malha de cubinhos com a origem no pivô do VoxEdit, presa no osso equivalente do esqueleto da Synty: usa as MESMAS animações. */
+const VOXB={Hips:'Hips',Belly:'Spine_01',ChestA:'Spine_02',LeftArm:'Shoulder_L',LeftForeArm:'Elbow_L',LeftHand:'Hand_L',RightArm:'Shoulder_R',RightForeArm:'Elbow_R',RightHand:'Hand_R',
+ LeftThigh:'UpperLeg_L',LeftLeg:'LowerLeg_L',LeftFoot:'Ankle_L',RightThigh:'UpperLeg_R',RightLeg:'LowerLeg_R',Rightfoot:'Ankle_R'};
+const VOXF={Shoulder_L:'Elbow_L',Elbow_L:'Hand_L',Shoulder_R:'Elbow_R',Elbow_R:'Hand_R',UpperLeg_L:'LowerLeg_L',LowerLeg_L:'Ankle_L',UpperLeg_R:'LowerLeg_R',LowerLeg_R:'Ankle_R'};
+const VOXSK={piloto_vox:{jaq:'camo',gola:'#d2c098',calca:'#4a4a2e',luva:'#1e1c20',bota:'#5a3a22',cab:'capacete'},sobrevivente_vox:{jaq:'#a8501c',gola:'#d2c098',calca:'#38363a',luva:'#26242a',bota:'#5a3a22',cab:'barba'}};
+function voxCabeca(tipo){const v=[],c=[],ci=h=>{let i=c.indexOf(h);if(i<0){c.push(h);i=c.length-1}return i},S=12;
+ for(let x=0;x<S;x++)for(let y=0;y<S;y++)for(let z=0;z<S;z++){const dx=x-5.5,dy=y-5.5,dz=z-5.5;
+  if(tipo==='capacete'){if(dx*dx+dy*dy*.85+dz*dz>34)continue;const vis=dz>2.2&&dy>-2.5&&dy<2.5&&Math.abs(dx)<4.6;const aro=dz>1.5&&Math.abs(dy+3.2)<.8;
+   v.push(x,y,z,ci(vis?'#0c0c12':aro?'#8a8a90':(x===11&&y===6?'#ff3030':((x+y+z)%5===0?'#b4b0a4':'#c8c4b8'))))}
+  else{if(Math.abs(dx)>4.6||dy<-5.5||dy>3.6||Math.abs(dz)>4.6)continue;let cor='#9a6a4a';if(dy>1.6)cor=(x+z)%3?'#4a2e1e':'#3a2416';else if(dz>3.5&&dy<-1&&dy>-5)cor='#4a2e1e';else if(dz>3.5&&Math.abs(dy-.5)<.6&&Math.abs(Math.abs(dx)-2)<.8)cor='#1a1414';else if(dz>3.5&&Math.abs(dy-1.6)<.6)cor='#3a4a4e';
+   v.push(x,y,z,ci(cor))}}
+ return{s:[S,S,S],p:[.5,0,.45],c,v}}
+function voxGeo(P,cor){const [X,Y,Z]=P.s,ocup=new Set(),k=(x,y,z)=>x+','+y+','+z,V=P.v;for(let i=0;i<V.length;i+=4)ocup.add(k(V[i],V[i+1],V[i+2]));
+ const pos=[],nor=[],col=[],px=P.p[0]*X,py=P.p[1]*Y,pz=P.p[2]*Z,C=new THREE.Color();
+ const F=[[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[-1,0,0,[[0,0,1],[0,1,1],[0,1,0],[0,0,0]]],[0,1,0,[[0,1,1],[1,1,1],[1,1,0],[0,1,0]]],[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,0,1,[[1,0,1],[1,1,1],[0,1,1],[0,0,1]]],[0,0,-1,[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]]];
+ for(let i=0;i<V.length;i+=4){const x=V[i],y=V[i+1],z=V[i+2];C.set(cor(P.c[V[i+3]],x,y,z)).convertSRGBToLinear();
+  F.forEach(([nx,ny,nz,q])=>{if(ocup.has(k(x+nx,y+ny,z+nz)))return;const sh=ny>0?1:ny<0?.6:nx?.82:.9;[0,1,2,0,2,3].forEach(j=>{const c=q[j];pos.push(x+c[0]-px,y+c[1]-py,z+c[2]-pz);nor.push(nx,ny,nz);col.push(C.r*sh,C.g*sh,C.b*sh)})})}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return g}
+function corVox(sk,parte){const K=VOXSK[sk],lum=h=>{const c=new THREE.Color(h);return (c.r+c.g+c.b)/3},tom=(base,h,ref)=>'#'+new THREE.Color(base).multiplyScalar(Math.min(1.5,lum(h)/ref)).getHexString();
+ const CAMO=['#5a4a2e','#3c4628','#7a6440','#2c2a1e'];
+ return(h,x,y,z)=>{const l=lum(h);if(/Hand/.test(parte))return tom(K.luva,h,.95);if(/foot|Foot/.test(parte))return tom(K.bota,h,.45);if(/Hips|Thigh|Leg/.test(parte))return tom(K.calca,h,.55);
+  if(l>.45)return K.gola;if(K.jaq==='camo'){const n=(Math.sin(x*1.7+y*2.3)+Math.sin(z*2.1-y*1.3)+Math.sin((x+z)*.9))*.5;return tom(CAMO[n>.6?2:n>0?0:n>-.6?1:3],h,.11)}return tom(K.jaq,h,.11)}}
+function vestirVox(o,sk){if(!B3D.vox||!B3D.inv)return;o.traverse(n=>{if(n.isSkinnedMesh)n.visible=false});const bp=B3D.bp,inv=B3D.inv,mt=new THREE.MeshLambertMaterial({vertexColors:true});
+ const s=(bp.Hips.y-bp.Ankle_L.y)/(B3D.vox.LeftThigh.s[1]+B3D.vox.LeftLeg.s[1]+2);const pecas=Object.assign({},B3D.vox,{Cabeca:voxCabeca(VOXSK[sk].cab)});
+ for(const nome in pecas){const P=pecas[nome],osso=nome==='Cabeca'?'Head':VOXB[nome],b=o.getObjectByName(osso);if(!b||!inv[osso])continue;
+  const geo=voxGeo(P,nome==='Cabeca'?(h=>h):corVox(sk,nome)),me=new THREE.Mesh(geo,mt);me.castShadow=true;
+  let R=new THREE.Quaternion();const fi=VOXF[osso];if(fi){geo.computeBoundingBox();const ctr=geo.boundingBox.getCenter(new THREE.Vector3()).normalize(),dir=bp[fi].clone().sub(bp[osso]).normalize();R.setFromUnitVectors(ctr,dir)}
+  const mundo=new THREE.Matrix4().compose(bp[osso].clone().add(nome==='Cabeca'?new THREE.Vector3(0,-2,0):new THREE.Vector3()),R,new THREE.Vector3(s,s,s));
+  me.matrixAutoUpdate=false;me.matrix.copy(inv[osso]).multiply(mundo);b.add(me)}}
 /* capacete do Piloto: casco + viseira espelhada + aba + luz vermelha; vai no osso da cabeça, com a frente para a frente do corpo */
 function capacete(o){const hb=o.getObjectByName('Head');if(!hb||!B3D.inv)return;const inv=B3D.inv['Head'],c=B3D.bp['Head'].clone().add(new THREE.Vector3(0,13,1.5)),loc=c.applyMatrix4(inv);
  const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(inv)),G=new THREE.Group();G.position.copy(loc);G.quaternion.copy(q);
@@ -586,18 +616,18 @@ function capacete(o){const hb=o.getObjectByName('Head');if(!hb||!B3D.inv)return;
  const gola=new THREE.Mesh(new THREE.TorusGeometry(10,4,6,14),MC('#d2c098'));gola.rotation.x=Math.PI/2;gola.position.set(0,-17,-1);G.add(gola);
  hb.add(G)}
 function carregar3D(){if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return Promise.resolve();const L=new THREE.GLTFLoader(),gl=u=>new Promise((ok,no)=>L.load(u,ok,null,no));
- return Promise.all([gl('art/3d/synty.glb'),fetch('art/3d/anims_synty.json').then(r=>r.json())]).then(([b,J])=>{B3D.base=b.scene;B3D.clips={};
+ return Promise.all([gl('art/3d/synty.glb'),fetch('art/3d/anims_synty.json').then(r=>r.json()),fetch('art/3d/vox_corpo.json').then(r=>r.json()).catch(()=>null)]).then(([b,J,VX])=>{B3D.base=b.scene;B3D.vox=VX;B3D.clips={};
   for(const k in A3)if(J[A3[k]]){const c=THREE.AnimationClip.parse(J[A3[k]]);c.name=k;const osso=t=>t.name.split('.')[0];
    if(k.startsWith('lo_'))c.tracks=c.tracks.filter(t=>PERNA.test(osso(t)));else if(k.startsWith('up_'))c.tracks=c.tracks.filter(t=>!PERNA.test(osso(t)));B3D.clips[k]=c}prepararUV(B3D.base);B3D.ok=1}).catch(e=>console.warn('3D indisponível',e))}
 function boneco3D(M,pal,x,z,skin){skin=skin||'sobrevivente';const o=THREE.SkeletonUtils.clone(B3D.base);o.scale.setScalar(ESC3);const mats={};
- const mt=new THREE.MeshLambertMaterial({map:pintarSkin(skin,skin==='piloto'?null:COR3[pal]||COR3.eu),skinning:true});mats.corpo=mt;
- o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;n.material=Array.isArray(n.material)?n.material.map(()=>mt):mt}});if(skin==='piloto')capacete(o);
+ const mt=new THREE.MeshLambertMaterial({map:pintarSkin(VOXSK[skin]?'sobrevivente':skin,skin==='piloto'?null:COR3[pal]||COR3.eu),skinning:true});mats.corpo=mt;
+ o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.frustumCulled=false;n.material=Array.isArray(n.material)?n.material.map(()=>mt):mt}});if(skin==='piloto')capacete(o);if(VOXSK[skin])vestirVox(o,skin);
  // rifle de plasma montado em caixas (eixo +Z = cano); a cada quadro fica na mão direita apontando para a esquerda (pegada de duas mãos)
  const rf=new THREE.Group(),cz=MC('#2e2c30'),cc=new THREE.MeshBasicMaterial({color:'#5ef0ff'}),bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;rf.add(q)};
  bx(.07,.1,.36,cz,0,0,.12);bx(.04,.04,.42,cz,0,.02,.5);bx(.05,.05,.3,cc,0,-.035,.3);bx(.06,.13,.06,cz,0,-.1,.08);bx(.06,.08,.2,MC('#6a4a30'),0,-.02,-.14);
  const g0=new THREE.Group();g0.add(rf);
  const rh=o.getObjectByName('Hand_R'),lh=o.getObjectByName('Hand_L');
- const esp=o.getObjectByName('Spine_03');if(esp&&skin!=='piloto'){const mo=new THREE.Mesh(new THREE.BoxGeometry(30,38,18),new THREE.MeshLambertMaterial({color:'#6a5034'}));mo.position.set(0,0,-18);esp.add(mo)}
+ const esp=o.getObjectByName('Spine_03');if(esp&&skin!=='piloto'&&skin!=='piloto_vox'){const mo=new THREE.Mesh(new THREE.BoxGeometry(30,38,18),new THREE.MeshLambertMaterial({color:'#6a5034'}));mo.position.set(0,0,-18);esp.add(mo)}
  const g=new THREE.Group();g.add(o);g.add(g0);g.position.set(x,0,z);M.g.add(g);
  const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicMaterial({color:'#26182a',transparent:true,opacity:.3}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;sh.scale.y=.8;g.add(sh);
  const mixer=new THREE.AnimationMixer(o),acts={};for(const k in B3D.clips){const ac=mixer.clipAction(B3D.clips[k]);if(/death|hurt|shoot|gran/.test(k)){ac.setLoop(THREE.LoopOnce);ac.clampWhenFinished=true}acts[k]=ac}
@@ -643,7 +673,8 @@ const UPS={rifle:['Rifle de pregos','+20% de dano por nível'],escopeta:['Escope
 const custo=(k)=>{const n=SAVE.nv[k];return{sucata:6*n,fios:k==='gerador'||k==='mochila'?2*n:n,bateria:k==='gerador'?n:0,nucleo:n>=3?1:0}};
 /* VISUAIS: cada skin é o personagem INTEIRO (folha de sprites própria + retrato grande da toca). Escolha salva em SAVE.skin. */
 const VISUAIS=[{id:'sobrevivente',n:'Sobrevivente',arte:'heroi',ret:'art/ref/heroi.png',d:'Jaqueta laranja, mochila com antena.'},
- {id:'piloto',n:'Piloto',arte:'heroi',ret:'art/ref/heroi.png',d:'Capacete de astronauta e jaqueta de aviador.'}];
+ {id:'piloto',n:'Piloto',arte:'heroi',ret:'art/ref/heroi.png',d:'Capacete de astronauta e jaqueta de aviador.'},
+ {id:'piloto_vox',n:'Piloto (voxel)',arte:'heroi',ret:'art/ref/heroi.png',d:'Teste em cubinhos: mesmo esqueleto e animações.'},{id:'sobrevivente_vox',n:'Sobrevivente (voxel)',arte:'heroi',ret:'art/ref/heroi.png',d:'Teste em cubinhos.'}];
 const skinAt=()=>VISUAIS.find(k=>k.id===SAVE.skin&&!k.breve)||VISUAIS[0];
 /* boneco 3D grande no centro da toca (mesmo modelo da partida), parado com a arma; arrastar gira */
 const VIT={};function vitrine(){if(!B3D.ok)return;const cv=$('tcHeroi3D');if(!VIT.ren){VIT.ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:false});VIT.ren.outputEncoding=THREE.sRGBEncoding;

@@ -189,3 +189,12 @@ description: Como trabalhar no jogo TOCA (mini extração PvE cooperativo, 2.5D 
 - Em jogo as animações tocam em 2 camadas ao mesmo tempo: `lo_*` só com trilhas de Hips/pernas, `up_*` só com o resto; dano/morte/granada são corpo inteiro e apagam as camadas.
   Andar para trás quando o movimento é contra a direção da mira. `tools/conv.js synty` refaz tudo.
 - UV próprio e capacete usam os nomes de ossos da Synty (Head, Neck, Spine_03, Shoulder/Elbow/Hand_L/R, dedos da direita terminam em `_1`).
+
+## Personagens em VOXEL (dez/2026)
+- Fonte: avatar aberto do VoxEdit (Sandbox, "Seb's Avatar", licença de uso ilimitado inclusive comercial — o dono baixou o .zip). Só as PEÇAS DO CORPO são usadas;
+  a cabeça é gerada por código (`voxCabeca`), porque a original é o rosto de uma pessoa real.
+- `tools/vxm2json.py` lê .vxm (VXM até versão D/13, baseado no leitor do vengi, MIT) → `art/3d/vox_corpo.json` (tamanho, pivô, cores usadas, voxels).
+- No jogo `vestirVox()`: esconde a malha da Synty e prende cada peça (origem no pivô do VoxEdit) no osso equivalente (`VOXB`), alinhando membros pelo osso filho (`VOXF`).
+  Usa as MESMAS animações (Synty + FPS). Cores por parte via `corVox` (jaqueta camuflada ou da cor, calça, luva, bota). Cores de vértice precisam de `convertSRGBToLinear()`.
+- Skins de teste: `piloto_vox` e `sobrevivente_vox` na aba RAIDER.
+- O .zip também traz ~170 animações .vxa (Interact, Pick Up, Dodge, Crouch, Crawl, Death, Get Hit...) e o esqueleto .vxr — dá para converter depois (o vengi também lê VXA/VXR).
