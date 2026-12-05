@@ -26,9 +26,9 @@ let falhas = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALHA') + ' '
   const shot = n => pg.screenshot({ path: path.join(OUT, n + '.png') });
   await pg.evaluate(() => { const { play, startPlay } = __T; play.hi = 0; startPlay(); document.getElementById('title').style.display = 'none'; });
   await espera(500); await pg.evaluate(() => { __T.play.dlg = null; document.getElementById('dlg').style.display = 'none' });
-  ok(await pg.evaluate(() => __T.play.m.id === 'cidade'), 'começa na Cidade de Dallarian'); await shot('v1_cidade');
+  ok(await pg.evaluate(() => __T.play.m.id === 'guilda_baixo'), 'começa no salão da Guilda'); await shot('v1_cidade');
   ok(await pg.evaluate(() => [0, 1, 2].every(__T.heroLivre) && !__T.heroLivre(3) && !__T.heroLivre(4)), '3 heróis livres, 2 travados');
-  await pg.evaluate(() => __T.enterMap(__T.world.maps.taverna_int, null, [7, 5])); await espera(300); await shot('v2_taverna');
+  await pg.evaluate(() => __T.enterMap(__T.world.maps.guilda_cima, null, [12, 7])); await espera(300); await shot('v2_cima');
   await pg.evaluate(() => __T.openMissions()); await espera(300); await shot('v3_missoes');
   await pg.evaluate(() => { __T.trocarHeroi(2); __T.openMissions() }); await espera(300);
   ok(await pg.evaluate(() => __T.play.hi === 2), 'troca para a Maga de Fogo'); await shot('v4_troca');
@@ -44,7 +44,7 @@ let falhas = 0; const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALHA') + ' '
   await pg.evaluate(() => { const M = __T.play.mi; if (!M.fim) { M.prog = M.obj.map(o => o.n); __T.miEnd(true) } }); await espera(1500); await shot('v8_fim');
   ok(await pg.evaluate(() => __T.play.reg.pradaria.p >= 1), 'ganhou pontos de rank na Pradaria dos Lobos');
   await pg.evaluate(() => __T.closeShop()); await espera(900);
-  ok(await pg.evaluate(() => __T.play.m.id === 'taverna_int' && !__T.play.mi), 'voltou para a taverna');
+  ok(await pg.evaluate(() => __T.play.m.id === 'guilda_cima' && !__T.play.mi), 'voltou para a Guilda');
   // coleta: matar lobos conta peles
   await pg.evaluate(() => __T.miStart('pradaria', 'pradaria', 'coleta', 1, __T.MISREG.pradaria[2])); await espera(1200);
   await pg.evaluate(() => { __T.play.dlg = null; document.getElementById('dlg').style.display = 'none'; const P = __T.play; for (const a of P.en.slice(0, 12)) { a.hp = .01; a.x = P.h.x + P.h.fx * .7; a.y = P.h.y + P.h.fy * .7; __T.attack() } });

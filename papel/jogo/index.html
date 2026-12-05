@@ -922,7 +922,7 @@ const REGX={
 /* masmorras (DGs) novas: saem de uma região e só voltam para ela */
 /* masmorras por contrato (GDD 05): painel na cidade → aceitar → teleporte → objetivos → chefe */
 /* ===== regiões de missão (rank da conta por região) ===== */
-const HUB=new Set(['cidade','taverna_int','igreja_int','ferraria_int']);
+const HUB=new Set(['guilda_baixo','guilda_cima']);
 const REGM=[
  {id:'pradaria',n:'Pradaria dos Lobos',d:'Campo aberto de grama alta, pedras e covis. Os lobos ficaram agressivos e há rumores de um grande alfa unindo as matilhas.',mapa:'pradaria',m:[],b:[]},
  {id:'aldren',n:'Vale de Aldren',d:'Campos e pomares em volta da capital. Javalis e goblins atacam as fazendas.',m:['campo_javalis','colinas','pomar','fazendas'],b:['moinho_velho']},
@@ -1005,22 +1005,17 @@ function sampleWorld(){
  const fw=k=>(TY[k]&&TY[k].fw)||3,fh=k=>(TY[k]&&TY[k].fh)||2;
  const linha1=['taverna','ferraria','igreja'],linha2=['casa_pedra','barraca','barraca','casa_varanda'];
  const larg=L=>L.reduce((a,k)=>a+fw(k)+3,0);const CW=Math.max(34,Math.max(larg(linha1),larg(linha2))+6),CH=26;
- const Cd=newMap('cidade','Cidade de Dallarian',CW,CH,'s');
- for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(x<2||y<2||x>CW-3||y>CH-3)Cd.t[y*CW+x]='g';for(let x=0;x<4;x++)setT(Cd,x,12,'s');
- const B=(k,x,y,p)=>addObj(Cd,k,x,y,p);const casas={};
- const fila=(L,y)=>{let x=4;L.forEach((k,i)=>{casas[k+(casas[k]?'2':'')]={x,y,w:fw(k),h:fh(k)};B(k,x,y);x+=fw(k)+3})};
- fila(linha1,3);fila(linha2,15);
- const frente=(c,dx)=>[c.x+Math.floor(c.w/2)+(dx||0),c.y+c.h];
- {const c=casas.taverna;B('barril',c.x+c.w,c.y+c.h-1)}
- {const c=casas.ferraria;B('bigorna',c.x+c.w,c.y+c.h-1)}
- {const c=casas.casa_pedra,[x,y]=frente(c,1);B('contador',x,y+1,{name:'Contador Ábaco',lore:1,fala:'Sente-se, aventureiro. Deixe-me contar a história deste reino.'});B('banco',x-2,y+1)}
- {const c=casas.barraca,[x,y]=frente(c);B('bento',x,y+1,{name:'Mercador Bento',loja:'armas',fala:'Artefatos de terras distantes! Dê uma olhada.'});B('caixote_macas',c.x+c.w,y-1)}
- {const c=casas.barraca2,[x,y]=frente(c);B('lucia',x,y+1,{name:'Dona Lúcia',fala:'Tecidos de Altamar e especiarias do Porto! Os heróis sempre passam por aqui antes de partir.'});B('sacos',c.x+c.w,y-1)}
- {const c=casas.casa_varanda,[x,y]=frente(c);B('menina',x+1,y+1,{name:'Menina Lia',fala:'Quando eu crescer vou ser maga de fogo igual a moça da taverna!'})}
- const fx0=Math.floor(CW/2)-1;B('fonte',fx0,10);B('inicio',fx0+1,13);B('lampiao',fx0-3,9);B('lampiao',fx0+4,9);B('lampiao',fx0-3,13);B('lampiao',fx0+4,13);
- B('prefeito',fx0+5,11,{name:'Prefeito Otto',fala:'Bem-vindo a Dallarian! O Capitão Ulric distribui as missões dentro da taverna.'});
- B('quadro_avisos',fx0-6,11);B('cachorro',fx0+3,14);B('gato',CW-6,9);B('flores',fx0-5,8);B('flores',fx0+6,14);
- B('portao',0,12,{name:'Portão da Cidade',dest:'_missoes'});B('estandarte',2,11);B('estandarte',2,14);B('bruna',4,11,{name:'Sentinela Bruna',fala:'Daqui só se sai em missão. Fale com o Capitão Ulric na taverna ou use o quadro de avisos.'});
+ const Cd=newMap('cidade','Cidade de Dallarian',30,22,'s');
+ for(let y=0;y<22;y++)for(let x=0;x<30;x++)if(x<2||y<2||x>27||y>19)Cd.t[y*30+x]='g';for(let x=0;x<4;x++)setT(Cd,x,10,'s');
+ const B=(k,x,y,p)=>addObj(Cd,k,x,y,p);
+ B('portao',0,10,{name:'Portão Oeste',dest:'floresta',entry:'Portão Leste'});
+ B('taverna',3,3);B('sobrado',9,3);B('casarao',16,3);B('padaria',22,3);B('casa_pedra',4,15);B('casa_varanda',9,15);B('casa_grande',19,15);
+ B('taberneira',5,6,{name:'Taberneira Rosa',fala:'Senta aí! A sopa de hoje é de abóbora.'});B('bardo',8,7,{name:'Bardo Fino',fala:'♪ Canto a lenda do herói que acendeu as estátuas do reino… ♪'});B('prefeito',16,12,{name:'Prefeito Otto',fala:'Bem-vindo a Dallarian! Temos missões no quadro de avisos.'});B('quadro_avisos',11,12);B('cachorro',13,13);B('gato',20,8);
+ B('fonte',14,9);B('lampiao',12,8);B('lampiao',17,8);B('lampiao',12,12);B('lampiao',17,12);B('barraca',21,10);
+ B('lucia',21,11,{name:'Dona Lúcia',fala:'Tecidos de Altamar, especiarias do Porto! Volte quando a loja abrir.'});
+ B('estandarte',2,9);B('estandarte',2,11);B('bruna',4,9,{name:'Sentinela Bruna',fala:'Bem-vindo a Dallarian! O baú do tesouro da cidade fica no lado leste.'});
+ B('joana',8,12,{name:'Joana',fala:'Dizem que a caverna da floresta esconde uma espada antiga.'});
+ B('bau',26,9,{item:'Chave da caverna'});B('barril',25,8);B('caixa',25,10);B('flores',8,8);B('flores',20,13);
  forest(Cd,null,.45);
  const Cv=newMap('caverna','Caverna Sombria',22,16,'c');
  for(let y=3;y<=5;y++)for(let x=16;x<=18;x++)setT(Cv,x,y,'w');
@@ -1084,18 +1079,38 @@ function sampleWorld(){
  const Tv=room('taverna_int','Taverna da Rosa',14,10,'escura','madeira');const tv=(k,x,y,p)=>addObj(Tv,k,x,y,p);
  tv('balcao_taverna',2,2);tv('barris_torneira',4,2);tv('prateleira_queijos',6,2);tv('lareira_caldeirao',10,2);tv('placa_caneca',8,1);tv('cesto_paes',8,3);
  tv('mesa_taverna',3,5);tv('mesa_taverna',7,5);tv('mesa_taverna',10,6);tv('banco_comprido',3,7);tv('banco_comprido',7,7);tv('barril',12,3);tv('vaso_planta',1,8);tv('vaso_planta',12,8);tv('tapete',6,7);
- tv('taberneira',3,3,{name:'Taberneira Rosa',loja:'pocoes',fala:'Senta aí! A sopa de hoje é de abóbora. Também vendo poções pra estrada.'});tv('bardo',10,4,{name:'Bardo Fino',fala:'♪ Canto a lenda dos heróis que reacenderam as estátuas da Guardiã… ♪'});tv('ulric',7,3,{name:'Capitão Ulric',missoes:1,fala:'Precisamos de heróis em todas as regiões. Escolha uma missão.'});tv('quadro_avisos',11,1);
+ tv('taberneira',3,3,{name:'Taberneira Rosa',loja:'pocoes',fala:'Senta aí! A sopa de hoje é de abóbora. Também vendo poções pra estrada.'});tv('bardo',10,4,{name:'Bardo Fino',fala:'♪ Canto a lenda dos heróis que reacenderam as estátuas da Guardiã… ♪'});
  const Ig=room('igreja_int','Igreja de Aldren',13,12,'creme','pedra');const ig=(k,x,y,p)=>addObj(Ig,k,x,y,p);
  ig('vitral',6,1);ig('altar',6,2);ig('candelabro',4,2);ig('candelabro',8,2);ig('pulpito',9,3);for(let r=0;r<3;r++){ig('banco_igreja',3,5+r*2);ig('banco_igreja',8,5+r*2)}ig('vaso_planta',1,2);ig('vaso_planta',11,2);ig('tapete',5,4);
  ig('freira',5,3,{name:'Irmã Clara',loja:'pocoes',fala:'A Luz te proteja, viajante. Tenho poções de cura e bênçãos. Veja o que precisa.'});
  const Fr=room('ferraria_int','Ferraria do Duran',12,9,'pedra','pedra');const fr=(k,x,y,p)=>addObj(Fr,k,x,y,p);
  fr('forja_int',2,2);fr('bigorna_int',5,3);fr('suporte_int',7,2);fr('bancada_ferreiro',9,2);fr('barril_tenaz',2,5);fr('armario',10,5);fr('bau_casa',9,7);
- fr('ferreiro',5,4,{name:'Ferreiro Duran',forja:1,loja:'armas',fala:'Traga materiais das missões que eu forjo artefatos. Também subo o nível deles na bigorna.'});
+ fr('ferreiro',5,4,{name:'Ferreiro Duran',loja:'armas',fala:'Espada e escudo qualquer um forja. Eu trabalho com artefatos: deixam o herói mais forte, e eu subo o nível deles na bigorna.'});
  // os NPCs que foram para dentro saem da rua
  maps.floresta.o=maps.floresta.o.filter(o=>!(o.k==='freira'&&o.name==='Irmã Clara')&&!(o.k==='ferreiro'&&o.name==='Ferreiro Duran'));
  maps.cidade.o=maps.cidade.o.filter(o=>!(o.k==='taberneira'||o.k==='bardo'));
- door(maps.cidade,'igreja',Ig);door(maps.cidade,'ferraria',Fr);door(maps.cidade,'taverna',Tv);
+ door(maps.floresta,'igreja',Ig);door(maps.floresta,'ferraria',Fr);door(maps.cidade,'taverna',Tv);
  Object.assign(maps,{taverna_int:Tv,igreja_int:Ig,ferraria_int:Fr});
+ /* ===== Guilda dos Caçadores: o lobby é uma taverna de dois andares ===== */
+ // térreo: salão com o balcão do taberneiro (compras, forja)
+ const Gb=room('guilda_baixo','Guilda dos Caçadores · Salão',22,14,'escura','madeira');const gb=(k,x,y,p)=>addObj(Gb,k,x,y,p);
+ gb('prateleira_pratos',5,2);gb('balcao_taverna',8,2);gb('barris_torneira',11,2);gb('prateleira_queijos',13,2);gb('placa_caneca',10,1);gb('lareira_caldeirao',17,2);gb('cesto_paes',15,3);
+ gb('vendedor',10,4,{name:'Taberneiro Bartolo',balcao:1,fala:'O que vai ser, caçador? Poções, artefatos, ou quer que o Duran forje algo com o que você trouxe?'});
+ gb('tapete',8,7);gb('mesa_taverna',3,6);gb('banco_comprido',3,8);gb('mesa_taverna',3,10);gb('mesa_taverna',16,6);gb('banco_comprido',16,8);gb('mesa_taverna',16,10);
+ gb('barril',20,4);gb('barril',20,5);gb('vaso_planta',1,12);gb('vaso_planta',20,12);gb('candelabro',7,5);gb('candelabro',13,5);gb('estandarte',1,5);
+ gb('bardo',13,8,{name:'Bardo Fino',fala:'♪ Canto a lenda dos heróis que reacenderam as estátuas da Guardiã… ♪'});gb('cacadora',5,9,{name:'Caçadora Ivi',fala:'Os lobos da pradaria estão cada vez mais ousados. Pegue uma missão lá em cima, com a Lina.'});gb('aldeao',18,9,{name:'Fregueses',fala:'Dizem que o Lobo Rei usa uma coroa de ferro… Saúde!'});
+ gb('escada',2,2);gb('porta',2,3,{name:'Escada para o andar de cima',dest:'guilda_cima',entry:'Escada para o salão'});gb('inicio',11,10);
+ gb('porta',11,13,{name:'Porta da Guilda',dest:'_missoes'});
+ // andar de cima: dois balcões de missões e o cantinho de leitura do velho da lore
+ const Gc=room('guilda_cima','Guilda dos Caçadores · Andar de cima',26,14,'escura','madeira');const gc=(k,x,y,p)=>addObj(Gc,k,x,y,p);
+ gc('escada',2,11);gc('porta',2,10,{name:'Escada para o salão',dest:'guilda_baixo',entry:'Escada para o andar de cima'});
+ gc('estandarte',4,1);gc('quadro_avisos',4,2);gc('balcao_loja',3,4);gc('moca',4,3,{name:'Lady Vesna',trancada:1,fala:'Missões de alto nível.'});gc('candelabro',7,3);
+ gc('estandarte',12,1);gc('quadro_avisos',12,2);gc('balcao_loja',11,4);gc('joana',12,3,{name:'Recepcionista Lina',missoes:1,fala:'Bem-vindo à Guilda dos Caçadores! Para quem está começando, tenho missões de nível baixo. Escolha uma.'});gc('candelabro',15,3);
+ gc('tapete',8,8);gc('banco_comprido',6,11);gc('banco_comprido',12,11);gc('vaso_planta',17,2);gc('vaso_planta',17,12);
+ // corredor à direita: cantinho de leitura ao lado da janela
+ gc('vitral',22,1);gc('estante_livros',19,2);gc('estante_livros',24,2);gc('poltrona',21,5);gc('mesa_redonda',23,6);gc('cadeira_int',23,8);gc('candelabro',19,6);gc('tapete',20,8);
+ gc('idoso',22,5,{name:'Velho Ábaco',lore:1,fala:'Sente-se, caçador. Toda vez que você vier, eu conto um pedaço da história de Dallarian.'});
+ Gb.vila=1;Gc.vila=1;Object.assign(maps,{guilda_baixo:Gb,guilda_cima:Gc});
  return{v:1,order:['floresta','casa_marta','igreja_int','ferraria_int','cidade','taverna_int','caverna',...Object.keys(GRID).filter(k=>!['floresta','cidade'].includes(k))],cur:'floresta',maps}}
 
 /* ================= estado ================= */
@@ -1325,7 +1340,7 @@ function enterMap(m,entryName,at){play.m=m;play.bl=blocked(m);play.el=m._bl.e;co
  play.npcs=m.o.filter(o=>TY[o.k]&&TY[o.k].npc).map(o=>({o,k:o.k,x:o.x+.5,y:o.y+.9,dir:0,ph:Math.random()*6}));
  play.fx=[];play.pr=[];play.epr=[];play.haz=[];play.ally=null;play.pzone=null;setTimeout(miTrack,0);$('pName').textContent=m.name;qTrack();play.visited=play.visited||[];if(!play.visited.includes(m.id))play.visited.push(m.id);if(play.q)qEvent('map',m.id);const bo=play.en.find(a=>a.boss);$('bossbar').style.display=bo?'flex':'none';if(bo)$('bossName').textContent=bo.nm||'Chefe'}
 function startPlay(){play.on=true;play.h={x:0,y:0,dir:0,ph:0,mv:0,atk:0,hp:6,inv:0,kx:0,ky:0,fx:0,fy:1,flash:0,shake:0,cd:0,dash:0};play.items=[];play.gold=0;play.pots=1;play.arts={};play.eq=[];play.loot={};play.maxhp=0;play.lv=1;play.xp=0;play.pcd={};play.ally=null;play.pzone=null;play.shieldT=0;play.haste=0;play.opened=new Set();play.seen=new Set();play.dead=new Set();play.lit=new Set();play.q={};play.cp=null;loadProg();play.dlg=null;play.fading=false;
- play.h.hp=play.maxhp;if(play.hi==null)play.hi=0;play.mi=null;play.cp=null;{const sp=play.savePos,sm=sp&&HUB.has(sp.m)&&world.maps[sp.m];if(sm)enterMap(sm,null,[sp.x,sp.y]);else enterMap(world.maps.cidade,null)}play.saveT=0;$('play').classList.add('on');{let pe=null;try{pe=localStorage.getItem('dallarian-pe')}catch(_){}if(!pe)$('play').classList.add('wantland')}heroBtn();hearts();items();closeDlg();resizePlay();play.last=performance.now()}
+ play.h.hp=play.maxhp;if(play.hi==null)play.hi=0;play.mi=null;play.cp=null;{const sp=play.savePos,sm=sp&&HUB.has(sp.m)&&world.maps[sp.m];if(sm)enterMap(sm,null,[sp.x,sp.y]);else enterMap(world.maps.guilda_baixo,null)}play.saveT=0;$('play').classList.add('on');{let pe=null;try{pe=localStorage.getItem('dallarian-pe')}catch(_){}if(!pe)$('play').classList.add('wantland')}heroBtn();hearts();items();closeDlg();resizePlay();play.last=performance.now()}
 function stopPlay(){play.on=false;closeShop();saveProg();$('play').classList.remove('on');joy=null;$('joy').style.display='none';redraw()}
 function resizePlay(){const d=Math.min(devicePixelRatio||1,2);pcv.width=innerWidth*d;pcv.height=innerHeight*d;play.dpr=d}
 addEventListener('resize',()=>{if(play.on)resizePlay()});
@@ -1607,10 +1622,18 @@ function miEnd(win){const M=play.mi;if(!M||M.fim)return;M.fim=1;play.h.inv=99;co
  else html=`<h3>Missão falhou</h3><p>Você foi derrotado. Melhore seus artefatos na forja e tente de novo.</p>`;
  items();saveProg();miTrack();
  setTimeout(()=>{if(!play.on)return;closeDlg();play.dlg=9;const el=$('shop');el.innerHTML=`<div class="shead"><div><b>${win?'Vitória':'Derrota'}</b><span>${esc(M.nome||world.maps[M.id].name)} · Rank ${r}</span></div></div><div class="slist mires">${html}<button class="tbtn main" id="miVolta">Voltar para a vila</button></div>`;el.style.display='flex';$('miVolta').onclick=e=>{e.stopPropagation();closeShop()}},win?1100:300)}
-function miVoltar(){play.mi=null;play.fading=true;$('fade').style.opacity=1;setTimeout(()=>{play.h.hp=play.maxhp;play.h.inv=1;hearts();enterMap(world.maps.taverna_int,null,[7,6]);$('fade').style.opacity=0;setTimeout(()=>{play.fading=false},250);saveProg()},350)}
+function miVoltar(){play.mi=null;play.fading=true;$('fade').style.opacity=1;setTimeout(()=>{play.h.hp=play.maxhp;play.h.inv=1;hearts();enterMap(world.maps.guilda_cima,null,[12,7]);$('fade').style.opacity=0;setTimeout(()=>{play.fading=false},250);saveProg()},350)}
 function miTrack(){const el=$('ctBox'),M=play.mi;if(!M){el.hidden=true;return}const nm=M.nome||world.maps[M.id].name;
  el.hidden=false;el.innerHTML=`<b><i>!</i>${esc(nm)} · Rank ${M.r}</b>${M.obj.map((o,i)=>`<p class="${M.prog[i]>=o.n?'ok':''}">${esc(o.t)} (${M.prog[i]}/${o.n})</p>`).join('')}${M.fim?'':'<button id="ctSair">Desistir</button>'}`;
  const b=$('ctSair');if(b)b.onclick=e=>{e.stopPropagation();if(b.dataset.ok){miEnd(false)}else{b.dataset.ok=1;b.textContent='Toque de novo para desistir'}}}
+/* ===== balcão do taberneiro: poções, artefatos e forja ===== */
+function openBalcao(o){play.dlg=2;play.shop=o;const el=$('shop');
+ el.innerHTML=`<div class="shead"><div><b>${esc(o.name)}</b><span>Ouro: ${play.gold} · Materiais: ${matTotal()}</span></div><button id="shopX">✕</button></div><div class="slist">
+ <div class="ctc"><b>Poções e bênçãos</b><div><small>Poções de cura para a bolsa.</small></div><button class="tbtn main" id="bcP">Comprar</button></div>
+ <div class="ctc"><b>Artefatos</b><div><small>Compre artefatos e suba o nível dos que você tem.</small></div><button class="tbtn main" id="bcA">Ver artefatos</button></div>
+ <div class="ctc"><b>Forja do Duran</b><div><small>Troque os materiais das missões por poções e artefatos.</small></div><button class="tbtn main" id="bcF">Forjar</button></div></div>`;
+ el.style.display='flex';$('shopX').onclick=e=>{e.stopPropagation();closeShop()};
+ $('bcP').onclick=e=>{e.stopPropagation();openShop({name:o.name,loja:'pocoes'})};$('bcA').onclick=e=>{e.stopPropagation();openArtShop({name:o.name,loja:'armas'})};$('bcF').onclick=e=>{e.stopPropagation();openForge({name:'Ferreiro Duran'})}}
 /* ===== forja: criar itens com materiais das missões ===== */
 const RECEITAS=[{n:'Poção de cura',d:'Uma poção para a bolsa.',m:3,g:0,go:()=>{play.pots++}},{n:'Artefato incomum',d:'Forja um artefato incomum aleatório.',m:5,g:40,rr:1},{n:'Artefato raro',d:'Forja um artefato raro aleatório.',m:10,g:120,rr:2},{n:'Artefato épico',d:'Forja um artefato épico aleatório.',m:18,g:300,rr:3,rk:3}];
 function matTotal(){return Object.values(play.loot||{}).reduce((a,b)=>a+b,0)}
@@ -1799,7 +1822,7 @@ function skill(ch){const h=play.h,k=heroKey();if(h.cd>0)return;let mc=HMANA[k]||
 function refreshB(){const cd=play.h.cd;if(cd>0&&(!play.cdMax||cd>play.cdMax))play.cdMax=cd;if(cd<=0)play.cdMax=0;$('btnB').style.setProperty('--cd',cd>0?cd/play.cdMax:0);$('btnB').classList.toggle('cd',cd>0);$('btnB').querySelector('small').textContent=play.h.cd>0?Math.ceil(play.h.cd)+'s':{paladino:'Martelo',sacerdotisa:'Luz',maga:'Fogo',duelista:'Investida',lamina:'Juízo'}[heroKey()]}
 function actionA(){if(!play.on)return;if(play.shop||play.dlg>=3){closeShop();return}if(play.dlg){closeDlg();return}if(play.fading)return;const h=play.h,m=play.m;
  const nn=play.npcs.map(n=>({n,d:Math.hypot(n.x-h.x,n.y-h.y)})).sort((a,b)=>a.d-b.d)[0];
- if(nn&&nn.d<1.5){qEvent('talk',nn.n.o.name);if(qTalk(nn.n.o))return;const no=nn.n.o;nn.n.bt=0;if(no.missoes){openMissions();return}if(no.forja){openForge(no);return}if(no.lore){play.loreI=((play.loreI||0)%LORE.length);const L=LORE[play.loreI++];say(no.name,L);return}if(nn.n.o.loja&&SHOPS[nn.n.o.loja]){if(play.shopTalk!==nn.n.o){play.shopTalk=nn.n.o;say(nn.n.o.name,falaDe(nn.n.o));play.pendingShop=nn.n.o;return}}say(nn.n.o.name,falaDe(nn.n.o));nn.n.bt=0;return}
+ if(nn&&nn.d<(nn.n.o.missoes||nn.n.o.balcao||nn.n.o.trancada?3:1.5)){qEvent('talk',nn.n.o.name);if(qTalk(nn.n.o))return;const no=nn.n.o;nn.n.bt=0;if(no.trancada){toast('🔒 '+no.name+': missões de alto nível, em breve');return}if(no.balcao){openBalcao(no);return}if(no.missoes){openMissions();return}if(no.forja){openForge(no);return}if(no.lore){play.loreI=((play.loreI||0)%LORE.length);const L=LORE[play.loreI++];say(no.name,L);return}if(nn.n.o.loja&&SHOPS[nn.n.o.loja]){if(play.shopTalk!==nn.n.o){play.shopTalk=nn.n.o;say(nn.n.o.name,falaDe(nn.n.o));play.pendingShop=nn.n.o;return}}say(nn.n.o.name,falaDe(nn.n.o));nn.n.bt=0;return}
  const qb=m.o.find(o=>o.k==='quadro_avisos'&&Math.hypot(o.x+.5-h.x,o.y+.8-h.y)<1.9);if(qb){openMissions();return}
  const ch=m.o.filter(o=>TY[o.k]&&TY[o.k].chest&&!play.opened.has(m.id+':'+o.id)).map(o=>({o,d:Math.hypot(o.x+.5-h.x,o.y+.7-h.y)})).sort((a,b)=>a.d-b.d)[0];
  if(ch&&ch.d<1.45){const o=ch.o;play.opened.add(m.id+':'+o.id);const gm=o.item&&/^(\d+)\s*moedas?$/i.exec(o.item.trim());const ga=o.item&&Object.keys(ARTS).find(id=>ARTS[id].n.toLowerCase()===o.item.trim().toLowerCase());if(ga){gainArt(ga,o.x+.5,o.y+.5)}else if(gm){play.gold+=+gm[1];saveProg()}else if(o.item){play.items.push(o.item);qEvent('item',o.item)}if(/poç/i.test(o.item||'')){play.pots++;play.items.pop()}items();burst(o.x+.5,o.y+.3,'#ffe46a',16,2);say('',`Você abriu o baú e encontrou: ${o.item||'nada'}!`);return}
@@ -1822,7 +1845,7 @@ pcv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let 
 const joyEnd=e=>{if(joy&&e.pointerId===joy.id){joy=null;$('joy').style.display='none'}};pcv.addEventListener('pointerup',joyEnd);pcv.addEventListener('pointercancel',joyEnd);
 addEventListener('keydown',e=>{if(!play.on)return;const k=e.key.toLowerCase();keys[k]=1;if(k===' '||k==='e'||k==='enter'){e.preventDefault();actionA()}if((k==='q'||k==='shift')&&!e.repeat)chgStart();if(k==='escape')stopPlay();if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='q'||k==='shift')chgEnd()});
-function trigger(o){if(o.dest==='_missoes'){if(!play.dlg)openMissions();return}if(play.mi){toast('Cumpra a missão ou desista no painel');return}if(!HUB.has(o.dest)){toast('Daqui só se sai em missão');return}const dm=world.maps[o.dest];if(o.cond&&!play.items.includes(o.cond)){say('',`Está trancado. Você precisa de: ${o.cond}.`);return}if(!dm){say('','Esta passagem ainda não leva a lugar nenhum. Escolha o destino no editor.');return}
+function trigger(o){if(o.dest==='_missoes'){toast('As missões são com a Lina, no andar de cima');return}if(play.mi){toast('Cumpra a missão ou desista no painel');return}if(!HUB.has(o.dest)){toast('Daqui só se sai em missão');return}const dm=world.maps[o.dest];if(o.cond&&!play.items.includes(o.cond)){say('',`Está trancado. Você precisa de: ${o.cond}.`);return}if(!dm){say('','Esta passagem ainda não leva a lugar nenhum. Escolha o destino no editor.');return}
  play.fading=true;$('fade').style.opacity=1;setTimeout(()=>{enterMap(dm,o.entry);$('fade').style.opacity=0;setTimeout(()=>play.fading=false,250)},260)}
 const dirOf=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?2:3):(dy<0?1:0);
 const BEH={lodoso_atirador:{tiro:'#8fd650',alc:6},aranha_cuspideira:{tiro:'#c07cff',alc:6},sapo_bomba:{bomba:1},fungoide:{esporo:1},harpia:{mergulho:1},goblin:{ladrao:1},lodoso_guardiao:{tanque:1,r:.42},caranguejo_gigante:{tanque:1,r:.45}};
@@ -1952,7 +1975,7 @@ function playDraw(){{const bo=play.en&&play.en.find(a=>a.boss);if(bo)$('bossHp')
  if(play.flT>0){pctx.save();pctx.globalCompositeOperation='lighter';pctx.globalAlpha=.16*play.flT/play.flT0;pctx.fillStyle=play.flC;pctx.fillRect(0,0,W,H);pctx.restore()}
  const pm=$('pmini'),pg=pm.getContext('2d'),th=thumb(m,Math.round(m.w*11),Math.round(m.h*11)),T2=m._th,cx=T2.ox+h.x*T2.z,cy=T2.oy+h.y*T2.z;pg.fillStyle='#0d1119';pg.fillRect(0,0,200,200);pg.save();pg.translate(100-cx,100-cy);pg.drawImage(th,0,0);m.o.forEach(o=>{const t=TY[o.k];if(t&&t.tr&&o.mini!==false){pg.fillStyle='#ffe14a';pg.strokeStyle='#3a2a1e';pg.lineWidth=2;pg.beginPath();pg.arc(T2.ox+(o.x+t.fw/2)*T2.z,T2.oy+(o.y+.5)*T2.z,7,0,P2);pg.fill();pg.stroke()}});play.npcs.forEach(n=>{const q=qMark(n.o.name);if(q==='!'||q==='?'){pg.fillStyle=q==='?'?'#ffd34a':'#ff5a3a';pg.beginPath();pg.arc(T2.ox+n.x*T2.z,T2.oy+n.y*T2.z,7,0,P2);pg.fill();pg.fillStyle='#fff';pg.font='800 11px Archivo';pg.textAlign='center';pg.fillText(q,T2.ox+n.x*T2.z,T2.oy+n.y*T2.z+4)}});pg.restore();
  pg.save();pg.translate(100,100);pg.rotate(Math.atan2(h.fy,h.fx)+Math.PI/2);pg.fillStyle='#fff3d6';pg.strokeStyle='#d8433a';pg.lineWidth=3;pg.beginPath();pg.moveTo(0,-11);pg.lineTo(8,8);pg.lineTo(0,4);pg.lineTo(-8,8);pg.closePath();pg.fill();pg.stroke();pg.restore();
- const nn=play.npcs.some(n=>Math.hypot(n.x-h.x,n.y-h.y)<1.5),ch=m.o.some(o=>TY[o.k]&&TY[o.k].chest&&!play.opened.has(m.id+':'+o.id)&&Math.hypot(o.x+.5-h.x,o.y+.7-h.y)<1.45);
+ const nn=play.npcs.some(n=>Math.hypot(n.x-h.x,n.y-h.y)<(n.o.missoes||n.o.balcao||n.o.trancada?3:1.5)),ch=m.o.some(o=>TY[o.k]&&TY[o.k].chest&&!play.opened.has(m.id+':'+o.id)&&Math.hypot(o.x+.5-h.x,o.y+.7-h.y)<1.45);
  const qb=m.o.some(o=>o.k==='quadro_avisos'&&Math.hypot(o.x+.5-h.x,o.y+.8-h.y)<1.9);
  $('btnA').querySelector('small').textContent=nn?'Falar':qb?'Contratos':ch?'Abrir':'Atacar'}
 
