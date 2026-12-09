@@ -16,7 +16,7 @@ const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
 // ---------------------------------------------------------------- assets
 const IM = {};
 const imgList = { idle: 'paladino_idle', walk: 'paladino_walk', attack: 'paladino_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
-  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones' };
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
@@ -593,7 +593,13 @@ function openPanel(title, sub, html, cls) {
   panel.querySelector('.x').onclick = closePanel; UI.appendChild(panel); return panel.querySelector('.body');
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function iconHtml(id) { const i = Math.max(0, ICONS.indexOf(ITEMS[id].ic)); return `<div class="ic" style="background-position:-${i * 48}px 0"></div>`; }
+// ícones novos (Pixelwright, 32px, estilo WoW): folha img/hab.png
+const HAB = ['golpe','martelo_luz','terra_santa','escudo_luz','critico','vigor','sabedoria','velocidade','resistencia','poder','elemental','bencao','pocao_vida','pocao_mana','regresso','grifo'];
+const HABMAP = { pocao_vida1: 'pocao_vida', pocao_vida2: 'pocao_vida', pocao_vida3: 'pocao_vida', pocao_mana1: 'pocao_mana', pocao_mana2: 'pocao_mana', pocao_mana3: 'pocao_mana', pedra_regresso: 'regresso' };
+const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
+function icCss(ic, s = 48) { const h = habIdx(ic); if (h >= 0) return `background-image:url(img/hab.png);background-size:${16 * s}px ${s}px;background-position:-${h * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
+function habDiv(ic, d) { const t = d * 32 / 28, o = t * 2 / 32; return `<div class="hb" style="width:${d}px;height:${d}px;background-size:${16 * t}px ${t}px;background-position:-${habIdx(ic) * t + o}px -${o}px"></div>`; }
+function iconHtml(id) { return `<div class="ic" style="${icCss(ITEMS[id].ic)}"></div>`; }
 function qname(id) { const I = ITEMS[id]; return `<span style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</span>`; }
 function statsLine(I) { return [I.hp && `+${I.hp} vida`, I.dmg && `+${I.dmg} dano`, I.mp && `+${I.mp} mana`].filter(Boolean).join(' · '); }
 function rewardHtml(q) {
@@ -774,8 +780,8 @@ function openTalents(selId) {
     for (let tier = 0; tier < 4; tier++) {
       h += `<div class="trow">`;
       B.list.filter(t => t.t === tier).forEach(t => {
-        const r = T(t.id), locked = bp < tier * 3, canAdd = !locked && pts > 0 && r < t.max && SV.lvl >= 10, i = Math.max(0, ICONS.indexOf(t.ic));
-        h += `<div class="tal ${locked ? 'lock' : ''} ${r ? 'on' : ''} ${canAdd ? 'can' : ''}" data-t="${t.id}"><div class="ic" style="background-position:-${i * 48}px 0"></div><b>${r}/${t.max}</b></div>`;
+        const r = T(t.id), locked = bp < tier * 3, canAdd = !locked && pts > 0 && r < t.max && SV.lvl >= 10;
+        h += `<div class="tal ${locked ? 'lock' : ''} ${r ? 'on' : ''} ${canAdd ? 'can' : ''}" data-t="${t.id}"><div class="ic" style="${icCss(t.ic)}"></div><b>${r}/${t.max}</b></div>`;
       });
       h += `</div>`;
     }
@@ -1176,7 +1182,7 @@ function flushText() {   // desenha todo o texto do quadro na tela nítida
 function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
 function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
 function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
-function icon(id, x, y, s = 24) { const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
+function icon(id, x, y, s = 24) { const h = habIdx(id); if (h >= 0) return ctx.drawImage(IM.hab, h * 32 + 2, 2, 28, 28, Math.round(x), Math.round(y), s, s); const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
 // ---------------------------------------------------------------- top layer of plan cities: roofs and tree crowns drawn over people
 function underTop(x, y) {
   const M = R.top; if (!M) return false;
@@ -1414,9 +1420,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${svg('atk', 26)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${svg('hm', 17)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${svg('sh', 17)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${habDiv('golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${habDiv('martelo_luz', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${habDiv('escudo_luz', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk act" id="sk-act" style="${place(B.act)}"><span id="actl">Falar</span></div>`;
@@ -1507,8 +1513,8 @@ function hudFrame() {
     hset(el, 'className', 'sk' + (P.mp < s.cost() ? ' oom' : '') + (s.left > 0 ? ' cool' : ''));
   }
   hset($h('sk-atk'), 'className', 'sk big' + (P.st === 'attack' ? ' on' : ''));
-  const hp = bestPotion('hp'), mpp = bestPotion('mp'), pi = id => `-${Math.max(0, ICONS.indexOf(ITEMS[id].ic)) * 48}px 0`;
-  hset($h('ipot'), 'backgroundPosition', pi(hp || 'pocao')); hset($h('impot'), 'backgroundPosition', pi(mpp || 'mana1'));
+  const hp = bestPotion('hp'), mpp = bestPotion('mp'), pi = id => icCss(ITEMS[id].ic);
+  hset($h('ipot'), 'cssText', pi(hp || 'pocao')); hset($h('impot'), 'cssText', pi(mpp || 'mana1'));
   hset($h('cpot'), 'text', String(hp ? countItem(hp) : 0)); hset($h('cmpot'), 'text', String(mpp ? countItem(mpp) : 0));
   const pcd = P.potCd > 0 ? `conic-gradient(rgba(8,6,14,.72) ${(100 * P.potCd / 2).toFixed(1)}%, transparent 0)` : 'none';
   hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
