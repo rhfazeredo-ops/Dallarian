@@ -16,7 +16,7 @@ const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
 // ---------------------------------------------------------------- assets
 const IM = {};
 const imgList = { idle: 'paladino_idle', walk: 'paladino_walk', attack: 'paladino_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
-  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab' };
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', art: 'art' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
@@ -596,8 +596,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 // ícones novos (Pixelwright, 32px, estilo WoW): folha img/hab.png
 const HAB = ['golpe','martelo_luz','terra_santa','escudo_luz','critico','vigor','sabedoria','velocidade','resistencia','poder','elemental','bencao','pocao_vida','pocao_mana','regresso','grifo'];
 const HABMAP = { pocao_vida1: 'pocao_vida', pocao_vida2: 'pocao_vida', pocao_vida3: 'pocao_vida', pocao_mana1: 'pocao_mana', pocao_mana2: 'pocao_mana', pocao_mana3: 'pocao_mana', pedra_regresso: 'regresso' };
+const ARTL = ['anel_safira', 'amuleto_safira', 'talisma_safira', 'tomo_safira', 'broche_safira', 'sinete_safira', 'orbe_safira', 'totem_safira', 'pena_safira', 'calice_safira', 'coroa_safira', 'runa_safira', 'idolo_safira', 'garra_safira', 'anel_rubi', 'amuleto_rubi', 'talisma_rubi', 'tomo_rubi', 'broche_rubi', 'sinete_rubi', 'orbe_rubi', 'totem_rubi', 'pena_rubi', 'calice_rubi', 'coroa_rubi', 'runa_rubi', 'idolo_rubi', 'garra_rubi', 'anel_esmeralda', 'amuleto_esmeralda', 'talisma_esmeralda', 'tomo_esmeralda', 'broche_esmeralda', 'sinete_esmeralda', 'orbe_esmeralda', 'totem_esmeralda', 'pena_esmeralda', 'calice_esmeralda', 'coroa_esmeralda', 'runa_esmeralda', 'idolo_esmeralda', 'garra_esmeralda', 'anel_ametista', 'amuleto_ametista', 'talisma_ametista', 'tomo_ametista', 'broche_ametista', 'sinete_ametista', 'orbe_ametista', 'totem_ametista', 'pena_ametista', 'calice_ametista', 'coroa_ametista', 'runa_ametista', 'idolo_ametista', 'garra_ametista', 'anel_topazio', 'amuleto_topazio', 'talisma_topazio', 'tomo_topazio', 'broche_topazio', 'sinete_topazio', 'orbe_topazio', 'totem_topazio', 'pena_topazio', 'calice_topazio', 'coroa_topazio', 'runa_topazio', 'idolo_topazio', 'garra_topazio', 'bolsa', 'moeda'];
+const ARTMAP = { amuleto_old: 'amuleto_safira', anel_old: 'anel_rubi', talisma_old: 'talisma_esmeralda' };
 const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
-function icCss(ic, s = 48) { const h = habIdx(ic); if (h >= 0) return `background-image:url(img/hab.png);background-size:${16 * s}px ${s}px;background-position:-${h * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
+// [folha, índice] do ícone novo de 32px, ou null para a folha antiga
+function newIc(ic) { let i = habIdx(ic); if (i >= 0) return ['hab', i, 16]; i = ARTL.indexOf(ARTMAP[ic] || ic); return i >= 0 ? ['art', i, ARTL.length] : null; }
+function icCss(ic, s = 48) { const n = newIc(ic); if (n) return `background-image:url(img/${n[0]}.png);background-size:${n[2] * s}px ${s}px;background-position:-${n[1] * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
 function habDiv(ic, d) { const t = d * 32 / 28, o = t * 2 / 32; return `<div class="hb" style="width:${d}px;height:${d}px;background-size:${16 * t}px ${t}px;background-position:-${habIdx(ic) * t + o}px -${o}px"></div>`; }
 function iconHtml(id) { return `<div class="ic" style="${icCss(ITEMS[id].ic)}"></div>`; }
 function qname(id) { const I = ITEMS[id]; return `<span style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</span>`; }
@@ -1182,7 +1186,7 @@ function flushText() {   // desenha todo o texto do quadro na tela nítida
 function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
 function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
 function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
-function icon(id, x, y, s = 24) { const h = habIdx(id); if (h >= 0) return ctx.drawImage(IM.hab, h * 32 + 2, 2, 28, 28, Math.round(x), Math.round(y), s, s); const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
+function icon(id, x, y, s = 24) { const n = newIc(id); if (n) return ctx.drawImage(IM[n[0]], n[1] * 32 + 2, 2, 28, 28, Math.round(x), Math.round(y), s, s); const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
 // ---------------------------------------------------------------- top layer of plan cities: roofs and tree crowns drawn over people
 function underTop(x, y) {
   const M = R.top; if (!M) return false;
