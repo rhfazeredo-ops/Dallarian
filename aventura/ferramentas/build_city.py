@@ -49,10 +49,10 @@ def build(rid, plan, kind, exits, npcs, labels, statue):
     # the plan itself
     pl = Image.open(plan).convert('RGB').resize((PLAN * SC, PLAN * SC), Image.NEAREST)
     im.paste(pl, (OX, OY))
-    top = None
-    if kind == 'human':   # chãos do dono e camada de cima (telhados e copas por cima do herói)
-        import retex
-        im, topim, tg = retex.apply(im, plan, OX, OY, SC, CW, CH, CELL)
+    top = None; GH = None
+    if kind == 'human':   # cidade montada com as peças do dono, seguindo a planta
+        import montar
+        im, topim, tg, GH = montar.run(im, plan, OX, OY, SC, CW, CH, CELL, cols=cols)
         topim.save(f'../px/world/{rid}_top.png', optimize=True)
         top = {'cell': CELL, 'w': tg.shape[1], 'h': tg.shape[0], 'data': base64.b64encode(np.packbits(tg.astype(np.uint8).ravel()).tobytes()).decode()}
     im.save(f'../px/world/{rid}.png', optimize=True)
@@ -72,6 +72,7 @@ def build(rid, plan, kind, exits, npcs, labels, statue):
             if M[y, x]:
                 gy, gx = OY // CELL + y, OX // CELL + x   # one plan mask cell (4 px) = one 16-unit cell
                 if gy < gh and gx < gw: G[gy, gx] = 1
+    if GH is not None: G = GH.astype(np.uint8)
     bits = np.packbits(G.reshape(-1))
     mask = {'cell': CELL, 'w': gw, 'h': gh, 'data': base64.b64encode(bits.tobytes()).decode()}
     return {'labels': [{'k': 'label', 'x': P(*xy)[0], 'y': P(*xy)[1], 't': t} for xy, t in labels], 'id': rid, 'cont': 'aldren', 'name': None, 'lvl': None,
