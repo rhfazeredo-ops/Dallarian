@@ -72,8 +72,9 @@ def frame(sp,info,wk=None,f=0):
     bob=(1 if (wk is not None and wk%2==1) else 0)+(1 if f else 0)
     gap=4 if w>36 else 3
     gap=5 if w>36 else 4
-    for sd,ext in ((-1,4*s),(1,-4*s)):                                     # passo: um pé à frente, o outro recolhe
-        leg(d,CELL//2+sd*gap,oy+by-6,8+ext,pants,boots)
+    if wk is not None:                                                     # parado = igual ao herói, sem pernas; andando = pernas aparecem
+        for sd,ext in ((-1,4*s),(1,-4*s)):                                 # passo: um pé à frente, o outro recolhe
+            leg(d,CELL//2+sd*gap,oy+by-6,8+ext,pants,boots)
     sway=[0,1,0,-1][wk] if wk is not None else 0                           # o corpo balança de leve com o passo
     c.alpha_composite(sp,(ox+(sway if wk is not None and wk%2==1 else 0),oy+bob))
     return c

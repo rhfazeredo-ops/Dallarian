@@ -90,7 +90,7 @@ const SND = (() => {
   // ---------------------------------------------------------------- real music tracks (one reusable <audio>, routed through Web Audio)
   const TRACKS = { 'town:rakkgor': 'music/ironwood_keep.mp3', 'town:valsanthar': 'music/crimson_and_gold.mp3',
     'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3' };
-  const TVOL = .9;
+  const TVOL = .45;   // música mais baixa
   let tEl = null, tGain = null, trackSrc = '', swapTimer = 0;
   function ensureTrack() {
     if (tEl || !ac) return;

@@ -7,6 +7,9 @@ const MA = { idle: { row: 0, n: 4, fps: 4 }, walk: { row: 4, n: 8, fps: 10 }, at
 const FWDV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const QCOL = { p: '#9d9d9d', c: '#ffffff', u: '#3fdc4a', r: '#4a8cff', e: '#b768f0', q: '#f4c542', l: '#ff8000' };
 const box = document.getElementById('g'), cv = document.getElementById('c'), ctx = cv.getContext('2d'), UI = document.getElementById('ui');
+// texto nítido: nomes, números e balões vão para uma tela na resolução real do celular (a do jogo é pequena e ampliada)
+const hc = document.createElement('canvas'); hc.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;image-rendering:auto';
+cv.after(hc); const hx = hc.getContext('2d'); const TXQ = [];
 const FONT = "'Pixelify Sans',monospace";
 const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
 
@@ -48,6 +51,7 @@ function layout() {
   box.style.transform = rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
   S = Math.max(1, GH / 320); VW = Math.ceil(GW / S); VH = Math.ceil(GH / S);
   cv.width = shade.width = VW; cv.height = shade.height = VH; ctx.imageSmoothingEnabled = false;
+  const dpr = Math.min(3, devicePixelRatio || 1); hc.width = Math.round(GW * dpr); hc.height = Math.round(GH * dpr); hc.K = GW * dpr / VW;
 }
 addEventListener('resize', layout); layout();
 function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = innerWidth - cx; } return [gx / S, gy / S]; }
@@ -300,7 +304,7 @@ function updNpcs(dt) {
         continue;
       }
       const bx = n.x, by = n.y; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collideCircle(n, 10);
-      if (!roadAt(n.x, n.y)) { n.x = bx; n.y = by; n.t -= dt * 4; }   // never step off the street
+      if (!roadAt(n.x, n.y) || Math.hypot(n.x - P.x, n.y - P.y) < 30) { n.x = bx; n.y = by; n.t -= dt * 4; }   // fica na rua e não entra no herói
       if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
       n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
     } else if (n.st === 'chat') {
@@ -498,22 +502,26 @@ addEventListener('keydown', e => {
   if (k === ' ' || k === 'j') attack(); if (k === 'k') castShield(); if (k === 'l') castHammer();
   if (k === 'h') { const p = bestPotion('hp'); p ? useItem(p) : msg('Sem poções de cura.'); }
   if (k === 'n') { const p = bestPotion('mp'); p ? useItem(p) : msg('Sem poções de mana.'); }
-  if (k === 'e') interact(); if (k === 'm') openMap(); if (k === 'b' || k === 'i') openBags(); if (k === 'q') openLog(); if (k === 't') openTalents();
+  if (k === 'e') interact(); if (k === 'm') (document.getElementById('bigmap') ? closeBigMap() : openBigMap()); if (k === 'b' || k === 'i') openBags(); if (k === 'q') openLog(); if (k === 't') openTalents();
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 let nearby = null;
 const sayList = [];
-function drawSays() {
-  ctx.font = '8px "Pixelify Sans", monospace';
+function drawSays() {   // balões de fala nítidos, texto maior e quebrado em linhas
+  hx.font = `600 7.5px ${FONT}`; hx.textBaseline = 'middle';
   for (const b of sayList) {
-    const tw = Math.min(150, ctx.measureText(b.s.text).width), w = tw + 10, h = 14, x = Math.round(b.x - w / 2), y = Math.round(b.y - h);
-    ctx.globalAlpha = Math.min(1, b.s.t * 3);
-    ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#f6efdc'; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#1a1426'; ctx.beginPath(); ctx.moveTo(b.x - 4, y + h); ctx.lineTo(b.x + 4, y + h); ctx.lineTo(b.x, y + h + 5); ctx.fill();
-    ctx.fillStyle = '#f6efdc'; ctx.beginPath(); ctx.moveTo(b.x - 3, y + h - 1); ctx.lineTo(b.x + 3, y + h - 1); ctx.lineTo(b.x, y + h + 3); ctx.fill();
-    ctx.fillStyle = '#2a2036'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.s.text, b.x, y + h / 2 + 1, 150);
-    ctx.globalAlpha = 1;
+    const words = b.s.text.split(' '), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (hx.measureText(t).width > 110 && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    const tw = Math.max(...lines.map(l => hx.measureText(l).width)), w = tw + 10, lh = 9, h = lines.length * lh + 6, x = b.x - w / 2, y = b.y - h;
+    hx.globalAlpha = Math.min(1, b.s.t * 3);
+    hx.fillStyle = '#1a1426'; hx.beginPath(); hx.roundRect(x - 1, y - 1, w + 2, h + 2, 3); hx.fill();
+    hx.fillStyle = '#fbf5e6'; hx.beginPath(); hx.roundRect(x, y, w, h, 2.5); hx.fill();
+    hx.fillStyle = '#1a1426'; hx.beginPath(); hx.moveTo(b.x - 4, y + h); hx.lineTo(b.x + 4, y + h); hx.lineTo(b.x, y + h + 5); hx.fill();
+    hx.fillStyle = '#fbf5e6'; hx.beginPath(); hx.moveTo(b.x - 3, y + h - .5); hx.lineTo(b.x + 3, y + h - .5); hx.lineTo(b.x, y + h + 3.5); hx.fill();
+    hx.fillStyle = '#1a1426'; hx.textAlign = 'center'; lines.forEach((l, i) => hx.fillText(l, b.x, y + 3 + lh * i + lh / 2));
   }
+  hx.globalAlpha = 1;
 }
 function applyAudio() { SND.setPrefs(!!SV.audio[0], !!SV.audio[1]); }
 const unlockAudio = () => { if (!SND.ready) { SND.init(); applyAudio(); } else SND.init(); };
@@ -530,7 +538,7 @@ function onDown(e) {
   for (const t of e.changedTouches || [e]) {
     const [x, y] = toGame(t.clientX, t.clientY); const b = btns(), hit = o => Math.hypot(x - o.x, y - o.y) < o.r + 6;
     if (flight || sail) continue;
-    if (hit(b.menu)) { openMenu(); continue; } if (hit(b.bag)) { openBags(); continue; } if (hit(b.mmap)) { openMap(); continue; }
+    if (hit(b.menu)) { openMenu(); continue; } if (hit(b.bag)) { openBags(); continue; } if (hit(b.mmap)) { openBigMap(); continue; }
     if (P.dead) continue;
     if (hit(b.atk)) { attack(); continue; } if (hit(b.sh)) { castShield(); continue; } if (hit(b.hm)) { castHammer(); continue; }
     if (hit(b.pot)) { const p = bestPotion('hp'); p ? useItem(p) : msg('Sem poções de cura.'); continue; }
@@ -555,7 +563,7 @@ function inputVec() {
 
 // ---------------------------------------------------------------- interaction
 function findNearby() {
-  let best = null, bd = 44;
+  let best = null, bd = 56;
   for (const n of npcs) { const d = Math.hypot(n.x - P.x, n.y - P.y) + (n.cit || n.soldier ? 12 : 0); if (d < bd) { bd = d; best = { kind: 'npc', ref: n }; } }
   for (const n of nodes) { if (n.gone > 0) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d < bd) { bd = d; best = { kind: 'node', ref: n }; } }
   return best;
@@ -801,6 +809,30 @@ function questRegions() {
   }
   return out;
 }
+// ---------------------------------------------------------------- mapa grande da região (toque no minimapa)
+function openBigMap() {
+  closeBigMap(); const r = R; if (!r) return;
+  const o = document.createElement('div'); o.id = 'bigmap';
+  const marks = [];
+  const pos = (x, y) => `left:${x / r.w * 100}%;top:${y / r.h * 100}%`;
+  for (const L of r.labels || []) if (L.t) marks.push(`<span class="bm-lab" style="${pos(L.x, L.y)}">${esc(L.t)}</span>`);
+  for (const n of npcs) {
+    const N = NPCS[n.id]; if (!N || n.cit || n.soldier) continue; const mk = npcMark(n.id);
+    const ic = mk === 'avail' ? '<b class="q">!</b>' : mk === 'ready' ? '<b class="q">?</b>' : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
+    marks.push(`<span class="bm-npc" style="${pos(n.x, n.y)}" title="${esc(N.n)}">${ic}<i>${esc(N.n)}</i></span>`);
+  }
+  for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
+    marks.push(`<span class="bm-exit" style="${pos(p[0], p[1])}">➜ ${esc((WORLD.regions[ex.to] || {}).name || ex.to)}</span>`); }
+  if (typeof EV !== 'undefined' && EV && !EV.done) marks.push(`<span class="bm-npc" style="${pos(EV.x, EV.y)}">⭐</span>`);
+  marks.push(`<span class="bm-me" style="${pos(P.x, P.y)}"></span>`);
+  o.innerHTML = `<div class="bm-top"><b>${esc(r.name || '')}</b><span>${r.lvl ? 'Níveis ' + esc(r.lvl) : ''}</span>
+    <button class="btn" id="bmCont">Continente</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
+    <div class="bm-wrap"><div class="bm-map" style="aspect-ratio:${r.w}/${r.h};background-image:url(img/world/mini/${r.id}.png)">${marks.join('')}</div></div>`;
+  box.appendChild(o);
+  o.querySelector('#bmX').onclick = closeBigMap; o.querySelector('#bmCont').onclick = () => { closeBigMap(); openMap(); };
+  o.addEventListener('pointerdown', e => e.stopPropagation());
+}
+function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
 function openMap() {
   const C = CONT();
   const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio`, '', 'wide');
@@ -1045,7 +1077,7 @@ function update(dt) {
   collideCircle(P, R_PL);
   for (const m of alive()) { const ex = P.x - m.x, ey = P.y - m.y, d = Math.hypot(ex, ey), mn = MOBS[m.k].r * .8 + R_PL; if (d < mn && d > 0) { P.x = m.x + ex / d * mn; P.y = m.y + ey / d * mn; } }
   for (const n of npcs) {
-    const rr = n.id.startsWith('mt_') ? 30 : 22, ex = P.x - n.x, ey = P.y - n.y, d = Math.hypot(ex, ey); if (d < rr && d > 0) { P.x = n.x + ex / d * rr; P.y = n.y + ey / d * rr; }
+    const rr = n.id.startsWith('mt_') ? 40 : 30, ex = P.x - n.x, ey = P.y - n.y, d = Math.hypot(ex, ey); if (d < rr && d > 0) { P.x = n.x + ex / d * rr; P.y = n.y + ey / d * rr; }
     if (n.gryph) { // the resting gryphon: an ellipse body (about 44 x 64 units)
       const gx = (P.x - n.gryph[0]) / 34, gy = (P.y - n.gryph[1] - 4) / 44, gd = Math.hypot(gx, gy);
       if (gd < 1 && gd > 0) { P.x = n.gryph[0] + gx / gd * 34; P.y = n.gryph[1] + 4 + gy / gd * 44; }
@@ -1131,10 +1163,15 @@ function go(id, x, y) { fadeTo(() => enterRegion(id, x, y)); }
 function fadeTo(cb) { if (fadeDir) return; fadeDir = 1; fadeCb = cb; }
 
 // ---------------------------------------------------------------- render helpers
-function txt(s, x, y, c = '#fbe4a0', al = 'left', size = 9, bold = true) {
-  ctx.font = `${bold ? 700 : 400} ${size}px ${FONT}`; ctx.textAlign = al; ctx.fillStyle = '#1a1426';
-  for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.fillText(s, x + ox, y + oy);
-  ctx.fillStyle = c; ctx.fillText(s, x, y);
+function txt(s, x, y, c = '#fbe4a0', al = 'left', size = 9, bold = true) { TXQ.push({ s: String(s), x, y, c, al, size, bold, a: ctx.globalAlpha }); }
+function flushText() {   // desenha todo o texto do quadro na tela nítida
+  const K = hc.K || 1; hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hc.width, hc.height); hx.setTransform(K, 0, 0, K, 0, 0);
+  hx.lineJoin = 'round'; hx.textBaseline = 'alphabetic';
+  for (const t of TXQ) {
+    hx.globalAlpha = t.a; hx.font = `${t.bold ? 700 : 500} ${t.size}px ${FONT}`; hx.textAlign = t.al;
+    hx.lineWidth = 2.4; hx.strokeStyle = '#1a1426'; hx.strokeText(t.s, t.x, t.y); hx.fillStyle = t.c; hx.fillText(t.s, t.x, t.y);
+  }
+  TXQ.length = 0; hx.globalAlpha = 1; drawSays();
 }
 function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
 function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
@@ -1215,7 +1252,8 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
-  ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - C2 / 2, y - C2 / 2 - 4, C2, C2);
+  const DS = MT ? Math.round(C2 * 1.45) : C2;   // montado: um pouco maior que quem está a pé
+  ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
@@ -1332,7 +1370,6 @@ function render() {
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS) drawCollisionDebug(cx, cy);
-  drawSays();
   renderHUD();
 }
 // ---------------------------------------------------------------- HUD — crisp DOM overlay authored in game units, scaled by S
@@ -1559,7 +1596,7 @@ function loop(now) {
     SND.setMode(musicMode(), dayLight().a > .3);
     saveT += dt; if (saveT > 5) { saveT = 0; save(); }
   }
-  render(); window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
+  render(); flushText(); window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
 window.__t = { mobs: () => mobs, kill, SV: () => SV, teles: () => teles };
 requestAnimationFrame(loop);
 }
