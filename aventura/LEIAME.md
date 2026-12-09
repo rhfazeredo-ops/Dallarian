@@ -21,3 +21,17 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (águas pela distância à borda, espigões dourados), torres cônicas, copas com volume, paralelepípedo voronoi, água com ondas, meio-fio.
 - Camadas: base (chão + coisas baixas) e topo `img/world/<cidade>_top/` (telhados, copas, torres, toldos, lampiões) por cima do herói.
 - NPCs: só os sprites novos do dono (humanos de função e povo, elfos, soldados); NPCs sem sprite próprio usam um novo por `ALIAS` em `npcs_build.py`.
+
+## Ícones, montarias e estradas (dez/2026)
+- Ícones novos estilo WoW feitos no Pixelwright (projeto "Dallarian"): `icones_habilidades`, `icones_artefatos`, `icones_itens`.
+  O download do Pixelwright é barrado pelo proxy: a folha do jogo sai da prévia (`render_preview`/resposta do `pixels_write`, ampliada em
+  número inteiro) lida de volta a 1 pixel por célula. Jogo: `img/hab.png`, `img/art.png` (14 formas x 5 gemas, recoloridas por código a
+  partir da safira) e `img/ico2.png` (rédeas, comida, bebida, materiais). `newIc()` no `game.js` escolhe a folha; o resto usa `icones.png`.
+- Chave de `pixels_write` não diferencia maiúscula de minúscula ('a' e 'A' na mesma escrita dá erro).
+- Montarias: estábulo do Rolan na frente do castelo (NPC `rolan`, `horses` = cavalos amarrados com colisão). Itens `type:'mount'`
+  (`mt` = linha de `img/montarias.png`, `spd`), botão do cavalo no HUD, 1,5 s para montar, desmonta ao atacar/levar dano/voar.
+  Cavalo desenhado de cima (`montaria_cavalo` no Pixelwright, `ferramentas/icones/cavalo.py`), 4 pelagens recoloridas, desenhado a 1,5x.
+- NPCs humanos e elfos do tamanho do herói (`MENOR` em `npcs_build.py`); Rakk e soldados continuam maiores.
+- Vila: plantação recortada fora da muralha; cercas com colisão e porteira no meio de cada lado.
+- `ferramentas/estradas.py 1|2`: refaz só imagem e colisões das regiões selvagens sem árvore/pedra em cima das trilhas
+  (mesmas sementes; spawns, nós e NPCs ficam como estão). `teste` confere que sem filtro a imagem sai idêntica.

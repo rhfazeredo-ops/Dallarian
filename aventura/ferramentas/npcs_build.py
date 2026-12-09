@@ -20,11 +20,14 @@ MAP = {
  'humanos_povo2': ['cid_h12','cid_h13','cid_h14','cid_h15','cid_h16','cid_h17','cid_h18','cid_h19','cid_h20','cid_h21','cid_h22','cid_h23'],
 }
 # NPCs que usam o sprite de outro (só sprites novos do dono)
-ALIAS = {'mirena': 'gd_h1', 'kaya': 'gd_h2', 'varek': 'gd_h3', 'faelan': 'gd_e1', 'velanis': 'cid_s5', 'caelan': 'tarel',
+ALIAS = {'rolan': 'cid_h25', 'mirena': 'gd_h1', 'kaya': 'gd_h2', 'varek': 'gd_h3', 'faelan': 'gd_e1', 'velanis': 'cid_s5', 'caelan': 'tarel',
          'lysa': 'garrik', 'thorvald': 'garrik', 'corvin': 'garrik', 'nadira': 'garrik', 'kael': 'yorik', 'sigrid': 'yorik', 'ysolda': 'brann',
          'tavi': 'nilo', 'sahir': 'nilo', 'ivo': 'nilo', 'rosa': 'nilo', 'maeva': 'hilda', 'jamal': 'bento', 'ormund': 'orivaldo', 'doran': 'orivaldo', 'iko': 'cassiano', 'marisa': 'cid_h26'}
 FS = {'elfos2': .134, 'elfos3': .2, 'humanos_funcao': .15, 'humanos_povo1': .165, 'humanos_povo2': .165}   # escala por folha: o corpo tem de ficar do tamanho do herói
 INK=(26,20,38); F=0.142; CELL=96
+# dez/2026 (dono): humanos e elfos do tamanho exato do herói (corpo ~30 px); só os Rakk (orcs) e os soldados ficam maiores
+MENOR = .64
+GRANDES = {'67f8eded', 'sold_h', 'sold_e'}
 def shrink(sp,F=F):
     w,h=sp.size; nw,nh=max(1,round(w*F)),max(1,round(h*F))
     a=np.array(sp).astype(float); al=a[...,3:]/255
@@ -51,7 +54,8 @@ def legs_info(sp):
         cols,counts=np.unique((px//16)*16+8,axis=0,return_counts=True); pants=tuple(int(v) for v in cols[counts.argmax()])
     pants=sh(pants,.95); boots=tuple(int(.55*a+.45*b) for a,b in zip(sh(pants,.45),(64,44,32)))
     return by,pants,boots
-def leg(d,x,top,L,pants,boots):
+def leg(d,x,top,L,pants,boots,k=1):
+    if k<1: return leg_p(d,x,top,L,pants,boots)
     # perna de vista de cima: calça arredondada com dobra do joelho + bota oval com bico, contorno e luz (nada de palito)
     hi,lo=sh(pants,1.22),sh(pants,.68); bh,bl=sh(boots,1.55),sh(boots,.7)
     d.rounded_rectangle([x-4,top-1,x+4,top+L+1],3,fill=INK)              # contorno da calça
@@ -63,6 +67,14 @@ def leg(d,x,top,L,pants,boots):
     d.ellipse([x-4,by,x+4,by+7],fill=boots)
     d.line([(x-3,by+2),(x-3,by+4)],fill=bh); d.point((x-2,by+1),fill=bh)  # brilho do couro
     d.line([(x-2,by+6),(x+2,by+6)],fill=bl)                                # sola
+def leg_p(d,x,top,L,pants,boots):
+    # perna menor para os NPCs do tamanho do herói
+    hi,lo=sh(pants,1.22),sh(pants,.68); bh,bl=sh(boots,1.55),sh(boots,.7)
+    d.rounded_rectangle([x-3,top-1,x+3,top+L+1],2,fill=INK)
+    d.rectangle([x-2,top,x+2,top+L],fill=pants); d.line([(x-1,top+1),(x-1,top+L-1)],fill=hi)
+    by=top+L-1
+    d.ellipse([x-4,by-1,x+4,by+6],fill=INK); d.ellipse([x-3,by,x+3,by+5],fill=boots)
+    d.point((x-2,by+1),fill=bh); d.line([(x-1,by+4),(x+1,by+4)],fill=bl)
 from PIL import ImageDraw
 def frame(sp,info,wk=None,f=0):
     by,pants,boots=info; w,h=sp.size
@@ -72,9 +84,11 @@ def frame(sp,info,wk=None,f=0):
     bob=(1 if (wk is not None and wk%2==1) else 0)+(1 if f else 0)
     gap=4 if w>36 else 3
     gap=5 if w>36 else 4
+    k=1 if w>36 else .7
+    if k<1: gap=3
     if wk is not None:                                                     # parado = igual ao herói, sem pernas; andando = pernas aparecem
-        for sd,ext in ((-1,4*s),(1,-4*s)):                                 # passo: um pé à frente, o outro recolhe
-            leg(d,CELL//2+sd*gap,oy+by-6,8+ext,pants,boots)
+        for sd,ext in ((-1,(4 if k==1 else 3)*s),(1,-(4 if k==1 else 3)*s)):   # passo: um pé à frente, o outro recolhe
+            leg(d,CELL//2+sd*gap,oy+by-(6 if k==1 else 4),(8 if k==1 else 6)+ext,pants,boots,k)
     sway=[0,1,0,-1][wk] if wk is not None else 0                           # o corpo balança de leve com o passo
     c.alpha_composite(sp,(ox+(sway if wk is not None and wk%2==1 else 0),oy+bob))
     return c
@@ -82,7 +96,7 @@ if __name__=='__main__':
     spr={}
     for f,ids in MAP.items():
         for i,s in zip(ids,(cortar(f+'.png',gap=12) if f.startswith('humanos') else cut(f+'.png'))[:len(ids)]):
-            if i: spr[i]=shrink(s,FS.get(f,F))
+            if i: spr[i]=shrink(s,FS.get(f,F)*(1 if f in GRANDES else MENOR))
     for a in ALIAS: spr.pop(a, None)   # o sprite antigo sai; o NPC usa o sprite novo do alias
     print(len(spr))
     order=json.load(open('../px_order.json')) if False else None

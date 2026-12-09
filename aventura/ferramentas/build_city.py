@@ -83,11 +83,12 @@ def pnpc(i, x, y, **kw):
     X, Y = P(x, y); d = {'id': i, 'x': X, 'y': Y}; d.update(kw)
     if 'gryph' in kw: d['gryph'] = list(P(*kw['gryph']))
     if 'patrol' in kw: d['patrol'] = [list(P(*q)) for q in kw['patrol']]
+    if 'horses' in kw: d['horses'] = [list(P(hx, hy)) + [c, r] for hx, hy, c, r in kw['horses']]
     return d
 if __name__ == '__main__':
     w = json.load(open('../px/world/world.json'))
     V = build('vila', 'human.png', 'human', w['regions']['vila']['exits'], [
-        pnpc('mirena', 627, 440), pnpc('hilda', 345, 1010), pnpc('garrik', 820, 1065, gryph=(885, 1050)), pnpc('brann', 1000, 640),
+        pnpc('mirena', 627, 440), pnpc('hilda', 345, 1010), pnpc('garrik', 698, 474, gryph=(730, 468)), pnpc('rolan', 550, 474, horses=[(520, 463, 0, 1)]), pnpc('brann', 1000, 640),
         pnpc('elena', 250, 405), pnpc('tobias', 260, 860), pnpc('yorik', 300, 655), pnpc('orivaldo', 990, 470),
         pnpc('gd_h1', 598, 1185, guard='up'), pnpc('gd_h2', 656, 1185, guard='up'), pnpc('gd_h3', 598, 1265, guard='down'), pnpc('gd_h4', 656, 1265, guard='down'),
         pnpc('gd_h2', 600, 425, guard='down'), pnpc('gd_h3', 654, 425, guard='down'), pnpc('gd_h1', 565, 590, guard='down'), pnpc('gd_h4', 690, 720, guard='up'),
@@ -95,7 +96,7 @@ if __name__ == '__main__':
         pnpc('mt_h3', 80, 655, patrol=[(70, 655), (520, 655), (627, 545), (735, 655), (1185, 655)]),
         pnpc('mt_h2', 627, 1300, patrol=[(627, 1300), (-50, 1300), (-50, 640)]),
     ], [((627, 470), 'Castelo de Aldren'), ((627, 585), 'Praça da Fonte'), ((300, 840), 'Mercado'), ((345, 970), 'Taverna do Javali'),
-        ((1060, 560), 'Forja'), ((250, 200), 'Catedral'), ((855, 980), 'Campo de Treino'), ((990, 300), 'Jardim Arcano')], (627, 655))
+        ((1060, 560), 'Forja'), ((250, 200), 'Catedral'), ((855, 980), 'Campo de Treino'), ((990, 300), 'Jardim Arcano'), ((540, 452), 'Estábulo')], (627, 655))
     V['name'] = 'Vila de Aldren'; V['grid'] = w['regions']['vila']['grid']
     E = build('valsanthar', 'elf.png', 'elf', w['regions']['valsanthar']['exits'], [
         pnpc('velanis', 627, 330), pnpc('faelan', 595, 1130), pnpc('ithren', 175, 300), pnpc('sylvaris', 300, 960), pnpc('lorien', 760, 1185),

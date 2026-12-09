@@ -87,6 +87,8 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     areia = retangulos(comp_min(ndimage.binary_closing((r_ > 200) & (g_ > 160) & (g_ < 215) & (b_ > 95) & (b_ < 170) & (r_ - b_ > 55), iterations=3), 900) & ~road, 900) if kind == 'human' else np.zeros((S, S), bool)
     trigo = retangulos(comp_min(ndimage.binary_closing((r_ > 140) & (g_ > 110) & (b_ < 80) & (r_ - b_ > 90), iterations=4), 1200) & ~dentro, 1200) if kind == 'human' else np.zeros((S, S), bool)
     horta = (retangulos(comp_min(ndimage.binary_closing((g_ > 100) & (r_ < 120) & (b_ < 80) & (g_ - r_ > 30) & ~dentro, iterations=2), 1500) & ~trigo, 1500) & ~trigo) if kind == 'human' else np.zeros((S, S), bool)
+    if kind == 'human':   # plantação nunca entra na muralha (o retângulo cortava o canto do octógono)
+        fora_m = ~ndimage.binary_dilation(dentro | W, iterations=10); trigo &= fora_m; horta &= fora_m
     if kind == 'orc':
         cant = np.zeros((S, S), bool)
         horta = retangulos(comp_min(ndimage.binary_closing((g_ > r_ + 5) & (g_ > b_ + 30) & ~dentro, iterations=3), 400), 400)
@@ -129,10 +131,21 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         px.borda(img, M['road'] | M['patio'], 3, E['meiofio'], (96, 84, 70))
     px.borda(img, M['agua'], 4, E['pedra'], (70, 60, 52), fora=True)
     px.borda(img, M['cant'], 2, E['pedra'], (80, 68, 56))
+    cercas = np.zeros((NH, NW), bool)
+    TEX = {k: (getattr(px, k)(NH, NW)) for k in ('trigo', 'horta', 'areia')}
     for k in ('trigo', 'horta', 'areia'):
         f = px.borda(img, M[k], 2, (138, 94, 52), (64, 40, 22))
         y, x = np.nonzero(f); post = ((x + y) % 10 == 0); img[y[post], x[post]] = (90, 58, 30)
-    block = M['agua'] | up(W)
+        if f is not None:
+            fm = np.zeros((NH, NW), bool); fm[f] = True
+            lf, nf = ndimage.label(M[k])
+            for sl in ndimage.find_objects(lf):   # porteira no meio de cada lado: dá para entrar
+                cy, cx = (sl[0].start + sl[0].stop) // 2, (sl[1].start + sl[1].stop) // 2
+                gate = np.zeros((NH, NW), bool); gate[cy - 7:cy + 7, sl[1].start - 4:sl[1].stop + 4] = True; gate[sl[0].start - 4:sl[0].stop + 4, cx - 7:cx + 7] = True
+                abre = ndimage.binary_dilation(fm & gate, iterations=1) & gate & M[k]; img[abre] = TEX[k][abre]
+                fm &= ~gate
+            cercas |= fm
+    block = M['agua'] | up(W) | ndimage.binary_dilation(cercas, iterations=1)
     if kind == 'orc': block &= ~ponte
     top = np.zeros((NH, NW, 4), np.uint8)
     def bloqueia(sl, m, ero):
