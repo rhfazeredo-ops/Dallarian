@@ -1,0 +1,10 @@
+{
+  "name": "pequena-aventura-apk",
+  "private": true,
+  "description": "APK da Pequena Aventura: lançador que baixa o jogo do Supabase (bucket aventura) e se atualiza sozinho",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  }
+}

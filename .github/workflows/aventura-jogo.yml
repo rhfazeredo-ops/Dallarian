@@ -1,0 +1,23 @@
+name: Pequena Aventura no Supabase
+# A cada envio ao main que mexe na Pequena Aventura (aventura/jogo): pede ao Supabase para copiar os arquivos que
+# mudaram para o bucket público "aventura" (em lotes). O APK confere o versao.json ao abrir e baixa o jogo novo sozinho.
+on:
+  push:
+    branches: [main]
+    paths: ["aventura/jogo/**", ".github/workflows/aventura-jogo.yml"]
+  workflow_dispatch:
+concurrency: { group: aventura-jogo, cancel-in-progress: false }
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar no Supabase (lotes até terminar)
+        run: |
+          sleep 20   # dá tempo do GitHub servir o commit novo
+          for i in $(seq 1 60); do
+            R=$(curl -sS --fail-with-body -X POST https://vopbcslkjwumphjqmlbl.supabase.co/functions/v1/publicar-aventura)
+            echo "$R"
+            echo "$R" | grep -q '"faltam":0' && break
+            sleep 2
+          done
+          curl -sS https://vopbcslkjwumphjqmlbl.supabase.co/storage/v1/object/public/aventura/versao.json

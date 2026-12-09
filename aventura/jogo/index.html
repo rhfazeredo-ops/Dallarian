@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pequena Aventura</title>
+<meta name="claude:search" content="Pequena Aventura é um RPG de fantasia em pixel art visto de cima, inspirado na estrutura dos MMOs clássicos. Um paladino explora um continente de nove regiões com vilarejos, missões de NPCs, monstros, bolsas de inventário, moedas de bronze, prata e ouro, vendedores e viagens de grifo. Jogo na horizontal com joystick na tela.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pocket MMO. IDEA: parchment-and-gold UI frames of classic fantasy MMOs, in pixel art.
+   PICTURE: the world itself, full screen. COLOUR: ink #1a1426, gold #f4b840, parchment #fbe4a0.
+   TYPE: Pixelify Sans. LAYOUT: game fills the screen, forced landscape; panels float centred. */
+html,body{margin:0;height:100%;background:#1a1426;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:'Pixelify Sans',monospace}
+#g{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#ui{position:absolute;inset:0;pointer-events:none}
+.pan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92%);max-height:88%;display:flex;flex-direction:column;
+  background:#231a30;color:#fbe4a0;border:3px solid #1a1426;outline:2px solid #c6862a;box-shadow:0 0 0 5px #1a1426,0 10px 30px rgba(0,0,0,.6);pointer-events:auto;font-size:15px;line-height:1.35}
+.pan h2{margin:0;padding:10px 44px 8px 14px;font-size:19px;color:#f4b840;background:#2e2240;border-bottom:2px solid #c6862a}
+.pan h2 small{display:block;color:#c9b88a;font-size:13px;font-weight:400}
+.pan .body{padding:12px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pan .x{position:absolute;right:6px;top:6px;width:34px;height:34px;border:2px solid #c6862a;background:#5a2230;color:#fbe4a0;font:700 18px 'Pixelify Sans';cursor:pointer}
+.btn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;min-height:44px;background:#3a2c4e;color:#fbe4a0;border:2px solid #6b5a86;font:600 15px 'Pixelify Sans';cursor:pointer}
+.btn:active,.btn:focus-visible{border-color:#f4b840;outline:none}
+.btn.gold{background:#7a5414;border-color:#f4b840}
+.btn.dis{opacity:.45}
+.qm{color:#f4b840;font-weight:700;margin-right:6px}
+.qg{color:#9a93a8}
+.row{display:flex;gap:8px;align-items:center}
+.coin{white-space:nowrap}
+.c-o{color:#f4c542}.c-p{color:#d8dde6}.c-b{color:#d08a4e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.slot{position:relative;aspect-ratio:1;background:#16101f;border:2px solid #4a3c60;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.slot.q-u{border-color:#3fbf4a}.slot.q-r{border-color:#3a7ff0}.slot.q-e{border-color:#a24ee8}.slot.q-q{border-color:#e8c440}.slot.q-l{border-color:#ff8000}
+.ic{width:48px;height:48px;background-image:url(img/icones.png);background-size:auto 48px;image-rendering:pixelated}
+.slot i.il{position:absolute;left:2px;top:0;font-size:11px;font-style:normal;color:#ffd100;text-shadow:1px 1px 0 #000}
+.pan p.story{font-style:italic;line-height:1.45}
+.slot b{position:absolute;right:2px;bottom:0;font-size:13px;color:#fff;text-shadow:1px 1px 0 #000}
+.tip{margin-top:10px;padding:10px;background:#16101f;border:2px solid #4a3c60}
+.tip .t{font-weight:700;color:#fff}.t.q-u{color:#3fbf4a}.t.q-r{color:#5a96ff}.t.q-e{color:#b768f0}.t.q-q{color:#e8c440}
+.green{color:#7fe07f}.red{color:#ff8a7a}
+.pan.wide{width:min(480px,92%)}.mapg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.reg{position:relative;aspect-ratio:5/3;background-size:cover;background-position:center;border:2px solid #1a1426;image-rendering:pixelated}
+.reg>span{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;background:rgba(26,20,38,.78);font-size:12px;line-height:1.2}
+.reg.here{outline:3px solid #f4b840}
+.reg i{position:absolute;right:4px;top:2px;font-style:normal;color:#f4b840;font-weight:700;text-shadow:1px 1px 0 #000}
+.reg .me{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:#f4b840;border:2px solid #1a1426;border-radius:50%}
+.pan.wide2{width:min(640px,96%)}
+.tcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tcol{background:#1a1426;border:2px solid #3a2c4e;padding:6px}
+.th{font-weight:700;text-align:center;margin-bottom:4px}
+.trow{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.tal{position:relative;width:52px;height:52px;border:2px solid #4a3c60;background:#16101f;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tal .ic{transform:scale(.9)}.tal b{position:absolute;right:1px;bottom:-1px;font-size:12px;color:#fff;text-shadow:1px 1px 0 #000}
+.tal.lock{opacity:.35;filter:grayscale(1)}.tal.on{border-color:#3fdc4a}.tal.can{border-color:#f4b840;box-shadow:0 0 0 1px #f4b840}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs .btn{text-align:center;margin:0}
+.alien{font-style:italic;letter-spacing:.5px}.alien.sanvari{color:#9cf08a}.alien.gor{color:#ff9070}
+
+/* ================= v3 UI: clean, WoW-inspired — dark stone panels, thin gold frames, Cinzel titles ================= */
+:root{--gold1:#ffe9a8;--gold2:#e2b24c;--gold3:#9c6a1c;--ink:#0f0c14;--stone1:#2a2430;--stone2:#17131c;--parch:#f1e2bd;--txt:#efe3c2}
+html,body{font-family:'Alegreya Sans',system-ui,sans-serif}
+#hud{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;font-family:'Alegreya Sans',system-ui,sans-serif;color:var(--txt)}
+#hud *{box-sizing:border-box}
+/* ===== HUD v4 — compact, Zelda-like pixel frames (game units, scaled by S) ===== */
+#hud{font-family:'Pixelify Sans',monospace;-webkit-font-smoothing:none}
+#hud .px,#pf,#tf,#mmz,.mic,#trk .tq{image-rendering:pixelated}
+/* pixel frame: dark ink, cream line, dark ink (crisp, no blur) */
+#pf,#tf{position:absolute;top:5px;background:#2a2036;border-radius:3px;box-shadow:0 0 0 1px #120c1a,0 0 0 2px #f2dfa4,0 0 0 3px #120c1a,0 2px 0 3px rgba(0,0,0,.35)}
+#pf{left:6px;width:104px;height:20px}
+#pf .lv{position:absolute;left:-1px;top:-1px;width:22px;height:22px;border-radius:3px;background:#e2b24c;color:#2a1608;font:700 11px/22px 'Pixelify Sans';text-align:center;box-shadow:0 0 0 1px #120c1a,inset -2px -2px 0 #a8741c,inset 2px 2px 0 #ffe9a8}
+#pf .bars{position:absolute;left:24px;top:3px;right:3px}
+.hb,.mb{position:relative;background:#120c1a;overflow:hidden;border-radius:1px}
+#pf .hb{height:8px}#pf .mb{height:4px;margin-top:2px}
+.hb i,.mb i{position:absolute;left:0;top:0;bottom:0;transition:width .15s}
+#pf .hb i{background:linear-gradient(#ff8a8a 0 2px,#e03838 2px 6px,#a01c22 6px)}
+#pf.low .hb i{animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{filter:brightness(1.6)}}
+#pf .mb i{background:linear-gradient(#9cd0ff 0 1px,#3a86f0 1px 3px,#1d50b0 3px)}
+#pf .hb span{position:absolute;inset:0;font:600 7px/8px 'Pixelify Sans';color:#fff;text-align:center;text-shadow:1px 0 #120c1a,-1px 0 #120c1a,0 1px #120c1a,0 -1px #120c1a}
+#pf.invul{box-shadow:0 0 0 1px #120c1a,0 0 0 2px #fff2a8,0 0 0 3px #120c1a,0 0 8px 3px rgba(255,220,120,.7)}
+#buffs{position:absolute;left:30px;top:30px;display:flex;gap:2px}
+.bf{width:12px;height:12px;border-radius:2px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 0 1px #120c1a,inset 0 0 0 1px #f2dfa4}
+.bf svg{width:9px;height:9px}.bf.gold{background:#5a3a10}.bf.blue{background:#1d3260}.bf span{font:700 6px 'Pixelify Sans';color:#cfe6ff}
+.bf b{position:absolute;bottom:-7px;left:0;right:0;text-align:center;font:600 6px 'Pixelify Sans';color:#fff;text-shadow:1px 1px 0 #120c1a}
+/* target */
+#tf{left:50%;width:128px;margin-left:-64px;height:21px}
+#tf .tn{position:absolute;left:3px;right:3px;top:1px;display:flex;gap:3px;align-items:center;white-space:nowrap;overflow:hidden}
+#tf .tn b{min-width:13px;height:9px;padding:0 2px;border-radius:2px;font:700 7px/9px 'Pixelify Sans';color:#120c1a;text-align:center}
+#tf .tn span{font:600 7.5px 'Pixelify Sans';color:#fff;text-shadow:1px 1px 0 #120c1a;overflow:hidden;text-overflow:ellipsis}
+#tf .hb{position:absolute;left:3px;right:3px;top:12px;height:6px}
+#tf .hb i{background:linear-gradient(#ff9a7a 0 2px,#d8402a 2px 4px,#8a1a10 4px)}
+#tf .cls{position:absolute;left:0;right:0;top:23px;text-align:center;font:600 6.5px 'Pixelify Sans';color:#f2dfa4;text-shadow:1px 1px 0 #120c1a}
+#tf.elite{box-shadow:0 0 0 1px #120c1a,0 0 0 2px #c58aff,0 0 0 3px #120c1a}
+#tf.rare{box-shadow:0 0 0 1px #120c1a,0 0 0 2px #e8ecff,0 0 0 3px #120c1a}
+#tf.boss{box-shadow:0 0 0 1px #120c1a,0 0 0 2px #ffd23a,0 0 0 3px #120c1a}
+#tf.world{box-shadow:0 0 0 1px #120c1a,0 0 0 2px #ff8000,0 0 0 3px #120c1a,0 0 8px rgba(255,128,0,.7)}
+/* minimap: small square with pixel frame */
+#mm{position:absolute;right:6px;top:6px;width:58px;height:58px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #120c1a,0 0 0 2px #f2dfa4,0 0 0 3px #120c1a,0 2px 0 3px rgba(0,0,0,.35)}
+#mm canvas{position:absolute;inset:0;width:100%;height:100%}
+#mm .ring{display:none}
+#mmclk{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:2px;background:#2a2036;font:9px/11px serif;text-align:center}
+#mmz{position:absolute;right:6px;top:68px;width:90px;text-align:right;font:600 7px 'Pixelify Sans';color:#f2dfa4;text-shadow:1px 1px 0 #120c1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* two small buttons next to the minimap: menu + bag */
+.mic{position:absolute;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#f2dfa4;background:#2a2036;box-shadow:0 0 0 1px #120c1a,0 0 0 2px #f2dfa4,0 0 0 3px #120c1a}
+.hamb{width:10px;height:2px;background:#f2dfa4;box-shadow:0 -3px 0 #f2dfa4,0 3px 0 #f2dfa4}
+.mic b{position:absolute;right:-5px;bottom:-5px;min-width:9px;height:9px;padding:0 1px;border-radius:2px;background:#120c1a;font:600 6px/9px 'Pixelify Sans';text-align:center}
+#talc{display:none!important}
+/* quest tracker: 2 quests max, tiny */
+#trk{position:absolute;right:6px;top:78px;width:120px;text-align:right}
+.tq{margin-bottom:3px}.tq .tt{font:700 7px 'Pixelify Sans';color:#ffd23a;text-shadow:1px 1px 0 #120c1a,-1px 0 0 #120c1a}
+.tq .to{font:500 6.5px 'Pixelify Sans';color:#f6efdc;text-shadow:1px 1px 0 #120c1a,-1px 0 0 #120c1a}
+.tq.ok .tt,.tq.ok .to{color:#8af08a}
+/* action buttons: Zelda-style A/B/X */
+.sk{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a2036;
+  box-shadow:0 0 0 1px #120c1a,0 0 0 2px #f2dfa4,0 0 0 3px #120c1a,0 2px 0 3px rgba(0,0,0,.35)}
+.sk svg{width:62%;height:62%}
+.sk u{position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#f2dfa4;color:#120c1a;font:700 6px/9px 'Pixelify Sans';text-decoration:none;text-align:center;box-shadow:0 0 0 1px #120c1a}
+.sk .cd{position:absolute;inset:0;border-radius:50%}
+.sk .cdt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 9px 'Pixelify Sans';color:#fff;text-shadow:1px 1px 0 #120c1a}
+.sk em{display:none}
+.sk.big{background:#3a2a6a;box-shadow:0 0 0 1px #120c1a,0 0 0 2px #f2dfa4,0 0 0 3px #120c1a,0 0 0 4px #e2b24c,0 0 0 5px #120c1a}
+.sk.big.on{filter:brightness(1.3)}
+.sk.oom svg{filter:grayscale(1) brightness(.6)}
+.sk.sm .ic{transform:scale(.42);position:absolute}
+.sk.sm b{position:absolute;right:-4px;bottom:-4px;font:700 7px 'Pixelify Sans';color:#fff;text-shadow:1px 1px 0 #120c1a,-1px 0 0 #120c1a}
+.sk.act{border-radius:4px;background:#6a4a14}.sk.act span{font:700 7px 'Pixelify Sans';color:#fff3c8;text-shadow:1px 1px 0 #120c1a}
+/* xp: thin pixel strip */
+#xp{position:absolute;left:0;right:0;bottom:0;height:3px;background:#120c1a}
+#xp i{position:absolute;top:0;bottom:0}#xpf{left:0;background:#a86af0}#xpr{background:#4a86d8}
+#xp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#120c1a calc(10% - 1px) 10%)}
+#xpt{position:absolute;left:4px;bottom:4px;font:600 6px 'Pixelify Sans';color:#c9a6ff;text-shadow:1px 1px 0 #120c1a}
+/* messages / banner / cast / death / joystick */
+#msgs{position:absolute;left:25%;right:25%;bottom:16px;text-align:center;font:600 7.5px 'Pixelify Sans';text-shadow:1px 1px 0 #120c1a,-1px 0 0 #120c1a,0 -1px 0 #120c1a;display:flex;flex-direction:column;gap:0}
+#ban{position:absolute;left:0;right:0;top:22%;text-align:center}
+#ban .t{font:700 18px 'Pixelify Sans';color:#ffe9a8;text-shadow:2px 2px 0 #120c1a,-1px -1px 0 #120c1a,1px -1px 0 #120c1a,-1px 1px 0 #120c1a}
+#ban .s{font:600 8px 'Pixelify Sans';color:#f6efdc;text-shadow:1px 1px 0 #120c1a}
+#cast{position:absolute;left:50%;bottom:34px;width:100px;margin-left:-50px;text-align:center}
+#cast .cb{height:5px;background:#120c1a;box-shadow:0 0 0 1px #f2dfa4}
+#cast .cb i{display:block;height:100%;background:#ffd23a}
+#cast span{font:600 7px 'Pixelify Sans';color:#ffe9a8;text-shadow:1px 1px 0 #120c1a}
+#dead{position:absolute;left:0;right:0;top:38%;text-align:center;font:700 18px 'Pixelify Sans';color:#ff8a7a;text-shadow:2px 2px 0 #120c1a}
+#joy{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(18,12,26,.25);box-shadow:0 0 0 1px rgba(242,223,164,.7)}
+#joy i{position:absolute;left:16px;top:16px;width:20px;height:20px;border-radius:50%;background:#f2dfa4;box-shadow:0 0 0 1px #120c1a,inset -2px -2px 0 #c8a860}
+#hint{position:absolute;left:8px;bottom:8px;font:600 7px 'Pixelify Sans';color:#f2dfa4;text-shadow:1px 1px 0 #120c1a}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu .btn{margin:0}
+/* ---------- panels: Zelda-like pixel windows ---------- */
+.pan{background:#241b30;color:#f6efdc;border:0;outline:0;border-radius:6px;font-family:'Pixelify Sans',monospace;font-size:14px;
+  box-shadow:0 0 0 2px #120c1a,0 0 0 4px #f2dfa4,0 0 0 6px #120c1a,0 0 0 8px #8a5a2a,0 0 0 10px #120c1a,0 12px 30px rgba(0,0,0,.6)}
+.pan h2{font:700 17px 'Pixelify Sans',monospace;text-align:center;padding:9px 44px 7px;background:#3a2a4a;color:#ffe9a8;border-bottom:2px solid #120c1a;border-radius:6px 6px 0 0;text-shadow:2px 2px 0 #120c1a}
+.pan h2 small{font:500 12px 'Pixelify Sans';color:#d8c690;text-shadow:1px 1px 0 #120c1a}
+.pan .x{width:26px;height:26px;right:8px;top:7px;border-radius:4px;border:0;background:#c0443a;color:#fff;font:700 13px/26px 'Pixelify Sans';box-shadow:0 0 0 2px #120c1a,inset -2px -2px 0 #7a1c16,inset 2px 2px 0 #ff8a7a}
+.btn{border-radius:4px;background:#3a2e48;border:0;box-shadow:0 0 0 2px #120c1a,inset -2px -2px 0 #261d30,inset 2px 2px 0 #574568;font:600 14px 'Pixelify Sans',monospace;color:#f6efdc;text-shadow:1px 1px 0 #120c1a}
+.btn:active{box-shadow:0 0 0 2px #120c1a,inset 2px 2px 0 #261d30}
+.btn.gold{background:#b8802a;box-shadow:0 0 0 2px #120c1a,inset -2px -2px 0 #7a4e10,inset 2px 2px 0 #ffd88a;color:#fff6dc}
+.tabs .btn{font:700 13px 'Pixelify Sans'}
+.tip{border-radius:4px;background:#1a1322;border:0;box-shadow:0 0 0 2px #120c1a,inset 0 0 0 1px #4a3a5a}
+.slot{border-radius:4px;background:#1a1322;border:0;box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #4a3a5a}
+.slot.q-u{box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #3fdc4a}.slot.q-r{box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #4a8cff}
+.slot.q-e{box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #b768f0}.slot.q-q{box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #e8c440}.slot.q-l{box-shadow:0 0 0 2px #120c1a,inset 0 0 0 2px #ff8000}
+.tal,.tcol{border-radius:4px}
+/* WoW-style coins */
+.coin{display:inline-flex;gap:6px;align-items:center;font-weight:700}
+.coin span{display:inline-flex;align-items:center;gap:3px;color:#fff}
+.coin i{display:inline-block;width:.8em;height:.8em;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.8),inset -1px -1px 0 rgba(0,0,0,.25)}
+.coin .co{background:radial-gradient(circle at 35% 30%,#fff3b0,#f0c030 50%,#a8780c)}
+.coin .cp{background:radial-gradient(circle at 35% 30%,#ffffff,#c8ced8 50%,#7c828e)}
+.coin .cb{background:radial-gradient(circle at 35% 30%,#ffd0a0,#c47838 50%,#7a4418)}
+.purse{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:2px 0 10px;padding:7px 10px;border-radius:4px;background:#1a1322;box-shadow:0 0 0 2px #120c1a,inset 0 0 0 1px #4a3a5a;font-size:15px}
+
+/* ---------- front-end: title / heroes / create ---------- */
+#front{position:absolute;left:0;top:0;transform-origin:0 0;z-index:50;overflow:hidden;color:#efe3c2;font-family:'Alegreya Sans',sans-serif;background:#0d0a12}
+#front *{box-sizing:border-box}
+#front .bg{position:absolute;inset:-20px;background:url(img/world/valsanthar.png) center/cover;filter:blur(3px) saturate(1.1) brightness(.55);animation:pan 40s ease-in-out infinite alternate}
+#front .bg.hall{background-image:url(img/world/vila.png);filter:blur(2px) brightness(.45)}
+@keyframes pan{from{transform:scale(1.15) translate(-2%,-1%)}to{transform:scale(1.2) translate(2%,1%)}}
+#front .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 30%,rgba(8,6,12,.85) 100%)}
+#front .logo{position:absolute;left:0;right:0;top:46px;display:flex;align-items:center;justify-content:center;gap:10px}
+#front h1{margin:0;font:800 38px Cinzel,serif;letter-spacing:1.5px;background:linear-gradient(#fff6cf,#f2c14e 50%,#a8701a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1806) drop-shadow(0 0 10px rgba(0,0,0,.8))}
+#front .gem{width:10px;height:10px;transform:rotate(45deg);background:linear-gradient(135deg,#bfe6ff,#3a7ff0);box-shadow:0 0 0 1.5px #e2b24c,0 0 8px #6cb6ff}
+#front .tag{position:absolute;left:0;right:0;top:98px;text-align:center;margin:0;font:italic 500 11px 'Alegreya Sans';color:#e8d9b0;text-shadow:0 1px 2px #000}
+.fbtn{display:block;border:0;cursor:pointer;font:700 12px Cinzel,serif;color:#fff3d6;padding:7px 18px;border-radius:7px;background:linear-gradient(#3a3242,#1d1823);
+  box-shadow:inset 0 0 0 1px rgba(226,178,76,.6),0 2px 6px rgba(0,0,0,.6);text-shadow:0 1px 1px #000}
+.fbtn.red{background:linear-gradient(#a8302a,#5c1410);box-shadow:inset 0 0 0 1px #ffd88a,0 0 0 1.5px #3a0c08,0 3px 8px rgba(0,0,0,.6)}
+.fbtn.gold{background:linear-gradient(#c8902c,#7a4e10);box-shadow:inset 0 0 0 1px #ffe9a8,0 0 0 1.5px #3a2608,0 3px 8px rgba(0,0,0,.6)}
+.fbtn.blue{background:linear-gradient(#2c3c74,#141c40);box-shadow:inset 0 0 0 1px rgba(226,178,76,.7),0 2px 6px rgba(0,0,0,.6)}
+.fbtn.big{font-size:15px;padding:9px 26px}
+.scr-title #go{position:absolute;left:50%;top:150px;transform:translateX(-50%);min-width:180px}
+.scr-title #cfg{position:absolute;left:50%;top:196px;transform:translateX(-50%);font-size:10px;padding:5px 14px}
+.ver{position:absolute;right:10px;bottom:6px;font:500 8px 'Alegreya Sans';color:#a89a7a}
+.card{position:absolute;border-radius:10px;padding:12px;background:linear-gradient(rgba(36,30,42,.94),rgba(18,14,22,.96));box-shadow:0 0 0 1.5px #0b0810,0 0 0 3px #e2b24c,0 0 0 4.5px #3a2608,0 10px 30px rgba(0,0,0,.7)}
+.card.cfg{left:50%;top:50%;transform:translate(-50%,-50%);width:220px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0 0 4px;text-align:center;font:700 15px Cinzel,serif;color:#ffe9a8}
+.plate{position:absolute;left:14px;top:12px;padding:5px 16px;font:700 15px Cinzel,serif;color:#ffe9a8;border-radius:6px;background:linear-gradient(#2c3c74,#141c40);box-shadow:inset 0 0 0 1px #e2b24c,0 3px 8px rgba(0,0,0,.6);text-shadow:0 1px 1px #000}
+.ped{position:absolute;left:calc(33% - 70px);top:70px;width:140px;height:140px}
+.ped .ring{position:absolute;left:10px;right:10px;top:62px;bottom:-6px;border-radius:50%;background:radial-gradient(ellipse,rgba(110,170,255,.35),rgba(110,170,255,.06) 60%,transparent 70%);box-shadow:0 0 0 1.5px rgba(160,200,255,.6),0 0 14px rgba(100,160,255,.5);animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.6}to{opacity:1}}
+.ped canvas{position:absolute;left:6px;top:0;width:128px;height:128px;image-rendering:pixelated}
+.nameplate{position:absolute;left:calc(33% - 85px);top:226px;width:170px;text-align:center;padding:5px 8px;border-radius:7px;background:rgba(14,10,18,.85);box-shadow:inset 0 0 0 1px rgba(226,178,76,.6)}
+.nameplate b{display:block;font:700 13px Cinzel,serif;color:#ffe9a8}.nameplate span{font:500 9px 'Alegreya Sans';color:#d9c79a}
+.nameplate .del{position:absolute;right:-30px;top:6px;width:22px;height:22px;border-radius:5px;border:0;background:linear-gradient(#5a1a16,#2a0a08);color:#ffd8c8;box-shadow:inset 0 0 0 1px #e2b24c;cursor:pointer;font-size:10px}
+.nameplate .yn{display:flex;gap:6px;justify-content:center;margin-top:5px}.nameplate .yn .fbtn{font-size:9px;padding:4px 10px}
+.card.side{right:14px;top:14px;bottom:14px;width:min(240px,42%);display:flex;flex-direction:column;gap:7px}
+.heroes{display:flex;flex-direction:column;gap:5px;overflow:auto;flex:1}
+.hero{display:flex;align-items:center;gap:8px;text-align:left;border:0;cursor:pointer;padding:4px 6px;border-radius:7px;background:rgba(10,8,14,.7);box-shadow:inset 0 0 0 1px rgba(226,178,76,.35);color:inherit}
+.hero.on{background:linear-gradient(rgba(122,84,20,.55),rgba(40,26,8,.7));box-shadow:inset 0 0 0 1.5px #ffd87a,0 0 8px rgba(255,200,90,.3)}
+.hero canvas{width:30px;height:30px;border-radius:50%;image-rendering:pixelated;background:#1a1420;box-shadow:0 0 0 1px #e2b24c}
+.hero b{display:block;font:700 11px Cinzel,serif;color:#ffe9a8}.hero span{font:500 8.5px 'Alegreya Sans';color:#d9c79a}
+.card.side .fbtn{width:100%}
+.fbtn.back{position:absolute;left:14px;bottom:12px;font-size:10px;padding:5px 14px}
+.card label{font:600 9.5px 'Alegreya Sans';color:#d9c79a}
+.card input{width:100%;padding:6px 8px;border-radius:6px;border:0;background:#0c0a10;color:#fff3d6;font:600 12px 'Alegreya Sans';box-shadow:inset 0 0 0 1px rgba(226,178,76,.6);user-select:text;-webkit-user-select:text}
+.cls{display:flex;gap:5px}.cls .c{flex:1;border:0;cursor:pointer;border-radius:7px;padding:5px 2px;background:rgba(10,8,14,.7);color:#efe3c2;font:700 9px Cinzel,serif;box-shadow:inset 0 0 0 1px rgba(226,178,76,.35);display:flex;flex-direction:column;align-items:center;gap:2px}
+.cls .c.on{box-shadow:inset 0 0 0 1.5px #ffd87a,0 0 8px rgba(255,200,90,.35);background:linear-gradient(rgba(122,84,20,.5),rgba(40,26,8,.7))}
+.cls .c.lock{opacity:.5}.cls small{font:500 7px 'Alegreya Sans';color:#c9b88a}
+.ci{width:18px;height:18px;display:block;border-radius:4px}
+.ci.paladino{background:radial-gradient(circle at 50% 40%,#fff3b0,#e2b24c 55%,#7a4e10);clip-path:polygon(50% 0,92% 15%,85% 65%,50% 100%,15% 65%,8% 15%)}
+.ci.mago{background:radial-gradient(circle at 50% 70%,#e0b8ff,#8a3ae0 55%,#3a1080);clip-path:polygon(50% 0,70% 40%,85% 30%,80% 75%,50% 100%,20% 75%,15% 30%,30% 40%)}
+.ci.guerreiro{background:linear-gradient(135deg,#e8e8f0,#8a8c98);clip-path:polygon(10% 0,25% 0,100% 75%,100% 90%,85% 100%,75% 100%,0 25%,0 10%)}
+.desc{margin:0;font:italic 500 9.5px 'Alegreya Sans';color:#e8d9b0;text-align:center}
+.err{min-height:11px;font:600 9px 'Alegreya Sans';color:#ff9a8a;text-align:center}
+.scr-load .tag{top:110px}
+</style></head><body>
+<div id="g"><canvas id="c"></canvas><div id="ui"></div></div>
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="data4.js"></script>
+<script src="data5.js"></script>
+<script src="data6.js"></script>
+<script src="npcsheet.js"></script>
+<script src="mountsheet.js"></script>
+<script src="lights.js"></script>
+<script src="audio.js"></script>
+<script src="front.js"></script>
+</body></html>

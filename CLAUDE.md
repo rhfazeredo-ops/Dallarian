@@ -12,3 +12,6 @@
 - A lore e o desenho do jogo ficam em `docs/GDD.md`.
 
 - Jogo **TOCA** (mini extração PvE, 2.5D papercraft, pasta `toca/`): ler a skill `.claude/skills/toca-jogo/`.
+
+- Jogo **Pequena Aventura** (mini WoW de celular em pixel art, câmera de cima 90°, herói Dallarian, pasta `aventura/`): ler `aventura/LEIAME.md`.
+  Jogo HTML5 canvas em `aventura/jogo`, APK lançador Capacitor em `aventura/apk` que se atualiza sozinho pelo bucket `aventura` do Supabase.

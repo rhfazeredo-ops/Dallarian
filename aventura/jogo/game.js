@@ -1,0 +1,1496 @@
+{
+'use strict';
+// =====================================================================  DALLARIAN — engine
+const CELL = 128, ROWS = ['down', 'left', 'right', 'up'];
+const PA = { idle: { n: 6, fps: 6, loop: 1 }, walk: { n: 12, fps: 15, loop: 1 }, attack: { n: 8, fps: 16, loop: 0 } };
+const MA = { idle: { row: 0, n: 4, fps: 4 }, walk: { row: 4, n: 8, fps: 10 }, attack: { row: 8, n: 6, fps: 10 } };
+const FWDV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+const QCOL = { p: '#9d9d9d', c: '#ffffff', u: '#3fdc4a', r: '#4a8cff', e: '#b768f0', q: '#f4c542', l: '#ff8000' };
+const box = document.getElementById('g'), cv = document.getElementById('c'), ctx = cv.getContext('2d'), UI = document.getElementById('ui');
+const FONT = "'Pixelify Sans',monospace";
+const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
+
+// ---------------------------------------------------------------- assets
+const IM = {};
+const imgList = { idle: 'paladino_idle', walk: 'paladino_walk', attack: 'paladino_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones' };
+for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
+let toLoad = 0, loadedN = 0;
+function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
+for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
+let WORLD = null;
+fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
+const TILE = 2048, tiles = new Map();
+function tileImg(id, tx, ty) {
+  const k = id + '/' + tx + '_' + ty; let t = tiles.get(k);
+  if (!t) { t = new Image(); t.crossOrigin = 'anonymous'; t.src = 'img/world/' + id + '/' + tx + '_' + ty + '.png'; tiles.set(k, t);
+    if (tiles.size > 20) { for (const [kk, im] of tiles) { if (!kk.startsWith(id + '/')) { tiles.delete(kk); if (tiles.size <= 14) break; } } } }
+  return t.complete && t.naturalWidth ? t : null;
+}
+// draw the map of region `id` placed at (ox, oy) in screen space, for the view rectangle [vx, vy, vw, vh] in region coords
+function drawRegionView(id, vx, vy, vw, vh, ox, oy) {
+  const r = WORLD.regions[id], mini = IM['mini_' + id], ms = mini && mini.naturalWidth ? mini.naturalWidth / r.w : 0;
+  const tx0 = Math.max(0, Math.floor(vx / TILE)), ty0 = Math.max(0, Math.floor(vy / TILE)), tx1 = Math.min(Math.ceil(r.w / TILE) - 1, Math.floor((vx + vw) / TILE)), ty1 = Math.min(Math.ceil(r.h / TILE) - 1, Math.floor((vy + vh) / TILE));
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const im = tileImg(id, tx, ty), X = tx * TILE - vx + ox, Y = ty * TILE - vy + oy;
+    if (im) ctx.drawImage(im, X, Y);
+    else if (ms) { const w2 = Math.min(TILE, r.w - tx * TILE), h2 = Math.min(TILE, r.h - ty * TILE); ctx.drawImage(mini, tx * TILE * ms, ty * TILE * ms, w2 * ms, h2 * ms, X, Y, w2, h2); }
+  }
+}
+function prefetchAround(id, x, y) { const r = WORLD.regions[id]; for (let ty = Math.floor((y - 700) / TILE); ty <= Math.floor((y + 700) / TILE); ty++) for (let tx = Math.floor((x - 900) / TILE); tx <= Math.floor((x + 900) / TILE); tx++) if (tx >= 0 && ty >= 0 && tx * TILE < r.w && ty * TILE < r.h) tileImg(id, tx, ty); }
+
+// ---------------------------------------------------------------- screen (always landscape)
+let rotated = false, GW = 0, GH = 0, S = 2, VW = 0, VH = 0;
+function layout() {
+  const w = innerWidth, h = innerHeight; rotated = h > w;
+  GW = rotated ? h : w; GH = rotated ? w : h;
+  box.style.width = GW + 'px'; box.style.height = GH + 'px';
+  box.style.transform = rotated ? 'rotate(90deg) translateY(-100%)' : 'none';
+  S = Math.max(1, GH / 320); VW = Math.ceil(GW / S); VH = Math.ceil(GH / S);
+  cv.width = shade.width = VW; cv.height = shade.height = VH; ctx.imageSmoothingEnabled = false;
+}
+addEventListener('resize', layout); layout();
+function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = innerWidth - cx; } return [gx / S, gy / S]; }
+
+// ---------------------------------------------------------------- save / state
+const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
+const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
+function freshSave() {
+  return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
+    eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: ['vila'], home: 'vila', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: 0, gor: 0 }, rep: { sanvari: 1000, gor: 0 }, scrolls: [] };
+}
+let SV = freshSave();
+try { const raw = localStorage.getItem(SAVE_KEY); if (raw) SV = Object.assign(freshSave(), JSON.parse(raw)); } catch (e) {}
+while (SV.eq.length < 6) SV.eq.push(null);
+if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
+if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
+SV.lang = Object.assign({ sanvari: 0, gor: 0 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0 }, SV.rep);
+function save() { if (!R) return; try { SV.region = R.id; SV.x = Math.round(P.x); SV.y = Math.round(P.y); SV.hp = Math.round(P.hp); SV.mp = Math.round(P.mp); SV.clock = clock; SV.restAt = Date.now(); SV.restTown = !!R.safe; localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
+
+// ---------------------------------------------------------------- stats
+const xpNext = l => 60 * l + 12 * l * l;
+const qXP = q => Math.round(xpNext(q.lv) * .33);   // classic pace
+const qMoney = q => Math.round(30 * Math.pow(q.lv, 1.35));
+const T = id => SV.tal[id] || 0;
+function talentPoints() { return Math.max(0, SV.lvl - 9); }
+function spentPoints() { return Object.values(SV.tal).reduce((a, b) => a + b, 0); }
+function bonus() { let hp = 0, dmg = 0, mp = 0; for (const id of SV.eq) if (id && ITEMS[id]) { hp += ITEMS[id].hp || 0; dmg += ITEMS[id].dmg || 0; mp += ITEMS[id].mp || 0; } return { hp, dmg, mp }; }
+const maxHp = () => Math.round((100 + 24 * (SV.lvl - 1) + bonus().hp) * (1 + .04 * T('pele')));
+const maxMp = () => Math.round((80 + 14 * (SV.lvl - 1) + bonus().mp) * (1 + .05 * T('devocao')));
+const atkDmg = () => (18 + 5 * (SV.lvl - 1) + bonus().dmg) * (1 + .03 * T('braco'));
+const spellPow = () => (1 + .06 * T('luz')) * (1 + .3 * bonus().mp / (100 + 14 * SV.lvl));
+const critCh = () => .05 + .02 * T('certeiro');
+const critMul = () => 1.5 + .25 * T('furia');
+const moveSpd = () => 74 * (1 + .04 * T('impeto'));
+const dmgTaken = () => 1 - .02 * T('bastiao');
+const resist = () => Math.min(.6, .1 * T('resel'));
+const cdMul = () => 1 - .08 * T('rapida');
+const costMul = () => T('graca') ? .75 : 1;
+function fmtMoney(c) {
+  const o = Math.floor(c / 10000), p = Math.floor(c / 100) % 100, b = c % 100; const out = [];
+  if (o) out.push(`<span>${o}<i class="co"></i></span>`); if (p || o) out.push(`<span>${p}<i class="cp"></i></span>`); out.push(`<span>${b}<i class="cb"></i></span>`);
+  return `<span class="coin">${out.join('')}</span>`;
+}
+function moneyParts(c) { return [Math.floor(c / 10000), Math.floor(c / 100) % 100, c % 100]; }
+function plainMoney(c) { const [o, p, b] = moneyParts(c); return [o && o + ' ouro', p && p + ' prata', b && b + ' bronze'].filter(Boolean).join(', ') || '0 bronze'; }
+
+// ---------------------------------------------------------------- inventory (bags)
+function slotCount() { return 16 + SV.bags.reduce((a, b) => a + ITEMS[b].slots, 0); }
+function fixInv() { const n = slotCount(); while (SV.inv.length < n) SV.inv.push(null); }
+function countItem(id) { return SV.inv.reduce((a, s) => a + (s && s.id === id ? s.q : 0), 0); }
+function addItem(id, q = 1) {
+  if (!ITEMS[id]) return false;
+  const st = ITEMS[id].stack || 1; fixInv();
+  for (const s of SV.inv) if (s && s.id === id && s.q < st) { const t = Math.min(q, st - s.q); s.q += t; q -= t; if (!q) return true; }
+  for (let i = 0; i < SV.inv.length && q > 0; i++) if (!SV.inv[i]) { const t = Math.min(q, st); SV.inv[i] = { id, q: t }; q -= t; }
+  if (q > 0) { msg('Suas bolsas estão cheias.', '#ff8a7a'); return false; }
+  return true;
+}
+function removeItem(id, q) { for (let i = SV.inv.length - 1; i >= 0 && q > 0; i--) { const s = SV.inv[i]; if (s && s.id === id) { const t = Math.min(q, s.q); s.q -= t; q -= t; if (!s.q) SV.inv[i] = null; } } }
+function freeSlots() { fixInv(); return SV.inv.filter(s => !s).length; }
+function lootMsg(id) { const I = ITEMS[id]; msg('Saque: [' + I.n + ']', QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]); }
+
+// ---------------------------------------------------------------- quests
+const QBY = Object.fromEntries(QUESTS.map(q => [q.id, q]));
+const qst = id => SV.quests[id] && SV.quests[id].st;
+function qProg(q) {
+  const s = SV.quests[q.id]; if (!s) return 0;
+  if (q.obj.type === 'kill') return s.c || 0;
+  if (q.obj.type === 'loot' || q.obj.type === 'collect') return Math.min(q.obj.n, countItem(q.obj.item));
+  if (q.obj.type === 'lang') return Math.min(q.obj.n, Math.floor(SV.lang[q.obj.lang] || 0));
+  return 0;
+}
+function qReady(q) { if (qst(q.id) !== 'a') return false; if (q.obj.type === 'talk') return true; return qProg(q) >= q.obj.n; }
+function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : q.giver; }
+const qRace = q => NPCS[q.giver] && NPCS[q.giver].race;
+function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && SV.lvl >= q.lv - 2; }
+function qFluent(q) { return !q.fl || (SV.lang[qRace(q)] || 0) >= q.fl; }
+function qAvail(q) { return qOpen(q) && qFluent(q); }
+function npcMark(id) {
+  if (QUESTS.some(q => qTurnIn(q) === id && qReady(q))) return 'ready';
+  if (QUESTS.some(q => q.giver === id && qAvail(q))) return 'avail';
+  if (QUESTS.some(q => qTurnIn(q) === id && qst(q.id) === 'a')) return 'prog';
+  return null;
+}
+function objText(q, fresh) {
+  const o = q.obj, p = fresh ? 0 : qProg(q);
+  if (o.type === 'kill') return `${MOBS[o.mob].n}: ${p}/${o.n}`;
+  if (o.type === 'loot' || o.type === 'collect') return `${ITEMS[o.item].n}: ${p}/${o.n}`;
+  if (o.type === 'lang') return `Fluência em ${FACTIONS[o.lang].lang}: ${p}/${o.n}%`;
+  return `Fale com ${NPCS[o.npc].n}`;
+}
+function needsItem(item) { return QUESTS.some(q => qst(q.id) === 'a' && (q.obj.type === 'loot' || q.obj.type === 'collect') && q.obj.item === item && countItem(item) < q.obj.n); }
+
+// ---------------------------------------------------------------- world
+let R = null, mobs = [], nodes = [], npcs = [];
+const fxs = [], grounds = [], nums = [], msgs = [], teles = [];
+let banner = { t: 9, text: '', sub: '' }, fade = 0, fadeCb = null, fadeDir = 0, clock = SV.clock || .3;
+function msg(t, c = '#fbe4a0') { msgs.push({ t: 0, s: t, c }); if (msgs.length > 5) msgs.shift(); }
+function num(x, y, s, c, big) { nums.push({ x, y, t: 0, s: String(s), c, big }); }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function regionRange(r) { if (!r.lvl) return [1, 1]; const [a, b] = r.lvl.split('-').map(Number); return [a, b]; }
+function mobStats(k, lv, elite) {
+  const D = MOBS[k];
+  // toughness: about 6-7 swings for a mob of your level (expected artifact damage included), ~15 for an elite
+  let hp = (18 + 5 * (lv - 1) + 2.2 * lv) * 6.2 * D.hpM, dmg = (100 + 24 * (lv - 1)) / 13 * D.dmgM;
+  if (elite) { hp *= 2.6; dmg *= 1.5; }
+  return { hp: Math.round(hp), dmg: Math.round(dmg) };
+}
+function mkMob(sp) {
+  const D = MOBS[sp.k], [a, b] = regionRange(R);
+  let lv = D.lv || (a + Math.floor(Math.random() * (b - a + 1)));
+  if (D.rare) lv = b + 1;
+  const elite = !!sp.elite && !D.boss && !D.rare; if (elite) lv += 1;
+  const st = mobStats(sp.k, lv, elite);
+  return { k: sp.k, x: sp.x, y: sp.y, sx: sp.x, sy: sp.y, lv, elite, rare: !!D.rare, mhp: st.hp, hp: st.hp, dmg: st.dmg, sp,
+    dir: 'down', st: 'idle', t: Math.random(), flash: 0, cd: 0, dead: 0, resp: 0, wx: sp.x, wy: sp.y, wt: Math.random() * 3, hitDone: false, show: 0, agg: false, evade: false };
+}
+function enterRegion(id, x, y, silent) {
+  R = WORLD.regions[id];
+  const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
+  for (const id in WBOSS) if (WBOSS[id].region === R.id) sps.push({ k: id, x: WBOSS[id].x, y: WBOSS[id].y, key: 'wb:' + id });
+  mobs = sps.map(mkMob); const now = Date.now();
+  for (const m of mobs) { const due = SV.resp[m.sp.key]; if (due && due > now) { m.dead = 99; m.hp = 0; m.resp = (due - now) / 1000; } }
+  teles.length = 0;
+  if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
+  nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
+  for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: L.x, y: L.y, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 });
+  npcs = R.npcs.map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
+    stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
+  spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
+  grounds.length = 0; fxs.length = 0;
+  P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
+  if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
+    for (let rr = 16; rr < 900 && !ok; rr += 16) for (let a = 0; a < 6.28 && !ok; a += .35) { const tx = x + Math.cos(a) * rr, ty = y + Math.sin(a) * rr; if (tx > 30 && ty > 30 && tx < R.w - 30 && ty < R.h - 30 && !blockedAt(tx, ty, 12)) { P.x = tx; P.y = ty; ok = true; } } }
+  if (!silent) banner = { t: 0, text: R.name, sub: R.lvl ? 'Nível ' + R.lvl : R.faction ? FACTIONS[R.faction].n + ' — ' + REP_TIERS[repTier(R.faction)].n : (R.safe ? 'Vilarejo — área segura' : '') };
+  save();
+}
+const CONT = () => WORLD.continents[R.cont || 'aldren'];
+// ---------------------------------------------------------------- town life: NPCs walk, citizens chat
+// mounted patrols on the roads around the cities
+const ROAD_PATROL = { pradaria: 'mt_h1', floresta: 'mt_h3', pantano: 'mt_h2', desfiladeiro: 'mt_h4', savana: 'mt_e3', porto: 'mt_h2' };
+function spawnRoadPatrol() {
+  const id = ROAD_PATROL[R.id]; if (!id || R.exits.length < 2) return;
+  const gp = s => ({ W: [90, R.h / 2], E: [R.w - 90, R.h / 2], N: [R.w / 2, 90], S: [R.w / 2, R.h - 90] }[s]);
+  const a = gp(R.exits[0].side), b = gp(R.exits[1].side), c = [R.w / 2, R.h / 2];
+  npcs.push({ id, x: a[0], y: a[1], patrol: [a, c, b], soldier: true, pi: 1, pd: 1, dir: 'down', st: 'idle', t: 0, an: 0 });
+}
+function spawnTownLife() {
+  const L = TOWN_LIFE[R.id]; if (!L) return;
+  const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
+  L.ids.forEach((sid, i) => {
+    for (let k = 0; k < 120; k++) {
+      const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) }, x0 = o.x, y0 = o.y;
+      if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
+      collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
+      npcs.push({ id: sid, cit: true, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
+    }
+  });
+}
+function speakPlain(t, race) { return race ? speak(t, race).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : t; }
+function npcSay(n, pool) { const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race), t: 3 }; }
+function faceTo(n, x, y) { n.dir = dirTo(x - n.x, y - n.y); }
+function updNpcs(dt) {
+  for (const n of npcs) {
+    if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
+    if (n.patrol) {
+      n.moving = false; if (Math.hypot(P.x - n.x, P.y - n.y) < 52) { faceTo(n, P.x, P.y); continue; }
+      const tg = n.patrol[n.pi], dx = tg[0] - n.x, dy = tg[1] - n.y, d = Math.hypot(dx, dy), sp = 46 * dt;
+      if (d <= sp) { n.x = tg[0]; n.y = tg[1]; if (n.pi + n.pd >= n.patrol.length || n.pi + n.pd < 0) n.pd = -n.pd; n.pi += n.pd; }
+      else { n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; }
+      continue;
+    }
+    if (n.stat) continue;
+    const dp = Math.hypot(P.x - n.x, P.y - n.y);
+    if (dp < 46 && n.st !== 'chat') { n.st = 'idle'; n.t = Math.max(n.t, 1.5); n.moving = false; faceTo(n, P.x, P.y); continue; }
+    n.t -= dt; n.moving = false;
+    if (n.st === 'idle' && n.t <= 0) {
+      if (n.cit && Math.random() < .45) {   // look for someone to chat with
+        const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260);
+        if (m) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
+          n.st = m.st = 'meet'; n.pal = m; m.pal = n; n.tx = mx + sd * 17; n.ty = my; m.tx = mx - sd * 17; m.ty = my; n.t = m.t = 10; continue; }
+      }
+      const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
+      n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; n.st = 'walk'; n.t = 9;
+    }
+    if (n.st === 'walk' || n.st === 'meet') {
+      const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy), sp = n.cit ? 30 : 24;
+      if (d < 3 || n.t <= 0) {
+        if (n.st === 'meet') { n.arrived = true; faceTo(n, n.pal.x, n.pal.y);
+          if (n.pal.arrived || n.t <= 0) { const m = n.pal; n.st = m.st = 'chat'; n.t = m.t = rnd(8, 13); n.ct = 0; m.ct = 1.3; n.arrived = m.arrived = false; faceTo(n, m.x, m.y); faceTo(m, n.x, n.y); } }
+        else { n.st = 'idle'; n.t = rnd(2, 6); }
+        continue;
+      }
+      const bx = n.x, by = n.y; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collideCircle(n, 10);
+      if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
+      n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
+    } else if (n.st === 'chat') {
+      n.ct -= dt; if (n.ct <= 0) { n.ct = 2.6; if (Math.random() < .8) npcSay(n, 'chat'); }
+      if (n.t <= 0 || !n.pal || n.pal.st !== 'chat') { n.st = 'idle'; n.t = rnd(3, 8); n.pal = null; }
+    }
+  }
+}
+function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } return null; }
+function prepRegion(r) {
+  if (r._b) return; r._b = new Map(); const B = 256;
+  for (const c of r.cols) { let x0, y0, x1, y1; if (c[0] === 'r') { x0 = c[1] - 16; y0 = c[2] - 28; x1 = c[1] + c[3] + 16; y1 = c[2] + c[4] + 4; } else { x0 = c[0] - c[2]; y0 = c[1] - c[2]; x1 = c[0] + c[2]; y1 = c[1] + c[2]; }
+    for (let by = Math.floor(y0 / B); by <= Math.floor(y1 / B); by++) for (let bx = Math.floor(x0 / B); bx <= Math.floor(x1 / B); bx++) { const k = bx + ',' + by; if (!r._b.has(k)) r._b.set(k, []); r._b.get(k).push(c); } }
+  if (r.mask && !r._m) { const bin = atob(r.mask.data), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); r._m = bytes; }
+}
+function maskAt(r, x, y) { const M = r.mask; if (!M) return false; const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell); if (cx < 0 || cy < 0 || cx >= M.w || cy >= M.h) return false; const i = cy * M.w + cx; return (r._m[i >> 3] >> (7 - (i & 7))) & 1; }
+function blockedAt(x, y, rad = 10) { const o = { x, y }; collideCircle(o, rad); return Math.hypot(o.x - x, o.y - y) > .5; }
+function collideCircle(o, r) {
+  prepRegion(R);
+  if (R.mask) {   // plan cities: push out of blocked 12-unit cells
+    const C = R.mask.cell;
+    for (let it = 0; it < 2; it++) for (let cy = Math.floor((o.y - r) / C); cy <= Math.floor((o.y + r) / C); cy++) for (let cx = Math.floor((o.x - r) / C); cx <= Math.floor((o.x + r) / C); cx++) {
+      if (!maskAt(R, cx * C + 1, cy * C + 1)) continue;
+      const x0 = cx * C, y0 = cy * C, x1 = x0 + C, y1 = y0 + C, nx = Math.max(x0, Math.min(o.x, x1)), ny = Math.max(y0, Math.min(o.y, y1)), dx = o.x - nx, dy = o.y - ny, d = Math.hypot(dx, dy);
+      if (d < r) { if (d > 0) { o.x = nx + dx / d * r; o.y = ny + dy / d * r; } else { o.y = y1 + r; } }
+    }
+  }
+  const B = 256, seen = new Set();
+  for (let by = Math.floor((o.y - r) / B); by <= Math.floor((o.y + r) / B); by++) for (let bx = Math.floor((o.x - r) / B); bx <= Math.floor((o.x + r) / B); bx++) {
+   const list = R._b.get(bx + ',' + by); if (!list) continue;
+   for (const c of list) { if (seen.has(c)) continue; seen.add(c);
+    if (c[0] === 'r') {
+      const big = c[3] < 200 && c[4] < 200;   // buildings: keep the sprite off the roof
+      const x0 = c[1] - (big ? 12 : 0), y0 = c[2] - (big ? 24 : 0), x1 = c[1] + c[3] + (big ? 12 : 0), y1 = c[2] + c[4];
+      const nx = Math.max(x0, Math.min(o.x, x1)), ny = Math.max(y0, Math.min(o.y, y1));
+      const dx = o.x - nx, dy = o.y - ny, d = Math.hypot(dx, dy);
+      if (d < r) { if (d > 0) { o.x = nx + dx / d * r; o.y = ny + dy / d * r; } else { const m = [o.x - x0, x1 - o.x, o.y - y0, y1 - o.y], k = m.indexOf(Math.min(...m)); if (k === 0) o.x = x0 - r; else if (k === 1) o.x = x1 + r; else if (k === 2) o.y = y0 - r; else o.y = y1 + r; } }
+    } else {
+      const dx = o.x - c[0], dy = o.y - c[1], d = Math.hypot(dx, dy), m = c[2] + r;
+      if (d < m && d > 0) { o.x = c[0] + dx / d * m; o.y = c[1] + dy / d * m; }
+    }
+   }
+  }
+}
+
+// ---------------------------------------------------------------- player
+const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
+const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
+const GRB = { rx: 82, ry: 70, dur: 6 };
+const R_PL = 10;
+const grSize = () => 1 + .15 * T('ampla');
+function busy() { return P.dead || panelOpen() || flight || sail; }
+function attack() { if (busy() || P.st === 'attack') return; stopEat(); P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play('swing'); }
+function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
+function castShield() {
+  if (busy() || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
+  SK.shield.left = SK.shield.cd * cdMul(); P.invul = 3 + T('muralha'); fxs.push({ kind: 'bub', t: 0 }); SND.play('shield');
+  if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
+}
+function castHammer() { if (busy() || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
+function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
+function useItem(id) {
+  const I = ITEMS[id]; if (!I || P.dead) return;
+  if (I.req && SV.lvl < I.req) return msg(`Requer nível ${I.req}.`, '#ff8a7a');
+  if (I.type === 'cons') {
+    if (P.potCd > 0) return msg('As poções ainda não estão prontas.');
+    removeItem(id, 1); P.potCd = 2;
+    if (I.heal) { const h = Math.round(maxHp() * I.heal); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 40, '+' + h, '#7fe07f'); }
+    if (I.mana) { const m = Math.round(maxMp() * I.mana); P.mp = Math.min(maxMp(), P.mp + m); num(P.x, P.y - 40, '+' + m, '#6cc6ff'); }
+  } else if (I.type === 'food' || I.type === 'drink') {
+    if (mobs.some(m => m.agg && !m.dead)) return msg('Você não pode comer em combate!', '#ff8a7a');
+    removeItem(id, 1); P.st = 'idle';
+    if (!P.eat) P.eat = { t: 10, hp: 0, mp: 0, ic: I.ic };
+    P.eat.t = 10; if (I.hp) P.eat.hp = I.hp / 10; if (I.mp) P.eat.mp = I.mp / 10; P.eat.ic = I.ic;
+    msg(I.type === 'food' ? 'Comendo...' : 'Bebendo...', '#e8d27a'); SND.play('eat');
+  } else if (I.type === 'scroll') {
+    if ((SV.lang[I.lang] || 0) >= 100) return msg(`Você já é fluente em ${FACTIONS[I.lang].lang}.`, '#8cc8ff');
+    removeItem(id, 1); addLang(I.lang, I.amt); save();
+  } else if (I.type === 'hearth') {
+    const left = SV.hearthAt - Date.now();
+    if (left > 0) return msg(`A Pedra de Regresso recarrega em ${Math.ceil(left / 60000)} min.`, '#ff8a7a');
+    if (mobs.some(m => m.agg && !m.dead)) return msg('Não dá para usar em combate.', '#ff8a7a');
+    P.cast = { t: 0, dur: 6, what: 'Regressando a ' + INNS[SV.home].n };
+  }
+}
+function stopEat() { if (P.eat) P.eat = null; if (P.cast) { P.cast = null; msg('Interrompido.', '#ff8a7a'); } }
+function gainXP(n, extra = 0) {
+  if (SV.lvl >= LEVEL_CAP) return;
+  SV.xp += n + extra; num(P.x, P.y - 52, '+' + n + ' XP' + (extra ? ' (+' + extra + ' descansado)' : ''), extra ? '#8cc8ff' : '#c89cff');
+  while (SV.lvl < LEVEL_CAP && SV.xp >= xpNext(SV.lvl)) {
+    SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp();
+    msg(`Você alcançou o nível ${SV.lvl}!`, '#f4b840'); SND.play('level'); if (SV.lvl >= 10) msg('Você ganhou um ponto de talento (botão T).', '#f4b840');
+    fxs.push({ kind: 'lvl', t: 0 });
+  }
+}
+const REST_CAP = () => Math.round(xpNext(SV.lvl) * 1.5);
+function restTick(sec, town) { if (SV.lvl >= LEVEL_CAP) { SV.rest = 0; return 0; } const before = SV.rest; SV.rest = Math.min(REST_CAP(), SV.rest + xpNext(SV.lvl) * (town ? .10 : .025) / 3600 * sec); return SV.rest - before; }
+// ---------------------------------------------------------------- languages & reputation
+function hashS(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+function speak(text, race) {
+  if (!race || !FACTIONS[race]) return esc(text);
+  const F = FACTIONS[race], fl = SV.lang[race] || 0; if (fl >= 100) return esc(text);
+  let start = true;
+  return String(text).split(/(\s+)/).map(tok => {
+    if (!tok || /^\s+$/.test(tok)) return tok;
+    const m = tok.match(/^([^\p{L}]*)([\p{L}’'\-]+)([^\p{L}]*)$/u); if (!m) return esc(tok);
+    const [, pre, w, post] = m, wasStart = start; start = /[.!?:]/.test(post);
+    if (!wasStart && /^\p{Lu}/u.test(w)) return esc(tok);           // names stay readable
+    const lw = w.toLowerCase(), h = hashS(lw + race), th = lw.length <= 3 ? 1 + h % 40 : 1 + h % 99;
+    if (fl >= th) return esc(tok);
+    let f = ''; for (let i = 0, n = Math.max(1, Math.round(lw.length / 3)); i < n; i++) f += F.syl[(h + i * 7919) % F.syl.length];
+    if (/^\p{Lu}/u.test(w)) f = f[0].toUpperCase() + f.slice(1);
+    return esc(pre) + `<i class="alien ${race}">${f}</i>` + esc(post);
+  }).join('');
+}
+function repTier(f) { const v = SV.rep[f] || 0; let i = 0; REP_TIERS.forEach((t, k) => { if (v >= t.at) i = k; }); return i; }
+function repLine(f) { const i = repTier(f), T2 = REP_TIERS[i], N2 = REP_TIERS[i + 1], v = SV.rep[f] || 0; return { i, n: T2.n, c: T2.c, cur: v - T2.at, need: N2 ? N2.at - T2.at : 0 }; }
+function addRep(f, v, quiet) {
+  const before = repTier(f); SV.rep[f] = Math.min(REP_TIERS[REP_TIERS.length - 1].at + 5000, (SV.rep[f] || 0) + v);
+  if (!quiet) msg(`Reputação com ${FACTIONS[f].race} +${v}.`, '#7fe07f');
+  const after = repTier(f); if (after > before) { msg(`Você agora é ${REP_TIERS[after].n} com ${FACTIONS[f].n}!`, REP_TIERS[after].c); banner = { t: 0, text: REP_TIERS[after].n + '!', sub: FACTIONS[f].n }; SND.play('level'); }
+}
+function addLang(l, v) {
+  const was = SV.lang[l] || 0; if (was >= 100) return false; SV.lang[l] = Math.min(100, was + v);
+  msg(SV.lang[l] >= 100 ? `Você agora é fluente em ${FACTIONS[l].lang}!` : `Você aprendeu palavras novas: ${FACTIONS[l].lang} ${Math.floor(SV.lang[l])}%`, '#8cc8ff'); SND.play('quest'); return true;
+}
+function earn(c, why) { SV.money += c; if (why !== false) msg('Você recebeu ' + plainMoney(c) + '.', '#e8d27a'); }
+
+// ---------------------------------------------------------------- combat
+const alive = () => mobs.filter(m => !m.dead);
+function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
+function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
+function hurt(m, v, crit, col) {
+  if (m.dead || m.evade) return; v = Math.max(1, Math.round(v)); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
+  num(m.x + rnd(-5, 5), m.y - 26, v + (crit ? '!' : ''), col || (crit ? '#ffd23a' : '#fbe4a0'), crit);
+  if (m.hp <= 0) kill(m);
+}
+function rollCrit(v) { const c = Math.random() < critCh(); return [c ? v * critMul() : v, c]; }
+function dropArtifact(m) {
+  const D = MOBS[m.k], band = bandFor(m.lv), got = [];
+  const roll = tbl => { let r = Math.random(); for (const [q, p] of tbl) { if ((r -= p) < 0) return q; } return tbl[tbl.length - 1][0]; };
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  if (D.boss) { got.push(...D.epic, any(band.rare)); }
+  else if (D.rare) { if (Math.random() < DROP.rareEpic) got.push(...D.epic); if (Math.random() < DROP.rare.chance) got.push(any(band.rare)); }
+  else { const T2 = m.elite ? DROP.elite : DROP.normal; if (Math.random() < T2.chance) got.push(any(band[roll(T2.q)])); }
+  for (const id of got) if (addItem(id)) { lootMsg(id); if ('rel'.includes(ITEMS[id].q)) { SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL[ITEMS[id].q] }); } }
+}
+function kill(m) {
+  m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN;
+  m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
+  if (m.sp.ev) m.resp = 1e9;
+  if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
+  if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
+  const diff = m.lv - SV.lvl; let mult = Math.max(0, Math.min(1.5, 1 + .15 * diff)); if (diff <= -5) mult = 0;
+  const xp = Math.round((25 + 12 * m.lv) * .72 * mult * (D.world ? 20 : D.boss ? 8 : D.rare ? 5 : m.elite ? 2.5 : 1)); if (xp) { const rb = Math.min(Math.floor(SV.rest), xp); SV.rest -= rb; gainXP(xp, rb); }
+  for (const q of QUESTS) if (qst(q.id) === 'a' && q.obj.type === 'kill' && q.obj.mob === m.k) {
+    const s = SV.quests[q.id]; if ((s.c || 0) < q.obj.n) { s.c = (s.c || 0) + 1; msg(`${D.n} morto: ${s.c}/${q.obj.n}`); if (s.c >= q.obj.n) msg(`${q.t} — completa!`, '#f4b840'); }
+  }
+  const coins = Math.round(rnd(2, 6) * m.lv * (D.world ? 40 : D.boss ? 15 : D.rare ? 10 : m.elite ? 3 : 1)); earn(coins, false); SND.play('coin'); num(m.x, m.y - 40, plainMoney(coins), '#e8d27a');
+  for (const [id, ch] of (D.loot || [])) if (Math.random() < ch * (m.elite ? 1.5 : 1)) { if (addItem(id)) lootMsg(id); }
+  for (const q of QUESTS) if (qst(q.id) === 'a' && q.obj.type === 'loot' && q.obj.mob === m.k && countItem(q.obj.item) < q.obj.n && Math.random() < q.obj.chance) {
+    if (addItem(q.obj.item)) { const c = countItem(q.obj.item); msg(`${ITEMS[q.obj.item].n}: ${Math.min(c, q.obj.n)}/${q.obj.n}`); if (c >= q.obj.n) msg(`${q.t} — completa!`, '#f4b840'); }
+  }
+  dropArtifact(m);
+  for (const f in FACTIONS) { const F = FACTIONS[f];
+    if (F.killRegions.includes(R.id) && qst(f === 'sanvari' ? 'f_s1' : 'f_g1') === 'd' && SV.rep[f] < F.killCap && m.lv >= SV.lvl - 5) { addRep(f, F.killRep, true); num(m.x, m.y - 54, '+' + F.killRep + ' ' + F.race, '#7fe07f'); }
+    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : 8) && Math.random() < (D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
+  }
+  if (P.target === m) P.target = null;
+  save();
+}
+function playerHit(m, dmg) {
+  if (P.dead) return; stopEat();
+  if (P.invul > 0) { num(P.x, P.y - 40, 'IMUNE', '#fff8d8'); SND.play('block'); return; }
+  const el = MOB_ELEM[m.k]; let phys = dmg, elem = 0;
+  if (el) { elem = dmg * .4 * (1 - resist()); phys = dmg * .6; }
+  const total = Math.max(1, Math.round((phys + elem) * dmgTaken()));
+  P.hp -= total; P.lastHurt = 0; SND.play('hurt'); num(P.x, P.y - 40, '-' + total, el ? ELEM[el].c : '#ff7a5c');
+  if (P.hp <= 0) die();
+}
+function die() { P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Sua alma volta à estátua do anjo...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
+function respawnAtStatue() {
+  const towns = Object.values(WORLD.regions).filter(r => r.statue && r.cont === R.cont);
+  const [gx, gy] = R.grid; towns.sort((a, b) => (Math.abs(a.grid[0] - gx) + Math.abs(a.grid[1] - gy)) - (Math.abs(b.grid[0] - gx) + Math.abs(b.grid[1] - gy)));
+  const t = towns[0]; P.dead = 0; P.hp = Math.round(maxHp() * .6); P.mp = Math.round(maxMp() * .6); enterRegion(t.id, t.statue[0], t.statue[1] + 46);
+}
+function hearthHome() { const s = npcSpot(INNS[SV.home].npc); SV.hearthAt = Date.now() + 10 * 60000; fadeTo(() => { enterRegion(s.region, s.x, s.y + 34); msg('Bem-vindo de volta à ' + INNS[SV.home].n + '.', '#f4b840'); }); }
+
+// ---------------------------------------------------------------- input
+const keys = {};
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (panelOpen()) { if (k === 'escape') closePanel(); return; }
+  if (k === ' ' || k === 'j') attack(); if (k === 'k') castShield(); if (k === 'l') castHammer();
+  if (k === 'h') { const p = bestPotion('hp'); p ? useItem(p) : msg('Sem poções de cura.'); }
+  if (k === 'n') { const p = bestPotion('mp'); p ? useItem(p) : msg('Sem poções de mana.'); }
+  if (k === 'e') interact(); if (k === 'm') openMap(); if (k === 'b' || k === 'i') openBags(); if (k === 'q') openLog(); if (k === 't') openTalents();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+let nearby = null;
+const sayList = [];
+function drawSays() {
+  ctx.font = '8px "Pixelify Sans", monospace';
+  for (const b of sayList) {
+    const tw = Math.min(150, ctx.measureText(b.s.text).width), w = tw + 10, h = 14, x = Math.round(b.x - w / 2), y = Math.round(b.y - h);
+    ctx.globalAlpha = Math.min(1, b.s.t * 3);
+    ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = '#f6efdc'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#1a1426'; ctx.beginPath(); ctx.moveTo(b.x - 4, y + h); ctx.lineTo(b.x + 4, y + h); ctx.lineTo(b.x, y + h + 5); ctx.fill();
+    ctx.fillStyle = '#f6efdc'; ctx.beginPath(); ctx.moveTo(b.x - 3, y + h - 1); ctx.lineTo(b.x + 3, y + h - 1); ctx.lineTo(b.x, y + h + 3); ctx.fill();
+    ctx.fillStyle = '#2a2036'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(b.s.text, b.x, y + h / 2 + 1, 150);
+    ctx.globalAlpha = 1;
+  }
+}
+function applyAudio() { SND.setPrefs(!!SV.audio[0], !!SV.audio[1]); }
+const unlockAudio = () => { if (!SND.ready) { SND.init(); applyAudio(); } else SND.init(); };
+for (const ev of ['touchstart', 'mousedown', 'keydown']) addEventListener(ev, unlockAudio, { capture: true });
+function cycleAudio() { const a = SV.audio; SV.audio = a[0] && a[1] ? [0, 1] : !a[0] && a[1] ? [0, 0] : [1, 1]; applyAudio(); msg(SV.audio[0] ? 'Música e sons ligados.' : SV.audio[1] ? 'Música desligada.' : 'Som desligado.', '#fbe4a0'); save(); }
+function musicMode() {
+  if (flight) return 'flight'; if (sail) return 'sea'; if (!R) return null; if (R.safe) return 'town:' + R.id;
+  if (mobs.some(m => m.agg && !m.dead && MOBS[m.k].world)) return 'world';
+  if (R.cont !== 'aldren' && mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare))) return 'boss';
+  return R.cont === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;
+}
+function onDown(e) {
+  if (e.target !== cv) return; e.preventDefault();
+  for (const t of e.changedTouches || [e]) {
+    const [x, y] = toGame(t.clientX, t.clientY); const b = btns(), hit = o => Math.hypot(x - o.x, y - o.y) < o.r + 6;
+    if (flight || sail) continue;
+    if (hit(b.menu)) { openMenu(); continue; } if (hit(b.bag)) { openBags(); continue; } if (hit(b.mmap)) { openMap(); continue; }
+    if (P.dead) continue;
+    if (hit(b.atk)) { attack(); continue; } if (hit(b.sh)) { castShield(); continue; } if (hit(b.hm)) { castHammer(); continue; }
+    if (hit(b.pot)) { const p = bestPotion('hp'); p ? useItem(p) : msg('Sem poções de cura.'); continue; }
+    if (hit(b.mpot)) { const p = bestPotion('mp'); p ? useItem(p) : msg('Sem poções de mana.'); continue; }
+    if (nearby && hit(b.act)) { interact(); continue; }
+    if (x < VW * .55 && joy.id === null) { joy.id = t.identifier ?? 'm'; joy.ox = joy.x = x; joy.oy = joy.y = y; }
+  }
+}
+function onMove(e) { for (const t of e.changedTouches || [e]) if ((t.identifier ?? 'm') === joy.id) { const [x, y] = toGame(t.clientX, t.clientY); joy.x = x; joy.y = y; } }
+function onUp(e) { for (const t of e.changedTouches || [e]) if ((t.identifier ?? 'm') === joy.id) joy.id = null; }
+cv.addEventListener('touchstart', onDown, { passive: false }); cv.addEventListener('touchmove', e => { e.preventDefault(); onMove(e); }, { passive: false });
+cv.addEventListener('touchend', onUp); cv.addEventListener('touchcancel', onUp);
+cv.addEventListener('mousedown', e => { onDown(e); const mm = ev => onMove(ev), mu = ev => { onUp(ev); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
+function tryFull() { const el = document.documentElement; Promise.resolve(el.requestFullscreen ? el.requestFullscreen() : null).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); }
+function inputVec() {
+  if (busy()) return [0, 0];
+  let dx = 0, dy = 0;
+  if (keys['a'] || keys['arrowleft']) dx--; if (keys['d'] || keys['arrowright']) dx++; if (keys['w'] || keys['arrowup']) dy--; if (keys['s'] || keys['arrowdown']) dy++;
+  if (joy.id !== null) { const jx = joy.x - joy.ox, jy = joy.y - joy.oy, m = Math.hypot(jx, jy); if (m > 4) { dx = jx / Math.max(m, 22); dy = jy / Math.max(m, 22); } }
+  const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } return [dx, dy];
+}
+
+// ---------------------------------------------------------------- interaction
+function findNearby() {
+  let best = null, bd = 44;
+  for (const n of npcs) { const d = Math.hypot(n.x - P.x, n.y - P.y) + (n.cit || n.soldier ? 12 : 0); if (d < bd) { bd = d; best = { kind: 'npc', ref: n }; } }
+  for (const n of nodes) { if (n.gone > 0) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d < bd) { bd = d; best = { kind: 'node', ref: n }; } }
+  return best;
+}
+function interact() {
+  if (!nearby || P.dead) return;
+  if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
+  const n = nearby.ref;
+  if (n.sid) { if (addItem(n.scroll)) { SV.scrolls.push(n.sid); n.gone = 1e9; msg('Você encontrou: ' + ITEMS[n.scroll].n + '! Estude na bolsa.', '#8cc8ff'); SND.play('epic'); save(); } return; }
+  if (!needsItem(n.item)) { msg('Você não precisa disso agora.', '#9a93a8'); return; }
+  if (addItem(n.item)) {
+    n.gone = n.item === 'rede' ? 99999 : 30;
+    const q = QUESTS.find(q => qst(q.id) === 'a' && q.obj.item === n.item);
+    if (q) { const c = Math.min(countItem(n.item), q.obj.n); msg(`${ITEMS[n.item].n}: ${c}/${q.obj.n}`); if (c >= q.obj.n) msg(`${q.t} — completa!`, '#f4b840'); }
+    save();
+  }
+}
+
+// ---------------------------------------------------------------- panels (DOM)
+let panel = null;
+const panelOpen = () => !!panel;
+function closePanel() { if (panel) panel.remove(); panel = null; }
+function openPanel(title, sub, html, cls) {
+  closePanel(); joy.id = null;
+  panel = document.createElement('div'); panel.className = 'pan' + (cls ? ' ' + cls : '');
+  panel.innerHTML = `<h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2><button class="x" aria-label="Fechar">✕</button><div class="body">${html}</div>`;
+  panel.querySelector('.x').onclick = closePanel; UI.appendChild(panel); return panel.querySelector('.body');
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function iconHtml(id) { const i = Math.max(0, ICONS.indexOf(ITEMS[id].ic)); return `<div class="ic" style="background-position:-${i * 48}px 0"></div>`; }
+function qname(id) { const I = ITEMS[id]; return `<span style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</span>`; }
+function statsLine(I) { return [I.hp && `+${I.hp} vida`, I.dmg && `+${I.dmg} dano`, I.mp && `+${I.mp} mana`].filter(Boolean).join(' · '); }
+function rewardHtml(q) {
+  const parts = [`<span style="color:#c89cff">${qXP(q)} XP</span>`, fmtMoney(qMoney(q))];
+  if (q.art) parts.push(qname(q.art)); (q.give || []).forEach(([id, n]) => parts.push(`${n}× ${qname(id)}`));
+  if (q.rep) parts.push(`<span style="color:#7fe07f">+${q.rep[1]} reputação (${esc(FACTIONS[q.rep[0]].race)})</span>`);
+  if (q.lng) parts.push(`<span style="color:#8cc8ff">+${q.lng[1]}% ${esc(FACTIONS[q.lng[0]].lang)}</span>`);
+  return 'Recompensa: ' + parts.join(' · ');
+}
+function openNpc(id) {
+  const N = NPCS[id];
+  if (N.flight && !SV.flights.includes(N.flight)) { SV.flights.push(N.flight); msg('Nova rota de voo descoberta: ' + FLIGHTS[N.flight].n + '!', '#f4b840'); save(); }
+  const rc = N.race, body = openPanel(N.n, N.t, '');
+  let h = `<p>${speak(N.hi, rc)}</p>`;
+  if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
+    h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
+  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm">?</span>${speak(q.t, rc)}</button>`);
+  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
+  QUESTS.filter(q => q.giver === id && qOpen(q) && !qFluent(q)).forEach(q => h += `<button class="btn dis" disabled><span class="qm qg">!</span>${speak(q.t, rc)} <span class="red">— você não entende (precisa de ${q.fl}% de ${esc(FACTIONS[rc].lang)})</span></button>`);
+  QUESTS.filter(q => qTurnIn(q) === id && qst(q.id) === 'a' && !qReady(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="p"><span class="qm qg">?</span>${speak(q.t, rc)}</button>`);
+  const shut = rc && repTier(rc) < 1;
+  if (shut && (N.shop || N.inn)) h += `<p class="red">${speak('Não fazemos negócio com estrangeiros.', rc)}</p><p class="qg">(Precisa ser Neutro com ${esc(FACTIONS[rc].n)}.)</p>`;
+  if (N.shop && !shut) h += `<button class="btn" data-shop="1">🪙 Ver mercadorias</button>`;
+  if (N.inn && !shut) h += SV.home === N.inn ? `<p class="qg">Esta taverna já é o seu lar.</p>` : `<button class="btn gold" data-home="1">🏠 Tornar esta taverna o meu lar</button>`;
+  if (N.flight) h += `<button class="btn gold" data-fly="1">🦅 Voar de grifo</button>`;
+  if (N.ship) { const dest = WORLD.regions[N.ship], need = N.ship === 'amanhecer' ? 30 : 1;
+    h += SV.lvl >= need ? `<button class="btn gold" data-sail="1">⛵ Zarpar para ${esc(WORLD.continents[dest.cont].n)} (${esc(dest.name)})</button>`
+      : `<button class="btn dis" disabled>⛵ Terras de Além-Mar — requer nível ${need}</button><p class="qg">Do outro lado do mar, só lendas sobrevivem.</p>`; }
+  if (id === 'elena' && spentPoints()) h += `<button class="btn" data-reset="1">✨ Esquecer talentos (${plainMoney(100 * SV.lvl)})</button>`;
+  body.innerHTML = h;
+  body.querySelectorAll('[data-q]').forEach(b => b.onclick = () => questDialog(id, QBY[b.dataset.q], b.dataset.m));
+  const sb = body.querySelector('[data-shop]'); if (sb) sb.onclick = () => openShop(id, 'buy');
+  const fb = body.querySelector('[data-fly]'); if (fb) fb.onclick = () => openFlight(id);
+  const sl = body.querySelector('[data-sail]'); if (sl) sl.onclick = () => { closePanel(); startSail(N.ship); };
+  const hb = body.querySelector('[data-home]'); if (hb) hb.onclick = () => { SV.home = N.inn; msg('Agora seu lar é: ' + INNS[N.inn].n + '.', '#f4b840'); save(); openNpc(id); };
+  const rb = body.querySelector('[data-reset]'); if (rb) rb.onclick = () => { const c = 100 * SV.lvl; if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; SV.tal = {}; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); msg('Seus talentos foram esquecidos.'); save(); openNpc(id); };
+}
+function questDialog(npc, q, mode, pg = 0) {
+  const rc = NPCS[npc].race, body = openPanel(speak(q.t, rc), esc(NPCS[npc].n), ''), ST = (window.STORY || {})[q.id] || [];
+  if (mode === 'a' && pg < ST.length) {   // the giver tells the story first, page by page
+    body.innerHTML = `<p class="story">${speak(ST[pg], rc)}</p><p class="qg">${pg + 1} / ${ST.length + 1}</p><button class="btn gold" id="nx">Continuar ▸</button><button class="btn" id="sk">Pular história</button>`;
+    body.querySelector('#nx').onclick = () => { SND.play('click'); questDialog(npc, q, mode, pg + 1); };
+    body.querySelector('#sk').onclick = () => questDialog(npc, q, mode, ST.length);
+    return;
+  }
+  if (mode === 'a') {
+    body.innerHTML = `<p>${speak(q.txt, rc)}</p><p class="qg">Objetivo: ${esc(objText(q, true))}</p><p>${rewardHtml(q)}</p><button class="btn gold" id="acc">Aceitar</button><button class="btn" id="back">Voltar</button>`;
+    body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0 }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); };
+  } else if (mode === 'r') {
+    body.innerHTML = `<p>${speak(q.end, rc)}</p><p>${rewardHtml(q)}</p><button class="btn gold" id="fin">Concluir missão</button><button class="btn" id="back">Voltar</button>`;
+    body.querySelector('#fin').onclick = () => {
+      const need = (q.art ? 1 : 0) + (q.give || []).length; if (freeSlots() < need) return msg('Libere espaço na bolsa para as recompensas.', '#ff8a7a');
+      if (q.obj.type === 'loot' || q.obj.type === 'collect') removeItem(q.obj.item, q.obj.n);
+      SV.quests[q.id] = { st: 'd', at: Date.now(), n: ((SV.quests[q.id] || {}).n || 0) + 1 }; SND.play('done'); gainXP(q.rpt && (SV.quests[q.id].n > 1) ? Math.round(qXP(q) * .4) : qXP(q)); earn(q.rpt ? Math.round(qMoney(q) * .5) : qMoney(q));
+      if (q.rep) addRep(q.rep[0], q.rep[1]); if (q.lng) addLang(q.lng[0], q.lng[1]);
+      if (q.art) { addItem(q.art); lootMsg(q.art); } (q.give || []).forEach(([id, n]) => addItem(id, n));
+      msg('Missão concluída: ' + q.t, '#f4b840'); save(); openNpc(npc);
+    };
+  } else body.innerHTML = `<p>${speak(q.txt, rc)}</p><p class="qg">${esc(objText(q))}</p><button class="btn" id="back">Voltar</button>`;
+  body.querySelector('#back').onclick = () => openNpc(npc);
+}
+function openShop(npc, tab) {
+  const N = NPCS[npc], list = SHOPS[N.shop];
+  const body = openPanel(N.n, 'Mercadorias · Você tem ' + fmtMoney(SV.money), '');
+  let h = `<div class="tabs"><button class="btn ${tab === 'buy' ? 'gold' : ''}" data-tab="buy">Comprar</button><button class="btn ${tab === 'sell' ? 'gold' : ''}" data-tab="sell">Vender</button></div>`;
+  const price = ([id, p]) => p || Math.round((ITEMS[id].sell || 1) * 4);
+  if (tab === 'buy') list.forEach((it, i) => {
+    const id = it[0], I = ITEMS[id], pr = price(it), can = SV.money >= pr, req = I.req && SV.lvl < I.req, rk = it[2] && N.race && repTier(N.race) < it[2];
+    h += `<button class="btn ${can && !req && !rk ? '' : 'dis'}" data-buy="${i}">${rk ? `<div class="red">Requer ${REP_TIERS[it[2]].n} com ${esc(FACTIONS[N.race].race)}</div>` : ''}<div class="row">${iconHtml(id)}<div><div>${qname(id)}</div>
+      <div class="qg">${I.type === 'art' ? `<span style="color:#ffd100">iLvl ${I.ilvl}</span> · ${statsLine(I)}` : esc(I.desc || (I.hp ? `Recupera ${I.hp} de vida em 10s` : I.mp ? `Recupera ${I.mp} de mana em 10s` : I.slots ? I.slots + ' espaços' : ''))}</div>
+      ${I.req > 1 ? `<div class="${req ? 'red' : 'qg'}">Requer nível ${I.req}</div>` : ''}${fmtMoney(pr)}</div></div></button>`;
+  });
+  else {
+    const sel = SV.inv.map((s, i) => [s, i]).filter(([s]) => s && ITEMS[s.id].type !== 'quest' && ITEMS[s.id].sell && !ITEMS[s.id].soul);
+    const grey = sel.filter(([s]) => ITEMS[s.id].type === 'junk' && ITEMS[s.id].q === 'p').reduce((a, [s]) => a + ITEMS[s.id].sell * s.q, 0);
+    if (grey) h += `<button class="btn gold" id="selljunk">Vender todos os itens cinza (${fmtMoney(grey)})</button>`;
+    if (!sel.length) h += `<p class="qg">Nada para vender.</p>`;
+    sel.forEach(([s, i]) => h += `<button class="btn" data-sell="${i}"><div class="row">${iconHtml(s.id)}<div><div>${qname(s.id)}${s.q > 1 ? ' ×' + s.q : ''}</div>${fmtMoney(ITEMS[s.id].sell * s.q)}</div></div></button>`);
+  }
+  h += `<button class="btn" id="back">Voltar</button>`;
+  body.innerHTML = h;
+  body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openShop(npc, b.dataset.tab));
+  body.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+    const it = list[+b.dataset.buy], pr = price(it); if (it[2] && N.race && repTier(N.race) < it[2]) return msg(`Requer ${REP_TIERS[it[2]].n} com ${FACTIONS[N.race].race}.`, '#ff8a7a'); if (SV.money < pr) return msg('Dinheiro insuficiente.', '#ff8a7a');
+    if (addItem(it[0])) { SV.money -= pr; msg('Comprou: ' + ITEMS[it[0]].n); save(); openShop(npc, 'buy'); }
+  });
+  body.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => { const i = +b.dataset.sell, s = SV.inv[i]; if (!s) return; earn(ITEMS[s.id].sell * s.q, false); msg('Vendeu: ' + ITEMS[s.id].n); SV.inv[i] = null; save(); openShop(npc, 'sell'); });
+  const sj = body.querySelector('#selljunk'); if (sj) sj.onclick = () => { let t = 0; SV.inv.forEach((s, i) => { if (s && ITEMS[s.id].type === 'junk' && ITEMS[s.id].q === 'p') { t += ITEMS[s.id].sell * s.q; SV.inv[i] = null; } }); earn(t); save(); openShop(npc, 'sell'); };
+  body.querySelector('#back').onclick = () => openNpc(npc);
+}
+function tipHtml(id, actions) {
+  const I = ITEMS[id]; let t = `<div class="tip"><div class="t" style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</div>`;
+  const qn = { p: 'Pobre', c: 'Comum', u: 'Incomum', r: 'Raro', e: 'Épico', l: 'Lendário' }[I.q];
+  if (I.type === 'art') t += `<div style="color:#ffd100">Nível do item ${I.ilvl}</div><div class="qg">Artefato ${qn ? '· ' + qn : ''}</div>${I.hp ? `<div class="green">+${I.hp} vida</div>` : ''}${I.dmg ? `<div class="green">+${I.dmg} dano</div>` : ''}${I.mp ? `<div class="green">+${I.mp} mana</div>` : ''}`;
+  if (I.req > 1) t += `<div class="${SV.lvl < I.req ? 'red' : ''}">Requer nível ${I.req}</div>`;
+  if (I.type === 'quest') t += `<div class="qg">Item de missão</div>`;
+  if (I.type === 'junk' && I.sell) t += `<div class="qg">Venda para um mercador</div>`;
+  if (I.type === 'bag') t += `<div>Bolsa com ${I.slots} espaços</div>`;
+  if (I.type === 'food') t += `<div>Recupera ${I.hp} de vida em 10s sentado</div>`;
+  if (I.type === 'drink') t += `<div>Recupera ${I.mp} de mana em 10s sentado</div>`;
+  if (I.type === 'hearth') { const l = SV.hearthAt - Date.now(); t += `<div>Lar: ${esc(INNS[SV.home].n)}</div>${l > 0 ? `<div class="red">Recarga: ${Math.ceil(l / 60000)} min</div>` : ''}`; }
+  if (I.desc) t += `<div>${esc(I.desc)}</div>`;
+  if (I.sell) t += `<div>Preço de venda: ${fmtMoney(I.sell)}</div>`;
+  return t + actions.map(([k, l]) => `<button class="btn ${['use', 'equip', 'bag'].includes(k) ? 'gold' : ''}" data-act="${k}">${l}</button>`).join('') + '</div>';
+}
+function openBags() {
+  fixInv();
+  const eqI = SV.eq.filter(Boolean), avgIl = eqI.length ? Math.floor(eqI.reduce((a, id) => a + (ITEMS[id].ilvl || 0), 0) / 6) : 0;
+  const body = openPanel('Bolsas e Artefatos', `Nível ${SV.lvl} · <span style="color:#ffd100">iLvl ${avgIl}</span> · Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Crítico ${Math.round(critCh() * 100)}%`, '');
+  let h = `<div class="qg">Artefatos equipados (6)</div><div class="grid" style="margin:6px 0 10px">`;
+  SV.eq.forEach((id, i) => h += `<div class="slot ${id ? 'q-' + ITEMS[id].q : ''}" data-eq="${i}">${id ? iconHtml(id) + `<i class="il">${ITEMS[id].ilvl}</i>` : '<span class="qg">+</span>'}</div>`);
+  h += `</div><div class="purse"><span class="qg" style="margin-right:auto;font-size:15px">Itens da bolsa: ${SV.inv.filter(Boolean).length}/${slotCount()}</span>${fmtMoney(SV.money)}</div><div class="grid" style="margin-top:6px">`;
+  SV.inv.forEach((s, i) => { const I = s && ITEMS[s.id]; h += `<div class="slot ${I ? 'q-' + (I.q || (I.type === 'quest' ? 'q' : 'p')) : ''}" data-i="${i}">${s ? iconHtml(s.id) + (I.type === 'art' ? `<i class="il">${I.ilvl}</i>` : '') + (s.q > 1 ? `<b>${s.q}</b>` : '') : ''}</div>`; });
+  h += `</div><div id="tip"></div><div class="qg" style="margin-top:10px">Bolsas: Mochila (16)${SV.bags.map(b => ' · ' + ITEMS[b].n + ' (' + ITEMS[b].slots + ')').join('')} — máx. 4 extras</div>
+    <button class="btn gold" id="swap" style="margin-top:14px">Trocar de herói / tela inicial</button><button class="btn" id="reset" style="margin-top:14px">Recomeçar jogo do zero</button>`;
+  body.innerHTML = h;
+  const tip = body.querySelector('#tip');
+  body.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
+    const i = +el.dataset.i, s = SV.inv[i]; if (!s) { tip.innerHTML = ''; return; }
+    const I = ITEMS[s.id], acts = [];
+    if (['cons', 'food', 'drink', 'hearth', 'scroll'].includes(I.type)) acts.push(['use', I.type === 'scroll' ? 'Estudar' : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
+    if (I.type !== 'quest' && !I.soul) acts.push(['drop', 'Destruir']);
+    tip.innerHTML = tipHtml(s.id, acts);
+    tip.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+      const a = b.dataset.act;
+      if (a === 'use') { closePanel(); useItem(s.id); return; }
+      if (a === 'equip') { if (SV.lvl < (I.req || 1)) return msg(`Requer nível ${I.req}.`, '#ff8a7a'); const slot = SV.eq.indexOf(null); if (slot < 0) return msg('Os 6 espaços de artefato estão ocupados. Remova um.', '#ff8a7a'); SV.eq[slot] = s.id; SV.inv[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); }
+      if (a === 'bag') { if (SV.bags.length >= 4) return msg('Máximo de 4 bolsas extras.', '#ff8a7a'); SV.bags.push(s.id); SV.inv[i] = null; fixInv(); msg('Bolsa equipada: +' + I.slots + ' espaços'); }
+      if (a === 'drop') SV.inv[i] = null;
+      save(); openBags();
+    });
+  });
+  body.querySelectorAll('[data-eq]').forEach(el => el.onclick = () => {
+    const i = +el.dataset.eq, id = SV.eq[i]; if (!id) { tip.innerHTML = '<div class="tip qg">Toque num artefato da bolsa e escolha Equipar.</div>'; return; }
+    tip.innerHTML = tipHtml(id, [['un', 'Remover']]);
+    tip.querySelector('[data-act]').onclick = () => { if (freeSlots() < 1) return msg('Bolsa cheia.', '#ff8a7a'); addItem(id); SV.eq[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); save(); openBags(); };
+  });
+  body.querySelector('#swap').onclick = () => { save(); location.reload(); };
+  body.querySelector('#reset').onclick = () => {
+    body.querySelector('#reset').outerHTML = `<div class="tip">Apagar todo o progresso? <button class="btn gold" id="yes">Sim, recomeçar</button><button class="btn" id="no">Cancelar</button></div>`;
+    body.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = WORLD.start; enterRegion(s.region, s.x, s.y); };
+    body.querySelector('#no').onclick = () => openBags();
+  };
+}
+function openLog(tab = 'a', sel) {
+  const act = QUESTS.filter(q => qst(q.id) === 'a'), done = QUESTS.filter(q => qst(q.id) === 'd').sort((a, b) => (SV.quests[b.id].at || 0) - (SV.quests[a.id].at || 0));
+  const body = openPanel('Diário de Missões', `${act.length} ativas · ${done.length} concluídas de ${QUESTS.length}`, '');
+  let h = `<div class="tabs"><button class="btn ${tab === 'a' ? 'gold' : ''}" data-tab="a">Ativas</button><button class="btn ${tab === 'd' ? 'gold' : ''}" data-tab="d">Concluídas</button><button class="btn ${tab === 'f' ? 'gold' : ''}" data-tab="f">Facções</button></div>`;
+  if (tab === 'f') {
+    const pbar = (v, c) => `<div style="height:8px;background:#1a1426;border:1px solid #000;margin:3px 0"><div style="height:100%;width:${Math.max(0, Math.min(100, v))}%;background:${c}"></div></div>`;
+    for (const f in FACTIONS) { const F = FACTIONS[f], L = repLine(f), fl = Math.floor(SV.lang[f] || 0), sc = SV.scrolls.filter(id => LANG_NODES.find(n => n.id === id && n.lang === f)).length, tot = LANG_NODES.filter(n => n.lang === f).length;
+      h += `<div class="tip"><div class="t">${esc(F.n)}</div><div class="qg">${esc(F.desc)}</div>
+        <div style="margin-top:6px">Reputação: <b style="color:${L.c}">${L.n}</b> ${L.need ? `<span class="qg">${L.cur}/${L.need}</span>` : '<span class="qg">máximo</span>'}</div>${pbar(L.need ? L.cur / L.need * 100 : 100, L.c)}
+        <div>Língua ${esc(F.lang)}: <b style="color:#8cc8ff">${fl}%</b> <span class="qg">· pergaminhos achados no mapa: ${sc}/${tot}</span></div>${pbar(fl, '#3a7ff0')}</div>`; }
+    h += `<p class="qg">Estude pergaminhos (bolsa → Estudar), faça missões das facções e cace nas terras próximas a elas para ganhar reputação. Artefatos únicos são vendidos pelos intendentes de cada facção.</p>`;
+  } else if (tab === 'a') {
+    if (!act.length) h += '<p class="qg">Nenhuma missão ativa. Procure NPCs com <span class="qm">!</span> sobre a cabeça.</p>';
+    act.forEach(q => h += `<div class="tip"><div class="t">${qReady(q) ? '<span class="qm">✔</span>' : ''}${esc(q.t)} <span class="qg">(nv ${q.lv})</span></div>
+      <div>${speak(q.txt, qRace(q))}</div><div class="${qReady(q) ? 'green' : 'qg'}" style="margin-top:4px">${esc(objText(q))}${qReady(q) ? ' — volte para ' + esc(NPCS[qTurnIn(q)].n) : ''}</div>
+      <div class="qg" style="margin-top:4px">${rewardHtml(q)}</div><button class="btn" data-ab="${q.id}">Abandonar</button></div>`);
+  } else {
+    if (!done.length) h += '<p class="qg">Suas aventuras concluídas vão aparecer aqui.</p>';
+    done.forEach(q => {
+      h += `<button class="btn" data-sel="${q.id}"><span class="qm" style="color:#7fe07f">✔</span>${esc(q.t)} <span class="qg">· ${esc(NPCS[q.giver].n)} · nv ${q.lv}</span></button>`;
+      if (sel === q.id) h += `<div class="tip"><div>${speak(q.txt, qRace(q))}</div><div style="margin-top:6px;color:#e8d27a">“${speak(q.end, qRace(q))}”</div><div class="qg" style="margin-top:6px">${rewardHtml(q)}</div></div>`;
+    });
+  }
+  body.innerHTML = h;
+  body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => openLog(b.dataset.tab));
+  body.querySelectorAll('[data-sel]').forEach(b => b.onclick = () => openLog('d', sel === b.dataset.sel ? null : b.dataset.sel));
+  body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { delete SV.quests[b.dataset.ab]; save(); openLog('a'); });
+}
+function openTalents(selId) {
+  const pts = talentPoints() - spentPoints();
+  const body = openPanel('Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const branchPts = b => TALENTS[b].list.reduce((a, t) => a + T(t.id), 0);
+  let h = `<div class="tcols">`;
+  for (const b in TALENTS) {
+    const B = TALENTS[b], bp = branchPts(b);
+    h += `<div class="tcol"><div class="th" style="color:${B.c}">${B.n} <span class="qg">(${bp})</span></div>`;
+    for (let tier = 0; tier < 4; tier++) {
+      h += `<div class="trow">`;
+      B.list.filter(t => t.t === tier).forEach(t => {
+        const r = T(t.id), locked = bp < tier * 3, canAdd = !locked && pts > 0 && r < t.max && SV.lvl >= 10, i = Math.max(0, ICONS.indexOf(t.ic));
+        h += `<div class="tal ${locked ? 'lock' : ''} ${r ? 'on' : ''} ${canAdd ? 'can' : ''}" data-t="${t.id}"><div class="ic" style="background-position:-${i * 48}px 0"></div><b>${r}/${t.max}</b></div>`;
+      });
+      h += `</div>`;
+    }
+    h += `</div>`;
+  }
+  h += `</div><div id="ttip"></div>
+    <div class="tip"><div class="t">Atributos</div><div>Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Poder de habilidade ${Math.round(spellPow() * 100)}%</div>
+    <div>Crítico ${Math.round(critCh() * 100)}% (×${critMul().toFixed(2)}) · Velocidade ${Math.round(moveSpd() / 74 * 100)}% · Dano recebido ${Math.round(dmgTaken() * 100)}%</div>
+    <div>Resistência elemental: ${Object.values(ELEM).map(e => `<span style="color:${e.c}">${e.n} ${Math.round(resist() * 100)}%</span>`).join(' · ')}</div></div>
+    <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Vila de Aldren.</p>`;
+  body.innerHTML = h;
+  const tt = body.querySelector('#ttip');
+  const show = id => {
+    let b0, t0; for (const b in TALENTS) for (const t of TALENTS[b].list) if (t.id === id) { b0 = b; t0 = t; }
+    const r = T(id), bp = branchPts(b0), locked = bp < t0.t * 3, canAdd = !locked && pts > 0 && r < t0.max && SV.lvl >= 10;
+    tt.innerHTML = `<div class="tip"><div class="t" style="color:${TALENTS[b0].c}">${esc(t0.n)} <span class="qg">${r}/${t0.max}</span></div>
+      ${r ? `<div>Atual: ${esc(t0.d(r))}</div>` : ''}${r < t0.max ? `<div class="green">${r ? 'Próximo: ' : ''}${esc(t0.d(r + 1))}</div>` : ''}
+      ${locked ? `<div class="red">Requer ${t0.t * 3} pontos em ${TALENTS[b0].n}</div>` : ''}${canAdd ? `<button class="btn gold" id="addpt">Aprender (+1)</button>` : ''}</div>`;
+    const ab = tt.querySelector('#addpt'); if (ab) ab.onclick = () => { SV.tal[id] = r + 1; save(); openTalents(id); };
+  };
+  body.querySelectorAll('[data-t]').forEach(el => el.onclick = () => show(el.dataset.t));
+  if (selId) show(selId);
+}
+function questRegions() {
+  const m = {}; for (const id in WORLD.regions) for (const sp of WORLD.regions[id].spawns) (m[sp.k] = m[sp.k] || new Set()).add(id);
+  const it = {}; for (const id in WORLD.regions) for (const n of WORLD.regions[id].nodes) (it[n.item] = it[n.item] || new Set()).add(id);
+  const out = new Set();
+  for (const q of QUESTS) if (qst(q.id) === 'a') {
+    if (qReady(q) || q.obj.type === 'talk') { const s = npcSpot(qTurnIn(q)); if (s) out.add(s.region); continue; }
+    [...((q.obj.mob ? m[q.obj.mob] : it[q.obj.item]) || [])].forEach(r => out.add(r));
+  }
+  return out;
+}
+function openMap() {
+  const C = CONT();
+  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio`, '', 'wide');
+  const stars = questRegions(); let h = `<div class="mapg" style="grid-template-columns:repeat(${C.cols},1fr)">`;
+  for (let gy = 0; gy < C.rows; gy++) for (let gx = 0; gx < C.cols; gx++) {
+    const id = C.grid[gx + ',' + gy]; if (!id) { h += '<div></div>'; continue; }
+    const r = WORLD.regions[id], here = id === R.id;
+    const fl = Object.values(FLIGHTS).some(f => f.region === id), inn = Object.values(INNS).some(f => f.region === id);
+    const sh = r.npcs.some(n => NPCS[n.id] && NPCS[n.id].ship);
+    h += `<div class="reg ${here ? 'here' : ''}" style="background-image:url(img/world/mini/${id}.png)">${stars.has(id) ? '<i>★</i>' : ''}<i style="left:3px;right:auto">${fl ? '🦅' : ''}${inn ? '🏠' : ''}${sh ? '⛵' : ''}</i>
+      ${here ? `<div class="me" style="left:${P.x / r.w * 100}%;top:${P.y / r.h * 100}%"></div>` : ''}<span>${esc(r.name)}${r.lvl ? ' <span class="qg">' + r.lvl + '</span>' : ''}</span></div>`;
+  }
+  let wb = '';
+  for (const id in WBOSS) { const W2 = WBOSS[id]; if (WORLD.regions[W2.region].cont !== R.cont) continue; const due = SV.resp['wb:' + id] || 0, left = due - Date.now();
+    wb += `<div style="margin-top:4px"><span style="color:#ff8000">♛ ${esc(MOBS[id].n)}</span> <span class="qg">nv ${MOBS[id].lv} · ${esc(W2.area)}</span> — ${left > 0 ? `<span class="qg">volta em ${Math.ceil(left / 60000)} min</span>` : '<span style="color:#7fe07f">ativo agora</span>'}</div>`; }
+  body.innerHTML = h + '</div>' + (wb ? `<div style="margin-top:8px"><b>Chefes de mundo</b>${wb}</div>` : '');
+}
+
+// ---------------------------------------------------------------- gryphon flights
+let flight = null;
+function flightCost(a, b) { const A = WORLD.regions[FLIGHTS[a].region].grid, B = WORLD.regions[FLIGHTS[b].region].grid; return 30 + 60 * (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1])); }
+function openFlight(npc) {
+  const here = NPCS[npc].flight;
+  const body = openPanel(NPCS[npc].n, 'Rotas de grifo · Você tem ' + fmtMoney(SV.money), '');
+  let h = '<p>Para onde você quer voar?</p>';
+  for (const id in FLIGHTS) {
+    if (id === here || WORLD.regions[FLIGHTS[id].region].cont !== R.cont) continue; const known = SV.flights.includes(id), c = flightCost(here, id);
+    h += known ? `<button class="btn ${SV.money >= c ? 'gold' : 'dis'}" data-to="${id}">🦅 ${esc(FLIGHTS[id].n)} — ${fmtMoney(c)}</button>`
+      : `<button class="btn dis" disabled>❔ ${esc(FLIGHTS[id].n)} — rota desconhecida (fale com o mestre de grifos de lá)</button>`;
+  }
+  body.innerHTML = h + `<button class="btn" id="back">Voltar</button>`;
+  body.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const to = b.dataset.to, c = flightCost(here, to); if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; closePanel(); startFlight(here, to); });
+  body.querySelector('#back').onclick = () => openNpc(npc);
+}
+function worldPos(region, x, y) { const r = WORLD.regions[region]; return [r.grid[0] * WORLD.W + x, r.grid[1] * WORLD.H + y]; }
+function startFlight(a, b) {
+  const A = npcSpot(FLIGHTS[a].npc), B = npcSpot(FLIGHTS[b].npc);
+  const from = worldPos(A.region, A.gryph[0], A.gryph[1]), to = worldPos(B.region, B.gryph[0], B.gryph[1]);
+  const C = CONT();
+  flight = { phase: 'up', t: 0, from, to, x: from[0], y: from[1], h: 0, ang: Math.atan2(to[1] - from[1], to[0] - from[0]), dest: b, cont: C, cell: null, load: null, flap: 0 };
+  flight.cell = cellAt(flight.x, flight.y); P.eat = null; P.cast = null;
+  msg('Você monta no grifo...', '#f4b840'); SND.play('wings'); save();
+}
+function cellAt(x, y) { return Math.floor(x / WORLD.W) + ',' + Math.floor(y / WORLD.H); }
+const FLY_SPEED = 560, UP_T = 1.6, DOWN_T = 1.8;
+function updFlight(dt) {
+  const f = flight; f.t += dt; f.flap += dt;
+  if (f.load) { f.load.t += dt; if (f.load.t > 1.1) f.load = null; }
+  if (f.phase === 'up') {
+    const k = Math.min(1, f.t / UP_T); f.h = k < .25 ? 0 : (k - .25) / .75;
+    if (Math.floor(f.t * 2.4) !== Math.floor((f.t - dt) * 2.4) && f.t > .35) SND.play('wings');
+    if (f.t >= UP_T) { f.phase = 'cruise'; f.t = 0; }
+  } else if (f.phase === 'cruise') {
+    const dx = f.to[0] - f.x, dy = f.to[1] - f.y, d = Math.hypot(dx, dy), st = FLY_SPEED * dt;
+    if (d <= st + 1) { f.x = f.to[0]; f.y = f.to[1]; f.phase = 'down'; f.t = 0; }
+    else { f.x += dx / d * st; f.y += dy / d * st; f.ang = Math.atan2(dy, dx); }
+    const c = cellAt(f.x, f.y);
+    if (c !== f.cell) { f.cell = c; const id = f.cont.grid[c]; f.load = { t: 0, name: id ? WORLD.regions[id].name : 'Mar Aberto' }; }
+    if (Math.floor(f.flap * 1.3) !== Math.floor((f.flap - dt) * 1.3)) SND.play('wings');
+  } else if (f.phase === 'down') {
+    const k = Math.min(1, f.t / DOWN_T); f.h = 1 - k * k * (3 - 2 * k);
+    if (f.t >= DOWN_T) endFlight();
+  }
+}
+function endFlight() {
+  const B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
+  enterRegion(B.region, B.gryph[0] - 46, B.gryph[1] + 18); P.dir = 'down';
+  msg('Bem-vindo a ' + n + '! O grifo descansa.', '#f4b840');
+}
+
+// ---------------------------------------------------------------- ship crossing
+let sail = null;
+function startSail(dest) { sail = { t: 0, dur: 6, dest }; P.eat = null; P.cast = null; save(); }
+function endSail() {
+  const dest = sail.dest; sail = null;
+  const cap = WORLD.regions[dest].npcs.find(n => NPCS[n.id] && NPCS[n.id].ship);
+  enterRegion(dest, cap.x + 30, cap.y + 30);
+  msg('Terra à vista! ' + WORLD.continents[WORLD.regions[dest].cont].n + '.', '#f4b840');
+}
+function renderSail() {
+  ctx.fillStyle = '#1f5a86'; ctx.fillRect(0, 0, VW, VH);
+  for (let i = 0; i < 120; i++) { const x = ((i * 97 + gt * 40) % (VW + 40)) - 20, y = (i * 53) % VH; ctx.fillStyle = i % 3 ? '#2f74a6' : '#5aa0cc'; ctx.fillRect(Math.round(x), Math.round(y), 8, 2); }
+  const x = VW / 2, y = VH / 2 + Math.sin(gt * 2) * 3;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(gt * 1.3) * .03);
+  ctx.fillStyle = 'rgba(10,30,50,.35)'; ctx.beginPath(); ctx.ellipse(10, 14, 130, 40, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1a1426'; ctx.beginPath(); ctx.moveTo(-122, 0); ctx.lineTo(-100, -36); ctx.lineTo(82, -36); ctx.lineTo(124, 0); ctx.lineTo(82, 36); ctx.lineTo(-100, 36); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#8c6038'; ctx.beginPath(); ctx.moveTo(-116, 0); ctx.lineTo(-96, -32); ctx.lineTo(80, -32); ctx.lineTo(118, 0); ctx.lineTo(80, 32); ctx.lineTo(-96, 32); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#b08458'; ctx.fillRect(-88, -22, 160, 44);
+  for (const mx of [-40, 30]) { ctx.fillStyle = '#1a1426'; ctx.fillRect(mx - 26, -58, 52, 116); ctx.fillStyle = '#ece8da'; ctx.fillRect(mx - 24, -56, 48, 112); ctx.fillStyle = '#2e428c'; ctx.fillRect(mx - 3, -18, 6, 36); ctx.fillRect(mx - 14, -3, 28, 6); }
+  ctx.drawImage(IM.idle, 0, 2 * CELL, CELL, CELL, 50, -30, 64, 64);
+  ctx.restore();
+  const k = sail.t / sail.dur;
+  txt(k < .5 ? 'O Estrela-do-Mar ergue as velas…' : 'Dias e noites no mar aberto…', VW / 2, 24, '#ffd23a', 'center', 12);
+  bar(VW / 2 - 80, VH - 24, 160, 5, k, '#f4b840', '#16203a');
+}
+
+// ---------------------------------------------------------------- update
+let secT = 0;
+// ---------------------------------------------------------------- dynamic world events (Diablo-style): rescue, horde, cursed chest
+let EV = null, evCd = 60;
+const EV_INFO = {
+  resgate: { n: 'Viajante em apuros', sub: 'Alguém está sendo atacado! Siga a estrela dourada.' },
+  horda:   { n: 'Horda à vista', sub: 'Inimigos se reúnem em ondas. Resista às 3 ondas!' },
+  bau:     { n: 'Baú amaldiçoado', sub: 'Um baú antigo pulsa com energia sombria...' },
+};
+const EV_THANKS = ['Você salvou a minha vida! Tome, é tudo o que tenho.', 'Pela Luz! Achei que era o meu fim... Aceite isto.', 'Obrigado, herói! Leve isto como recompensa.', 'Eu nunca vou esquecer você. Fique com isso!'];
+function evMobKinds() {
+  const ks = [...new Set(R.spawns.map(s => s.k))].filter(k => !MOBS[k].boss && !MOBS[k].rare && !MOBS[k].world);
+  return ks.length ? ks : null;
+}
+function evSpot() {
+  for (let i = 0; i < 60; i++) {
+    const a = Math.random() * 6.283, d = 520 + Math.random() * 600, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
+    if (x < 200 || y < 200 || x > R.w - 200 || y > R.h - 200) continue;
+    let ok = !blockedAt(x, y, 40); for (let k = 0; k < 6 && ok; k++) ok = !blockedAt(x + Math.cos(k) * 90, y + Math.sin(k) * 70, 20);
+    if (ok) return [x, y];
+  }
+  return null;
+}
+function evSpawn(k, x, y, elite) {
+  const a = Math.random() * 6.283, d = 50 + Math.random() * 60;
+  const m = mkMob({ k, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .8, elite, ev: true }); mobs.push(m); return m;
+}
+function startEvent() {
+  const ks = evMobKinds(), at = ks && evSpot(); if (!at) return;
+  const kind = ['resgate', 'resgate', 'horda', 'bau'][Math.floor(Math.random() * 4)], [x, y] = at;
+  EV = { kind, x, y, t: 0, life: 240, wave: 0, ks, lv: regionRange(R)[1], started: kind !== 'bau' };
+  if (kind === 'resgate') {
+    const ids = ['cid_h1', 'cid_h2', 'cid_h3', 'cid_h4', 'cid_h5', 'cid_h6'];
+    EV.vic = { id: ids[Math.floor(Math.random() * ids.length)], x, y, dir: 'down', an: 0, moving: false, hp: 100, mhp: 100, say: null };
+    const n = 3 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) evSpawn(ks[Math.floor(Math.random() * ks.length)], x, y, i === 0 && Math.random() < .4);
+  }
+  if (kind === 'horda') evWave();
+  banner = { t: 0, text: EV_INFO[kind].n, sub: EV_INFO[kind].sub }; msg('Evento: ' + EV_INFO[kind].n + '!', '#ffd23a'); SND.play('horn');
+}
+function evWave() {
+  EV.wave++; const k = EV.ks[Math.floor(Math.random() * EV.ks.length)], n = 3 + EV.wave;
+  for (let i = 0; i < n; i++) { const m = evSpawn(EV.ks[(i + EV.wave) % EV.ks.length], EV.x, EV.y, EV.wave === 3 && i < 2); m.agg = Math.hypot(m.x - P.x, m.y - P.y) < 400; }
+  if (EV.wave > 1) msg(`Onda ${EV.wave}/3!`, '#ffd23a');
+}
+const evAlive = () => mobs.filter(m => m.sp.ev && !m.dead);
+function endEvent(ok, why) {
+  for (const m of mobs) if (m.sp.ev && !m.dead) { m.evade = true; m.agg = false; m.sp.flee = true; }
+  if (ok) {
+    const lv = Math.max(SV.lvl, EV.lv), mult = { resgate: 1, horda: 1.6, bau: 2 }[EV.kind];
+    const money = Math.round((6 + Math.random() * 8) * lv * mult * 4); earn(money);
+    gainXP(Math.round(xpNext(SV.lvl) * .06 * mult));
+    const band = bandFor(lv), chance = { resgate: .35, horda: .6, bau: 1 }[EV.kind];
+    if (Math.random() < chance) { const pool = Math.random() < (EV.kind === 'bau' ? .55 : .3) ? band.r : band.u, id = pool[Math.floor(Math.random() * pool.length)];
+      if (id && addItem(id)) { lootMsg(id); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: EV.x, y: EV.y, c: QCOL[ITEMS[id].q] }); } }
+    else if (EV.kind === 'resgate') { const pot = ['pocao', 'pao', 'agua'].find(i => ITEMS[i]); if (pot && addItem(pot, 3)) lootMsg(pot); }
+    if (EV.vic) EV.vic.say = { text: EV_THANKS[Math.floor(Math.random() * EV_THANKS.length)], t: 4 };
+    banner = { t: 0, text: 'Evento concluído!', sub: EV_INFO[EV.kind].n }; SND.play('done'); save();
+  } else { msg(why || 'O evento terminou.', '#ff8a7a'); }
+  EV.done = ok ? 6 : .01;
+}
+function updEvent(dt) {
+  if (R.safe || flight) { EV = null; return; }
+  if (!EV) { evCd -= dt; if (evCd <= 0) { evCd = 150 + Math.random() * 150; startEvent(); } return; }
+  EV.t += dt; if (EV.vic && EV.vic.say) { EV.vic.say.t -= dt; if (EV.vic.say.t <= 0) EV.vic.say = null; }
+  if (EV.done) { EV.done -= dt; if (EV.done <= 0) { mobs = mobs.filter(m => !m.sp.ev || (!m.dead && !m.sp.flee)); mobs = mobs.filter(m => !m.sp.ev); EV = null; } return; }
+  if (EV.t > EV.life) return endEvent(false, 'O evento terminou sem você.');
+  const near = Math.hypot(P.x - EV.x, P.y - EV.y);
+  if (EV.kind === 'resgate') {
+    const V = EV.vic; let hits = 0;
+    for (const m of evAlive()) { if (m.agg) continue; const d = Math.hypot(m.x - V.x, m.y - V.y); m.sx = V.x + (m.x - V.x) / (d || 1) * 34; m.sy = V.y + (m.y - V.y) / (d || 1) * 28; if (d < 70) { hits++; m.dir = dirTo(V.x - m.x, V.y - m.y); } }
+    V.hp -= hits * dt * (near < 500 ? .9 : .35); V.dir = hits ? 'down' : V.dir;
+    if (V.hp <= 0) { V.hp = 0; return endEvent(false, 'O viajante não resistiu...'); }
+    if (!evAlive().length) endEvent(true);
+  } else if (EV.kind === 'horda') {
+    if (near < 380) for (const m of evAlive()) m.agg = true;
+    if (!evAlive().length) { if (EV.wave >= 3) endEvent(true); else evWave(); }
+  } else if (EV.kind === 'bau') {
+    if (!EV.started && near < 60) { EV.started = true; EV.life = EV.t + 75; msg('O baú está amaldiçoado! Derrote os guardiões!', '#c070ff'); SND.play('horn');
+      for (let i = 0; i < 5; i++) { const m = evSpawn(EV.ks[i % EV.ks.length], EV.x, EV.y, i < 2); m.agg = true; } }
+    if (EV.started && !evAlive().length) endEvent(true);
+  }
+}
+function evEnts(ents, cx, cy) {
+  if (!EV) return;
+  if (EV.vic) { const V = EV.vic; ents.push({ y: V.y, d: () => {
+    drawNpc(V, cx, cy, gt); const x = Math.round(V.x - cx), y = Math.round(V.y - cy);
+    if (!EV.done) { bar(x - 16, y - 40, 32, 3, V.hp / V.mhp, '#5ad04a'); txt('Viajante', x, y - 44, '#ffd23a', 'center', 8); } } }); }
+  if (EV.kind === 'bau') ents.push({ y: EV.y, d: () => {
+    const x = Math.round(EV.x - cx), y = Math.round(EV.y - cy), p = .5 + .5 * Math.sin(gt * 5);
+    if (!EV.done) { ctx.globalAlpha = .25 + .2 * p; ctx.fillStyle = '#a040ff'; ctx.beginPath(); ctx.ellipse(x, y + 4, 34, 22, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#3a2010'; ctx.fillRect(x - 17, y - 14, 34, 22); ctx.fillStyle = '#6a3a1a'; ctx.fillRect(x - 15, y - 12, 30, 18);
+    ctx.fillStyle = EV.done ? '#3a2010' : '#7a4a22'; ctx.fillRect(x - 17, y - 20, 34, 9); ctx.fillStyle = '#d4a020'; ctx.fillRect(x - 17, y - 12, 34, 2); ctx.fillRect(x - 3, y - 13, 6, 8);
+    ctx.fillStyle = '#c070ff'; ctx.fillRect(x - 1, y - 11, 2, 3);
+    if (!EV.done) txt(EV.started ? 'Guardiões!' : 'Baú amaldiçoado', x, y - 28, '#c070ff', 'center', 8); } });
+  if (EV.kind === 'horda' && !EV.done) ents.push({ y: EV.y - 999, d: () => { const x = Math.round(EV.x - cx), y = Math.round(EV.y - cy); ctx.strokeStyle = 'rgba(255,90,60,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 120, 90, 0, 0, 7); ctx.stroke(); txt(`Horda — onda ${EV.wave}/3`, x, y - 100, '#ff8a6a', 'center', 9); } });
+}
+function drawEventArrow(cx, cy) {
+  if (!EV || EV.done) return;
+  const x = EV.x - cx, y = EV.y - cy; if (x > 10 && y > 10 && x < VW - 10 && y < VH - 10) return;
+  const a = Math.atan2(y - VH / 2, x - VW / 2), r = Math.min(VW, VH) / 2 - 26, X = VW / 2 + Math.cos(a) * r * (VW / VH) * .9, Y = VH / 2 + Math.sin(a) * r;
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(a); ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#1a1208'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-3, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  txt(Math.round(Math.hypot(EV.x - P.x, EV.y - P.y) / 10) + 'm', X, Y + 16, '#ffd23a', 'center', 8);
+}
+function update(dt) {
+  clock = (clock + dt / 600) % 1;    // 10-minute day
+  for (const k in SK) SK[k].left = Math.max(0, SK[k].left - dt);
+  P.invul = Math.max(0, P.invul - dt); P.lastHurt += dt; P.lastCast += dt; P.potCd = Math.max(0, P.potCd - dt);
+  banner.t += dt; for (const m of msgs) m.t += dt; while (msgs.length && msgs[0].t > 5) msgs.shift();
+  for (const n of nums) n.t += dt; for (let i = nums.length - 1; i >= 0; i--) if (nums[i].t > 1) nums.splice(i, 1);
+  for (const n of nodes) if (n.gone > 0) n.gone -= dt;
+  secT += dt; if (secT >= 1) { secT -= 1; if (R) { if (R.safe) restTick(1, true); wbCheck(); } }
+  if (flight) { updFlight(dt); return; }
+  if (sail) { sail.t += dt; if (sail.t >= sail.dur) endSail(); return; }
+  if (P.dead) { P.dead += dt; if (P.dead > 2.2) respawnAtStatue(); return; }
+  const inCombat = mobs.some(m => m.agg && !m.dead);
+  if (P.lastHurt > 4 && !inCombat) P.hp = Math.min(maxHp(), P.hp + maxHp() * (.03 + .02 * T('folego')) * dt);
+  P.mp = Math.min(maxMp(), P.mp + maxMp() * (P.lastCast > 5 ? .035 : .006) * (1 + .2 * T('meditacao')) * dt);
+  if (P.eat) { P.eat.t -= dt; P.hp = Math.min(maxHp(), P.hp + P.eat.hp * dt); P.mp = Math.min(maxMp(), P.mp + P.eat.mp * dt); if (P.eat.t <= 0) P.eat = null; }
+  if (P.cast) { P.cast.t += dt; if (P.cast.t >= P.cast.dur) { P.cast = null; hearthHome(); } }
+  for (const f of fxs) {
+    f.t += dt;
+    if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
+  }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
+  for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
+  P.t += dt;
+  const [dx, dy] = inputVec();
+  if ((dx || dy) && (P.eat || P.cast)) stopEat();
+  if (P.st === 'attack') {
+    if (!P.hitDone && P.t * PA.attack.fps >= 4) {
+      P.hitDone = true; const [fx, fy] = FWDV[P.dir], hx = P.x + fx * 36, hy = P.y + fy * 36;
+      for (const m of alive()) if (Math.hypot(m.x - hx, m.y - hy) < 28 + MOBS[m.k].r) {
+        const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c);
+        if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: m.x, y: m.y }); }
+        if (!MOBS[m.k].boss && !m.dead) { const kx = m.x - P.x, ky = m.y - P.y, kk = Math.hypot(kx, ky) || 1; m.x += kx / kk * 6; m.y += ky / kk * 6; }
+      }
+    }
+    if (P.t * PA.attack.fps >= PA.attack.n) { P.st = 'idle'; P.t = 0; }
+  } else if (dx || dy) {
+    P.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    if (P.st !== 'walk') { P.st = 'walk'; P.t = 0; }
+    P.x += dx * moveSpd() * dt; P.y += dy * moveSpd() * dt;
+  } else if (P.st !== 'idle') { P.st = 'idle'; P.t = 0; }
+  collideCircle(P, R_PL);
+  for (const m of alive()) { const ex = P.x - m.x, ey = P.y - m.y, d = Math.hypot(ex, ey), mn = MOBS[m.k].r * .8 + R_PL; if (d < mn && d > 0) { P.x = m.x + ex / d * mn; P.y = m.y + ey / d * mn; } }
+  for (const n of npcs) {
+    const rr = n.id.startsWith('mt_') ? 30 : 22, ex = P.x - n.x, ey = P.y - n.y, d = Math.hypot(ex, ey); if (d < rr && d > 0) { P.x = n.x + ex / d * rr; P.y = n.y + ey / d * rr; }
+    if (n.gryph) { // the resting gryphon: an ellipse body (about 44 x 64 units)
+      const gx = (P.x - n.gryph[0]) / 34, gy = (P.y - n.gryph[1] - 4) / 44, gd = Math.hypot(gx, gy);
+      if (gd < 1 && gd > 0) { P.x = n.gryph[0] + gx / gd * 34; P.y = n.gryph[1] + 4 + gy / gd * 44; }
+    }
+  }
+  const g = WORLD.gap, W = R.w, H = R.h;
+  for (const ex of R.exits) {
+    const T = WORLD.regions[ex.to], tw = T ? T.w : W, th = T ? T.h : H, ry = P.y - H / 2 + th / 2, rx = P.x - W / 2 + tw / 2;
+    if (ex.side === 'W' && P.x < 14 && Math.abs(P.y - H / 2) < g) return go(ex.to, tw - 26, ry);
+    if (ex.side === 'E' && P.x > W - 14 && Math.abs(P.y - H / 2) < g) return go(ex.to, 26, ry);
+    if (ex.side === 'N' && P.y < 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, th - 26);
+    if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
+  }
+  P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
+  updNpcs(dt);
+  nearby = findNearby();
+  for (const m of mobs) {
+    const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
+    if (m.dead) { m.dead += dt; m.resp -= dt; if (m.resp <= 0) { Object.assign(m, mkMob(m.sp)); if (D.world) { msg(D.n + ' despertou!', '#ff9a3a'); SND.play('horn'); } } continue; }
+    const ddx = P.x - m.x, ddy = P.y - m.y, dist = Math.hypot(ddx, ddy), home = Math.hypot(m.x - m.sx, m.y - m.sy);
+    if (m.evade) {
+      const hx = m.sx - m.x, hy = m.sy - m.y, hd = Math.hypot(hx, hy);
+      if (hd < 8) { m.evade = false; m.agg = false; m.hp = m.mhp; } else { m.x += hx / hd * D.spd * 1.4 * dt; m.y += hy / hd * D.spd * 1.4 * dt; m.dir = dirTo(hx, hy); if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } }
+      continue;
+    }
+    if (m.st === 'attack') {
+      if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true; if (dist < D.range + 14) playerHit(m, m.dmg); }
+      if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
+      continue;
+    }
+    const grey = m.lv - SV.lvl <= -4;
+    if (!m.agg && !P.dead && !grey && dist < D.aggro) m.agg = true;
+    if (m.agg && (home > (D.world ? 560 : 380) || P.dead)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
+    let vx = 0, vy = 0;
+    if (m.agg) {
+      m.dir = dirTo(ddx, ddy);
+      if (D.world) wbAbilities(m, D, dt);
+      if (dist < D.range && m.cd <= 0) { m.st = 'attack'; m.t = 0; m.hitDone = false; continue; }
+      if (dist > D.range - 8) { vx = ddx / dist; vy = ddy / dist; }
+      if (!P.target) P.target = m;
+    } else {
+      m.wt -= dt; if (m.wt <= 0) { m.wt = 2 + Math.random() * 4; const a = Math.random() * 6.28; m.wx = m.sx + Math.cos(a) * 60; m.wy = m.sy + Math.sin(a) * 45; }
+      const wx = m.wx - m.x, wy = m.wy - m.y, wd = Math.hypot(wx, wy); if (wd > 6) { vx = wx / wd * .45; vy = wy / wd * .45; m.dir = dirTo(wx, wy); }
+    }
+    if (vx || vy) { m.x += vx * D.spd * dt; m.y += vy * D.spd * dt; if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } } else if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; }
+    collideCircle(m, D.r * .7);
+    for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
+    m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
+  }
+  updateTeles(dt); updEvent(dt);
+  if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
+}
+function wbAbilities(m, D, dt) {
+  if (!m.yell) { m.yell = 1; msg(D.n + ': "Quem ousa me despertar?!"', '#ff9a3a'); SND.play('roar'); }
+  if (!m.enr && m.hp < m.mhp * .25) { m.enr = 1; m.dmg = Math.round(m.dmg * 1.3); msg(D.n + ' fica ENFURECIDO!', '#ff5a3a'); SND.play('roar'); }
+  m.sk = (m.sk ?? 3.5) - dt; if (m.sk > 0) return;
+  m.sk = m.enr ? 4.2 : 6; m.alt = !m.alt;
+  if (m.alt && m.hp < m.mhp * .6) { teles.push({ m, x: m.x, y: m.y, r: 130, t: 0, dur: 1.8, dmg: m.dmg * 1.3, n: D.stomp, ring: 1 }); msg(D.n.split(',')[0] + ' prepara ' + D.stomp + '! Afaste-se!', '#ffb07a'); }
+  else { const k = m.enr ? 3 : m.hp < m.mhp * .6 ? 2 : 1; for (let i = 0; i < k; i++) teles.push({ m, x: P.x + (i ? rnd(-60, 60) : 0), y: P.y + (i ? rnd(-50, 50) : 0), r: 46, t: -i * .25, dur: 1.5, dmg: m.dmg * 1.6, n: D.tele }); msg(D.tele + '! Saia do círculo!', '#ffb07a'); }
+  SND.play('tele');
+}
+function updateTeles(dt) {
+  for (let i = teles.length - 1; i >= 0; i--) {
+    const z = teles[i]; z.t += dt;
+    if (z.m.dead || z.m.evade) { teles.splice(i, 1); continue; }
+    if (z.t >= z.dur) {
+      teles.splice(i, 1); SND.play('boom');
+      fxs.push({ kind: 'blast', t: 0, x: z.x, y: z.y, r: z.r, c: ELEM[MOB_ELEM[z.m.k]].c });
+      if (!P.dead && ((P.x - z.x) / z.r) ** 2 + ((P.y - z.y) / (z.r * .8)) ** 2 <= 1) playerHit(z.m, z.dmg);
+    }
+  }
+}
+function wbCheck() {
+  const now = Date.now();
+  for (const id in WBOSS) {
+    const due = SV.resp['wb:' + id]; if (!due || now < due || SV.wbAnn[id] === due) continue;
+    SV.wbAnn[id] = due;
+    if (WORLD.regions[WBOSS[id].region].cont === R.cont) { banner = { t: 0, text: 'Chefe de mundo!', sub: MOBS[id].n + ' despertou em ' + WBOSS[id].area }; msg(MOBS[id].n + ' despertou em ' + WBOSS[id].area + '!', '#ff9a3a'); SND.play('horn'); }
+  }
+}
+function inG(g, d) { const s = grSize(); return ((d.x - g.x) / (GRB.rx * s)) ** 2 + ((d.y - g.y) / (GRB.ry * s)) ** 2 <= 1; }
+function go(id, x, y) { fadeTo(() => enterRegion(id, x, y)); }
+function fadeTo(cb) { if (fadeDir) return; fadeDir = 1; fadeCb = cb; }
+
+// ---------------------------------------------------------------- render helpers
+function txt(s, x, y, c = '#fbe4a0', al = 'left', size = 9, bold = true) {
+  ctx.font = `${bold ? 700 : 400} ${size}px ${FONT}`; ctx.textAlign = al; ctx.fillStyle = '#1a1426';
+  for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.fillText(s, x + ox, y + oy);
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
+function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
+function icon(id, x, y, s = 24) { const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
+function drawPlayer(x, y) {
+  ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 3), Math.round(y + 4), 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+  const st = P.dead ? 'idle' : P.st, f = frameOf(PA[st], P.eat ? 0 : P.t), r = ROWS.indexOf(P.dir);
+  if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead);
+  ctx.drawImage(IM[st], f * CELL, r * CELL, CELL, CELL, Math.round(x - CELL / 2), Math.round(y - CELL / 2), CELL, CELL);
+  ctx.globalAlpha = 1;
+  if (P.eat) icon(P.eat.ic, x - 8, y - 52 + Math.sin(gt * 4) * 2, 16);
+}
+// purple aura that hugs the monster's silhouette (elites and rares): built once per sprite sheet
+const GLOW = {};
+function glowSheet(key, img) {
+  if (GLOW[key] !== undefined) return GLOW[key];
+  if (!img || !img.complete || !img.width) return null;
+  const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const src = g.getImageData(0, 0, w, h), d = src.data, A = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) A[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+  const dil = (M) => { const o = new Uint8Array(M); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (M[i]) continue;
+    if ((x > 0 && M[i - 1]) || (x < w - 1 && M[i + 1]) || (y > 0 && M[i - w]) || (y < h - 1 && M[i + w])) o[i] = 1; } return o; };
+  const d1 = dil(A), d2 = dil(d1), d3 = dil(d2);
+  for (let i = 0; i < w * h; i++) {
+    const k = i * 4;
+    if (A[i]) { d[k + 3] = 0; continue; }
+    if (d2[i]) { d[k] = 214; d[k + 1] = 140; d[k + 2] = 255; d[k + 3] = d1[i] ? 255 : 200; }
+    else if (d3[i]) { d[k] = 140; d[k + 1] = 60; d[k + 2] = 220; d[k + 3] = 110; }
+    else d[k + 3] = 0;
+  }
+  g.putImageData(src, 0, 0); GLOW[key] = c; return c;
+}
+function drawAura(m, x, y, D, sx0, sy0, C) {
+  if (!m.elite && !m.rare) return;
+  const gl = glowSheet(D.img, IM[D.img]); if (!gl) return;
+  const pulse = (Math.sin(gt * 4 + (m.sx || 0)) + 1) / 2;
+  ctx.globalAlpha = .55 + .45 * pulse; ctx.drawImage(gl, sx0, sy0, C, C, x, y, C, C); ctx.globalAlpha = 1;
+}
+function drawMob(m, cx, cy) {
+  const D = MOBS[m.k], A = MA[m.st], ri = ROWS.indexOf(m.dir), C = D.cell, img = IM[D.img];
+  let f = Math.floor(m.t * A.fps); f = m.st === 'attack' ? Math.min(f, A.n - 1) : f % A.n;
+  const sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - C / 2, y = sy - C / 2;
+  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4, D.r, 0, 0, Math.PI * 2); ctx.fill();
+  if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
+  ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, C, C);
+  if (!m.dead) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
+  if (m.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, C, C); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  if (!m.dead && (m.show > 0 || m.agg || D.boss || m.rare || m.elite)) {
+    const w = D.world ? 80 : D.boss || m.rare ? 48 : 30, bx = sx - w / 2, by = sy - D.r - (D.world ? 40 : 16);
+    bar(bx, by, w, 3, m.hp / m.mhp, m.evade ? '#9a93a8' : '#d8463c');
+    const tag = D.world ? ' ♛' : D.boss ? ' ☠' : m.rare ? ' ✦Raro' : m.elite ? ' ◆Elite' : '';
+    txt(`${D.n} ${m.lv}${tag}`, sx, by - 3, D.world ? '#ff9a3a' : m.rare ? '#dfe6ff' : m.elite ? '#d49cff' : diffColor(m.lv), 'center', 8);
+  }
+}
+function drawNpc(n, cx, cy, t) {
+  const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
+  if (n.say) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
+  if (n.gryph) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
+  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+  const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
+  const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
+  ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - C2 / 2, y - C2 / 2 - 4, C2, C2);
+  if (!N) return;
+  txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
+  const mk = npcMark(n.id);
+  if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : '#ffd23a', 'center', 16); }
+  else if (N.flight || N.inn || N.shop || N.ship) txt(N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : '🪙', x, y - 44, '#fff', 'center', 9, false);
+}
+
+// ---------------------------------------------------------------- day / night
+function dayLight() {
+  const c = clock;
+  if (c < .45) return { a: 0, tint: null };
+  if (c < .55) { const k = (c - .45) / .1; return { a: .5 * k, tint: `rgba(255,120,40,${.12 * (1 - Math.abs(k - .5) * 2)})` }; }
+  if (c < .9) return { a: .5, tint: null };
+  const k = (c - .9) / .1; return { a: .5 * (1 - k), tint: `rgba(255,170,90,${.1 * (1 - Math.abs(k - .5) * 2)})` };
+}
+// ---------------------------------------------------------------- night lighting (pixelcore-style: stepped light bands, coloured glow, flicker)
+const LBANDS = [[0, 1], [.34, 1], [.34, .7], [.6, .7], [.6, .38], [.84, .38], [.84, .12], [.97, .12], [.97, 0], [1, 0]];
+function bandGrad(g, x, y, r, rgb, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  for (const [o, k] of LBANDS) gr.addColorStop(o, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(k * a).toFixed(3)})`);
+  return gr;
+}
+const ELEM_RGB = { fogo: [255, 120, 40], agua: [80, 170, 255], veneno: [130, 240, 80], raio: [170, 200, 255] };
+function nightLights(cx, cy) {
+  const out = [], push = (x, y, r, c, s, fl) => { if (x + r < cx || y + r < cy || x - r > cx + VW || y - r > cy + VH) return; out.push([x, y, r, c, s, fl]); };
+  for (const l of (window.LIGHTS && LIGHTS[R.id]) || []) push(l[0], l[1], l[2], l[3], 1, l[4]);
+  if (R.statue) push(R.statue[0], R.statue[1] + 14, 140, [90, 150, 255], 1, 1);
+  push(P.x, P.y, 84, null, .6, 0);
+  if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
+  for (const g of grounds) push(g.x, g.y, 130, [255, 214, 110], 1, 1);
+  for (const f of fxs) {
+    if (f.kind === 'ham' && f.landed) push(f.x, f.y, 170, [255, 236, 160], Math.max(0, 1 - f.t * 1.5), 0);
+    if (f.kind === 'blast') push(f.x, f.y, f.r * 1.8, ELEM_RGB.fogo && hexRgb(f.c), Math.max(0, 1 - f.t * 2), 0);
+    if (f.kind === 'zap') push(f.x, f.y, 70, [255, 244, 170], Math.max(0, 1 - f.t * 3), 0);
+  }
+  for (const z of teles) if (z.t > 0) push(z.x, z.y, z.r * 1.3, ELEM_RGB[MOB_ELEM[z.m.k]] || [255, 120, 60], .5 + .3 * Math.sin(gt * 18), 0);
+  for (const m of mobs) { if (m.dead) continue; const D = MOBS[m.k], el = MOB_ELEM[m.k];
+    if (D.world) push(m.x, m.y, D.r * 3.2, ELEM_RGB[el] || [255, 140, 60], 1, 1);
+    else if (el === 'fogo' || el === 'raio') push(m.x, m.y, D.r * 2.4, ELEM_RGB[el], .8, el === 'fogo' ? 1 : 0);
+    else if (m.elite || m.rare) push(m.x, m.y, D.r * 2, [190, 110, 255], .55, 0); }
+  for (const n of nodes) if (n.gone <= 0 && (n.sid || n.item === 'cristal')) push(n.x, n.y, 46, n.sid ? (n.item === 'tabua' ? [255, 110, 80] : [130, 255, 120]) : [110, 200, 255], .8, 0);
+  for (const n of npcs) push(n.x, n.y, 44, null, .35, 0);
+  return out;
+}
+function hexRgb(h) { if (!h || h[0] !== '#') return [255, 200, 120]; const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+function drawCollisionDebug(cx, cy) {
+  prepRegion(R); ctx.fillStyle = 'rgba(255,40,60,.35)'; ctx.strokeStyle = 'rgba(255,60,80,.9)'; ctx.lineWidth = 1;
+  if (R.mask) { const C = R.mask.cell; for (let y = Math.floor(cy / C); y <= Math.floor((cy + VH) / C); y++) for (let x = Math.floor(cx / C); x <= Math.floor((cx + VW) / C); x++) if (maskAt(R, x * C + 1, y * C + 1)) ctx.fillRect(x * C - cx, y * C - cy, C, C); }
+  for (const c of R.cols) { if (c[0] === 'r') { ctx.fillRect(c[1] - cx, c[2] - cy, c[3], c[4]); } else { if (c[0] + c[2] < cx || c[0] - c[2] > cx + VW || c[1] + c[2] < cy || c[1] - c[2] > cy + VH) continue; ctx.beginPath(); ctx.arc(c[0] - cx, c[1] - cy, c[2], 0, 7); ctx.fill(); ctx.stroke(); } }
+  ctx.strokeStyle = '#7fe07f'; ctx.beginPath(); ctx.arc(P.x - cx, P.y - cy, 12, 0, 7); ctx.stroke();
+}
+function renderNight(cx, cy) {
+  const L = dayLight(); if (L.tint) { ctx.fillStyle = L.tint; ctx.fillRect(0, 0, VW, VH); }
+  if (L.a <= 0) return;
+  const D = L.a, lights = nightLights(cx, cy);
+  sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, VW, VH);
+  sctx.fillStyle = `rgba(6,10,34,${D})`; sctx.fillRect(0, 0, VW, VH);
+  sctx.globalCompositeOperation = 'destination-out';
+  const fl = (l) => l[5] ? 1 + .05 * Math.sin(gt * 13 + l[0]) + .035 * Math.sin(gt * 7.3 + l[1]) : 1;
+  for (const l of lights) { const x = Math.round(l[0] - cx), y = Math.round(l[1] - cy), r = l[2] * .75 * fl(l);
+    sctx.fillStyle = bandGrad(sctx, x, y, r, [0, 0, 0], Math.min(1, l[4]) * .8); sctx.beginPath(); sctx.arc(x, y, r, 0, 7); sctx.fill(); }
+  ctx.drawImage(shade, 0, 0);
+  // coloured glow on top (additive) — the warm/cold colour of every light spills over the ground
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of lights) { if (!l[3]) continue; const x = Math.round(l[0] - cx), y = Math.round(l[1] - cy), r = l[2] * .6 * fl(l);
+    ctx.fillStyle = bandGrad(ctx, x, y, r, l[3], .07 * l[4]); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// ---------------------------------------------------------------- render
+let gt = 0;
+function render() {
+  ctx.fillStyle = '#1a1426'; ctx.fillRect(0, 0, VW, VH);
+  if (!WORLD || loadedN < toLoad || !R) { hudFrame(); txt('Carregando Aldren… ' + loadedN + '/' + toLoad, VW / 2, VH / 2, '#fbe4a0', 'center', 12); return; }
+  if (flight || sail) { hudFrame(); return flight ? renderFlight() : renderSail(); }
+  const cx = Math.round(Math.max(0, Math.min(R.w - VW, P.x - VW / 2))), cy = Math.round(Math.max(0, Math.min(R.h - VH, P.y - VH / 2)));
+  drawRegionView(R.id, cx, cy, VW, VH, 0, 0); if (Math.floor(gt * 2) !== Math.floor((gt - .016) * 2)) prefetchAround(R.id, P.x, P.y);
+  if (R.statue && !R.plan) ctx.drawImage(IM.flame, (Math.floor(gt * 8) % 4) * 24, 0, 24, 32, R.statue[0] - cx - 12, R.statue[1] - cy + 6, 24, 32);
+  for (const l of R.labels || []) txt(l.t, l.x - cx, l.y - cy, '#fbe4a0', 'center', 8);
+  const gs = grSize();
+  for (const g of grounds) {
+    const f = Math.floor(g.t * 8) % 8; ctx.globalAlpha = g.t > GRB.dur - .6 ? Math.max(0, (GRB.dur - g.t) / .6) : Math.min(1, g.t * 4);
+    const sz = Math.round(192 * gs); ctx.drawImage(IM.gnd, f * 192, 0, 192, 192, Math.round(g.x - cx - sz / 2), Math.round(g.y - cy - sz / 2), sz, sz); ctx.globalAlpha = 1;
+  }
+  for (const n of nodes) {
+    if (n.gone > 0) continue; const img = IM[n.item];
+    if (n.item === 'rede') ctx.drawImage(img, Math.round(n.x - cx - 14), Math.round(n.y - cy - 12));
+    else ctx.drawImage(img, (Math.floor(gt * 2) % 2) * 24, 0, 24, 24, Math.round(n.x - cx - 12), Math.round(n.y - cy - 12), 24, 24);
+    if ((n.sid || needsItem(n.item)) && Math.floor(gt * 3) % 2) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(n.x - cx + 8), Math.round(n.y - cy - 12), 2, 2); }
+  }
+  for (const z of teles) {
+    if (z.t < 0) continue; const k = Math.min(1, z.t / z.dur), c = ELEM[MOB_ELEM[z.m.k]].c, x = Math.round(z.x - cx), y = Math.round(z.y - cy), pulse = .5 + .5 * Math.sin(gt * 18);
+    ctx.globalAlpha = .22 + .12 * pulse; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(x, y, z.r * k, z.r * .8 * k, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.stroke();
+  }
+  const ents = [];
+  for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
+  sayList.length = 0;
+  for (const n of npcs) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
+  evEnts(ents, cx, cy);
+  ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
+  ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
+  for (const f of fxs) {
+    if (f.kind === 'ham') { const fr = Math.min(7, Math.floor(f.t * 14)); ctx.drawImage(IM.ham, fr * 192, 0, 192, 192, Math.round(f.x - cx - 96), Math.round(f.y - cy - 96), 192, 192); }
+    if (f.kind === 'bub') { let fr; if (f.end) fr = 12 + Math.min(3, Math.floor(f.end * 12)); else if (f.t < 4 / 14) fr = Math.floor(f.t * 14); else fr = 4 + Math.floor(f.t * 10) % 8; ctx.drawImage(IM.bub, fr * 128, 0, 128, 128, Math.round(P.x - cx - 64), Math.round(P.y - cy - 64), 128, 128); }
+    if (f.kind === 'lvl') { ctx.globalAlpha = 1 - f.t / 1.4; ctx.fillStyle = '#fff4c0'; ctx.fillRect(Math.round(P.x - cx - 14), 0, 28, Math.round(P.y - cy)); ctx.globalAlpha = 1; txt('NÍVEL ' + SV.lvl + '!', Math.round(P.x - cx), Math.round(P.y - cy - 56 - f.t * 10), '#ffd23a', 'center', 12); }
+    if (f.kind === 'loot') { ctx.globalAlpha = Math.max(0, 1 - f.t / 1.2); ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x - cx - 6), Math.round(f.y - cy - 60), 12, 60); ctx.globalAlpha = 1; }
+    if (f.kind === 'blast') { const k = f.t / .5; ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * (.6 + .5 * k), f.r * .8 * (.6 + .5 * k), 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * .5 * (1 - k), f.r * .4 * (1 - k), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
+  }
+  for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
+  renderNight(cx, cy);
+  drawEventArrow(cx, cy);
+  if (window.SHOW_COLS) drawCollisionDebug(cx, cy);
+  drawSays();
+  renderHUD();
+}
+// ---------------------------------------------------------------- HUD — crisp DOM overlay authored in game units, scaled by S
+function btns() {
+  return {
+    atk: { x: VW - 36, y: VH - 42, r: 23 }, hm: { x: VW - 84, y: VH - 24, r: 15 }, sh: { x: VW - 78, y: VH - 72, r: 15 },
+    pot: { x: VW - 30, y: VH - 96, r: 11 }, mpot: { x: VW - 58, y: VH - 112, r: 11 }, act: { x: VW - 128, y: VH - 28, r: 16 },
+    menu: { x: VW - 80, y: 15, r: 10 }, bag: { x: VW - 80, y: 39, r: 10 }, mmap: { x: VW - 35, y: 35, r: 29 },
+  };
+}
+const SVG = {
+  map: '<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="1.4"/>',
+  bag: '<path d="M8 7c0-2 1.6-3.5 4-3.5S16 5 16 7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 9h14l-1.4 10.5a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-2-1.5z" fill="currentColor"/>',
+  log: '<path d="M6 3h10l3 3v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="17" r="1.4" fill="currentColor"/>',
+  tal: '<path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="currentColor"/>',
+  snd: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  atk: '<defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e8b44a"/><stop offset="1" stop-color="#8a5a16"/></linearGradient></defs><rect x="4" y="3.5" width="14" height="8" rx="1.6" fill="url(#hg)" stroke="#2a1d10" stroke-width="1.2" transform="rotate(-38 11 7.5)"/><path d="M12.5 10.5l-7.5 9.5" stroke="#2a1d10" stroke-width="4" stroke-linecap="round"/><path d="M12.5 10.5l-7.5 9.5" stroke="#5b6bd0" stroke-width="2" stroke-linecap="round"/>',
+  sh: '<defs><radialGradient id="sg" cx=".4" cy=".35"><stop offset="0" stop-color="#fffbe2"/><stop offset=".55" stop-color="#ffd76a" stop-opacity=".9"/><stop offset="1" stop-color="#c88a1e" stop-opacity=".6"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#sg)" stroke="#fff4c0" stroke-width="1"/><path d="M12 6.5v11M7.5 10.5h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  hm: '<g stroke="#fff3b0" stroke-width="1.2" stroke-linecap="round" opacity=".9"><path d="M12 1.8v3M4.5 4.5l2 2M19.5 4.5l-2 2M2 12h3M19 12h3"/></g><rect x="6.5" y="6" width="11" height="6.5" rx="1.3" fill="#ffe486" stroke="#7a4e10" stroke-width="1.1"/><path d="M12 12.5v9" stroke="#7a4e10" stroke-width="3.4" stroke-linecap="round"/><path d="M12 12.5v9" stroke="#ffd25a" stroke-width="1.6" stroke-linecap="round"/>',
+};
+const svg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${SVG[k]}</svg>`;
+const HUD = document.createElement('div'); HUD.id = 'hud'; box.insertBefore(HUD, UI);
+HUD.innerHTML = `
+<div id="pf"><div class="lv" id="pflv">1</div><div class="bars"><div class="hb"><i id="pfhp"></i><span id="pfhpt"></span></div><div class="mb"><i id="pfmp"></i></div></div><canvas id="pfc" width="40" height="40" hidden></canvas></div>
+<div id="buffs"></div>
+<div id="tf"><div class="tn"><b id="tflv">1</b><span id="tfn"></span></div><div class="hb"><i id="tfhp"></i></div><div class="cls" id="tfcls"></div><canvas id="tfc" width="40" height="40" hidden></canvas></div>
+<div id="mm"><canvas id="mmc"></canvas><div class="ring"></div><div id="mmclk"></div></div><div id="mmz"></div>
+<div id="micro"></div>
+<div id="trk"></div>
+<div id="acts"></div>
+<div id="xp"><i id="xpf"></i><i id="xpr"></i></div><div id="xpt"></div>
+<div id="msgs"></div><div id="ban"><div class="t"></div><div class="s"></div></div>
+<div id="cast"><div class="cb"><i></i></div><span></span></div><div id="dead">Você morreu</div>
+<div id="joy"><i></i></div><div id="hint">Arraste aqui para andar · fale com quem tem <b>!</b> na cabeça</div>`;
+const $h = id => document.getElementById(id);
+const hset = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else el.style[k] = v; } };
+let hudBuilt = '';
+function buildHudButtons() {
+  const B = btns(), key = VW + 'x' + VH; if (hudBuilt === key) return; hudBuilt = key;
+  const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
+  $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
+  $h('acts').innerHTML = `
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${svg('atk', 26)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${svg('hm', 17)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${svg('sh', 17)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
+    <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
+    <div class="sk act" id="sk-act" style="${place(B.act)}"><span id="actl">Falar</span></div>`;
+}
+function openMenu() {
+  const body = openPanel('Menu', '', '');
+  body.innerHTML = `<div class="menu">
+    <button class="btn" data-k="map">🗺️ Mapa</button><button class="btn" data-k="bag">🎒 Bolsa</button>
+    <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
+    <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button>
+    <button class="btn" data-k="cols">${window.SHOW_COLS ? '🟥 Esconder colisões' : '🟥 Mostrar colisões'}</button><button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
+  body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; SND.play('click');
+    if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents();
+    else if (k === 'snd') { cycleAudio(); openMenu(); } else if (k === 'cols') { window.SHOW_COLS = !window.SHOW_COLS; closePanel(); } else if (k === 'full') { tryFull(); closePanel(); } else if (k === 'hero') { save(); location.reload(); }
+  });
+}
+function drawPortraitHero() {
+  const c = $h('pfc'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 80, 80);
+  if (IM.idle.complete) g.drawImage(IM.idle, 47, 35, 34, 34, 0, 6, 80, 80);
+}
+let tfKey = '';
+function drawPortraitMob(m) {
+  const D = MOBS[m.k], key = m.k; if (tfKey === key) return; tfKey = key;
+  const c = $h('tfc'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 80, 80);
+  const im = IM[D.img], cs = D.cell, k = .58, s = cs * k; if (im && im.complete) g.drawImage(im, (cs - s) / 2, (cs - s) / 2, s, s, 0, 0, 80, 80);
+}
+const MM = 58;
+function drawMinimap() {
+  const c = $h('mmc'), px = Math.round(MM * S * (devicePixelRatio || 1));
+  if (c.width !== px) { c.width = c.height = px; }
+  const g = c.getContext('2d'), V = 380, k = px / (V * 2), ox = P.x - V, oy = P.y - V;
+  g.fillStyle = '#0d0b12'; g.fillRect(0, 0, px, px);
+  const im = IM['mini_' + R.id], ms = im && im.naturalWidth ? im.naturalWidth / R.w : 0;
+  const sx = Math.max(0, ox), sy = Math.max(0, oy), ex = Math.min(R.w, ox + V * 2), ey = Math.min(R.h, oy + V * 2);
+  if (ms && ex > sx && ey > sy) { g.imageSmoothingEnabled = true; g.drawImage(im, sx * ms, sy * ms, (ex - sx) * ms, (ey - sy) * ms, (sx - ox) * k, (sy - oy) * k, (ex - sx) * k, (ey - sy) * k); }
+  const dot = (x, y, col, r) => { const X = (x - ox) * k, Y = (y - oy) * k; if (X < -4 || Y < -4 || X > px + 4 || Y > px + 4) return; g.fillStyle = '#0d0b12'; g.beginPath(); g.arc(X, Y, r * k * 5 + 1.2, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(X, Y, r * k * 5, 0, 7); g.fill(); };
+  for (const m of mobs) if (!m.dead) dot(m.x, m.y, MOBS[m.k].world ? '#ff8000' : m.rare ? '#e8ecff' : m.elite ? '#c070ff' : MOBS[m.k].boss ? '#ff3030' : m.agg ? '#ff6050' : '#d0503a', MOBS[m.k].world ? 3 : m.rare || MOBS[m.k].boss ? 2 : 1.4);
+  for (const n of nodes) if (n.gone <= 0 && (n.sid || needsItem(n.item))) dot(n.x, n.y, n.sid ? '#8cc8ff' : '#ffffff', 1.6);
+  for (const n of npcs) { if (n.cit || n.soldier) continue; const mk = npcMark(n.id);
+    if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
+    else dot(n.x, n.y, '#7fe07f', 1.3); }
+  if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
+  for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
+  const a = { down: Math.PI, up: 0, left: -Math.PI / 2, right: Math.PI / 2 }[P.dir] || 0;
+  g.save(); g.translate(px / 2, px / 2); g.rotate(a); g.fillStyle = '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .015;
+  g.beginPath(); g.moveTo(0, -px * .06); g.lineTo(px * .042, px * .045); g.lineTo(0, px * .022); g.lineTo(-px * .042, px * .045); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
+function hudFrame() {
+  buildHudButtons();
+  const show = !!R && !flight && !sail && loadedN >= toLoad;
+  hset(HUD, 'display', show ? 'block' : 'none'); if (!show) return;
+  hset(HUD, 'width', VW + 'px'); hset(HUD, 'height', VH + 'px'); hset(HUD, 'transform', `scale(${S})`);
+  // player
+  hset($h('pflv'), 'text', String(SV.lvl));
+  hset($h('pfhp'), 'width', (100 * Math.max(0, P.hp) / maxHp()).toFixed(1) + '%'); hset($h('pfhpt'), 'text', `${Math.ceil(Math.max(0, P.hp))} / ${maxHp()}`);
+  hset($h('pfmp'), 'width', (100 * P.mp / maxMp()).toFixed(1) + '%');
+  hset($h('pf'), 'className', (P.invul > 0 ? 'invul' : '') + (P.hp < maxHp() * .3 ? ' low' : ''));
+  const bf = [];
+  if (P.invul > 0) bf.push(`<div class="bf gold" title="Invulnerável">${svg('sh', 14)}<b>${P.invul.toFixed(0)}</b></div>`);
+  if (SV.rest >= 1 && SV.lvl < LEVEL_CAP) bf.push(`<div class="bf blue" title="Descansado"><span>Zz</span></div>`);
+  if (P.cast) bf.push(`<div class="bf blue"><span>⌛</span></div>`);
+  hset($h('buffs'), 'html', bf.join(''));
+  // target
+  const m = P.target && !P.target.dead ? P.target : null;
+  hset($h('tf'), 'display', m ? 'block' : 'none');
+  if (m) {
+    const D = MOBS[m.k]; drawPortraitMob(m);
+    hset($h('tf'), 'className', D.world ? 'world' : D.boss ? 'boss' : m.rare ? 'rare' : m.elite ? 'elite' : '');
+    hset($h('tfn'), 'text', D.n); hset($h('tfn'), 'color', m.rare ? '#e8ecff' : diffColor(m.lv));
+    hset($h('tflv'), 'text', D.boss || D.world ? '☠' : String(m.lv)); hset($h('tflv'), 'background', diffColor(m.lv));
+    hset($h('tfhp'), 'width', (100 * m.hp / m.mhp).toFixed(1) + '%');
+    hset($h('tfcls'), 'text', [D.world ? 'Chefe de Mundo' + (m.enr ? ' · Enfurecido' : '') : D.boss ? 'Chefe' : m.rare ? 'Raro' : m.elite ? 'Elite' : '', MOB_ELEM[m.k] ? ELEM[MOB_ELEM[m.k]].n : ''].filter(Boolean).join(' · '));
+  }
+  // minimap
+  drawMinimap(); hset($h('mmz'), 'text', R.name);
+  const night = clock >= .5 && clock < .95; hset($h('mmclk'), 'html', night ? '☾' : '☀'); hset($h('mmclk'), 'color', night ? '#cfd8ff' : '#ffd23a');
+  // micro buttons
+  const free = slotCount() - SV.inv.filter(Boolean).length; hset($h('bagc'), 'text', String(free)); hset($h('bagc'), 'color', free ? '#fbe4a0' : '#ff7a5c');
+  const tp = talentPoints() - spentPoints(); hset($h('talc'), 'text', tp > 0 ? String(tp) : ''); hset($h('talc'), 'display', tp > 0 ? 'block' : 'none');
+  // quest tracker
+  const qs = QUESTS.filter(q => qst(q.id) === 'a').sort((a, b) => qReady(b) - qReady(a)).slice(0, 2);
+  hset($h('trk'), 'html', qs.map(q => `<div class="tq${qReady(q) ? ' ok' : ''}"><div class="tt">${qReady(q) ? '✔ ' : ''}${speak(q.t, qRace(q))}</div><div class="to">${qReady(q) ? 'Volte para ' + esc(NPCS[qTurnIn(q)].n) : '- ' + esc(objText(q))}</div></div>`).join(''));
+  // actions
+  const cdv = (s) => s.left > 0 ? `conic-gradient(rgba(8,6,14,.72) ${(100 * s.left / (s.cd * cdMul())).toFixed(1)}%, transparent 0)` : 'none';
+  for (const [id, s] of [['hm', SK.hammer], ['sh', SK.shield]]) {
+    const el = $h('sk-' + id); hset(el.querySelector('.cd'), 'background', cdv(s)); hset(el.querySelector('.cdt'), 'text', s.left > 0 ? String(Math.ceil(s.left)) : '');
+    hset(el, 'className', 'sk' + (P.mp < s.cost() ? ' oom' : '') + (s.left > 0 ? ' cool' : ''));
+  }
+  hset($h('sk-atk'), 'className', 'sk big' + (P.st === 'attack' ? ' on' : ''));
+  const hp = bestPotion('hp'), mpp = bestPotion('mp'), pi = id => `-${Math.max(0, ICONS.indexOf(ITEMS[id].ic)) * 48}px 0`;
+  hset($h('ipot'), 'backgroundPosition', pi(hp || 'pocao')); hset($h('impot'), 'backgroundPosition', pi(mpp || 'mana1'));
+  hset($h('cpot'), 'text', String(hp ? countItem(hp) : 0)); hset($h('cmpot'), 'text', String(mpp ? countItem(mpp) : 0));
+  const pcd = P.potCd > 0 ? `conic-gradient(rgba(8,6,14,.72) ${(100 * P.potCd / 2).toFixed(1)}%, transparent 0)` : 'none';
+  hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
+  hset($h('sk-pot'), 'opacity', hp ? '1' : '.5'); hset($h('sk-mpot'), 'opacity', mpp ? '1' : '.5');
+  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : 'Pegar');
+  // xp
+  if (SV.lvl < LEVEL_CAP) {
+    const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
+    hset($h('xpf'), 'width', (a * 100).toFixed(2) + '%'); hset($h('xpr'), 'left', (a * 100).toFixed(2) + '%'); hset($h('xpr'), 'width', ((b - a) * 100).toFixed(2) + '%');
+    hset($h('xpt'), 'text', `${Math.floor(a * 100)}%` + (SV.rest >= 1 ? ' · Zz' : ''));
+  } else { hset($h('xpf'), 'width', '100%'); hset($h('xpt'), 'text', 'Máx.'); }
+  // messages, banner, cast, death, joystick, hint
+  hset($h('msgs'), 'html', msgs.slice(-3).map(mm => `<div style="color:${mm.c};opacity:${Math.max(0, Math.min(1, (5 - mm.t) * 2)).toFixed(2)}">${esc(mm.s)}</div>`).join(''));
+  const bo = banner.t < 3.2 ? Math.max(0, Math.min(1, banner.t * 3, (3.2 - banner.t) * 2)) : 0;
+  hset($h('ban'), 'opacity', bo.toFixed(2));
+  if (bo > 0) { hset($h('ban').firstChild, 'text', banner.text); hset($h('ban').lastChild, 'text', banner.sub || ''); }
+  hset($h('cast'), 'display', P.cast ? 'block' : 'none');
+  if (P.cast) { hset($h('cast').querySelector('i'), 'width', (100 * P.cast.t / P.cast.dur).toFixed(1) + '%'); hset($h('cast').querySelector('span'), 'text', P.cast.what); }
+  hset($h('dead'), 'display', P.dead ? 'block' : 'none');
+  const J = $h('joy'); hset(J, 'display', joy.id !== null ? 'block' : 'none');
+  if (joy.id !== null) { hset(J, 'left', (joy.ox - 26) + 'px'); hset(J, 'top', (joy.oy - 26) + 'px'); const jx = joy.x - joy.ox, jy = joy.y - joy.oy, mm = Math.hypot(jx, jy), kk = mm > 20 ? 20 / mm : 1; hset(J.firstChild, 'transform', `translate(${(jx * kk).toFixed(1)}px,${(jy * kk).toFixed(1)}px)`); }
+  hset($h('hint'), 'display', joy.id === null && !P.dead && SV.lvl === 1 && !Object.keys(SV.quests).length ? 'block' : 'none');
+}
+function renderHUD() {
+  hudFrame();
+  if (fade > 0) { ctx.fillStyle = `rgba(10,6,16,${fade})`; ctx.fillRect(0, 0, VW, VH); }
+}
+
+function renderFlight() {
+  const f = flight, C = f.cont, camX = Math.round(f.x - VW / 2), camY = Math.round(f.y - VH / 2);
+  ctx.fillStyle = '#1d3a5a'; ctx.fillRect(0, 0, VW, VH);
+  const c0 = Math.floor(camX / WORLD.W), c1 = Math.floor((camX + VW) / WORLD.W), r0 = Math.floor(camY / WORLD.H), r1 = Math.floor((camY + VH) / WORLD.H);
+  for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
+    const id = C.grid[gx + ',' + gy]; if (!id) continue;
+    drawRegionView(id, camX - gx * WORLD.W, camY - gy * WORLD.H, VW, VH, 0, 0);
+  }
+  const night = dayLight(); if (night.a > 0) { ctx.fillStyle = `rgba(10,14,40,${night.a * .7})`; ctx.fillRect(0, 0, VW, VH); }
+  const cx = VW / 2, cy = VH / 2, h = f.h, rot = f.ang - Math.PI / 2;
+  // ground shadow drifts away as the gryphon climbs
+  ctx.save(); ctx.translate(cx + 34 * h, cy + 52 * h); ctx.rotate(rot); ctx.fillStyle = `rgba(10,8,20,${.32 - .12 * h})`;
+  ctx.beginPath(); ctx.ellipse(0, 0, (f.phase === 'cruise' ? 46 : 22) * (1 - .25 * h), 30 * (1 - .25 * h), 0, 0, 7); ctx.fill(); ctx.restore();
+  // gryphon pose: standing on take-off, flapping in the air, standing again on landing
+  let fr;
+  if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 1;
+  else { const cyc = [2, 3, 4, 3], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
+    if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 3; }   // short glides
+  const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 160;
+  ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.drawImage(IM.grifo2, fr * G, 0, G, G, -G / 2, -G / 2, G, G);
+  if (fr === 1) ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 2, -CELL / 2 - 14, CELL, CELL);  // hero on its back while grounded
+  ctx.restore();
+  for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;
+    ctx.fillStyle = `rgba(255,255,255,${.35 * h})`; ctx.beginPath(); ctx.ellipse(x2, y2, 46, 15, 0, 0, 7); ctx.ellipse(x2 + 26, y2 - 7, 28, 12, 0, 0, 7); ctx.fill(); }
+  txt('Voando para ' + FLIGHTS[f.dest].n + '…', VW / 2, 18, '#ffd23a', 'center', 11);
+  if (f.load) {   // loading screen between regions — the flight keeps going underneath
+    const t = f.load.t, a = t < .25 ? t / .25 : t > .85 ? Math.max(0, (1.1 - t) / .25) : 1;
+    ctx.globalAlpha = a; ctx.fillStyle = '#0c0a12'; ctx.fillRect(0, 0, VW, VH);
+    const gr = ctx.createLinearGradient(0, VH * .4, 0, VH * .6); gr.addColorStop(0, 'rgba(226,178,76,0)'); gr.addColorStop(.5, 'rgba(226,178,76,.18)'); gr.addColorStop(1, 'rgba(226,178,76,0)');
+    ctx.fillStyle = gr; ctx.fillRect(0, VH * .4, VW, VH * .2);
+    txt(f.load.name, VW / 2, VH / 2 - 2, '#ffe9a8', 'center', 16); txt('Carregando…', VW / 2, VH / 2 + 16, '#cbb88c', 'center', 9);
+    const bw = 120, p = Math.min(1, t / .85); ctx.fillStyle = '#2a2230'; ctx.fillRect(VW / 2 - bw / 2, VH / 2 + 26, bw, 3); ctx.fillStyle = '#e2b24c'; ctx.fillRect(VW / 2 - bw / 2, VH / 2 + 26, bw * p, 3);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------------------------------------------------------------- loop
+function boot() {
+  fixInv();
+  if (!countItem('pedra_regresso')) addItem('pedra_regresso');
+  const start = SV.region && WORLD.regions[SV.region] ? { region: SV.region, x: SV.x, y: SV.y } : WORLD.start;
+  if (!(start.x > 0)) { const r = WORLD.regions[start.region]; start.x = r.statue ? r.statue[0] : r.w / 2; start.y = (r.statue ? r.statue[1] : r.h / 2) + 440; }
+  P.hp = SV.hp || maxHp(); P.mp = SV.mp ?? maxMp();
+  const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
+  enterRegion(start.region, start.x, start.y);
+  if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, paladino. A Capitã Mirena procura você.', '#f4b840');
+}
+let last = performance.now(), saveT = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; gt += dt;
+  if (R && loadedN >= toLoad) {
+    if (fadeDir === 1) { fade += dt * 4; if (fade >= 1) { fade = 1; fadeDir = -1; fadeCb && fadeCb(); fadeCb = null; } }
+    else if (fadeDir === -1) { fade -= dt * 3; if (fade <= 0) { fade = 0; fadeDir = 0; } }
+    if (!fadeDir) update(dt);
+    SND.setMode(musicMode(), dayLight().a > .3);
+    saveT += dt; if (saveT > 5) { saveT = 0; save(); }
+  }
+  render(); window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
+window.__t = { mobs: () => mobs, kill, SV: () => SV, teles: () => teles };
+requestAnimationFrame(loop);
+}
+window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
+window.__t = { mobs: () => mobs, kill, SV: () => SV, teles: () => teles };
+requestAnimationFrame(loop);
+}
