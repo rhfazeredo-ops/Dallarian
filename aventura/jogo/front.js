@@ -105,7 +105,7 @@
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
-      ${heroes.length < 6 ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
+      ${['paladino', 'maga'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
     particles('brasa'); pedestal(h.cls);
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
@@ -121,26 +121,24 @@
       c.querySelector('#n').onclick = () => c.remove();
     };
   }
-  function create() {
-    const NOME = { paladino: 'Dallarian', maga: 'Ignara' };   // nomes dos heróis do dono; sugeridos ao criar
-    let cls = 'maga', name = NOME.maga;
+  function create() {   // heróis prontos: cada classe é um herói do dono, com nome fixo (Dallarian, Ignara)
+    const NOME = { paladino: 'Dallarian', maga: 'Ignara' };
+    const has = k => heroes.some(h => h.cls === k);
+    let cls = Object.keys(NOME).find(k => !has(k)) || 'maga';
     const draw = () => {
+      const feito = has(cls);
       F.className = 'scr-hall';
       F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
-        <div class="np2"><b>${esc(name.trim() || CLASSES[cls].n)}</b><span>${CLASSES[cls].n} · Humano(a) de Aldren</span></div>
-        <div class="side2"><label>Nome do herói</label><input id="nm" maxlength="14" autocomplete="off" placeholder="Digite um nome" value="${esc(name)}">
-        <label>Classe</label><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${c.art}_busto.png" alt="">` : '<i></i>'}<div><b>${c.n}</b><span>${c.ok ? (k === 'maga' ? 'Fogo · à distância' : 'Luz · corpo a corpo') : 'em breve'}</span></div></button>`).join('')}</div>
-        <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">Criar herói</button></div>
+        <div class="np2"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · Humano(a) de Aldren</span></div>
+        <div class="side2"><h3>Escolha seu herói</h3><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${c.art}_busto.png" alt="">` : '<i></i>'}<div><b>${NOME[k] || c.n}</b><span>${c.ok ? c.n + (has(k) ? ' · já criado' : '') : 'em breve'}</span></div></button>`).join('')}</div>
+        <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">${feito ? 'Já criado' : 'Criar ' + NOME[cls]}</button></div>
         <button class="fbtn back" id="back">‹ Voltar</button>`;
       particles('brasa'); pedestal(cls);
-      const nm = F.querySelector('#nm'); nm.oninput = () => name = nm.value;
-      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } if (!name.trim() || Object.values(NOME).includes(name.trim())) name = NOME[b.dataset.c] || ''; cls = b.dataset.c; draw(); });
+      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
       F.querySelector('#back').onclick = () => heroes.length ? list() : title();
       F.querySelector('#mk').onclick = () => {
-        const n = name.trim().replace(/\s+/g, ' ');
-        if (n.length < 3) { F.querySelector('#err').textContent = 'O nome precisa de pelo menos 3 letras.'; return; }
-        if (heroes.some(h => h.name.toLowerCase() === n.toLowerCase())) { F.querySelector('#err').textContent = 'Você já tem um herói com esse nome.'; return; }
-        const id = 'h' + Date.now().toString(36); heroes.push({ id, name: n, cls }); write(HKEY, heroes); sel = id; write('pa_last', id); list();
+        if (has(cls)) { sel = heroes.find(h => h.cls === cls).id; write('pa_last', sel); return list(); }
+        const id = 'h' + Date.now().toString(36); heroes.push({ id, name: NOME[cls], cls }); write(HKEY, heroes); sel = id; write('pa_last', id); list();
       };
     };
     draw();
