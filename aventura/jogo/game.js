@@ -223,7 +223,9 @@ function settleOnRoads() {   // nobody stands on roofs, flower beds or water: ve
     if (n.patrol) {
       const P2 = n.patrol.map(p => nearestRoad(p[0], p[1], 80, 1) || nearestRoad(p[0], p[1]) || p), full = [P2[0]];
       for (let i = 1; i < P2.length; i++) full.push(...roadPath(P2[i - 1], P2[i]).slice(1));
-      n.patrol = full; n.x = full[0][0]; n.y = full[0][1]; n.pi = Math.min(1, full.length - 1); n.pd = 1;
+      const uniq = full.filter((p, i) => !i || Math.hypot(p[0] - full[i - 1][0], p[1] - full[i - 1][1]) > 4);
+      n.x = uniq[0][0]; n.y = uniq[0][1];
+      if (uniq.length < 2) { n.patrol = null; n.stat = true; n.dir = 'down'; } else { n.patrol = uniq; n.pi = 1; n.pd = 1; }
     } else if (!n.cit) {
       let p = null;
       for (const [ox, oy] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40], [60, 40], [-60, 40], [60, -40], [-60, -40], [90, 0], [-90, 0]]) {   // no two people on the same spot
@@ -268,6 +270,7 @@ function updNpcs(dt) {
     if (n.say) { n.say.t -= dt; if (n.say.t <= 0) n.say = null; }
     if (n.patrol) {
       n.moving = false; if (Math.hypot(P.x - n.x, P.y - n.y) < 52) { faceTo(n, P.x, P.y); continue; }
+      if (n.pi < 0 || n.pi >= n.patrol.length) { n.pi = 0; n.pd = 1; }
       const tg = n.patrol[n.pi], dx = tg[0] - n.x, dy = tg[1] - n.y, d = Math.hypot(dx, dy), sp = 46 * dt;
       if (d <= sp) { n.x = tg[0]; n.y = tg[1]; if (n.pi + n.pd >= n.patrol.length || n.pi + n.pd < 0) n.pd = -n.pd; n.pi += n.pd; }
       else { n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; }
