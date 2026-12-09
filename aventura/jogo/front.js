@@ -122,18 +122,19 @@
     };
   }
   function create() {
-    let cls = 'maga', name = '';
+    const NOME = { paladino: 'Dallarian', maga: 'Ignara' };   // nomes dos heróis do dono; sugeridos ao criar
+    let cls = 'maga', name = NOME.maga;
     const draw = () => {
       F.className = 'scr-hall';
       F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
-        <div class="np2"><b>${CLASSES[cls].n}</b><span>Humano(a) de Aldren</span></div>
+        <div class="np2"><b>${esc(name.trim() || CLASSES[cls].n)}</b><span>${CLASSES[cls].n} · Humano(a) de Aldren</span></div>
         <div class="side2"><label>Nome do herói</label><input id="nm" maxlength="14" autocomplete="off" placeholder="Digite um nome" value="${esc(name)}">
         <label>Classe</label><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${c.art}_busto.png" alt="">` : '<i></i>'}<div><b>${c.n}</b><span>${c.ok ? (k === 'maga' ? 'Fogo · à distância' : 'Luz · corpo a corpo') : 'em breve'}</span></div></button>`).join('')}</div>
         <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">Criar herói</button></div>
         <button class="fbtn back" id="back">‹ Voltar</button>`;
       particles('brasa'); pedestal(cls);
       const nm = F.querySelector('#nm'); nm.oninput = () => name = nm.value;
-      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
+      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } if (!name.trim() || Object.values(NOME).includes(name.trim())) name = NOME[b.dataset.c] || ''; cls = b.dataset.c; draw(); });
       F.querySelector('#back').onclick = () => heroes.length ? list() : title();
       F.querySelector('#mk').onclick = () => {
         const n = name.trim().replace(/\s+/g, ' ');
