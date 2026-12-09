@@ -1137,6 +1137,22 @@ function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x),
 function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
 function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
 function icon(id, x, y, s = 24) { const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
+// ---------------------------------------------------------------- top layer of plan cities: roofs and tree crowns drawn over people
+function underTop(x, y) {
+  const M = R.top; if (!M) return false;
+  if (!M.G) { const raw = atob(M.data); M.G = new Uint8Array(M.w * M.h); for (let i = 0; i < M.G.length; i++) M.G[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; }
+  const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell); return cx >= 0 && cy >= 0 && cx < M.w && cy < M.h && M.G[cy * M.w + cx] === 1;
+}
+function drawTopLayer(cx, cy) {
+  if (!R.top) return; const id = R.id + '_top';
+  const tx0 = Math.max(0, Math.floor(cx / TILE)), ty0 = Math.max(0, Math.floor(cy / TILE)), tx1 = Math.min(Math.ceil(R.w / TILE) - 1, Math.floor((cx + VW) / TILE)), ty1 = Math.min(Math.ceil(R.h / TILE) - 1, Math.floor((cy + VH) / TILE));
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) { const im = tileImg(id, tx, ty); if (im) ctx.drawImage(im, tx * TILE - cx, ty * TILE - cy); }
+  // whoever is under a roof or a crown shows through as a see-through silhouette
+  ctx.globalAlpha = .5;
+  for (const n of npcs) if (underTop(n.x, n.y - 8) && Math.abs(n.x - cx - VW / 2) < VW && Math.abs(n.y - cy - VH / 2) < VH) drawNpc(n, cx, cy, gt, true);
+  if (underTop(P.x, P.y - 8)) drawPlayer(P.x - cx, P.y - cy);
+  ctx.globalAlpha = 1;
+}
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
   const st = P.dead ? 'idle' : P.st, f = frameOf(PA[st], P.eat ? 0 : P.t), r = ROWS.indexOf(P.dir);
@@ -1189,15 +1205,15 @@ function drawMob(m, cx, cy) {
     txt(`${D.n} ${m.lv}${tag}`, sx, by - 3, D.world ? '#ff9a3a' : m.rare ? '#dfe6ff' : m.elite ? '#d49cff' : diffColor(m.lv), 'center', 8);
   }
 }
-function drawNpc(n, cx, cy, t) {
+function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
-  if (n.say) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
-  if (n.gryph) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
-  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+  if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
+  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
+  if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
   ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - C2 / 2, y - C2 / 2 - 4, C2, C2);
-  if (!N) return;
+  if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
   if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : '#ffd23a', 'center', 16); }
@@ -1309,6 +1325,7 @@ function render() {
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
+  drawTopLayer(cx, cy);
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS) drawCollisionDebug(cx, cy);
