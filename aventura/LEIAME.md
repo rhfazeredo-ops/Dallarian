@@ -35,3 +35,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Vila: plantação recortada fora da muralha; cercas com colisão e porteira no meio de cada lado.
 - `ferramentas/estradas.py 1|2`: refaz só imagem e colisões das regiões selvagens sem árvore/pedra em cima das trilhas
   (mesmas sementes; spawns, nós e NPCs ficam como estão). `teste` confere que sem filtro a imagem sai idêntica.
+
+## Hub novo e Maga de Fogo (dez/2026)
+- Tela inicial e "Seus heróis" com fundos pintados do dono (`jogo/img/ui/titulo.jpg`, `salao.jpg`; originais em `ref/ui/`).
+  O herói aparece grande, de frente, sobre o pedestal do fundo (posição calculada pelo `cover` da imagem 1914x822, pedestal em x 655, chão em y 590).
+  Retratos: `img/ui/<classe>_corpo.png` e `_busto.png`, recortados do verde chapado. Brasas/vagalumes por canvas.
+- Classe `maga` (Maga de Fogo): `window.HERO.cls`; no jogo `MAGA` troca sprites (`maga_idle/walk/attack`, montados das 4 vistas de cima
+  do dono, com pés só andando), A = Seta de Fogo (projétil teleguiado), B = Bola de Fogo (explosão + queimadura 3 s),
+  X = Escudo de Fogo (absorve 35% da vida por 8 s e queima quem encosta). Ícones no Pixelwright `icones_maga` (fim de `img/ico2.png`).
+- Árvore de talentos própria (`TALENTS_MAGA` em `data7.js`: Fogo, Arcano, Fênix) com os MESMOS ids da do paladino, então os efeitos já funcionam.

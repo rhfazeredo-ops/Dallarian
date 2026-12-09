@@ -1,25 +1,27 @@
-// =====================================================================  PEQUENA AVENTURA — title screen, hero list, hero creation
+// =====================================================================  PEQUENA AVENTURA — tela inicial, seus heróis e criação (hub novo, dez/2026)
 (() => {
   const box = document.getElementById('g');
   const HKEY = 'pa_heroes';
   const CLASSES = {
-    paladino: { n: 'Paladino', desc: 'Proteção e poder sagrado. Escudo de luz e martelo divino.', ok: true },
-    mago: { n: 'Mago', desc: 'Fogo, gelo e arcano. Em breve.', ok: false },
+    paladino: { n: 'Paladino', art: 'paladino', desc: 'Proteção e poder sagrado. Golpe de martelo, Martelo de Luz e Escudo de Luz.', ok: true },
+    maga: { n: 'Maga de Fogo', art: 'maga', desc: 'Ataca de longe com Setas de Fogo, explode inimigos com a Bola de Fogo e se protege com o Escudo de Fogo.', ok: true },
     guerreiro: { n: 'Guerreiro', desc: 'Aço e fúria. Em breve.', ok: false },
   };
+  const clsOf = h => CLASSES[h.cls] || CLASSES.paladino;
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let heroes = read(HKEY, null);
-  if (!heroes) {   // first run of the new front-end: keep the old save as the hero "Dallarian"
+  if (!heroes) {   // primeira vez: o save antigo vira o herói "Dallarian"
     heroes = [];
     const old = localStorage.getItem('dallarian_v2');
     if (old) { heroes.push({ id: 'h1', name: 'Dallarian', cls: 'paladino' }); try { localStorage.setItem('pa_hero_h1', old); } catch (e) {} }
     write(HKEY, heroes);
   }
   let sel = read('pa_last', heroes[0] && heroes[0].id);
-  const lvlOf = h => { const s = read('pa_hero_' + h.id, null); return s ? s.lvl || 1 : 1; };
+  const saveOf = h => read('pa_hero_' + h.id, null) || {};
+  const lvlOf = h => saveOf(h).lvl || 1;
 
-  // ---- landscape layout (same rule as the game)
+  // ---- tela deitada (mesma regra do jogo)
   const F = document.createElement('div'); F.id = 'front'; box.appendChild(F);
   let S = 1, VW = 0, VH = 320;
   function layout() {
@@ -28,90 +30,124 @@
     S = Math.max(1, GH / 320); VW = Math.ceil(GW / S); VH = Math.ceil(GH / S);
     F.style.width = VW + 'px'; F.style.height = VH + 'px'; F.style.transform = `scale(${S})`;
   }
-  addEventListener('resize', layout); layout();
+  addEventListener('resize', () => { layout(); if (place) place(); }); layout();
 
-  // ---- animated hero on the pedestal
-  const hero = new Image(); hero.src = 'img/paladino_idle.png';
-  let raf = 0;
-  function animHero(cv) {
-    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; let t0 = performance.now();
-    const step = (now) => { if (!cv.isConnected) return; g.clearRect(0, 0, cv.width, cv.height);
-      if (hero.complete) g.drawImage(hero, (Math.floor((now - t0) / 160) % 6) * 128, 0, 128, 128, 0, 0, cv.width, cv.height);
-      raf = requestAnimationFrame(step); };
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
-  }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const music = () => { if (typeof SND !== 'undefined') { SND.init(); const a = read('pa_audio', null); if (a) SND.setPrefs(!!a[0], !!a[1]); SND.setMode('town:vila', false); } };
   F.addEventListener('pointerdown', music, { once: true });
-
   const LOGO = `<div class="logo"><span class="gem"></span><h1>Pequena Aventura</h1><span class="gem"></span></div>`;
 
+  // ---- partículas por cima do fundo: vagalumes/estrelas na tela inicial, brasas no salão
+  let raf = 0;
+  function particles(kind) {
+    const cv = document.createElement('canvas'); cv.className = 'fx'; F.appendChild(cv);
+    const g = cv.getContext('2d'), P = [];
+    const W = () => cv.width = Math.round(VW * 2), H = () => cv.height = Math.round(VH * 2); W(); H();
+    const spawn = (init) => {
+      if (kind === 'brasa') { const side = Math.random() < .5 ? .08 : .58; return { x: (side + Math.random() * .1) * cv.width, y: init ? Math.random() * cv.height : cv.height * (.55 + Math.random() * .1), vy: -(20 + Math.random() * 40), vx: (Math.random() - .5) * 10, l: 0, L: 2 + Math.random() * 2, s: Math.random() < .3 ? 3 : 2 }; }
+      return { x: Math.random() * cv.width, y: cv.height * (.45 + Math.random() * .5), vy: -(4 + Math.random() * 8), vx: (Math.random() - .5) * 8, l: init ? Math.random() * 4 : 0, L: 4 + Math.random() * 3, s: 2 };
+    };
+    for (let i = 0; i < (kind === 'brasa' ? 26 : 34); i++) P.push(spawn(true));
+    let last = performance.now();
+    const step = (now) => {
+      if (!cv.isConnected) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+      g.clearRect(0, 0, cv.width, cv.height);
+      for (let i = 0; i < P.length; i++) { const p = P[i]; p.l += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.l > p.L) { P[i] = spawn(false); continue; }
+        const a = Math.sin(Math.PI * p.l / p.L);
+        g.globalAlpha = a; g.fillStyle = kind === 'brasa' ? (p.s === 3 ? '#ffd27a' : '#ff8a3a') : '#fff2a8';
+        g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }
+      g.globalAlpha = 1; raf = requestAnimationFrame(step);
+    };
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+  }
+
+  // ---- herói grande de frente sobre o pedestal do fundo do salão (a imagem do salão é 1914x822; o pedestal fica em ~x 655, chão ~y 585)
+  let place = null;
+  function pedestal(cls) {
+    const art = (CLASSES[cls] || CLASSES.paladino).art;
+    const glow = document.createElement('div'); glow.className = 'heroglow';
+    const im = document.createElement('img'); im.className = 'hero3d'; im.src = 'img/ui/' + (art || 'paladino') + '_corpo.png'; im.alt = '';
+    F.appendChild(glow); F.appendChild(im);
+    place = () => {
+      const k = Math.max(VW / 1914, VH / 822), ox = (VW - 1914 * k) / 2, oy = (VH - 822 * k) / 2;
+      const px = ox + 655 * k, py = oy + 590 * k, hh = VH * .66;
+      im.style.left = px + 'px'; im.style.top = (py - hh) + 'px'; im.style.height = hh + 'px';
+      glow.style.left = px + 'px'; glow.style.top = (py - 6) + 'px'; glow.style.width = (hh * .9) + 'px'; glow.style.height = (hh * .28) + 'px';
+      const np = F.querySelector('.np2'); if (np) np.style.left = px + 'px';
+    };
+    place();
+  }
+
   function title() {
-    F.className = 'scr-title';
-    F.innerHTML = `<div class="bg"></div><div class="vig"></div>${LOGO}<p class="tag">Um mundo inteiro cabe no seu bolso</p>
-      <button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn blue" id="cfg">Configurações</button><div class="ver">versão de teste</div>`;
-    F.querySelector('#go').onclick = () => { music(); list(); };
+    place = null; F.className = 'scr-title';
+    F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div>${LOGO}<p class="tag">Um mundo inteiro cabe no seu bolso</p>
+      <div class="menu"><button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn blue" id="cfg">Configurações</button></div><div class="ver">versão de teste</div>`;
+    particles('vaga');
+    F.querySelector('#go').onclick = () => { music(); heroes.length ? list() : create(); };
     F.querySelector('#cfg').onclick = settings;
   }
   function settings() {
-    const a = read('pa_audio', [1, 1]);
+    place = null; const a = read('pa_audio', [1, 1]);
     F.className = 'scr-title';
-    F.innerHTML = `<div class="bg"></div><div class="vig"></div><div class="card cfg"><h2>Configurações</h2>
+    F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div><div class="card cfg"><h2>Configurações</h2>
       <button class="fbtn blue" id="snd">Som: ${a[0] ? 'música e efeitos' : a[1] ? 'só efeitos' : 'desligado'}</button>
       <button class="fbtn blue" id="full">Tela cheia</button><button class="fbtn" id="back">‹ Voltar</button></div>`;
     F.querySelector('#snd').onclick = () => { const n = a[0] && a[1] ? [0, 1] : !a[0] && a[1] ? [0, 0] : [1, 1]; write('pa_audio', n); if (typeof SND !== 'undefined') SND.setPrefs(!!n[0], !!n[1]); settings(); };
     F.querySelector('#full').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
     F.querySelector('#back').onclick = title;
   }
+  const bust = h => `img/ui/${clsOf(h).art || 'paladino'}_busto.png`;
   function list() {
     if (!heroes.find(h => h.id === sel)) sel = heroes[0] && heroes[0].id;
     if (!heroes.length) return create();
     const h = heroes.find(h => h.id === sel);
     F.className = 'scr-hall';
-    F.innerHTML = `<div class="bg hall"></div><div class="vig"></div><div class="plate">Seus heróis</div>
-      <div class="ped"><div class="ring"></div><canvas id="hc" width="128" height="128"></canvas></div>
-      <div class="nameplate"><b>${esc(h.name)}</b><span>${CLASSES[h.cls].n} · Nível ${lvlOf(h)}</span><button class="del" id="del" aria-label="Apagar herói">✕</button></div>
-      <div class="card side"><div class="heroes">${heroes.map(x => `<button class="hero ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><canvas width="40" height="40" data-p="1"></canvas><div><b>${esc(x.name)}</b><span>${CLASSES[x.cls].n} · Nível ${lvlOf(x)}</span></div></button>`).join('')}</div>
-      ${heroes.length < 6 ? '<button class="fbtn red" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
+    F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
+      <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
+      <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
+      ${heroes.length < 6 ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
-    animHero(F.querySelector('#hc'));
-    F.querySelectorAll('canvas[data-p]').forEach(c => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const draw = () => g.drawImage(hero, 47, 35, 34, 34, 0, 0, 40, 40); hero.complete ? draw() : hero.addEventListener('load', draw); });
-    F.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { sel = b.dataset.id; list(); });
+    particles('brasa'); pedestal(h.cls);
+    F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
     const nb = F.querySelector('#new'); if (nb) nb.onclick = create;
     F.querySelector('#back').onclick = title;
     F.querySelector('#enter').onclick = () => enter(h);
-    F.querySelector('#del').onclick = () => {
-      const p = F.querySelector('.nameplate'); p.innerHTML = `<span>Apagar <b>${esc(h.name)}</b> para sempre?</span><div class="yn"><button class="fbtn red" id="y">Apagar</button><button class="fbtn" id="n">Cancelar</button></div>`;
-      p.querySelector('#y').onclick = () => { heroes = heroes.filter(x => x !== h); write(HKEY, heroes); try { localStorage.removeItem('pa_hero_' + h.id); } catch (e) {} sel = heroes[0] && heroes[0].id; heroes.length ? list() : create(); };
-      p.querySelector('#n').onclick = list;
+    F.querySelector('#del').onclick = (e) => {
+      e.stopPropagation();
+      const c = document.createElement('div'); c.className = 'card confirm';
+      c.innerHTML = `<h2>Apagar herói?</h2><p class="desc">${esc(h.name)} (${clsOf(h).n}, nível ${lvlOf(h)}) será apagado para sempre.</p><div class="yn"><button class="fbtn red" id="y">Apagar</button><button class="fbtn" id="n">Cancelar</button></div>`;
+      F.appendChild(c);
+      c.querySelector('#y').onclick = () => { heroes = heroes.filter(x => x !== h); write(HKEY, heroes); try { localStorage.removeItem('pa_hero_' + h.id); } catch (e) {} sel = heroes[0] && heroes[0].id; heroes.length ? list() : create(); };
+      c.querySelector('#n').onclick = () => c.remove();
     };
   }
   function create() {
-    let cls = 'paladino';
-    F.className = 'scr-hall';
+    let cls = 'maga', name = '';
     const draw = () => {
-      F.innerHTML = `<div class="bg hall"></div><div class="vig"></div><div class="plate">Criar herói</div>
-        <div class="ped"><div class="ring"></div><canvas id="hc" width="128" height="128"></canvas></div>
-        <div class="card side"><label>Nome do herói</label><input id="nm" maxlength="14" autocomplete="off" placeholder="Digite um nome">
-        <label>Classe</label><div class="cls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}"><i class="ci ${k}"></i>${c.n}${c.ok ? '' : '<small>em breve</small>'}</button>`).join('')}</div>
+      F.className = 'scr-hall';
+      F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
+        <div class="np2"><b>${CLASSES[cls].n}</b><span>Humano(a) de Aldren</span></div>
+        <div class="side2"><label>Nome do herói</label><input id="nm" maxlength="14" autocomplete="off" placeholder="Digite um nome" value="${esc(name)}">
+        <label>Classe</label><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${c.art}_busto.png" alt="">` : '<i></i>'}<div><b>${c.n}</b><span>${c.ok ? (k === 'maga' ? 'Fogo · à distância' : 'Luz · corpo a corpo') : 'em breve'}</span></div></button>`).join('')}</div>
         <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">Criar herói</button></div>
         <button class="fbtn back" id="back">‹ Voltar</button>`;
-      animHero(F.querySelector('#hc'));
-      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; });
+      particles('brasa'); pedestal(cls);
+      const nm = F.querySelector('#nm'); nm.oninput = () => name = nm.value;
+      F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
       F.querySelector('#back').onclick = () => heroes.length ? list() : title();
       F.querySelector('#mk').onclick = () => {
-        const name = F.querySelector('#nm').value.trim().replace(/\s+/g, ' ');
-        if (name.length < 3) { F.querySelector('#err').textContent = 'O nome precisa de pelo menos 3 letras.'; return; }
-        if (heroes.some(h => h.name.toLowerCase() === name.toLowerCase())) { F.querySelector('#err').textContent = 'Você já tem um herói com esse nome.'; return; }
-        const id = 'h' + Date.now().toString(36); heroes.push({ id, name, cls }); write(HKEY, heroes); sel = id; list();
+        const n = name.trim().replace(/\s+/g, ' ');
+        if (n.length < 3) { F.querySelector('#err').textContent = 'O nome precisa de pelo menos 3 letras.'; return; }
+        if (heroes.some(h => h.name.toLowerCase() === n.toLowerCase())) { F.querySelector('#err').textContent = 'Você já tem um herói com esse nome.'; return; }
+        const id = 'h' + Date.now().toString(36); heroes.push({ id, name: n, cls }); write(HKEY, heroes); sel = id; write('pa_last', id); list();
       };
     };
     draw();
   }
   function enter(h) {
-    write('pa_last', h.id);
+    write('pa_last', h.id); place = null;
     window.HERO = { id: h.id, key: 'pa_hero_' + h.id, name: h.name, cls: h.cls, audio: read('pa_audio', null) };
-    F.className = 'scr-load'; F.innerHTML = `<div class="bg hall"></div><div class="vig"></div>${LOGO}<p class="tag">Entrando no mundo…</p>`;
+    F.className = 'scr-load'; F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div>${LOGO}<p class="tag">Entrando no mundo…</p>`;
     const s = document.createElement('script'); s.src = 'game.js';
     s.onload = () => setTimeout(() => { F.style.transition = 'opacity .5s'; F.style.opacity = '0'; setTimeout(() => { cancelAnimationFrame(raf); F.remove(); }, 520); }, 900);
     document.body.appendChild(s);

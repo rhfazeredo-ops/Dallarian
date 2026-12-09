@@ -9,3 +9,31 @@
   NPCS.rolan = { n: 'Rolan', t: 'Mestre do Estábulo', row: 2, hi: 'Bom dia, paladino! Um bom cavalo vale mais que cem léguas a pé. Quer ver os meus?', shop: 'rolan' };
   SHOPS.rolan = [['redea_castanho', 8000], ['redea_alazao', 8000], ['redea_negro', 25000], ['redea_branco', 80000]];
 })();
+// Maga de Fogo (dez/2026): árvore própria. Usa os MESMOS ids de talento do paladino (o efeito no jogo é o mesmo),
+// com nomes, textos e ícones de fogo.
+const TALENTS_MAGA = {
+  fogo: { n: 'Fogo', c: '#ff6a3a', list: [
+    { id: 'braco',    n: 'Chama Intensa',      t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'seta_fogo' },
+    { id: 'certeiro', n: 'Mira Ardente',       t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'critico' },
+    { id: 'impeto',   n: 'Passo Flamejante',   t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Combustão',          t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'combustao' },
+    { id: 'pesado',   n: 'Bola de Fogo Maior', t: 2, max: 3, d: r => `+${10 * r}% de dano da Bola de Fogo e das brasas`, ic: 'bola_fogo' },
+    { id: 'julgamento', n: 'Ignição',          t: 3, max: 1, d: r => `As Setas de Fogo têm 15% de chance de explodir (+60% de dano)`, ic: 'combustao' },
+  ] },
+  arcano: { n: 'Arcano', c: '#b07cff', list: [
+    { id: 'devocao',  n: 'Mente Arcana',       t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'mente_arcana' },
+    { id: 'luz',      n: 'Fogo Interior',      t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade`, ic: 'poder' },
+    { id: 'meditacao',n: 'Meditação',          t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Explosão Ampla',     t: 1, max: 2, d: r => `Explosão da Bola de Fogo ${15 * r}% maior`, ic: 'bola_fogo' },
+    { id: 'rapida',   n: 'Conjuração Rápida',  t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'velocidade' },
+    { id: 'graca',    n: 'Graça das Chamas',   t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'mente_arcana' },
+  ] },
+  fenix: { n: 'Fênix', c: '#ffc23a', list: [
+    { id: 'pele',     n: 'Pele de Brasa',      t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Calor Interno',      t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Muralha de Chamas',  t: 1, max: 2, d: r => `Escudo de Fogo dura +${r}s e absorve +${10 * r}%`, ic: 'escudo_fogo' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Fôlego da Fênix',    t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'fenix' },
+    { id: 'egide',    n: 'Coração de Fênix',   t: 3, max: 1, d: r => `O Escudo de Fogo também cura ${25 * r}% da vida`, ic: 'fenix' },
+  ] },
+};
