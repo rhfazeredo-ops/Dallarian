@@ -50,9 +50,9 @@ def build(rid, plan, kind, exits, npcs, labels, statue):
     pl = Image.open(plan).convert('RGB').resize((PLAN * SC, PLAN * SC), Image.NEAREST)
     im.paste(pl, (OX, OY))
     top = None; GH = None
-    if kind == 'human':   # cidade montada com as peças do dono, seguindo a planta
-        import montar2
-        im, topim, tg, GH, cena = montar2.run(im, plan, OX, OY, SC, CW, CH, CELL, cols=cols)
+    if True:   # cidade desenhada do zero em pixel art, com o traçado da planta
+        import pixelcity
+        im, topim, tg, GH, cena = pixelcity.run(im, plan, OX, OY, SC, CW, CH, CELL, cols=cols, kind=kind)
         json.dump(cena, open(f'../px/world/{rid}_cena.json', 'w'))   # lista das peças por camada (para editar depois)
         topim.save(f'../px/world/{rid}_top.png', optimize=True)
         top = {'cell': CELL, 'w': tg.shape[1], 'h': tg.shape[0], 'data': base64.b64encode(np.packbits(tg.astype(np.uint8).ravel()).tobytes()).decode()}
