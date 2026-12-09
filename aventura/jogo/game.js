@@ -564,19 +564,16 @@ function openNpc(id) {
   const hb = body.querySelector('[data-home]'); if (hb) hb.onclick = () => { SV.home = N.inn; msg('Agora seu lar é: ' + INNS[N.inn].n + '.', '#f4b840'); save(); openNpc(id); };
   const rb = body.querySelector('[data-reset]'); if (rb) rb.onclick = () => { const c = 100 * SV.lvl; if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; SV.tal = {}; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); msg('Seus talentos foram esquecidos.'); save(); openNpc(id); };
 }
-function questDialog(npc, q, mode, pg = 0) {
+function questDialog(npc, q, mode) {
   const rc = NPCS[npc].race, body = openPanel(speak(q.t, rc), esc(NPCS[npc].n), ''), ST = (window.STORY || {})[q.id] || [];
-  if (mode === 'a' && pg < ST.length) {   // the giver tells the story first, page by page
-    body.innerHTML = `<p class="story">${speak(ST[pg], rc)}</p><p class="qg">${pg + 1} / ${ST.length + 1}</p><button class="btn gold" id="nx">Continuar ▸</button><button class="btn" id="sk">Pular história</button>`;
-    body.querySelector('#nx').onclick = () => { SND.play('click'); questDialog(npc, q, mode, pg + 1); };
-    body.querySelector('#sk').onclick = () => questDialog(npc, q, mode, ST.length);
-    return;
-  }
   if (mode === 'a') {
-    body.innerHTML = `<p>${speak(q.txt, rc)}</p><p class="qg">Objetivo: ${esc(objText(q, true))}</p><p>${rewardHtml(q)}</p><button class="btn gold" id="acc">Aceitar</button><button class="btn" id="back">Voltar</button>`;
+    // janela de missão como no WoW: título, a história contada pelo NPC, objetivos e recompensas num pergaminho
+    body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3>${ST.map(p => `<p>${speak(p, rc)}</p>`).join('')}<p>${speak(q.txt, rc)}</p>
+      <h4>Objetivos</h4><p>${esc(objText(q, true))}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div>
+      <div class="qbtns"><button class="btn gold" id="acc">Aceitar</button><button class="btn" id="back">Recusar</button></div>`;
     body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0 }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); };
   } else if (mode === 'r') {
-    body.innerHTML = `<p>${speak(q.end, rc)}</p><p>${rewardHtml(q)}</p><button class="btn gold" id="fin">Concluir missão</button><button class="btn" id="back">Voltar</button>`;
+    body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3><h4>Conclusão</h4><p>${speak(q.end, rc)}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div><button class="btn gold" id="fin">Concluir missão</button><button class="btn" id="back">Voltar</button>`;
     body.querySelector('#fin').onclick = () => {
       const need = (q.art ? 1 : 0) + (q.give || []).length; if (freeSlots() < need) return msg('Libere espaço na bolsa para as recompensas.', '#ff8a7a');
       if (q.obj.type === 'loot' || q.obj.type === 'collect') removeItem(q.obj.item, q.obj.n);
@@ -585,7 +582,7 @@ function questDialog(npc, q, mode, pg = 0) {
       if (q.art) { addItem(q.art); lootMsg(q.art); } (q.give || []).forEach(([id, n]) => addItem(id, n));
       msg('Missão concluída: ' + q.t, '#f4b840'); save(); openNpc(npc);
     };
-  } else body.innerHTML = `<p>${speak(q.txt, rc)}</p><p class="qg">${esc(objText(q))}</p><button class="btn" id="back">Voltar</button>`;
+  } else body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3><p>${speak(q.txt, rc)}</p><h4>Progresso</h4><p>${esc(objText(q))}</p></div><button class="btn" id="back">Voltar</button>`;
   body.querySelector('#back').onclick = () => openNpc(npc);
 }
 function openShop(npc, tab) {
