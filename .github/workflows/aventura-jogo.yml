@@ -15,9 +15,9 @@ jobs:
         run: |
           sleep 20   # dá tempo do GitHub servir o commit novo
           for i in $(seq 1 60); do
-            R=$(curl -sS --fail-with-body -X POST https://vopbcslkjwumphjqmlbl.supabase.co/functions/v1/publicar-aventura)
+            R=$(curl -sS -X POST https://vopbcslkjwumphjqmlbl.supabase.co/functions/v1/publicar-aventura || true)   # erro passageiro do Storage: tenta de novo na volta seguinte
             echo "$R"
             echo "$R" | grep -q '"faltam":0' && break
-            sleep 2
+            sleep 3
           done
           curl -sS https://vopbcslkjwumphjqmlbl.supabase.co/storage/v1/object/public/aventura/versao.json
