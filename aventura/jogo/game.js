@@ -177,7 +177,7 @@ function enterRegion(id, x, y, silent) {
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: L.x, y: L.y, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 });
   npcs = R.npcs.map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
-  spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
+  settleOnRoads(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
@@ -189,6 +189,57 @@ const CONT = () => WORLD.continents[R.cont || 'aldren'];
 // ---------------------------------------------------------------- town life: NPCs walk, citizens chat
 // mounted patrols on the roads around the cities
 const ROAD_PATROL = { pradaria: 'mt_h1', floresta: 'mt_h3', pantano: 'mt_h2', desfiladeiro: 'mt_h4', savana: 'mt_e3', porto: 'mt_h2' };
+// ---------------------------------------------------------------- city roads: NPCs and soldiers only stand and walk on the streets
+function prepRoad(r) {
+  const M = r.road; if (!M || M.G) return; const raw = atob(M.data), G = new Uint8Array(M.w * M.h);
+  for (let i = 0; i < G.length; i++) G[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; M.G = G;
+}
+function roadAt(x, y) { const M = R.road; if (!M) return true; const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell); return cx >= 0 && cy >= 0 && cx < M.w && cy < M.h && M.G[cy * M.w + cx] === 1; }
+function nearestRoad(x, y, maxR = 80, pad = 0) {   // pad: how many street cells must surround the spot
+  const M = R.road; if (!M) return [x, y]; const C = M.cell, cx = Math.floor(x / C), cy = Math.floor(y / C);
+  for (let r = 0; r <= maxR; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const X = cx + dx, Y = cy + dy;
+    if (X < pad || Y < pad || X >= M.w - pad || Y >= M.h - pad || !M.G[Y * M.w + X]) continue;
+    let ok = true; for (let v = -pad; v <= pad && ok; v++) for (let u = -pad; u <= pad; u++) if (!M.G[(Y + v) * M.w + X + u]) { ok = false; break; }
+    if (ok) return [X * C + C / 2, Y * C + C / 2];
+  }
+  return null;
+}
+function roadLine(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 8); for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; if (!roadAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false; } return true; }
+function roadPath(a, b) {   // BFS on the street grid; returns waypoints, straightened where the street allows
+  const M = R.road, C = M.cell, W = M.w, s = Math.floor(a[1] / C) * W + Math.floor(a[0] / C), g = Math.floor(b[1] / C) * W + Math.floor(b[0] / C);
+  const prev = new Int32Array(W * M.h).fill(-1), q = new Int32Array(W * M.h); let h = 0, t = 0; q[t++] = s; prev[s] = s;
+  while (h < t) { const i = q[h++]; if (i === g) break; const x = i % W;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * M.h && prev[j] < 0 && M.G[j]) { prev[j] = i; q[t++] = j; } }
+  if (prev[g] < 0) return [b];
+  const pts = []; for (let i = g; i !== s; i = prev[i]) pts.push([(i % W) * C + C / 2, Math.floor(i / W) * C + C / 2]); pts.push(a); pts.reverse();
+  const out = [pts[0]]; let k = 0;
+  while (k < pts.length - 1) { let j = pts.length - 1; while (j > k + 1 && !roadLine(pts[k][0], pts[k][1], pts[j][0], pts[j][1])) j--; out.push(pts[j]); k = j; }
+  return out;
+}
+function settleOnRoads() {   // nobody stands on roofs, flower beds or water: vendors, guards and patrols go to the street
+  if (!R.road) return; prepRoad(R); const taken = [];
+  for (const n of npcs) {
+    if (n.patrol) {
+      const P2 = n.patrol.map(p => nearestRoad(p[0], p[1], 80, 1) || nearestRoad(p[0], p[1]) || p), full = [P2[0]];
+      for (let i = 1; i < P2.length; i++) full.push(...roadPath(P2[i - 1], P2[i]).slice(1));
+      n.patrol = full; n.x = full[0][0]; n.y = full[0][1]; n.pi = Math.min(1, full.length - 1); n.pd = 1;
+    } else if (!n.cit) {
+      let p = null;
+      for (const [ox, oy] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40], [60, 40], [-60, 40], [60, -40], [-60, -40], [90, 0], [-90, 0]]) {   // no two people on the same spot
+        const q = nearestRoad(n.x + ox, n.y + oy, 14, 2) || nearestRoad(n.x + ox, n.y + oy, 14, 1) || nearestRoad(n.x + ox, n.y + oy, 14);
+        if (q && !taken.some(t => Math.hypot(t[0] - q[0], t[1] - q[1]) < 34)) { p = q; break; }
+      }
+      if (p) { n.x = p[0]; n.y = p[1]; n.hx = p[0]; n.hy = p[1]; } taken.push([n.x, n.y]); }
+  }
+}
+function roadTarget(n, R0) {   // a street spot near home, reachable in a straight line along the street
+  for (let k = 0; k < 24; k++) {
+    const a = Math.random() * 6.283, r = 60 + Math.random() * R0, p = nearestRoad(n.hx + Math.cos(a) * r, n.hy + Math.sin(a) * r, 6, 1);
+    if (p && roadLine(n.x, n.y, p[0], p[1])) return p;
+  }
+  return null;
+}
 function spawnRoadPatrol() {
   const id = ROAD_PATROL[R.id]; if (!id || R.exits.length < 2) return;
   const gp = s => ({ W: [90, R.h / 2], E: [R.w - 90, R.h / 2], N: [R.w / 2, 90], S: [R.w / 2, R.h - 90] }[s]);
@@ -200,7 +251,9 @@ function spawnTownLife() {
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
   L.ids.forEach((sid, i) => {
     for (let k = 0; k < 120; k++) {
-      const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) }, x0 = o.x, y0 = o.y;
+      const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
+      if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o.x = p[0]; o.y = p[1]; }
+      const x0 = o.x, y0 = o.y;
       if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
       collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
       npcs.push({ id: sid, cit: true, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
@@ -226,12 +279,14 @@ function updNpcs(dt) {
     n.t -= dt; n.moving = false;
     if (n.st === 'idle' && n.t <= 0) {
       if (n.cit && Math.random() < .45) {   // look for someone to chat with
-        const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260);
+        const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260 && (!R.road || roadLine(n.x, n.y, o.x, o.y)));
         if (m) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
           n.st = m.st = 'meet'; n.pal = m; m.pal = n; n.tx = mx + sd * 17; n.ty = my; m.tx = mx - sd * 17; m.ty = my; n.t = m.t = 10; continue; }
       }
       const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
-      n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; n.st = 'walk'; n.t = 9;
+      if (R.road) { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
+      else { n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; }
+      n.st = 'walk'; n.t = 14;
     }
     if (n.st === 'walk' || n.st === 'meet') {
       const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy), sp = n.cit ? 30 : 24;
@@ -242,6 +297,7 @@ function updNpcs(dt) {
         continue;
       }
       const bx = n.x, by = n.y; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collideCircle(n, 10);
+      if (!roadAt(n.x, n.y)) { n.x = bx; n.y = by; n.t -= dt * 4; }   // never step off the street
       if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
       n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
     } else if (n.st === 'chat') {
@@ -1082,7 +1138,7 @@ function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.
 function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
 function icon(id, x, y, s = 24) { const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
 function drawPlayer(x, y) {
-  ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 3), Math.round(y + 4), 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
   const st = P.dead ? 'idle' : P.st, f = frameOf(PA[st], P.eat ? 0 : P.t), r = ROWS.indexOf(P.dir);
   if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead);
   ctx.drawImage(IM[st], f * CELL, r * CELL, CELL, CELL, Math.round(x - CELL / 2), Math.round(y - CELL / 2), CELL, CELL);
