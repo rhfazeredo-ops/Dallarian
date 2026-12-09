@@ -284,7 +284,7 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
             for j, sl in enumerate(ndimage.find_objects(l2)):
                 h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
                 if h * w < 400 or h * w > 6000 or (l2[sl] == j + 1).sum() < 200 or branco[sl][l2[sl] == j + 1].mean() < .25: continue
-                put(px.barraca(w * K + 6, h * K + 6, tinta), nx(sl[1].start) - 3, ny(sl[0].start) - 3, 2, 3, 'barraca', sombra=.25)
+                put(px.barraca(w * K + 6, h * K + 6, tinta), nx(sl[1].start) - 3, ny(sl[0].start) - 3, 2, 1, 'barraca', sombra=.25)
                 for _ in range(3):
                     p = na_rua((sl[1].start + sl[1].stop) / 2, sl[0].stop + 12, 26)
                     if p is not None: put(px.caixote() if rnd.random() < .5 else px.barril(), nx(p[1]), ny(p[0]), 1, 0, 'caixa')

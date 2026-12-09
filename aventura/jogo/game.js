@@ -1467,7 +1467,7 @@ function render() {
   drawTopLayer(cx, cy);
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
-  if (window.SHOW_COLS) drawCollisionDebug(cx, cy);
+  if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1
   renderHUD();
 }
 // ---------------------------------------------------------------- HUD — crisp DOM overlay authored in game units, scaled by S
@@ -1526,7 +1526,7 @@ function openMenu() {
     <button class="btn" data-k="map">🗺️ Mapa</button><button class="btn" data-k="bag">🎒 Bolsa</button>
     <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
     <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button>
-    <button class="btn" data-k="cols">${window.SHOW_COLS ? '🟥 Esconder colisões' : '🟥 Mostrar colisões'}</button><button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
+    <button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
   body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k; SND.play('click');
     if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents();
@@ -1698,9 +1698,11 @@ function loop(now) {
   }
   render(); flushText(); window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
 window.__t = { mobs: () => mobs, kill, SV: () => SV, teles: () => teles };
+window.DBG = c => eval(c);   // testes automáticos (Playwright) comandam o jogo por dentro
 requestAnimationFrame(loop);
 }
 window.__dbg = () => ({ x: P.x, y: P.y, r: R && R.id });
 window.__t = { mobs: () => mobs, kill, SV: () => SV, teles: () => teles };
+window.DBG = c => eval(c);   // testes automáticos (Playwright) comandam o jogo por dentro
 requestAnimationFrame(loop);
 }

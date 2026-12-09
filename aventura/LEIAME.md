@@ -44,3 +44,13 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   do dono, com pés só andando), A = Seta de Fogo (projétil teleguiado), B = Bola de Fogo (explosão + queimadura 3 s),
   X = Escudo de Fogo (absorve 35% da vida por 8 s e queima quem encosta). Ícones no Pixelwright `icones_maga` (fim de `img/ico2.png`).
 - Árvore de talentos própria (`TALENTS_MAGA` em `data7.js`: Fogo, Arcano, Fênix) com os MESMOS ids da do paladino, então os efeitos já funcionam.
+- Animações da Ignara (`ferramentas/maga_anim.py`): as mãos de fogo são recortadas das 4 vistas (pele + chama + ouro, longe do centro)
+  e movidas: balançam ao andar, vão à frente ao conjurar com a bola de fogo crescendo entre elas; parado, as chamas "respiram".
+
+## Colisões (dez/2026)
+- Botão "Mostrar colisões" saiu do menu; para testar, abrir o jogo com `?col=1`. `window.DBG(código)` comanda o jogo nos testes.
+- `ferramentas/auditoria/colisao.py`: procura entradas, NPCs, coletas e monstros sem acesso a pé (BFS a partir das saídas).
+  `overlay.py vila:x0,y0,x1,y1:escala` desenha a colisão por cima da cidade. `soltar.py` move monstro/coleta presos.
+  `passagens.py` abre passagens na máscara das cidades (Círculo Arcano de Valsanthar estava fechado pelas galerias) —
+  rodar de novo depois de `build_city.py` + `roadgrid.py`.
+- Barracas do mercado agora bloqueiam. Chegada por grifo/renascer cai sempre num ponto livre e alcançável (conferido no jogo).
