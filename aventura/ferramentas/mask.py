@@ -17,8 +17,18 @@ def classify(f, kind):
         blocked|=roof|purple
     blocked=ndimage.binary_closing(blocked,iterations=2)
     return a, blocked, dark
+ORC_K=1254/1292
+def orc_p(x,y): return ((x+37)*ORC_K, y*ORC_K)
+ORC_LINHAS=[[(497,1112),(157,1048),(75,790),(62,500),(75,285),(342,80),(493,67),(718,67),(872,80),(1140,285),(1155,500),(1150,790),(1062,1050),(718,1112)]]
+ORC_TORRES=[(342,80),(493,67),(718,67),(872,80),(75,285),(62,500),(75,790),(1140,285),(1155,500),(1150,790),(157,1048),(1062,1050)]
+ORC_PORTAO=((497,1112),(718,1112))
 def walls(kind, size=1254):
     m=Image.new('L',(size,size),0); d=ImageDraw.Draw(m)
+    if kind=='orc':
+        for L in ORC_LINHAS: d.line([orc_p(*p) for p in L],fill=255,width=24,joint='curve')
+        for p in ORC_TORRES+list(ORC_PORTAO):
+            x,y=orc_p(*p); r=30; d.ellipse([x-r,y-r,x+r,y+r],fill=255)
+        return np.array(m)>0
     if kind=='human':
         P=[(380,24),(872,24),(1226,350),(1226,895),(905,1226),(712,1226)]
         d.line(P,fill=255,width=30)

@@ -18,7 +18,13 @@ ESTILO = {
                 junta=(176, 156, 118), rua_hi=(252, 246, 230), meiofio=(236, 224, 196), pedra=(230, 216, 184),
                 folha=[px.C(30, 70, 36), px.C(44, 104, 46), px.C(66, 138, 56), px.C(104, 170, 70), px.C(160, 206, 96)],
                 flores=[(200, 90, 220), (236, 100, 160), (250, 214, 80), (150, 80, 200)]),
+    'orc': dict(telha=[px.C(56, 14, 12), px.C(98, 24, 22), px.C(138, 36, 34), px.C(178, 58, 50)], ouro=[px.C(86, 86, 94), px.C(150, 150, 160)],
+                contorno=(28, 10, 8), rua=[px.C(150, 104, 70), px.C(164, 116, 80), px.C(140, 96, 64), px.C(172, 124, 88)],
+                junta=(100, 66, 44), rua_hi=(190, 142, 104), meiofio=(204, 136, 80), pedra=(150, 100, 56),
+                folha=[px.C(56, 50, 14), px.C(86, 76, 22), px.C(116, 104, 34), px.C(146, 132, 48), px.C(180, 166, 70)],
+                flores=[(230, 200, 80), (200, 120, 60), (240, 230, 200), (180, 90, 60)]),
 }
+OSSO = [px.C(220, 206, 170), px.C(246, 238, 214)]
 
 def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     E = ESTILO[kind]; rnd = random.Random(seed); rng = np.random.default_rng(seed); cena = []
@@ -43,13 +49,21 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         dentro = octagon_inside(); castelo = np.zeros((S, S), bool); castelo[30:300, 270:990] = True
         roof = (b_ > 110) & (b_ > r_ + 45) & (b_ > g_ + 25)
         stone = (s_ > 430) & (sat < 70) & ~((g_ > r_ + 10) & (g_ > b_))
+    elif kind == 'orc':
+        from PIL import ImageDraw as _D
+        mm = Image.new('L', (S, S), 0); _D.Draw(mm).polygon([MK.orc_p(*p) for p in MK.ORC_LINHAS[0]], fill=255); dentro = np.array(mm) > 0
+        castelo = np.zeros((S, S), bool)
+        roof = (r_ > 70) & (r_ > 2.4 * g_) & (b_ > .75 * g_) & (b_ < r_ * .6) & ndimage.binary_dilation(dentro, iterations=12)
+        stone = (r_ > 215) & (g_ > 130) & (g_ < 185) & (b_ > 60) & (b_ < 130)
+        tenda_px = (r_ > 200) & (g_ > 70) & (g_ < 125) & (b_ < 85) & (r_ - g_ > 90) & ndimage.binary_erosion(dentro, iterations=20)
     else:
         dentro = np.zeros((S, S), bool); dentro[20:-20, 20:-20] = True; castelo = np.zeros((S, S), bool)
         templo = np.zeros((S, S), bool); templo[40:290, 930:1150] = True
         roof = ((r_ > 85) & (g_ < 75) & (b_ < 85) & (r_ > 1.9 * g_)) | (((r_ > 200) & (g_ > 140) & (g_ < 200) & (b_ < 90) & (sat > 120)) & templo)
         stone = (s_ > 520) & (sat < 75) & ~((g_ > r_ + 10) & (g_ > b_))
-    ouro_px = (r_ > 170) & (g_ > 130) & (b_ < 110) & (r_ - b_ > 80)
-    roof = roof | ((ouro_px | dark) & ndimage.binary_dilation(roof, iterations=3) & ~ndimage.binary_dilation(~roof & ~ouro_px & ~dark, iterations=0))   # frisos dourados e contornos fazem parte do telhado
+    ouro_px = (r_ > 170) & (g_ > 130) & (b_ < 110) & (r_ - b_ > 80) if kind != 'orc' else (((sat < 45) & (s_ < 460) & (s_ > 150)) | ((r_ > 215) & (g_ > 190) & (b_ > 120) & (b_ < 175)))   # Gor: cintas de ferro e costelas de osso
+    if kind == 'orc': roof = roof | (ouro_px & ndimage.binary_dilation(roof, iterations=2))   # cintas de ferro e costelas de osso das yurts
+    else: roof = roof | ((ouro_px | dark) & ndimage.binary_dilation(roof, iterations=3))   # frisos dourados e contornos fazem parte do telhado
     if kind == 'elf':   # cúpulas douradas cercadas de telhado vermelho também são telhado
         lg, ng = ndimage.label(ndimage.binary_closing(ouro_px, iterations=2))
         for j, slg in enumerate(ndimage.find_objects(lg)):
@@ -61,44 +75,65 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     roofc = (rc0 | np.isin(lh, 1 + np.where(sh < 250)[0])) & ~ndimage.binary_dilation(W, iterations=6)   # só tapa buraco pequeno (praça cercada de prédios continua praça)
     roofc = ndimage.binary_opening(roofc, iterations=2)
     aguac = (np.abs(g_ - b_) < 50) & ((g_ + b_) / 2 - r_ > 45) & (s_ > 200) & ~((b_ > r_ + 45) & (b_ > g_ + 25) & (np.abs(g_ - b_) > 30))
-    agua = comp_min(limpa(uf(aguac, 7) > .45, 2, 200), 250)
+    if kind == 'orc': aguac = (g_ > r_ + 50) & (b_ > r_ + 40) & (g_ > 80)
+    agua = comp_min(limpa(uf(aguac, 7) > (.45 if kind != 'orc' else .3), 2, 200), 250)
     road = comp_min(limpa((uf(stone & ~W, 11) > .38) & ~agua & ~ndimage.binary_dilation(W, iterations=2), 3, 900), 400)
     patio = road & castelo & ~ndimage.binary_dilation(agua, iterations=3); road &= ~patio
+    if kind == 'orc':
+        pp = (r_ > 115) & (r_ < 175) & (g_ > 75) & (g_ < 115) & (b_ > 45) & (b_ < 90)
+        patio = comp_min(limpa(uf(pp, 15) > .35, 3, 600), 1500) & dentro & ~road & ~agua
     flores = ((r_ > 180) & (b_ > 120) & (g_ < 160)) | ((r_ > 150) & (b_ > 150) & (g_ < 120))
     cant = comp_min(limpa(uf(flores, 9) > .12, 2, 200) & ~road & ~agua & dentro & ~roofc, 900)
     areia = retangulos(comp_min(ndimage.binary_closing((r_ > 200) & (g_ > 160) & (g_ < 215) & (b_ > 95) & (b_ < 170) & (r_ - b_ > 55), iterations=3), 900) & ~road, 900) if kind == 'human' else np.zeros((S, S), bool)
     trigo = retangulos(comp_min(ndimage.binary_closing((r_ > 140) & (g_ > 110) & (b_ < 80) & (r_ - b_ > 90), iterations=4), 1200) & ~dentro, 1200) if kind == 'human' else np.zeros((S, S), bool)
     horta = (retangulos(comp_min(ndimage.binary_closing((g_ > 100) & (r_ < 120) & (b_ < 80) & (g_ - r_ > 30) & ~dentro, iterations=2), 1500) & ~trigo, 1500) & ~trigo) if kind == 'human' else np.zeros((S, S), bool)
+    if kind == 'orc':
+        cant = np.zeros((S, S), bool)
+        horta = retangulos(comp_min(ndimage.binary_closing((g_ > r_ + 5) & (g_ > b_ + 30) & ~dentro, iterations=3), 400), 400)
+        rochas_m = comp_min(ndimage.binary_opening((sat < 40) & (s_ > 180) & (s_ < 520) & ~dentro, iterations=1), 30)
     Lm = a.mean(2); mu = ndimage.uniform_filter(Lm, 7); va = np.sqrt(np.maximum(ndimage.uniform_filter(Lm * Lm, 7) - mu * mu, 0))
     verde = ndimage.binary_closing(ndimage.binary_opening((g_ > r_ + 12) & (g_ > b_ + 20) & (va > 18), iterations=1), iterations=2)
     arv = (verde & dentro) & ~ndimage.binary_dilation(roofc, iterations=2) & ~road & ~agua & ~ndimage.binary_dilation(W, iterations=3) & ~cant
+    if kind == 'orc':
+        oliva = (r_ > 70) & (g_ > 55) & (b_ < 70) & (g_ >= .6 * r_) & (r_ - b_ > 40) & (s_ < 400)
+        arv = ndimage.binary_closing(ndimage.binary_opening(oliva, iterations=1), iterations=2) & ~ndimage.binary_dilation(roofc, iterations=2) & ~road & ~agua & ~ndimage.binary_dilation(W, iterations=3) & ~horta
     if kind == 'elf':
         ouro_chao = comp_min(ndimage.binary_closing((r_ > 200) & (g_ > 150) & (b_ < 110) & (sat > 110), iterations=2) & ~roofc, 300)
     # ---------------- camada base: chão ----------------
     def up(m):
         z = ndimage.zoom(m.astype(np.float32), K, order=1) > .5; g = np.zeros((NH, NW), bool); g[oy:oy + z.shape[0], ox:ox + z.shape[1]] = z[:NH - oy, :NW - ox]; return g
-    img = px.grama(NH, NW, None if kind == 'human' else [px.C(70, 118, 48), px.C(88, 140, 56), px.C(108, 160, 66), px.C(130, 180, 78), px.C(168, 204, 98)], seed)
+    if kind == 'orc':
+        img = px.deserto(NH, NW, seed); dn = up(dentro); img[dn] = px.chao_orc(NH, NW)[dn]
+    else:
+        img = px.grama(NH, NW, None if kind == 'human' else [px.C(70, 118, 48), px.C(88, 140, 56), px.C(108, 160, 66), px.C(130, 180, 78), px.C(168, 204, 98)], seed)
     b0 = np.array(base.convert('RGB').resize((NW, NH), Image.NEAREST)).astype(int)
     terra_f = np.zeros((NH, NW), bool)
     for c in ((222, 206, 172), (190, 166, 126)): terra_f |= np.abs(b0 - np.array(c)).sum(2) < (60 if kind == 'human' else 18)
     terra_f &= ~up(dentro); terra_f = ndimage.binary_opening(terra_f, iterations=1)
-    img[terra_f] = px.terra(NH, NW)[terra_f]; px.borda(img, terra_f, 1, (120, 88, 56), (96, 70, 44))
+    img[terra_f] = (px.trilha(NH, NW) if kind == 'orc' else px.terra(NH, NW))[terra_f]; px.borda(img, terra_f, 1, (120, 88, 56), (96, 70, 44))
     M = {k: up(v) for k, v in dict(horta=horta, trigo=trigo, areia=areia, cant=cant, patio=patio, road=road, agua=agua).items()}
     img[M['horta']] = px.horta(NH, NW)[M['horta']]; img[M['trigo']] = px.trigo(NH, NW)[M['trigo']]; img[M['areia']] = px.areia(NH, NW)[M['areia']]
     img[M['cant']] = px.canteiro(NH, NW, E['flores'])[M['cant']]
     img[M['patio']] = px.lajotas(NH, NW, 12, 8, tuple(int(v) for v in E['rua'][1]), E['junta'])[M['patio']]
-    rua = px.pedras(M['road'], E['rua'], E['junta'], E['rua_hi']); img[M['road']] = rua[M['road']]
+    if kind == 'orc': img[M['road']] = px.trilha(NH, NW)[M['road']]
+    else: rua = px.pedras(M['road'], E['rua'], E['junta'], E['rua_hi']); img[M['road']] = rua[M['road']]
     if kind == 'elf':
         oc = up(ouro_chao); y, x = np.mgrid[0:NH, 0:NW]; mos = np.where(((x // 4 + y // 4) % 2 == 0), 0, 1)
         g2 = np.stack([px.C(226, 178, 64), px.C(246, 208, 98)])[mos]; g2[(x % 4 == 0) | (y % 4 == 0)] = (176, 128, 40); img[oc] = g2[oc]
     img[M['agua']] = px.agua(M['agua'])[M['agua']]
-    px.borda(img, M['road'] | M['patio'], 3, E['meiofio'], (96, 84, 70))
+    if kind == 'orc':   # pontes de tábua onde a trilha cruza o rio
+        ponte = up(agua & ndimage.binary_closing(road, iterations=8) & ~road)
+        img[ponte] = px.tabuas(NH, NW, horizontal=False)[ponte]; px.borda(img, ponte, 1, (110, 70, 36), (50, 30, 16))
+        px.borda(img, M['road'], 1, (214, 150, 92), (176, 110, 66))
+    else:
+        px.borda(img, M['road'] | M['patio'], 3, E['meiofio'], (96, 84, 70))
     px.borda(img, M['agua'], 4, E['pedra'], (70, 60, 52), fora=True)
     px.borda(img, M['cant'], 2, E['pedra'], (80, 68, 56))
     for k in ('trigo', 'horta', 'areia'):
         f = px.borda(img, M[k], 2, (138, 94, 52), (64, 40, 22))
         y, x = np.nonzero(f); post = ((x + y) % 10 == 0); img[y[post], x[post]] = (90, 58, 30)
     block = M['agua'] | up(W)
+    if kind == 'orc': block &= ~ponte
     top = np.zeros((NH, NW, 4), np.uint8)
     def bloqueia(sl, m, ero):
         if sl is None: return
@@ -115,6 +150,9 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         segs = [[(380, 24), (872, 24), (1226, 350), (1226, 895), (905, 1226), (712, 1226)], [(545, 1226), (350, 1226), (28, 895), (28, 350), (380, 24)]]
         torres = [(380, 24), (872, 24), (1226, 350), (1226, 895), (905, 1226), (350, 1226), (28, 895), (28, 350), (200, 155), (1055, 155), (1225, 640), (28, 640), (200, 1080), (1055, 1080)]
         portao = ((540, 1218), (712, 1218)); RT = 30
+    elif kind == 'orc':
+        segs = [[MK.orc_p(*p) for p in L] for L in MK.ORC_LINHAS]
+        torres = [MK.orc_p(*p) for p in MK.ORC_TORRES]; portao = tuple(MK.orc_p(*p) for p in MK.ORC_PORTAO); RT = 24
     else:
         segs = [[(13, 13), (1241, 13), (1241, 1241), (662, 1241)], [(592, 1241), (13, 1241), (13, 13)]]
         torres = [(13, 13), (1241, 13), (1241, 1241), (13, 1241), (627, 13), (13, 627), (1241, 627), (320, 13), (934, 13), (13, 320), (13, 934), (1241, 320), (1241, 934), (320, 1241), (934, 1241)]
@@ -123,14 +161,17 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     for line in segs:
         for (x0, y0), (x1, y1) in zip(line, line[1:]):
             X0, Y0, X1, Y1 = nx(x0), ny(y0), nx(x1), ny(y1); L = np.hypot(X1 - X0, Y1 - Y0); ang = np.degrees(np.arctan2(-(Y1 - Y0), X1 - X0))
-            band = px.trecho_muralha(L + T * .6, T, E['pedra'])
+            band = px.trecho_muralha(L + T * .6, T, E['pedra']) if kind != 'orc' else px.trecho_palicada(L + T * .6, T * .8, seed=int(L))
             im = Image.fromarray(band, 'RGBA').rotate(ang, expand=True, resample=Image.NEAREST); spr = np.array(im)
             cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2; put(spr, cx - spr.shape[1] / 2, cy - spr.shape[0] / 2, 1, 0, 'muralha')
     for (x, y) in torres:
-        R0 = RT * K; anel = px.conico(R0, E['telha'][1:], E['ouro'], E['contorno'], anel=E['pedra'])
+        R0 = RT * K; anel = px.conico(R0, E['telha'][1:], OSSO if kind == 'orc' else E['ouro'], E['contorno'], anel=E['pedra'])
         put(anel, nx(x) - R0 - 1, ny(y) - R0 - 1, 2, 2, 'torre')
+        if kind == 'orc':   # espinhos de osso em volta da torre
+            for k_ in range(8):
+                an = k_ * np.pi / 4 + np.pi / 8; es = px.espinho(7); put(es, nx(x) + np.cos(an) * (R0 + 3) - 3, ny(y) + np.sin(an) * (R0 + 3) - 3, 2, None, 'espinho')
     for (x, y) in portao:
-        R0 = 40 * K; put(px.conico(R0, E['telha'][1:], E['ouro'], E['contorno'], anel=E['pedra'], raios=12), nx(x) - R0 - 1, ny(y) - R0 - 1, 2, 2, 'torre_portao')
+        R0 = (40 if kind != 'orc' else 30) * K; put(px.conico(R0, E['telha'][1:], OSSO if kind == 'orc' else E['ouro'], E['contorno'], anel=E['pedra'], raios=12), nx(x) - R0 - 1, ny(y) - R0 - 1, 2, 2, 'torre_portao')
     (gx0, gy0), (gx1, _) = portao; arco = np.zeros((int(24 * K), int((gx1 - gx0 - 60) * K)), bool); arco[:] = True
     put(px.telhado(arco, E['telha'], E['ouro'], E['contorno'], chamine=False), nx(gx0 + 30), ny(gy0) - arco.shape[0] / 2, 2, None, 'arco_portao')
     # ---------------- construções: telhado desenhado no formato exato ----------------
@@ -139,7 +180,12 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         if sz[i] < 100: continue
         sl = objs[i]; mk = lab[sl] == i + 1; h, w = mk.shape
         m2 = ndimage.zoom(np.pad(mk, 2).astype(np.float32), K, order=1) > .5
-        circ = mk.mean() > .7 and abs(np.log(w / h)) < .15 and mk.mean() < .84
+        circ = mk.mean() > (.6 if kind == 'orc' else .7) and abs(np.log(w / h)) < .15 and mk.mean() < .84
+        if kind == 'orc':   # tira as presas finas do contorno antes de decidir o formato
+            mk2 = ndimage.binary_opening(mk, iterations=3)
+            if mk2.sum() > 30: mk = mk2
+            circ = mk.mean() > .6 and abs(np.log(w / h)) < .15 and mk.mean() < .84
+            if not circ and mk.mean() > .35: mk = np.ones_like(mk)   # casas dos Gor são retangulares
         curvo = kind == 'elf' and min(h, w) > 40 and mk.mean() < .8
         if curvo:      # palácio e salões élficos: cúpulas redondas ligadas por galerias curvas
             sub_y, sub_x = sl[0].start, sl[1].start; dtm = ndimage.distance_transform_edt(mk)
@@ -180,7 +226,7 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
             blk = ndimage.binary_opening(blk, iterations=1) if blk.sum() > 12 else blk
             if blk.sum() == 0: continue
             mk = np.kron(blk, np.ones((B, B), bool))[:h, :w]
-            if mk.mean() > .82: mk[:] = True
+            if mk.mean() > (.68 if kind == 'orc' else .82): mk[:] = True
             m2 = ndimage.zoom(np.pad(mk, 2).astype(np.float32), K, order=0) > .5
         y0, x0 = sl[0].start - 2, sl[1].start - 2
         if kind == 'elf' and ((r_[sl] > 200) & (g_[sl] > 140) & (b_[sl] < 90))[mk].mean() > .4:
@@ -188,13 +234,15 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         else:
             k_ = rng.uniform(.9, 1.1); pal = [px.C(*np.clip(np.array(c) * k_, 0, 255).astype(int)) for c in E['telha']]; ouro = E['ouro']
         if circ:
-            R0 = int(min(m2.shape) / 2) - 1; spr = px.conico(R0, pal[1:], ouro, E['contorno'], anel=None, raios=8)
+            R0 = int(min(m2.shape) / 2) - 1; spr = px.conico(R0, pal[1:], OSSO if kind == 'orc' else ouro, E['contorno'], anel=None, raios=8)
         else:
             spr = px.telhado(m2, pal, ouro, E['contorno'], seed=i, curvo=curvo, chamine=not curvo)
         put(spr, nx(x0), ny(y0), 2, 6, 'telhado', sombra=.25)
+        if kind == 'orc' and not circ and m2.sum() > 300: px.presas(img, m2, nx(x0), ny(y0)); px.presas(top, m2, nx(x0), ny(y0))
     # ---------------- árvores (copa por cima, tronco bloqueia) e arbustos ----------------
     dt = ndimage.distance_transform_edt(arv); left = arv.copy(); it = 0; yy, xx = np.ogrid[:S, :S]
-    folhas = [E['folha'], [px.C(28, 60, 30), px.C(40, 88, 40), px.C(60, 116, 48), px.C(88, 146, 58), px.C(130, 182, 78)]]
+    folhas = [E['folha'], [px.C(28, 60, 30), px.C(40, 88, 40), px.C(60, 116, 48), px.C(88, 146, 58), px.C(130, 182, 78)]] if kind != 'orc' else \
+             [E['folha'], [px.C(70, 58, 16), px.C(104, 88, 26), px.C(136, 118, 40), px.C(166, 150, 56), px.C(200, 186, 84)]]
     if kind == 'elf': folhas.append([px.C(120, 60, 16), px.C(170, 96, 24), px.C(214, 140, 40), px.C(240, 186, 70), px.C(255, 222, 120)])
     while True:
         if it % 6 == 0: dt = ndimage.distance_transform_edt(left)
@@ -241,6 +289,35 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         for _ in range(4 if len(c) else 0):      # bonecos de treino
             p = c[rnd.randrange(len(c))]; bo = px.barril(6); bo[..., :3][bo[..., 3] > 0] = (206, 170, 80); bo[6, :, :3] = (110, 74, 38); bo[6, :, 3] = 255
             put(bo, nx(p[1]), ny(p[0]), 1, 0, 'boneco')
+    elif kind == 'orc':
+        op = lambda x, y: MK.orc_p(x, y)
+        # tendas do mercado (lona laranja ou vermelha, telhado de pirâmide)
+        lt, nt = ndimage.label(ndimage.binary_closing(tenda_px & ~roofc, iterations=2))
+        lonas = [[px.C(120, 50, 20), px.C(160, 70, 30), px.C(204, 100, 44), px.C(236, 144, 80)], [px.C(100, 24, 24), px.C(150, 40, 38), px.C(196, 66, 58), px.C(226, 104, 92)]]
+        madeira = [px.C(110, 70, 36), px.C(160, 110, 60)]
+        for j, slt in enumerate(ndimage.find_objects(lt)):
+            mk_ = lt[slt] == j + 1; h_, w_ = mk_.shape
+            if mk_.sum() < 120 or h_ > 90 or w_ > 90: continue
+            rect = np.ones((h_ * K + 4, w_ * K + 4), bool)
+            put(px.telhado(rect, lonas[j % 2], madeira, (50, 20, 10), seed=j, chamine=False), nx(slt[1].start) - 2, ny(slt[0].start) - 2, 2, 4, 'tenda', sombra=.25)
+            for _ in range(2):
+                p = na_rua((slt[1].start + slt[1].stop) / 2, slt[0].stop + 10, 30)
+                if p is not None: put(px.caixote() if rnd.random() < .5 else px.barril(), nx(p[1]), ny(p[0]), 1, 0, 'caixa')
+        ax, ay = op(610, 600); R0 = int(118 * MK.ORC_K * K); put(px.arena(R0), nx(ax) - R0 - 1, ny(ay) - R0 - 1, 1, None, 'arena')
+        cy_, cx_ = int(ny(ay)), int(nx(ax)); fr = int(R0 * .2); block[cy_ - fr:cy_ + fr, cx_ - fr:cx_ + fr] = True
+        for k_ in range(8):
+            an = k_ * np.pi / 4; es = px.espinho(11); X_, Y_ = nx(ax) + np.cos(an) * (R0 + 4) - 5, ny(ay) + np.sin(an) * (R0 + 4) - 5
+            put(es, X_, Y_, 1, 0, 'espinho')
+        mx, my = op(300, 330)      # círculo de pedras do xamã
+        put(px.arena(int(26 * MK.ORC_K * K)), nx(mx) - int(26 * MK.ORC_K * K) - 1, ny(my) - int(26 * MK.ORC_K * K) - 1, 1, None, 'altar')
+        for k_ in range(10):
+            an = k_ * 2 * np.pi / 10; me = px.menir(8); put(me, nx(mx) + np.cos(an) * 46 * MK.ORC_K * K - 6, ny(my) + np.sin(an) * 46 * MK.ORC_K * K - 6, 1, 0, 'menir')
+        for (fx, fy, fr_) in ((605, 283, 9), (918, 305, 7), (975, 378, 7)):      # fogueiras do salão e da forja
+            X_, Y_ = op(fx, fy); fo = px.fogueira(fr_); put(fo, nx(X_) - fr_ - 1, ny(Y_) - fr_ - 1, 1, 0, 'fogueira')
+        lr_, nr_ = ndimage.label(rochas_m)
+        for j, slr in enumerate(ndimage.find_objects(lr_)):
+            ar = (lr_[slr] == j + 1).sum(); R_ = max(3, int(np.sqrt(ar / np.pi) * K)); cy2, cx2 = (slr[0].start + slr[0].stop) / 2, (slr[1].start + slr[1].stop) / 2
+            put(px.rocha(R_, seed=j), nx(cx2) - R_ - 1, ny(cy2) - R_ - 1, 1, 1, 'rocha', sombra=.25)
     else:
         pass   # a Fonte do Sol já faz parte do mosaico dourado da praça
     # lampiões nas ruas largas
@@ -250,7 +327,9 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         if dist[max(0, y - 12):y + 12, max(0, x - 12):x + 12].max() < 10: continue
         if all(abs(y - py) + abs(x - px_) > 90 for py, px_ in pos): pos.append((y, x))
         if len(pos) >= 28: break
-    for (y, x) in pos: put(px.lampiao(), nx(x) - 4, ny(y) - 4, 2, 0, 'lampiao', sombra=.3)
+    for (y, x) in pos:
+        if kind == 'orc': put(px.fogueira(4), nx(x) - 5, ny(y) - 5, 2, 0, 'tocha')
+        else: put(px.lampiao(), nx(x) - 4, ny(y) - 4, 2, 0, 'lampiao', sombra=.3)
     # ---------------- saída no tamanho do mundo ----------------
     up2 = lambda arr: np.repeat(np.repeat(arr, 2, 0), 2, 1)
     baseim = Image.fromarray(up2(img)); topim = Image.fromarray(up2(top), 'RGBA')

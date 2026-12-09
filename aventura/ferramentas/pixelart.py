@@ -238,3 +238,105 @@ def paste(dst, spr, X, Y):
     reg = dst[y0:y1, x0:x1]; reg[m, :3] = s[m, :3]
     if dst.shape[2] == 4: reg[m, 3] = 255
     return (slice(y0, y1), slice(x0, x1), m)
+
+# ------------------------------------------------------------------ Rakk'Gor (orcs Gor): terra, paliçada, ossos e fogo
+def deserto(h, w, seed=21):
+    pal = [C(170, 64, 36), C(196, 80, 44), C(214, 96, 54), C(228, 116, 66), C(240, 140, 84)]
+    n = smooth_noise(h, w, 40, seed) * .6 + smooth_noise(h, w, 9, seed + 1) * .4
+    idx = np.clip((n * 3.6).astype(int) + 1, 1, 4); out = np.stack(pal)[idx]
+    r = np.random.default_rng(seed).random((h, w)); out[r < .02] = pal[0]; out[r > .985] = pal[4]
+    rach = (smooth_noise(h, w, 12, seed + 5) > .5) & (smooth_noise(h, w, 12, seed + 6) > .5)
+    out[rach & ~ndimage.binary_erosion(rach, iterations=1)] = (150, 56, 32)     # rachaduras
+    return out
+
+def chao_orc(h, w, seed=22):
+    pal = [C(168, 96, 48), C(190, 114, 58), C(204, 128, 66), C(216, 142, 78)]
+    n = smooth_noise(h, w, 20, seed); idx = np.clip((n * 3).astype(int) + 1, 1, 3); out = np.stack(pal)[idx]
+    r = np.random.default_rng(seed).random((h, w)); out[r < .03] = pal[0]; out[r > .975] = (226, 160, 98); return out
+
+def trilha(h, w, seed=23):
+    out = np.zeros((h, w, 3), np.uint8); out[:] = (230, 168, 106)
+    n = smooth_noise(h, w, 10, seed); out[n > .62] = (222, 156, 96); out[n < .3] = (236, 180, 120)
+    r = np.random.default_rng(seed).random((h, w)); pd = r < .012
+    for dy, dx in ((0, 0), (0, 1), (1, 0)): out[np.roll(np.roll(pd, dy, 0), dx, 1)] = (176, 120, 78)   # pedrinhas
+    out[r > .992] = (248, 206, 150); return out
+
+def tabuas(h, w, horizontal=True):
+    y, x = np.mgrid[0:h, 0:w]; t = (y if horizontal else x)
+    out = np.zeros((h, w, 3), np.uint8); out[:] = (150, 100, 56); out[t % 5 == 0] = (96, 62, 32); out[t % 5 == 1] = (176, 124, 72)
+    pre = ((x if horizontal else y) % 13 == (t // 5 * 5) % 13) & (t % 5 == 3); out[pre] = (70, 44, 24); return out
+
+def trecho_palicada(L, T, seed=0):
+    """Paliçada de troncos vista de cima: fileira de troncos (pontas redondas) com passarela de tábuas atrás."""
+    L, T = int(L), int(T); out = np.zeros((T, L, 4), np.uint8); out[..., 3] = 255
+    out[..., :3] = tabuas(T, L, True)
+    rng = np.random.default_rng(seed); tr = max(5, T // 3); x = np.arange(L)
+    for side, ys in ((0, slice(0, tr)), (1, slice(T - tr, T))):
+        blk = np.zeros((tr, L, 3), np.uint8); yy, xx = np.mgrid[0:tr, 0:L]; cx = (xx % 6) - 2.5; cy = yy - (tr - 1) / 2
+        rr = np.hypot(cx / 3, cy / (tr / 2)); tone = np.where(cx + cy * .5 < -0.5, 2, np.where(cx > 1.2, 0, 1))
+        P = np.stack([C(92, 56, 30), C(132, 84, 44), C(170, 116, 64)]); blk[:] = P[tone]
+        blk[rr > .95] = (50, 30, 16); blk[(xx % 6) == 5] = (50, 30, 16)
+        anel = (np.abs(rr - .45) < .12) & (xx % 12 < 6); blk[anel] = (110, 70, 36)
+        out[ys, :, :3] = blk
+    out[0, :, :3] = out[-1, :, :3] = (40, 24, 12)
+    return out
+
+def presas(img, mask, X, Y, cor=(236, 226, 196), sombra=(150, 136, 110), n=6, comp=7):
+    """Presas de osso saindo dos cantos convexos do telhado (marca dos Gor)."""
+    h, w = mask.shape; ys, xs = np.nonzero(mask)
+    if len(ys) == 0: return
+    cy, cx = ys.mean(), xs.mean(); pts = []
+    for (py, pxx) in ((ys.min(), xs[ys == ys.min()].min()), (ys.min(), xs[ys == ys.min()].max()), (ys.max(), xs[ys == ys.max()].min()), (ys.max(), xs[ys == ys.max()].max())):
+        pts.append((py, pxx))
+    for (py, pxx) in pts[:n]:
+        vy, vx = py - cy, pxx - cx; L = np.hypot(vy, vx) + 1e-6; vy, vx = vy / L, vx / L
+        for k in range(comp):
+            yy, xx = int(Y + py + vy * k), int(X + pxx + vx * k); t = 1 if k < comp - 2 else 0
+            if 0 <= yy < img.shape[0] - 1 and 0 <= xx < img.shape[1] - 1:
+                img[yy, xx, :3] = cor
+                if t: img[yy + 1, xx, :3] = sombra
+                if img.shape[2] == 4: img[yy, xx, 3] = 255; img[yy + 1, xx, 3] = 255 if t else img[yy + 1, xx, 3]
+
+def rocha(R, seed=0):
+    rng = np.random.default_rng(seed); s = 2 * R + 3; y, x = np.mgrid[0:s, 0:s] - R - 1
+    ang = np.arctan2(y, x); rr = R * (1 + .18 * np.sin(ang * 3 + rng.uniform(0, 6)) + .1 * np.sin(ang * 5 + rng.uniform(0, 6)))
+    m = np.hypot(x, y) <= rr; lit = (x * LX + y * LY) / (R + 1)
+    tone = np.digitize(lit + rng.random((s, s)) * .25 - .12, [-.35, .05, .4])
+    out = np.zeros((s, s, 4), np.uint8); out[..., :3] = np.stack([C(84, 76, 78), C(112, 102, 104), C(142, 132, 132), C(176, 168, 166)])[tone]
+    out[..., 3] = m * 255; e = m & ~ndimage.binary_erosion(m, iterations=1); out[e, :3] = (44, 38, 40); return out
+
+def fogueira(R):
+    s = 2 * R + 3; y, x = np.mgrid[0:s, 0:s] - R - 1; r = np.hypot(x, y); out = np.zeros((s, s, 4), np.uint8)
+    m = r <= R; out[m, 3] = 255; out[m, :3] = (90, 84, 84)
+    pedras = m & (r > R - 4) & ((np.arctan2(y, x) * R / 4).astype(int) % 2 == 0); out[pedras, :3] = (130, 122, 120)
+    brasa = r <= R - 4; out[brasa, :3] = (60, 30, 20)
+    rng = np.random.default_rng(R); f = r <= (R - 5) * .9
+    out[f, :3] = (230, 90, 30); out[f & (r < R * .45), :3] = (250, 170, 50); out[f & (r < R * .2), :3] = (255, 236, 150)
+    out[f & (rng.random((s, s)) < .12), :3] = (255, 210, 90)
+    out[m & (np.abs(r - R) < .8), :3] = (40, 34, 34); return out
+
+def menir(R):
+    s = 2 * R + 3; out = np.zeros((s, s + 2, 4), np.uint8); y, x = np.mgrid[0:s, 0:s + 2]
+    m = ((x - R - 1) / (R * .7)) ** 2 + ((y - R - 1) / R) ** 2 <= 1; out[m, 3] = 255; out[m, :3] = (120, 116, 122)
+    out[m & (x < R), :3] = (150, 146, 152); out[m & (y > R * 1.4), :3] = (96, 92, 98)
+    e = m & ~ndimage.binary_erosion(m, iterations=1); out[e, :3] = (48, 44, 50); return out
+
+def arena(R):
+    """Arena do clã: piso de pedra em anéis, desenho vermelho, fogueira no centro."""
+    s = 2 * R + 3; y, x = np.mgrid[0:s, 0:s] - R - 1; r = np.hypot(x, y); ang = np.arctan2(y, x)
+    out = np.zeros((s, s, 4), np.uint8); m = r <= R; out[m, 3] = 255
+    out[m, :3] = (112, 100, 96)
+    blocos = ((r // 7).astype(int) + ((ang + np.pi) / (2 * np.pi) * (r / 3.5)).astype(int)) % 2 == 0; out[m & blocos, :3] = (126, 114, 108)
+    out[m & ((r % 7) < 1), :3] = (76, 66, 64)
+    tri = m & (r > R * .35) & (r < R * .8) & (np.abs(((ang + np.pi) / (2 * np.pi) * 8) % 1 - .5) < (1 - (r - R * .35) / (R * .45)) * .35); out[tri, :3] = (150, 40, 38)
+    out[m & (np.abs(r - R * .85) < 1.5), :3] = (150, 40, 38)
+    out[m & (r > R - 5), :3] = (92, 84, 82); out[m & (r > R - 1), :3] = (40, 34, 34)
+    fo = fogueira(int(R * .18)); c = R + 1 - fo.shape[0] // 2; mm = fo[..., 3] > 0; out[c:c + fo.shape[0], c:c + fo.shape[1]][mm] = fo[mm]
+    return out
+
+def espinho(n=7, cor=(236, 226, 196)):
+    out = np.zeros((n, n, 4), np.uint8)
+    for k in range(n):
+        w = max(0, (n - k) // 3); out[k, n // 2 - w:n // 2 + w + 1, :3] = cor; out[k, n // 2 - w:n // 2 + w + 1, 3] = 255
+        out[k, n // 2 + w, :3] = (150, 136, 110)
+    return out

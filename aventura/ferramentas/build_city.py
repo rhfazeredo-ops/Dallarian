@@ -107,6 +107,14 @@ if __name__ == '__main__':
     ], [((627, 230), 'Palácio do Sol'), ((627, 540), 'Fonte do Sol'), ((1040, 300), 'Templo da Estrela'), ((280, 880), 'Bazar Sanvari'),
         ((850, 900), 'Salão Rubro'), ((1120, 920), 'Ninho dos Grifos'), ((175, 120), 'Círculo Arcano')], (627, 760))
     E['name'] = 'Valsanthar'; E['grid'] = w['regions']['valsanthar']['grid']; E['faction'] = 'sanvari'
-    w['regions']['vila'] = V; w['regions']['valsanthar'] = E
+    op = MK.orc_p
+    old_r = w['regions']['rakkgor']
+    O = build('rakkgor', 'orc.png', 'orc', old_r['exits'], [
+        pnpc('thrakka', *op(607, 335)), pnpc('moktal', *op(300, 410)), pnpc('borga', *op(470, 760)), pnpc('grok', *op(330, 960)),
+        pnpc('uzra', *op(607, 1080)),
+    ], [(op(607, 300), "Salão de Thrakka"), (op(610, 470), 'Arena do Clã'), (op(300, 260), 'Círculo dos Ancestrais'), (op(940, 260), 'Forja de Guerra'),
+        (op(470, 820), 'Mercado'), (op(200, 880), 'Toca do Grok'), (op(900, 620), 'Campo de Treino')], op(607, 900))
+    O['name'] = "Rakk'Gor"; O['grid'] = old_r['grid']; O['faction'] = 'gor'; O['cont'] = 'alem'
+    w['regions']['vila'] = V; w['regions']['valsanthar'] = E; w['regions']['rakkgor'] = O
     json.dump(w, open('../px/world/world.json', 'w'))
     print('ok', V['statue'], E['statue'])
