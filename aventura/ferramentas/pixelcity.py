@@ -50,7 +50,15 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         stone = (s_ > 520) & (sat < 75) & ~((g_ > r_ + 10) & (g_ > b_))
     ouro_px = (r_ > 170) & (g_ > 130) & (b_ < 110) & (r_ - b_ > 80)
     roof = roof | ((ouro_px | dark) & ndimage.binary_dilation(roof, iterations=3) & ~ndimage.binary_dilation(~roof & ~ouro_px & ~dark, iterations=0))   # frisos dourados e contornos fazem parte do telhado
-    roofc = ndimage.binary_fill_holes(ndimage.binary_closing(roof, iterations=3)) & ~ndimage.binary_dilation(W, iterations=6)
+    if kind == 'elf':   # cúpulas douradas cercadas de telhado vermelho também são telhado
+        lg, ng = ndimage.label(ndimage.binary_closing(ouro_px, iterations=2))
+        for j, slg in enumerate(ndimage.find_objects(lg)):
+            cm_ = lg == j + 1
+            if cm_.sum() < 60: continue
+            anel_ = ndimage.binary_dilation(cm_, iterations=3) & ~cm_
+            if roof[anel_].mean() > .45: roof |= cm_
+    rc0 = ndimage.binary_closing(roof, iterations=3); lh, nh = ndimage.label(~rc0); sh = ndimage.sum(~rc0, lh, range(1, nh + 1))
+    roofc = (rc0 | np.isin(lh, 1 + np.where(sh < 250)[0])) & ~ndimage.binary_dilation(W, iterations=6)   # só tapa buraco pequeno (praça cercada de prédios continua praça)
     roofc = ndimage.binary_opening(roofc, iterations=2)
     aguac = (np.abs(g_ - b_) < 50) & ((g_ + b_) / 2 - r_ > 45) & (s_ > 200) & ~((b_ > r_ + 45) & (b_ > g_ + 25) & (np.abs(g_ - b_) > 30))
     agua = comp_min(limpa(uf(aguac, 7) > .45, 2, 200), 250)
@@ -132,7 +140,41 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         sl = objs[i]; mk = lab[sl] == i + 1; h, w = mk.shape
         m2 = ndimage.zoom(np.pad(mk, 2).astype(np.float32), K, order=1) > .5
         circ = mk.mean() > .7 and abs(np.log(w / h)) < .15 and mk.mean() < .84
-        if not circ:   # planta à mão tem borda torta: vira blocos retos (casas de verdade)
+        curvo = kind == 'elf' and min(h, w) > 40 and mk.mean() < .8
+        if curvo:      # palácio e salões élficos: cúpulas redondas ligadas por galerias curvas
+            sub_y, sub_x = sl[0].start, sl[1].start; dtm = ndimage.distance_transform_edt(mk)
+            pk = (ndimage.maximum_filter(dtm, size=9) == dtm) & (dtm >= 9); yy0, xx0 = np.mgrid[0:h, 0:w]; domos = []
+            for (py, pxx) in sorted(map(tuple, np.argwhere(pk)), key=lambda p: -dtm[p]):
+                rr = dtm[py, pxx]
+                if any(np.hypot(py - qy, pxx - qx) < (rr + qr) * .85 for qy, qx, qr in domos): continue
+                dd = np.hypot(yy0 - py, xx0 - pxx); ann = (dd > rr * 1.05) & (dd < rr * 1.4)
+                if ann.any() and mk[ann].mean() < .5: domos.append((py, pxx, rr * 1.08))
+            go = ndimage.binary_opening(ndimage.binary_closing(ouro_px[sl], iterations=1) & mk, iterations=3); lgo, ngo = ndimage.label(ndimage.binary_closing(go, iterations=2))
+            for j, slo in enumerate(ndimage.find_objects(lgo)):   # cúpulas douradas no meio do telhado (palácio)
+                cm_ = lgo[slo] == j + 1; hh_, ww_ = cm_.shape
+                if cm_.sum() < 80 or abs(np.log((ww_ + 1) / (hh_ + 1))) > .35 or cm_.mean() < .55: continue
+                cy_, cx_ = (slo[0].start + slo[0].stop) / 2, (slo[1].start + slo[1].stop) / 2; rr_ = max(hh_, ww_) / 2
+                if not any(np.hypot(cy_ - qy, cx_ - qx) < (rr_ + qr) * .7 for qy, qx, qr in domos): domos.append((cy_, cx_, rr_))
+            resto = mk.copy()
+            for (py, pxx, rr) in domos: resto &= np.hypot(yy0 - py, xx0 - pxx) > rr - 1
+            lr, nr = ndimage.label(resto)
+            for j, sl2 in enumerate(ndimage.find_objects(lr)):
+                pm = lr[sl2] == j + 1
+                if pm.sum() < 40: continue
+                m3 = ndimage.gaussian_filter(ndimage.zoom(np.pad(pm, 2).astype(np.float32), K, order=1), 2) > .5
+                reto = pm.mean() > .78
+                ys_, xs_ = np.nonzero(pm); ys_ += sub_y + sl2[0].start; xs_ += sub_x + sl2[1].start
+                dour = ((r_[ys_, xs_] > 200) & (g_[ys_, xs_] > 150) & (b_[ys_, xs_] < 110)).mean() > .5
+                pal = [px.C(150, 104, 24), px.C(196, 144, 36), px.C(232, 184, 60), px.C(255, 226, 120)] if dour else [px.C(*c) for c in E['telha']]
+                put(px.telhado(m3, pal, ouro, E['contorno'], seed=i * 31 + j, curvo=not reto, chamine=False), nx(sub_x + sl2[1].start - 2), ny(sub_y + sl2[0].start - 2), 2, 6, 'galeria', sombra=.25)
+            for (py, pxx, rr) in domos:
+                Y0, X0 = sub_y + py, sub_x + pxx; disco = np.hypot(yy - Y0, xx - X0) < rr if False else None
+                y_a, y_b, x_a, x_b = int(max(0, Y0 - rr)), int(Y0 + rr), int(max(0, X0 - rr)), int(X0 + rr)
+                dourado = ((r_[y_a:y_b, x_a:x_b] > 200) & (g_[y_a:y_b, x_a:x_b] > 150) & (b_[y_a:y_b, x_a:x_b] < 110)).mean() > .3
+                dp = [px.C(150, 104, 24), px.C(196, 144, 36), px.C(232, 184, 60), px.C(255, 226, 120)] if dourado else pal
+                R0 = int(rr * K); put(px.conico(R0, dp[1:], ouro, E['contorno'], anel=(236, 200, 90), raios=10), nx(X0) - R0 - 1, ny(Y0) - R0 - 1, 2, 4, 'cupula', sombra=.25)
+            continue
+        elif not circ:   # planta à mão tem borda torta: vira blocos retos (casas de verdade)
             B = 8 if min(h, w) > 60 else (4 if min(h, w) > 16 else 2); hh, ww = -(-h // B) * B, -(-w // B) * B; pm = np.zeros((hh, ww), np.float32); pm[:h, :w] = mk
             blk = pm.reshape(hh // B, B, ww // B, B).mean((1, 3)) > .5
             blk = ndimage.binary_opening(blk, iterations=1) if blk.sum() > 12 else blk
@@ -148,7 +190,7 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
         if circ:
             R0 = int(min(m2.shape) / 2) - 1; spr = px.conico(R0, pal[1:], ouro, E['contorno'], anel=None, raios=8)
         else:
-            spr = px.telhado(m2, pal, ouro, E['contorno'], seed=i)
+            spr = px.telhado(m2, pal, ouro, E['contorno'], seed=i, curvo=curvo, chamine=not curvo)
         put(spr, nx(x0), ny(y0), 2, 6, 'telhado', sombra=.25)
     # ---------------- árvores (copa por cima, tronco bloqueia) e arbustos ----------------
     dt = ndimage.distance_transform_edt(arv); left = arv.copy(); it = 0; yy, xx = np.ogrid[:S, :S]

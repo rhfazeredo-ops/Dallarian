@@ -93,12 +93,12 @@ def borda(img, m, larg, cor, escuro, fora=False):
     return f
 
 # ------------------------------------------------------------------ telhados
-def telhado(mask, pal, ouro, contorno, seed=0, chamine=True):
+def telhado(mask, pal, ouro, contorno, seed=0, chamine=True, curvo=False):
     """Telhado de quatro águas para QUALQUER formato (L, T, cruz...): águas pela direção da distância à borda,
     cumeeiras e espigões dourados onde as águas se encontram, fiadas de telha, contorno escuro e beiral dourado."""
     rng = np.random.default_rng(seed)
     h, w = mask.shape; d = ndimage.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
-    gy, gx = np.gradient(ndimage.gaussian_filter(d, .8)); nrm = np.hypot(gx, gy) + 1e-6; nx, ny = -gx / nrm, -gy / nrm
+    gy, gx = np.gradient(ndimage.gaussian_filter(d, 2.5 if curvo else .8)); nrm = np.hypot(gx, gy) + 1e-6; nx, ny = -gx / nrm, -gy / nrm
     lit = nx * LX + ny * LY
     k0 = len(pal) - 3                                                         # paleta de 4 tons: o mais escuro é só para fiadas
     tone = np.where(lit > .45, 2, np.where(lit > -.35, 1, 0)) + k0
@@ -110,10 +110,15 @@ def telhado(mask, pal, ouro, contorno, seed=0, chamine=True):
     junta = np.where(vert, (x + (np.floor(d).astype(int) // 3) * 2) % 5 == 0, (y + (np.floor(d).astype(int) // 3) * 2) % 5 == 0) & ~curso
     out[junta & mask & (tone > 0), :3] = P[np.maximum(tone - 1, 0)][junta & mask & (tone > 0)]
     # águas (cima/baixo/esquerda/direita) e as linhas onde elas se encontram = espigões e cumeeira dourados
-    face = np.where(np.abs(nx) > np.abs(ny), np.where(nx > 0, 1, 2), np.where(ny > 0, 3, 4)); face[~mask] = 0
-    med = np.zeros_like(mask)
-    med[:, 1:] |= (face[:, 1:] != face[:, :-1]); med[1:] |= (face[1:] != face[:-1])
-    med &= mask & (d >= 2.5)
+    if curvo:   # prédio curvo: telhado arredondado, só a cumeeira (eixo do formato) em dourado, telhas seguindo a curva
+        from skimage.morphology import skeletonize, remove_small_objects
+        sk = skeletonize(ndimage.binary_erosion(ndimage.gaussian_filter(mask.astype(float), 3) > .5, iterations=2))
+        med = remove_small_objects(sk, 12) & (d >= 4)
+    else:
+        face = np.where(np.abs(nx) > np.abs(ny), np.where(nx > 0, 1, 2), np.where(ny > 0, 3, 4)); face[~mask] = 0
+        med = np.zeros_like(mask)
+        med[:, 1:] |= (face[:, 1:] != face[:, :-1]); med[1:] |= (face[1:] != face[:-1])
+        med &= mask & (d >= 2.5)
     out[med, :3] = ouro[0]
     out[med & (np.roll(med, 1, 1) == False), :3] = ouro[1]
     # beiral dourado + contorno
