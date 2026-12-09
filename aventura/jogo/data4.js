@@ -24,6 +24,8 @@
     faelan:   { n: 'Capitão Faelan Brasaluz', t: 'Guarda Rubra', row: 19, race: 'sanvari', hi: 'Mais um humano. Se veio ajudar, a fronteira precisa de espadas. Se veio olhar, saia do caminho.' },
     sylvaris: { n: 'Intendente Sylvaris', t: 'Intendente Sanvari', row: 20, race: 'sanvari', shop: 'sanvari_qm', hi: 'Nossos artefatos são só para amigos de Valsanthar. Prove o seu valor e eu abro o cofre.' },
     lorien:   { n: 'Lorien Cintilar', t: 'Taverneira', row: 21, race: 'sanvari', inn: 'valsanthar', shop: 'inn_sanvari', hi: 'Bem-vindo à Chama Rubra. Vinho de sol, pão de mel e uma cama macia.' },
+    saelis:   { n: 'Alquimista Saelis', t: 'Poções Sanvari', race: 'sanvari', shop: 'pocoes_sanvari', hi: 'Elixires destilados ao sol do meio-dia. Os seus, humano, parecem água de poço.' },
+    tarel:    { n: 'Tarel Crina-de-Sol', t: 'Mestre das Montarias', race: 'sanvari', hi: 'Meus falcões-de-sela ainda estão sendo domados. Quando estiverem prontos, só os amigos de Valsanthar montarão um deles.' },
     ithren:   { n: 'Arcanista Ithren', t: 'Guardião dos Pergaminhos', row: 22, race: 'sanvari', hi: 'Cada palavra que você aprende é uma porta que se abre. Traga-me o que pedi e eu ensino mais.' },
     caelan:   { n: 'Caelan Asa-de-Sol', t: 'Mestre dos Grifos', race: 'sanvari', flight: 'valsanthar', hi: 'Nossos grifos dourados voam mais alto que os de vocês, humano. Para onde?' },
     cassiano: { n: 'Explorador Cassiano', t: 'Cartógrafo', row: 29, hi: 'Passei três anos tentando falar com os Gor. Eles riem de mim... mas nunca me mataram. Isso já é alguma coisa.' },
@@ -74,6 +76,7 @@
   });
   // vendor entries: [item, price, reputation tier needed]
   Object.assign(SHOPS, {
+    pocoes_sanvari: [['pocao', 30], ['pocao2', 140], ['pocao3', 460], ['mana1', 30], ['mana2', 140], ['mana3', 460]],
     sanvari_qm: [['sv_broche', 3000, 2], ['sv_anel', 4500, 2], ['sv_sinete', 8000, 3], ['sv_tomo', 12000, 3], ['sv_orbe', 20000, 4], ['sv_coroa', 40000, 5], ['perg_sanvari', 600, 2]],
     inn_sanvari: [['pao_mel', 300], ['vinho_sol', 300], ['torta', 220], ['agua2', 220], ['pocao3', 400], ['mana3', 400]],
     gor_qm: [['gor_presa', 12000, 2], ['gor_totem', 14000, 2], ['gor_garra', 22000, 3], ['gor_idolo', 26000, 3], ['gor_talisma', 36000, 4], ['gor_coroa', 60000, 5], ['tabua_gor', 1500, 2]],

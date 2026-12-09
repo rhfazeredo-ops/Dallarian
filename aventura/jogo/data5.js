@@ -6,7 +6,7 @@
     amanhecer:  { ids: ['cid_h5', 'cid_h4', 'cid_h1', 'cid_h2', 'cid_h6', 'cid_h3', 'cid_h5'], talk: 'porto' },
     sahrim:     { ids: ['cid_d1', 'cid_d2', 'cid_d1', 'cid_d2', 'cid_h5', 'cid_d1', 'cid_d2'], talk: 'deserto' },
     lunaria:    { ids: ['cid_l1', 'cid_l2', 'cid_l1', 'cid_l2', 'cid_l1', 'cid_l2', 'cid_l1'], talk: 'lua' },
-    valsanthar: { ids: ['cid_s1', 'cid_s2', 'cid_s3', 'cid_s1', 'cid_s2', 'cid_s3', 'cid_s1', 'cid_s2', 'cid_s1'], talk: 'sanvari', race: 'sanvari' },
+    valsanthar: { ids: ['cid_s1', 'cid_s2', 'cid_s3', 'cid_s4', 'cid_s5', 'cid_s6', 'cid_s7', 'cid_s8', 'cid_s9', 'cid_s10', 'cid_s11', 'cid_s12', 'cid_s13', 'cid_s14', 'cid_s15'], talk: 'sanvari', race: 'sanvari' },
     rakkgor:    { ids: ['cid_g1', 'cid_g2', 'cid_g3', 'cid_g1', 'cid_g2', 'cid_g3', 'cid_g1', 'cid_g2', 'cid_g3'], talk: 'gor', race: 'gor' },
   };
   window.TOWN_TALK = {
