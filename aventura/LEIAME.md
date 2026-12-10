@@ -110,3 +110,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Missões com `esp: true` mostram ! e ? em vermelho (`npcEsp`). Chefes de mundo e pergaminhos de língua também usam `freeSpot` (mapas redesenhados).
 - Chão de tileset caprichado: `pixelart.grama2` (manchas em 3 tons com borda pontilhada, tufos em V, moitinhas, trevos) e `pixelart.trilha2` (terra em 3 tons, pedrinhas com luz e sombra) em todos os mapas do `planta.py`.
 - Evento raro: sombra de um dragão enorme cruzando o céu (`updDragao`/`drawDragao`, 7–17 min fora da cidade, 55% de chance; teste: `DBG('soltarDragao()')`).
+- Tileset v2 (pixelart.py): água (fundura em 3 tons com pontilhado Bayer, ondinhas e brilhos), areia com ondulação de vento e conchas,
+  neve com montinhos sombreados e cristais (`neve2`), trigal de espigas inclinadas (`trigo2`), horta com alface/cenoura/abóbora (`horta2`),
+  terra arada em leiras (`sulcos`), lajes com chanfro, rachaduras e musgo (`lajotas2`), calçamento com luz/sombra por pedra (`pedras2`), cinzas com brasas.
+  Os nomes antigos (grama, agua, areia, terra, trigo, horta, lajotas, pedras) apontam para a v2, então cidades e vilas usam tudo.
+- Sombra do dragão agora usa a folha `img/dragao_sombra.png` (3 poses do ChatGPT: planando, asas em cima, asas embaixo; ref em `ref/dragao_sombra.png`).

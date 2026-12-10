@@ -1458,10 +1458,23 @@ function soltarDragao() {
   dragao = { t: 0, dur: 7.5, ax: Math.cos(a), ay: Math.sin(a), L, off: (Math.random() - .5) * VH * .6, esc: 1.6 + Math.random() * .6 };
   msg('Uma sombra enorme cobre o chão por um instante...', '#c9b8ff');
 }
+const DRG_IMG = new Image(); let DRG_FR = null;   // folha da sombra (3 poses: planando, asas em cima, asas embaixo; cabeça para cima)
+DRG_IMG.onload = () => {
+  DRG_FR = [0, 1, 2].map(i => { const c = document.createElement('canvas'); c.width = c.height = 280; const g = c.getContext('2d');
+    try { g.filter = 'blur(1px)'; } catch (e) {} g.drawImage(DRG_IMG, i * 256, 0, 256, 256, 12, 12, 256, 256); return c; });
+};
+DRG_IMG.src = 'img/dragao_sombra.png';
+const DRG_SEQ = [0, 0, 1, 1, 0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0];   // bate as asas e plana
 function drawDragao() {
   if (!dragao) return; const D = dragao, k = D.t / D.dur;
   const cx = VW / 2 + D.ax * (k - .5) * D.L - D.ay * D.off, cy = VH / 2 + D.ay * (k - .5) * D.L + D.ax * D.off;
   const ang = Math.atan2(D.ay, D.ax), bat = Math.sin(D.t * 2.2), s = D.esc * 60, fade = Math.min(1, D.t / .8, (D.dur - D.t) / .8);
+  if (DRG_FR) {
+    const f = DRG_FR[DRG_SEQ[Math.floor(D.t / .16) % DRG_SEQ.length]], sz = D.esc * 360;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = .42 * fade;
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(f, -sz / 2, -sz * .45, sz, sz); ctx.imageSmoothingEnabled = false;
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.globalAlpha = .34 * fade; ctx.fillStyle = '#06040c';
   ctx.beginPath();   // corpo, pescoço e cabeça (para a frente = +x), cauda para trás
   ctx.ellipse(0, 0, s * 1.1, s * .34, 0, 0, 7); ctx.fill();

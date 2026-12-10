@@ -414,3 +414,165 @@ def trilha2(h, w, seed=23, base=(206, 156, 98)):
     rach = (t > .9975)                                    # rachadinha
     for dx in range(3): out[np.roll(rach, dx, 1) & (np.roll(rach, dx, 1))] = P[0]
     return out
+
+# ================================================================== tileset caprichado v2 (dez/2026)
+# Regra: poucos tons por material, transições com pontilhado ordenado (Bayer) só na borda das manchas,
+# detalhes desenhados (não chuvisco), luz de cima-esquerda.
+_B4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16 - .47
+def bayer(h, w):
+    return np.tile(_B4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+def quant(v, n, amp=.45):
+    """v em 0..1 -> índice 0..n-1, com pontilhado só perto das fronteiras."""
+    h, w = v.shape; return np.clip(np.floor(v * n + bayer(h, w) * amp), 0, n - 1).astype(int)
+def eq(n):
+    h, w = n.shape; return (np.argsort(np.argsort(n.ravel())).reshape(h, w) / (h * w)).astype(np.float32)
+def carimbo(out, m, pts):
+    """desenha um carimbo de pixels (dy, dx, cor) em cada ponto da máscara m"""
+    for dy, dx, c in pts: out[np.roll(np.roll(m, dy, 0), dx, 1)] = c
+
+def agua2(mask, pal=None, seed=5):
+    pal = pal or [C(24, 88, 128), C(34, 118, 156), C(50, 150, 176), C(150, 222, 226)]
+    P = np.stack(pal).astype(int); h, w = mask.shape
+    d = ndimage.distance_transform_edt(mask)
+    fundo = np.clip(d / 16, 0, 1) * .75 + smooth_noise(h, w, 30, seed) * .25     # mais fundo = mais escuro
+    idx = 2 - quant(fundo, 3, .6)                                                 # 2 raso, 1 médio, 0 fundo
+    meio = np.clip((P[0] + P[1]) // 2, 0, 255)
+    T = np.stack([meio, P[1], P[2]]).astype(np.uint8); out = T[idx]
+    t = np.random.default_rng(seed).random((h, w))
+    # ondinhas: tracinho claro de 4 px com 1 px de sombra embaixo (arco ︶)
+    on = (t < .0025) & (d > 4)
+    carimbo(out, on, [(0, 0, P[3]), (0, 1, P[3]), (0, 2, P[3]), (-1, -1, P[2]), (-1, 3, P[2]), (1, 0, P[1]), (1, 1, P[1]), (1, 2, P[1])])
+    on2 = (t > .9965) & (d > 3)
+    carimbo(out, on2, [(0, 0, P[2]), (0, 1, P[2]), (-1, 2, P[2])])
+    out[(t > .99955) & (d > 6)] = (255, 255, 255)                                  # brilho
+    out[~mask] = 0
+    return out
+
+def areia2(h, w, seed=6, base=(222, 192, 134)):
+    b = np.array(base); P = np.stack([b - 34, b - 16, b, b + 14]).clip(0, 255).astype(np.uint8)
+    n = smooth_noise(h, w, 40, seed) * .7 + smooth_noise(h, w, 12, seed + 1) * .3
+    v2 = np.interp(eq(n), [0, .25, .85, 1], [0, 1 / 3, 2 / 3, 1]); out = P[quant(v2, 3, .5) + 1]
+    y, x = np.mgrid[0:h, 0:w]
+    ond = smooth_noise(h, w, 60, seed + 3) * 12
+    lin = ((y + 3 * np.sin(x / 9 + ond) + ond).astype(int) % 11)                  # ondulações de vento
+    mk = smooth_noise(h, w, 50, seed + 4) > .45
+    out[(lin == 0) & mk] = P[0]; out[(lin == 1) & mk] = P[3]
+    t = np.random.default_rng(seed).random((h, w))
+    carimbo(out, t < .0012, [(0, 0, (250, 238, 220)), (0, 1, (230, 200, 190)), (1, 0, (200, 160, 150))])  # conchinha
+    carimbo(out, t > .998, [(0, 0, (150, 136, 120)), (0, 1, (186, 172, 152)), (1, 1, (120, 104, 88))])     # pedrinha
+    return out
+
+def neve2(h, w, pal, seed=1):
+    P = np.stack(pal)
+    n = smooth_noise(h, w, 70, seed) * .65 + smooth_noise(h, w, 22, seed + 1) * .35
+    gy, gx = np.gradient(ndimage.gaussian_filter(n, 2) * 60)
+    lit = -(gx * LX + gy * LY)                                                   # montinhos de neve com luz e sombra
+    v = np.clip(.55 + lit * .9 + (n - .5) * .3, 0, 1)
+    out = P[quant(v, 4, .55) + 1]
+    t = np.random.default_rng(seed + 2).random((h, w))
+    out[t > .9985] = (255, 255, 255)                                             # cristais brilhando
+    carimbo(out, (t > .9975) & (t < .9985) & (v > .5), [(0, 0, (255, 255, 255)), (-1, 0, P[4]), (1, 0, P[4]), (0, -1, P[4]), (0, 1, P[4])])
+    cap = (t < .0009)                                                            # capim seco saindo da neve
+    carimbo(out, cap, [(0, 0, (96, 92, 70)), (-1, -1, (120, 112, 80)), (-1, 1, (120, 112, 80)), (-2, 1, (150, 140, 100)), (1, 0, P[1])])
+    return out
+
+def trigo2(h, w, seed=8):
+    """trigal visto de cima: tufos de espigas inclinadas pelo vento, faixas de luz que o vento faz, sem linhas retas"""
+    P = np.array([(118, 80, 18), (164, 120, 30), (200, 156, 46), (228, 190, 74), (250, 226, 132)], np.uint8)
+    n = smooth_noise(h, w, 38, seed) * .75 + smooth_noise(h, w, 12, seed + 1) * .25
+    out = P[quant(eq(n), 2, .6) + 1]
+    t = np.random.default_rng(seed).random((h, w))
+    som = (t < .05); carimbo(out, som, [(0, 0, P[0]), (1, 1, P[0])])               # fundo entre os pés
+    esp = (t > .93)                                                               # espiga inclinada: ponta, grãos, haste
+    carimbo(out, esp, [(2, 2, P[1]), (1, 1, P[2]), (0, 0, P[3]), (-1, 0, P[3]), (-1, -1, P[4])])
+    esp2 = (t > .88) & (t < .91)
+    carimbo(out, esp2, [(1, 1, P[1]), (0, 0, P[2]), (-1, -1, P[3])])
+    return out
+
+def terra2(h, w, seed=7, base=(146, 108, 70)):
+    return trilha2(h, w, seed, base)
+
+def sulcos(h, w, seed=40, vertical=False, base=(146, 108, 70)):
+    """terra arada: leiras com luz em cima e sombra embaixo, torrões"""
+    out = terra2(h, w, seed, base); y, x = np.mgrid[0:h, 0:w]; t = (x if vertical else y)
+    b = np.array(base); ph = t % 8
+    out[ph == 0] = np.clip(b + 30, 0, 255); out[ph == 1] = np.clip(b + 14, 0, 255)
+    out[ph == 5] = np.clip(b - 30, 0, 255); out[ph >= 6] = np.clip(b - 46, 0, 255)
+    r = np.random.default_rng(seed).random((h, w)); tor = (r < .01) & (ph >= 2) & (ph <= 4)
+    carimbo(out, tor, [(0, 0, np.clip(b + 26, 0, 255)), (0, 1, b), (1, 0, np.clip(b - 24, 0, 255)), (1, 1, np.clip(b - 36, 0, 255))])
+    return out
+
+def horta2(h, w, seed=9):
+    """canteiros: leiras de terra com pés de verdura (folhas com luz/sombra) e, às vezes, couve, cenoura ou abóbora"""
+    out = sulcos(h, w, seed, False); y, x = np.mgrid[0:h, 0:w]
+    rng = np.random.default_rng(seed); r = rng.random((h, w))
+    G = [(34, 84, 34), (52, 116, 44), (82, 150, 58), (130, 190, 84)]
+    pe = (y % 8 == 3) & ((x + (y // 8) * 3) % 7 == 0)
+    tipo = rng.integers(0, 4, ((h // 8 + 2), (w // 7 + 2)))[y // 8, x // 7]
+    folha = pe & (tipo < 2)            # pé de alface: losango
+    carimbo(out, folha, [(dy, dx, G[0]) for dy, dx in ((-2, 0), (2, 0), (0, -3), (0, 3), (1, -2), (1, 2), (-1, -2), (-1, 2))] +
+            [(dy, dx, G[1]) for dy, dx in ((-1, -1), (-1, 0), (-1, 1), (0, -2), (0, -1), (0, 1), (0, 2), (1, -1), (1, 0), (1, 1))] +
+            [(-1, -1, G[3]), (0, -1, G[2]), (-1, 0, G[2]), (0, 0, G[1])])
+    cen = pe & (tipo == 2)             # cenoura: rama em leque e pontinha laranja
+    carimbo(out, cen, [(-2, -1, G[2]), (-2, 1, G[2]), (-1, 0, G[1]), (-2, 0, G[3]), (0, 0, (230, 120, 30)), (0, 1, (190, 86, 20))])
+    abo = pe & (tipo == 3)             # abóbora com folha
+    carimbo(out, abo, [(dy, dx, (220, 120, 30)) for dy in (-1, 0, 1) for dx in (-1, 0, 1)] + [(-1, -1, (250, 170, 70)), (1, 1, (160, 76, 18)), (1, 0, (180, 90, 20)),
+            (-2, 0, (90, 70, 30)), (-2, 2, G[1]), (-2, 3, G[2]), (-1, 3, G[1])])
+    return out
+
+def lajotas2(h, w, a=10, b=7, cor=(200, 192, 176), mortar=(150, 140, 124), seed=4, musgo=None):
+    """lajes com chanfro (luz em cima/esquerda, sombra embaixo/direita), tom por laje, lascas e rachaduras"""
+    y, x = np.mgrid[0:h, 0:w]; row = y // b; off = (row % 2) * (a // 2); col = (x + off) // a
+    rng = np.random.default_rng(seed); v = rng.integers(-14, 12, (h // b + 2, w // a + 3))
+    t = v[row, col][..., None]; c = np.array(cor)
+    out = np.clip(c[None, None] + t, 0, 255).astype(np.int32)
+    lx, ly = (x + off) % a, y % b
+    out[(lx == 1) | (ly == 1)] += 18
+    out[(lx == a - 1) | (ly == b - 1)] -= 22
+    m = (lx == 0) | (ly == 0)
+    out = np.clip(out, 0, 255).astype(np.uint8); out[m] = mortar
+    r = rng.random((h, w))
+    rach = (v[row, col] > 10) & (rng.random(v.shape)[row, col] < .35) & (np.abs(lx - 1 - ly * (a - 2) / b) < .5) & (lx > 1) & ~m                 # rachadura diagonal em algumas lajes
+    out[rach] = np.clip(np.array(mortar) + 10, 0, 255)
+    lasca = (r < .004) & ~m; out[lasca] = np.clip(c - 34, 0, 255)
+    if musgo is not None:
+        mm = m & (smooth_noise(h, w, 14, seed + 2) > .66) & (r < .6); out[mm] = musgo
+        mm2 = ndimage.binary_dilation(mm) & ~m & (r < .25); out[mm2] = np.clip(np.array(musgo) + 20, 0, 255)
+    return out
+
+def pedras2(mask, pal, mortar, hi, sp=5, seed=3):
+    """calçamento: pedras de formato irregular com tom próprio, luz em cima-esquerda, sombra embaixo-direita e rejunte"""
+    h, w = mask.shape; rng = np.random.default_rng(seed)
+    gy, gx = np.mgrid[0:h + sp:sp, 0:w + sp:sp]; pts = np.stack([gy.ravel() + rng.uniform(-sp * .4, sp * .4, gy.size), gx.ravel() + rng.uniform(-sp * .4, sp * .4, gx.size)], 1)
+    ys, xs = np.nonzero(mask)
+    out = np.zeros((h, w, 3), np.uint8)
+    if not len(ys): return out
+    _, lab = cKDTree(pts).query(np.stack([ys, xs], 1))
+    L = -np.ones((h, w), np.int64); L[ys, xs] = lab
+    base = np.stack(pal).astype(int)[rng.integers(0, len(pal), len(pts))] + rng.integers(-8, 8, (len(pts), 1))
+    out[ys, xs] = np.clip(base[lab], 0, 255)
+    edge = np.zeros((h, w), bool)
+    edge[:, :-1] |= (L[:, :-1] != L[:, 1:]); edge[:-1] |= (L[:-1] != L[1:]); edge &= mask
+    o = out.astype(np.int32)
+    luz = mask & ~edge & (np.roll(edge, 1, 0) | np.roll(edge, 1, 1))
+    luz2 = mask & ~edge & ~luz & (np.roll(edge, 2, 0)) & (sp >= 8)
+    somb = mask & ~edge & (np.roll(edge, -1, 0) | np.roll(edge, -1, 1))
+    o[luz] = np.array(hi); o[luz2] += 10; o[somb] -= 26
+    if sp >= 8:
+        somb2 = mask & ~edge & ~somb & np.roll(edge, -2, 0); o[somb2] -= 12
+    out = np.clip(o, 0, 255).astype(np.uint8); out[edge] = mortar
+    r = rng.random((h, w)); pint = mask & ~edge & ~luz & ~somb & (r < .006); out[pint] = np.clip(base[L[pint]] - 20, 0, 255)
+    return out
+
+def cinza2(h, w, seed=0):
+    P = np.array([(64, 54, 54), (76, 64, 62), (88, 76, 72), (102, 90, 84)], np.uint8)
+    n = smooth_noise(h, w, 26, seed) * .7 + smooth_noise(h, w, 8, seed + 1) * .3
+    out = P[quant(eq(n), 4, .5)]
+    t = np.random.default_rng(seed).random((h, w))
+    carimbo(out, t < .0015, [(0, 0, (255, 150, 50)), (0, 1, (190, 70, 26)), (1, 0, (140, 50, 22))])     # brasinha
+    carimbo(out, t > .997, [(0, 0, (130, 118, 112)), (0, 1, (100, 90, 86)), (1, 1, (52, 44, 44))])       # pedrinha
+    return out
+
+# os nomes antigos passam a usar o tileset v2 (cidades, vilas e mapas usam tudo daqui)
+grama, agua, areia, terra, trigo, horta, lajotas = grama2, agua2, areia2, terra2, trigo2, horta2, lajotas2
+def pedras(mask, pal, mortar, hi, sp=5, seed=3, ret=False): return pedras2(mask, pal, mortar, hi, sp, seed)
