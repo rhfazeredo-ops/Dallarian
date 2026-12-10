@@ -105,3 +105,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   para ele (`npcRace`). Cartilhas no chão (`LANG_NODES` h0–h7) e de monstros de Aldren; missão e7 do Orien. Humanos nascem com Língua Comum 100%.
 - Herói novo: lar e grifo iniciais = Ribeira (humanos) ou Folháurea (elfo). Eventos de horda/baú mais leves (ondas 3/4/5, baú com 4 guardiões, intervalo 200–380 s).
 - Sprites dos NPCs novos (Ribeira e Folháurea) por apelido em `gpt/build.py` ALIAS / `npcsheet.js` (Ilya do grifo usa o elfo Tarel). Missões élficas e1–e16.
+- Missões especiais dos chefes (`jogo/data10.js`): NPC escondido no mapa de cada chefe (`ESCONDIDOS`, posto no chão livre mais perto ao entrar no mapa,
+  `freeSpot`): Bartô (Lobo Rei), Faelwen (Serpe Anciã), Ilse (Golem Ancião), Durn (Kragmor), Zahir (Sahrûn), Silas (Rei Vorath), Morwen (Nyxalra), Nema (Tyrvax).
+  Missões com `esp: true` mostram ! e ? em vermelho (`npcEsp`). Chefes de mundo e pergaminhos de língua também usam `freeSpot` (mapas redesenhados).

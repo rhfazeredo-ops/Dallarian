@@ -177,17 +177,27 @@ function mkMob(sp) {
   return { k: sp.k, x: sp.x, y: sp.y, sx: sp.x, sy: sp.y, lv, elite, rare: !!D.rare, mhp: st.hp, hp: st.hp, dmg: st.dmg, sp,
     dir: 'down', st: 'idle', t: Math.random(), flash: 0, cd: 0, dead: 0, resp: 0, wx: sp.x, wy: sp.y, wt: Math.random() * 3, hitDone: false, show: 0, agg: false, evade: false };
 }
+// chão livre mais perto (mapas redesenhados podem ter posto pedra/árvore em cima de um ponto antigo)
+function freeSpot(x, y, r = 16) {
+  const ok = (a, b) => a > 40 && b > 40 && a < R.w - 40 && b < R.h - 40 && !blockedAt(a, b, r) && !waterAt(R, a, b);
+  if (ok(x, y)) return [x, y];
+  for (let d = 16; d < 900; d += 16) for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (ok(X, Y)) return [Math.round(X), Math.round(Y)]; }
+  return [x, y];
+}
+// missão especial (chefe): ! e ? vermelhos
+function npcEsp(id) { return QUESTS.some(q => q.esp && ((q.giver === id && qAvail(q)) || (qTurnIn(q) === id && qReady(q)))); }
 function enterRegion(id, x, y, silent) { shots.length = 0;
   R = WORLD.regions[id];
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
-  for (const id in WBOSS) if (WBOSS[id].region === R.id) sps.push({ k: id, x: WBOSS[id].x, y: WBOSS[id].y, key: 'wb:' + id });
+  for (const id in WBOSS) if (WBOSS[id].region === R.id) { const [fx, fy] = freeSpot(WBOSS[id].x, WBOSS[id].y, 30); sps.push({ k: id, x: fx, y: fy, key: 'wb:' + id }); }
   mobs = sps.map(mkMob); const now = Date.now();
   for (const m of mobs) { const due = SV.resp[m.sp.key]; if (due && due > now) { m.dead = 99; m.hp = 0; m.resp = (due - now) / 1000; } }
   teles.length = 0;
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
-  for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: L.x, y: L.y, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 });
-  npcs = R.npcs.map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
+  for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
+  const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
+  npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
   settleOnRoads(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
@@ -325,7 +335,7 @@ function updNpcs(dt) {
     }
   }
 }
-function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } return null; }
+function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } const e = (window.ESCONDIDOS || []).find(e => e.id === npcId); return e ? { region: e.region, x: e.x, y: e.y } : null; }
 function prepRegion(r) {
   if (r._b) return; r._b = new Map(); const B = 256;
   for (const c of r.cols) { let x0, y0, x1, y1; if (c[0] === 'r') { x0 = c[1] - 16; y0 = c[2] - 28; x1 = c[1] + c[3] + 16; y1 = c[2] + c[4] + 4; } else { x0 = c[0] - c[2]; y0 = c[1] - c[2]; x1 = c[0] + c[2]; y1 = c[1] + c[2]; }
@@ -674,8 +684,8 @@ function openNpc(id) {
   let h = `<p>${speak(N.hi, rc)}</p>`;
   if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
-  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm">?</span>${speak(q.t, rc)}</button>`);
-  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
+  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm"${q.esp ? ' style="color:#ff3b3b"' : ''}>?</span>${speak(q.t, rc)}</button>`);
+  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm"${q.esp ? ' style="color:#ff3b3b"' : ''}>!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
   QUESTS.filter(q => q.giver === id && qOpen(q) && !qFluent(q)).forEach(q => h += `<button class="btn dis" disabled><span class="qm qg">!</span>${speak(q.t, rc)} <span class="red">— você não entende (precisa de ${q.fl}% de ${esc(FACTIONS[rc].lang)})</span></button>`);
   QUESTS.filter(q => qTurnIn(q) === id && qst(q.id) === 'a' && !qReady(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="p"><span class="qm qg">?</span>${speak(q.t, rc)}</button>`);
   const shut = rc && repTier(rc) < 1;
@@ -882,7 +892,7 @@ function openBigMap() {
   for (const L of r.labels || []) if (L.t) marks.push(`<span class="bm-lab" style="${pos(L.x, L.y)}">${esc(L.t)}</span>`);
   for (const n of npcs) {
     const N = NPCS[n.id]; if (!N || n.cit || n.soldier) continue; const mk = npcMark(n.id);
-    const ic = mk === 'avail' ? '<b class="q">!</b>' : mk === 'ready' ? '<b class="q">?</b>' : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
+    const rq = npcEsp(n.id) ? ' style="color:#ff3b3b"' : '', ic = mk === 'avail' ? `<b class="q"${rq}>!</b>` : mk === 'ready' ? `<b class="q"${rq}>?</b>` : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
     marks.push(`<span class="bm-npc" style="${pos(n.x, n.y)}" title="${esc(N.n)}">${ic}<i>${esc(N.n)}</i></span>`);
   }
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
@@ -1565,7 +1575,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
-  if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : '#ffd23a', 'center', 16); }
+  if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : npcEsp(n.id) ? '#ff3b3b' : '#ffd23a', 'center', 16); }
   else if (N.flight || N.inn || N.shop || N.ship) txt(N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : '🪙', x, y - 44, '#fff', 'center', 9, false);
 }
 
@@ -1773,7 +1783,7 @@ function drawMinimap() {
   for (const m of mobs) if (!m.dead) dot(m.x, m.y, MOBS[m.k].world ? '#ff8000' : m.rare ? '#e8ecff' : m.elite ? '#c070ff' : MOBS[m.k].boss ? '#ff3030' : m.agg ? '#ff6050' : '#d0503a', MOBS[m.k].world ? 3 : m.rare || MOBS[m.k].boss ? 2 : 1.4);
   for (const n of nodes) if (n.gone <= 0 && (n.sid || needsItem(n.item))) dot(n.x, n.y, n.sid ? '#8cc8ff' : '#ffffff', 1.6);
   for (const n of npcs) { if (n.cit || n.soldier) continue; const mk = npcMark(n.id);
-    if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
+    if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) ? '#ff3b3b' : '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
