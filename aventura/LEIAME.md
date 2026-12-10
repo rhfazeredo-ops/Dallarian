@@ -136,3 +136,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   arbustos, capim, samambaias, flores, cogumelos, tocos e troncos (com colisão) longe das trilhas, e taboas na beira da água. Cidades também.
 - Cidade humana: cada casa vira no máximo 2 retângulos (retângulo, L ou T) via casa_simples() em pixelcity.py; pedaços de telhado com menos de 320 px da planta somem.
 - Talentos do Vaelor: TALENTS_ARCANO em data11.js (Arcano, Sangue Élfico, Fenda; mesmos ids da maga). Paladino agora K=0.88 (do tamanho dos outros heróis).
+- NPCs da cidade espalhados: 2x por tipo (não 3x), nascem a 160+ de distância, conversa só a dois e longe de outros, quem fica apertado sai andando.

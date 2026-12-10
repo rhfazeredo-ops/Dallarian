@@ -276,7 +276,7 @@ function spawnRoadPatrol() {
 function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
-  const ids = []; for (let rep = 0; rep < 3; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 2]));   // 3x mais gente: andando, parada ou conversando
+  const ids = []; for (let rep = 0; rep < 2; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
   ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
       const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
@@ -284,6 +284,7 @@ function spawnTownLife() {
       const x0 = o.x, y0 = o.y;
       if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
       collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
+      if (k < 100 && npcs.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 160)) continue;   // ninguém nasce amontoado
       npcs.push({ id: sid, cit: true, still, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
     }
   });
@@ -309,9 +310,11 @@ function updNpcs(dt) {
     if (n.st === 'idle' && n.t <= 0) {
       if (n.cit && Math.random() < (n.still ? .3 : .6)) {   // look for someone to chat with
         const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260 && (!R.road || roadLine(n.x, n.y, o.x, o.y)));
-        if (m) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
+        const livre = m && !npcs.some(q => q !== n && q !== m && Math.hypot(q.x - (n.x + m.x) / 2, q.y - (n.y + m.y) / 2) < 110);   // conversa só a dois, longe de outros
+        if (m && livre) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
           n.st = m.st = 'meet'; n.pal = m; m.pal = n; n.tx = mx + sd * 17; n.ty = my; m.tx = mx - sd * 17; m.ty = my; n.t = m.t = 10; continue; }
       }
+      if (n.cit && npcs.some(q => q !== n && Math.hypot(q.x - n.x, q.y - n.y) < 70)) n.still = false;   // apertado: sai andando
       if (n.still) { n.t = rnd(3, 9); n.dir = ['down', 'left', 'right', 'up'][Math.floor(Math.random() * 4)]; if (Math.random() < .2 && Math.hypot(P.x - n.x, P.y - n.y) < 400) npcSay(n, 'chat'); continue; }   // parado: olha em volta, fala sozinho
       const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
       if (R.road) { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
