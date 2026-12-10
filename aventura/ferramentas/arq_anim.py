@@ -42,6 +42,8 @@ def legs(i, step):
         x = C / 2 + px * lat + fx * t; y = C / 2 + py * lat + fy * t
         L.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2))))
     return L
+def legs(i, step):   # pés feitos por código ficaram feios: sem pés até chegar a folha de andar desenhada
+    return Image.new('RGBA', (C, C))
 def cell(i, dx=0, dy=0, step=None):
     c = Image.new('RGBA', (C, C))
     if step is not None: c.alpha_composite(legs(i, step))

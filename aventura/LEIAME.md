@@ -85,3 +85,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - No jogo: `R.water` (células de 16, kind agua/gelo/lava) anima ondinhas, brilhos, bolhas de lava e sombras de peixe que fogem do herói (`drawWater`, `updFish`);
   bichinhos por região (`BICHOS`, `bichosDaRegiao`): coelho, esquilo, sapo, pato (na água), cervo, galinha (vila), raposa, lagartixa — andam, pulam e fogem.
 - Vila de Ribeira com telhado de palha: `pixelart.palha(mask)` (volume com luz de cima-esquerda, fios descendo pela água, cumeeira amarrada, beiral desfiado).
+- Velocidade a pé 115 (era 74); cavalos +80/+80/+95/+130%. Pés de código tirados do arqueiro e da maga (esperando folha de andar desenhada); passo deles a 10 fps.

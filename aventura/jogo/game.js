@@ -2,6 +2,7 @@
 'use strict';
 // =====================================================================  DALLARIAN — engine
 const CELL = 128, ROWS = ['down', 'left', 'right', 'up'];
+const PA_WALK2 = { n: 12, fps: 10, loop: 1 };   // maga/arqueiro: passo mais calmo
 const PA = { idle: { n: 6, fps: 6, loop: 1 }, walk: { n: 12, fps: 15, loop: 1 }, attack: { n: 8, fps: 16, loop: 0 } };
 const MA = { idle: { row: 0, n: 4, fps: 4 }, walk: { row: 4, n: 8, fps: 10 }, attack: { row: 8, n: 6, fps: 10 } };
 const FWDV = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
@@ -88,7 +89,8 @@ const atkDmg = () => (18 + 5 * (SV.lvl - 1) + bonus().dmg) * (1 + .03 * T('braco
 const spellPow = () => (1 + .06 * T('luz')) * (1 + .3 * bonus().mp / (100 + 14 * SV.lvl));
 const critCh = () => .05 + .02 * T('certeiro');
 const critMul = () => 1.5 + .25 * T('furia');
-const moveSpd = () => 74 * (1 + .04 * T('impeto')) * (P && P.mt != null ? 1 + ITEMS[P.mtId].spd : 1);
+const BASE_SPD = 115;   // a pé (era 74: atravessar o mapa demorava demais)
+const moveSpd = () => BASE_SPD * (1 + .04 * T('impeto')) * (P && P.mt != null ? 1 + ITEMS[P.mtId].spd : 1);
 const dmgTaken = () => 1 - .02 * T('bastiao');
 const resist = () => Math.min(.6, .1 * T('resel'));
 const cdMul = () => 1 - .08 * T('rapida');
@@ -842,7 +844,7 @@ function openTalents(selId) {
   }
   h += `</div><div id="ttip"></div>
     <div class="tip"><div class="t">Atributos</div><div>Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Poder de habilidade ${Math.round(spellPow() * 100)}%</div>
-    <div>Crítico ${Math.round(critCh() * 100)}% (×${critMul().toFixed(2)}) · Velocidade ${Math.round(moveSpd() / 74 * 100)}% · Dano recebido ${Math.round(dmgTaken() * 100)}%</div>
+    <div>Crítico ${Math.round(critCh() * 100)}% (×${critMul().toFixed(2)}) · Velocidade ${Math.round(moveSpd() / BASE_SPD * 100)}% · Dano recebido ${Math.round(dmgTaken() * 100)}%</div>
     <div>Resistência elemental: ${Object.values(ELEM).map(e => `<span style="color:${e.c}">${e.n} ${Math.round(resist() * 100)}%</span>`).join(' · ')}</div></div>
     <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Vila de Aldren.</p>`;
   body.innerHTML = h;
@@ -1490,7 +1492,7 @@ function drawShot(s, cx, cy) {
 }
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
-  const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
+  const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' && (MAGA || ARQ) ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
   if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead);
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela

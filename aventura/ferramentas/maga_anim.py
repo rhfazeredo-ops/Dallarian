@@ -32,7 +32,7 @@ import pes
 REF = [small(i) for i in range(4)]
 def _rest(i):
     c = Image.new('RGBA', (C, C)); sp = REF[i]; c.alpha_composite(sp, (C // 2 - sp.width // 2, C // 2 - sp.height // 2)); return c
-legs = pes.fazer([_rest(i) for i in range(4)], C, lat=4, frente=1, tras=0, cal=(120, 36, 44), bot=(74, 44, 30))
+legs = lambda i, step: Image.new('RGBA', (C, C))   # sem pés de código até chegar a folha de andar desenhada
 def cell(i, sp, step=None, extra=None):
     c = Image.new('RGBA', (C, C))
     if step is not None:
