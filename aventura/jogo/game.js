@@ -63,16 +63,18 @@ function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = inn
 // ---------------------------------------------------------------- save / state
 const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
 const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
+const ARQ_SV = !!(window.HERO && window.HERO.cls === 'arqueiro');   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
-    eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: ['vila'], home: 'vila', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: 0, gor: 0 }, rep: { sanvari: 1000, gor: 0 }, scrolls: [] };
+    eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: [ARQ_SV ? 'folhaurea' : 'aldeia'], home: ARQ_SV ? 'folhaurea' : 'aldeia', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
 }
 let SV = freshSave();
 try { const raw = localStorage.getItem(SAVE_KEY); if (raw) SV = Object.assign(freshSave(), JSON.parse(raw)); } catch (e) {}
 while (SV.eq.length < 6) SV.eq.push(null);
 if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
-SV.lang = Object.assign({ sanvari: 0, gor: 0 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0 }, SV.rep);
+SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0, humano: 1000 }, SV.rep);
+if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
 function save() { if (!R) return; try { SV.region = R.id; SV.x = Math.round(P.x); SV.y = Math.round(P.y); SV.hp = Math.round(P.hp); SV.mp = Math.round(P.mp); SV.clock = clock; SV.restAt = Date.now(); SV.restTown = !!R.safe; localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
 
 // ---------------------------------------------------------------- stats
@@ -131,7 +133,8 @@ function qProg(q) {
 }
 function qReady(q) { if (qst(q.id) !== 'a') return false; if (q.obj.type === 'talk') return true; return qProg(q) >= q.obj.n; }
 function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : q.giver; }
-const qRace = q => NPCS[q.giver] && NPCS[q.giver].race;
+const npcRace = N => N && (N.race || (ARQ_SV ? 'humano' : undefined));   // para o elfo, quem não é Sanvari/Gor fala a Língua Comum
+const qRace = q => npcRace(NPCS[q.giver]);
 function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && SV.lvl >= q.lv - 2; }
 function qFluent(q) { return !q.fl || (SV.lang[qRace(q)] || 0) >= q.fl; }
 function qAvail(q) { return qOpen(q) && qFluent(q); }
@@ -275,7 +278,7 @@ function spawnTownLife() {
   });
 }
 function speakPlain(t, race) { return race ? speak(t, race).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : t; }
-function npcSay(n, pool) { const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race), t: 3 }; }
+function npcSay(n, pool) { const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race || (ARQ_SV ? 'humano' : undefined)), t: 3 }; }
 function faceTo(n, x, y) { n.dir = dirTo(x - n.x, y - n.y); }
 function updNpcs(dt) {
   for (const n of npcs) {
@@ -519,7 +522,7 @@ function kill(m) {
   dropArtifact(m);
   for (const f in FACTIONS) { const F = FACTIONS[f];
     if (F.killRegions.includes(R.id) && qst(f === 'sanvari' ? 'f_s1' : 'f_g1') === 'd' && SV.rep[f] < F.killCap && m.lv >= SV.lvl - 5) { addRep(f, F.killRep, true); num(m.x, m.y - 54, '+' + F.killRep + ' ' + F.race, '#7fe07f'); }
-    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : 8) && Math.random() < (D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
+    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : f === 'humano' ? 1 : 8) && Math.random() < (D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
   }
   if (P.target === m) P.target = null;
   save();
@@ -667,7 +670,7 @@ function rewardHtml(q) {
 function openNpc(id) {
   const N = NPCS[id];
   if (N.flight && !SV.flights.includes(N.flight)) { SV.flights.push(N.flight); msg('Nova rota de voo descoberta: ' + FLIGHTS[N.flight].n + '!', '#f4b840'); save(); }
-  const rc = N.race, body = openPanel(N.n, N.t, '');
+  const rc = npcRace(N), body = openPanel(N.n, N.t, '');
   let h = `<p>${speak(N.hi, rc)}</p>`;
   if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
@@ -693,7 +696,7 @@ function openNpc(id) {
   const rb = body.querySelector('[data-reset]'); if (rb) rb.onclick = () => { const c = 100 * SV.lvl; if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; SV.tal = {}; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); msg('Seus talentos foram esquecidos.'); save(); openNpc(id); };
 }
 function questDialog(npc, q, mode) {
-  const rc = NPCS[npc].race, body = openPanel(speak(q.t, rc), esc(NPCS[npc].n), ''), ST = (window.STORY || {})[q.id] || [];
+  const rc = npcRace(NPCS[npc]), body = openPanel(speak(q.t, rc), esc(NPCS[npc].n), ''), ST = (window.STORY || {})[q.id] || [];
   if (mode === 'a') {
     // janela de missão como no WoW: título, a história contada pelo NPC, objetivos e recompensas num pergaminho
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3>${ST.map(p => `<p>${speak(p, rc)}</p>`).join('')}<p>${speak(q.txt, rc)}</p>
@@ -792,7 +795,7 @@ function openBags() {
   body.querySelector('#swap').onclick = () => { save(); location.reload(); };
   body.querySelector('#reset').onclick = () => {
     body.querySelector('#reset').outerHTML = `<div class="tip">Apagar todo o progresso? <button class="btn gold" id="yes">Sim, recomeçar</button><button class="btn" id="no">Cancelar</button></div>`;
-    body.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = WORLD.start; enterRegion(s.region, s.x, s.y); };
+    body.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start; enterRegion(s.region, s.x, s.y); };
     body.querySelector('#no').onclick = () => openBags();
   };
 }
@@ -1034,8 +1037,8 @@ function startEvent() {
   banner = { t: 0, text: EV_INFO[kind].n, sub: EV_INFO[kind].sub }; msg('Evento: ' + EV_INFO[kind].n + '!', '#ffd23a'); SND.play('horn');
 }
 function evWave() {
-  EV.wave++; const k = EV.ks[Math.floor(Math.random() * EV.ks.length)], n = 3 + EV.wave;
-  for (let i = 0; i < n; i++) { const m = evSpawn(EV.ks[(i + EV.wave) % EV.ks.length], EV.x, EV.y, EV.wave === 3 && i < 2); m.agg = Math.hypot(m.x - P.x, m.y - P.y) < 400; }
+  EV.wave++; const k = EV.ks[Math.floor(Math.random() * EV.ks.length)], n = 2 + EV.wave;   // 3, 4 e 5 (era 4, 5 e 6)
+  for (let i = 0; i < n; i++) { const m = evSpawn(EV.ks[(i + EV.wave) % EV.ks.length], EV.x, EV.y, EV.wave === 3 && i < 1); m.agg = Math.hypot(m.x - P.x, m.y - P.y) < 400; }
   if (EV.wave > 1) msg(`Onda ${EV.wave}/3!`, '#ffd23a');
 }
 const evAlive = () => mobs.filter(m => m.sp.ev && !m.dead);
@@ -1056,7 +1059,7 @@ function endEvent(ok, why) {
 }
 function updEvent(dt) {
   if (R.safe || flight) { EV = null; return; }
-  if (!EV) { evCd -= dt; if (evCd <= 0) { evCd = 150 + Math.random() * 150; startEvent(); } return; }
+  if (!EV) { evCd -= dt; if (evCd <= 0) { evCd = 200 + Math.random() * 180; startEvent(); } return; }
   EV.t += dt; if (EV.vic && EV.vic.say) { EV.vic.say.t -= dt; if (EV.vic.say.t <= 0) EV.vic.say = null; }
   if (EV.done) { EV.done -= dt; if (EV.done <= 0) { mobs = mobs.filter(m => !m.sp.ev || (!m.dead && !m.sp.flee)); mobs = mobs.filter(m => !m.sp.ev); EV = null; } return; }
   if (EV.t > EV.life) return endEvent(false, 'O evento terminou sem você.');
@@ -1072,7 +1075,7 @@ function updEvent(dt) {
     if (!evAlive().length) { if (EV.wave >= 3) endEvent(true); else evWave(); }
   } else if (EV.kind === 'bau') {
     if (!EV.started && near < 60) { EV.started = true; EV.life = EV.t + 75; msg('O baú está amaldiçoado! Derrote os guardiões!', '#c070ff'); SND.play('horn');
-      for (let i = 0; i < 5; i++) { const m = evSpawn(EV.ks[i % EV.ks.length], EV.x, EV.y, i < 2); m.agg = true; } }
+      for (let i = 0; i < 4; i++) { const m = evSpawn(EV.ks[i % EV.ks.length], EV.x, EV.y, i < 1); m.agg = true; } }
     if (EV.started && !evAlive().length) endEvent(true);
   }
 }
@@ -1892,7 +1895,7 @@ function renderFlight() {
 function boot() {
   fixInv();
   if (!countItem('pedra_regresso')) addItem('pedra_regresso');
-  const start = SV.region && WORLD.regions[SV.region] ? { region: SV.region, x: SV.x, y: SV.y } : WORLD.start;
+  const start = SV.region && WORLD.regions[SV.region] ? { region: SV.region, x: SV.x, y: SV.y } : (ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start);
   if (!(start.x > 0)) { const r = WORLD.regions[start.region]; start.x = r.statue ? r.statue[0] : r.w / 2; start.y = (r.statue ? r.statue[1] : r.h / 2) + 440; }
   P.hp = SV.hp || maxHp(); P.mp = SV.mp ?? maxMp();
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));

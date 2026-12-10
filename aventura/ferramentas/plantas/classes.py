@@ -80,9 +80,79 @@ def aldeia():
     ruim = np.zeros_like(L, bool); ruim[:40, GW - 90:] = True; ruim[GH - 50:, :50] = True; L = moda(preencher(L, ruim), 5)
     return L, {}
 
+def elfica(tam=220):
+    """Planta da vila élfica (quadrada) -> grade tam x tam: ruas de pedra creme, telhados vinho, água turquesa, árvores de outono.
+    Os murinhos creme viram pedra (bloqueiam), não rua."""
+    a = carregar('elfica.png', tam=(tam, tam)); r, g, b = a[..., 0], a[..., 1], a[..., 2]; s = r + g + b
+    L = np.full((tam, tam), GRAMA)
+    creme = (r > 200) & (g > 185) & (b > 140) & (r - b < 80)
+    L[creme] = TRILHA
+    L[(g > 140) & (b > 130) & (r < 140) & (g > r + 40)] = AGUA
+    copa = ((r > 200) & (g > 120) & (b < 90) & (r - g < 110)) | ((r > 180) & (g < 110) & (b < 80) & (r > 190))
+    L[copa & ~creme] = ARVORE
+    telha = (r > 95) & (r < 190) & (g < 70) & (b < 80) & (r > 2 * g)
+    tl = ndimage.binary_fill_holes(ndimage.binary_closing(telha, iterations=2))
+    lab, n = ndimage.label(tl); yy, xx = np.mgrid[0:tam, 0:tam]
+    for j in range(1, n + 1):   # só casas de verdade: tamanho mínimo e dentro do círculo da vila (árvore vermelha não vira casa)
+        m = lab == j; cy, cx = yy[m].mean(), xx[m].mean()
+        if m.sum() >= 50 and np.hypot(cy - tam / 2, cx - tam / 2) < tam * .43: L[m] = TELHADO
+    agua = L == AGUA; la, na = ndimage.label(agua)
+    for j in range(1, na + 1):
+        m = la == j
+        if m.sum() < 25: L[m] = GRAMA
+    L = moda(L, 3)
+    return L
 PLANOS = {'fazenda': fazenda, 'encruzilhada': encruzilhada, 'ruinas_rio': ruinas_rio, 'canion': canion, 'aldeia': aldeia}
 if __name__ == '__main__':
     import sys
     for k in (sys.argv[1:] or PLANOS):
         L, ex = PLANOS[k](); np.save(f'{k}.npy', L)
         Image.fromarray(CORES[L]).save(f'/tmp/c_{k}.png'); print(k, np.bincount(L.ravel(), minlength=11))
+
+def vila_elfica(T=290, seed=3):
+    """Vila élfica desenhada por regra (inspirada na planta do dono): praça redonda com fonte de cristal, anel de rua,
+    6 avenidas, casas vinho em volta (retângulo ou oval) cada uma ligada à rua, palácio ao norte, lago em lua crescente,
+    círculo arcano e um riacho a leste com ponte. Devolve a grade TxT e a máscara de 'dentro da vila'."""
+    rng = np.random.default_rng(seed); L = np.full((T, T), GRAMA); c = T / 2
+    yy, xx = np.mgrid[0:T, 0:T]; r = np.hypot(yy - c, xx - c); ang = np.arctan2(yy - c, xx - c)
+    def seg(x0, y0, x1, y1, w, cls=TRILHA):
+        dx, dy = x1 - x0, y1 - y0; l2 = dx * dx + dy * dy or 1
+        t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / l2, 0, 1); d = np.hypot(xx - x0 - t * dx, yy - y0 - t * dy); L[d <= w] = cls
+    dentro = r < T * .47
+    # riacho a leste
+    cx_r = c + T * .36 + 6 * np.sin(yy / 14.0); L[(np.abs(xx - cx_r) < 3.2) & (yy > 8) & (yy < T - 8)] = AGUA
+    # praça, anel e avenidas
+    L[r < 17] = TRILHA
+    L[np.abs(r - 58) < 2.6] = TRILHA
+    for a in (90, 30, 150, 210, 270, 330):
+        rad = np.radians(a); ext = T * .5 if a == 90 else 58
+        seg(c + np.cos(rad) * 14, c + np.sin(rad) * 14, c + np.cos(rad) * ext, c + np.sin(rad) * ext, 2.4)
+    seg(c + 58, c, c + T * .5, c, 2.4)                    # rua leste atravessa o riacho (vira ponte)
+    seg(c - 58, c, c - T * .44, c, 2.2)                   # rua oeste
+    # palácio ao norte
+    L[(np.abs(xx - c) < 22) & (yy > c - 112) & (yy < c - 82)] = TELHADO; seg(c, c - 58, c, c - 82, 2.6)
+    # lago em lua crescente (noroeste) e círculo arcano (nordeste)
+    lx, ly = c - 82, c - 70; L[(np.hypot(xx - lx, yy - ly) < 16) & (np.hypot(xx - lx - 7, yy - ly + 5) > 12)] = AGUA
+    ax, ay = c + 80, c - 72; L[np.hypot(xx - ax, yy - ay) < 11] = TRILHA; seg(ax, ay, c + 58 * np.cos(np.radians(330)), c + 58 * np.sin(np.radians(330)), 1.8)
+    # casas: um anel de dentro (r 38) e um de fora (r 84), entre as avenidas
+    ocup = (L != GRAMA)
+    for raio, n_, base in ((38, 6, 0), (84, 10, 18)):
+        for k in range(n_):
+            a = np.radians(base + k * 360 / n_ + rng.uniform(-6, 6))
+            hx, hy = c + np.cos(a) * raio, c + np.sin(a) * raio
+            hw, hh = int(rng.integers(8, 13)), int(rng.integers(7, 11))
+            m = (np.abs(xx - hx) < hw) & (np.abs(yy - hy) < hh) if k % 2 == 0 else (((xx - hx) / hw) ** 2 + ((yy - hy) / hh) ** 2 < 1)
+            if (m & ocup).sum() > m.sum() * .05 or (m & (L == AGUA)).any(): continue
+            L[m] = TELHADO; ocup |= ndimage.binary_dilation(m, iterations=4)
+            # caminho da porta até a rua mais perto (na direção da praça)
+            d = np.hypot(hx - c, hy - c); ux, uy = (c - hx) / d, (c - hy) / d; sx, sy = hx + ux * (hh + 1), hy + uy * (hh + 1)
+            for t in range(1, 60):
+                px_, py_ = int(sx + ux * t), int(sy + uy * t)
+                if not (0 <= px_ < T and 0 <= py_ < T) or L[py_, px_] == TRILHA: break
+            seg(sx, sy, sx + ux * t, sy + uy * t, 1.3)
+    # canteiros de flores e arvoredo de outono dentro da vila
+    for _ in range(26):
+        x0, y0 = rng.integers(10, T - 10, 2)
+        if dentro[y0, x0] and not ocup[y0 - 4:y0 + 5, x0 - 4:x0 + 5].any() and L[y0, x0] == GRAMA:
+            L[(np.hypot(xx - x0, yy - y0) < rng.integers(3, 6)) & (L == GRAMA)] = ARVORE
+    return L, dentro

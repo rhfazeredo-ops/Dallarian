@@ -93,3 +93,14 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Heróis com arte nova vista de cima a 90°: `arq_cortar.py` (folha 2x2 em fundo verde) e `maga_cortar.py` (4 vistas em fundo cinza; recorte pelo fundo
   ligado à borda + máscara das mãos de fogo em `ref_ui/maga_recorte.npz`) -> `arq_anim.py`/`maga_anim.py`. Pés pelo `pes.py` só com a ponta das botas
   (arqueiro mostra só o pé de trás; o da frente fica sob o arco).
+
+## Folháurea, a vila élfica (dez/2026)
+- O arqueiro (elfo) começa em **Folháurea** (`folhaurea`, grade 6,1; `WORLD.startElfo`), vila feita por regra em `plantas/classes.vila_elfica`
+  (inspirada na planta do dono `ref/plantas/elfica.png`): praça redonda com fonte de cristal, anel de rua e avenidas de pedra creme, casas vinho
+  (retângulo ou oval, friso dourado e gema verde), palácio ao norte, lago em lua crescente, riacho com ponte, bosque de outono em volta.
+- Ao sul, **Bosque Dourado** (`bosque_dourado`, 6,2, níveis 1–5) liga a oeste em Valsanthar (Valsanthar ganhou saída leste; refeita pelo `city/build_city.py`).
+  Monstros novos desenhados por código (`ferramentas/mobs_arcanos.py`): Enguia Arcana, Faísca de Mana (com elites) e o chefe Serpe Arcana Anciã no canto sudeste.
+- `jogo/data9.js`: monstros, itens, NPCs élficos (raça sanvari: Liriel, Elowen, Thalor, Nym, Sael, Vaela, Kaelis, Orien, Ilya do grifo), lojas iniciais,
+  taverna, missões e1–e8 e a **Língua Comum** (`FACTIONS.humano`): o elfo nasce fluente em Sanvarês e com 0% de Língua Comum; NPC sem raça fala Língua Comum
+  para ele (`npcRace`). Cartilhas no chão (`LANG_NODES` h0–h7) e de monstros de Aldren; missão e7 do Orien. Humanos nascem com Língua Comum 100%.
+- Herói novo: lar e grifo iniciais = Ribeira (humanos) ou Folháurea (elfo). Eventos de horda/baú mais leves (ondas 3/4/5, baú com 4 guardiões, intervalo 200–380 s).

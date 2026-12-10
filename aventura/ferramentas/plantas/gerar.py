@@ -85,6 +85,9 @@ def gerar(tipo, exits, seed, protege=()):
             for _ in range(4):
                 gx, gy = int(rng.integers(x0, x0 + w_)), int(rng.integers(y0, y0 + h_)); L[max(0, gy - 8):gy + 8, max(0, gx - 8):gx + 8][L[max(0, gy - 8):gy + 8, max(0, gx - 8):gx + 8] == PEDRA] = GRAMA
         L[(ruido(seed + 1, 30) > .8) & (L == GRAMA)] = ROCHA
+    elif tipo == 'outono':      # bosque dourado: matas de outono com clareiras e um riacho
+        L[(ruido(seed, 26) > .5)] = ARVORE
+        pts = curva((GW * .15, 0), (GW * .85, GH), seed, 70); linha(L, pts, 6, AGUA); linha(L, pts, 12, GRAMA, lambda L: L == ARVORE)
     elif tipo == 'praia':       # mar no lado sem saída (de preferência leste/sul), areia larga, coqueiros e pedras
         yy, xx = np.mgrid[0:GH, 0:GW]; mar = next(l for l in ('E', 'S', 'N', 'W') if l not in lados)
         prof = {'E': xx, 'W': GW - 1 - xx, 'S': (yy * GW / GH), 'N': ((GH - 1 - yy) * GW / GH)}[mar]

@@ -46,6 +46,13 @@ BIOMAS = {
     'seco': dict(grama=[C(110, 104, 52), C(134, 124, 62), C(156, 142, 74), C(178, 162, 90), C(204, 186, 112)],
                  copas=[[C(44, 58, 30), C(66, 82, 38), C(94, 108, 50), C(128, 136, 66), C(170, 172, 96)]],
                  borda='rocha', rocha=[C(90, 52, 40), C(132, 80, 56), C(170, 112, 76), C(206, 150, 106)], flores=[(240, 200, 80)]),
+    'outono': dict(grama=[C(70, 112, 44), C(86, 132, 50), C(104, 150, 58), C(126, 168, 70), C(160, 192, 90)],
+                   copas=[[C(120, 56, 14), C(176, 92, 20), C(220, 140, 36), C(244, 186, 64), C(255, 226, 120)],
+                          [C(110, 30, 18), C(160, 46, 26), C(206, 72, 36), C(236, 112, 52), C(250, 168, 90)],
+                          [C(120, 80, 10), C(180, 130, 20), C(226, 180, 40), C(248, 214, 80), C(255, 240, 150)],
+                          [C(34, 62, 30), C(52, 92, 40), C(80, 124, 52), C(116, 156, 70), C(160, 194, 96)]],
+                   borda='arvore', fundo=(40, 58, 28), agua=[C(16, 110, 120), C(24, 146, 152), C(50, 184, 180), C(180, 240, 230)],
+                   flores=[(236, 96, 160), (250, 216, 84), (200, 100, 230), (255, 255, 240)]),
     'praia': dict(grama=[C(70, 128, 58), C(86, 146, 64), C(104, 164, 74), C(124, 180, 86), C(150, 200, 100)],
                   copas=[[C(30, 80, 34), C(46, 110, 42), C(70, 144, 52), C(104, 176, 66), C(160, 214, 100)]],
                   borda='rocha', agua=[C(20, 84, 130), C(30, 118, 166), C(50, 156, 190), C(170, 232, 236)], flores=[(250, 216, 84), (244, 120, 120)]),
@@ -83,17 +90,18 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         if n_:
             tam_ = ndimage.sum(np.ones_like(lab_), lab_, range(1, n_ + 1)); N[np.isin(lab_, 1 + np.nonzero(tam_ < minimo)[0])] = para
     t_ = N == TRILHA
-    if t_.sum() > 4000 and 'agua' not in extras:
+    if t_.sum() > 4000 and 'agua' not in extras and not extras.get('sem_esqueleto'):
         # estradas da planta refeitas com largura constante: esqueleto da trilha, sem pontas curtas, redesenhado liso
         from skimage.morphology import skeletonize
-        base_ = ndimage.binary_opening(t_, iterations=6 if aldeia else 2)
+        elfo_ = extras.get('estilo') == 'elfo'
+        base_ = ndimage.binary_opening(t_, iterations=2 if elfo_ else 6 if aldeia else 2)
         lb_, nb_ = ndimage.label(~base_); tb_ = ndimage.sum(np.ones_like(lb_), lb_, range(1, nb_ + 1))
-        base_ |= np.isin(lb_, 1 + np.nonzero(tb_ < 40000)[0])   # tapa buracos: mancha vira uma estrada só, sem teia
+        base_ |= np.isin(lb_, 1 + np.nonzero(tb_ < (2500 if elfo_ else 40000))[0])   # tapa buracos: mancha vira uma estrada só, sem teia
         sk = skeletonize(base_)
-        for _ in range(70 if aldeia else 30):   # corta pontinhas (galhos curtos do esqueleto)
+        for _ in range(8 if elfo_ else 70 if aldeia else 30):   # corta pontinhas (galhos curtos do esqueleto)
             viz = ndimage.convolve(sk.astype(np.uint8), np.ones((3, 3), np.uint8), mode='constant') - sk
             sk &= ~((viz <= 1) & sk & ~ndimage.binary_dilation(np.pad(np.zeros((NH - 2, NW - 2), bool), 1, constant_values=True), iterations=40))
-        larg = 12 if aldeia else 11
+        larg = 9 if extras.get('estilo') == 'elfo' else 12 if aldeia else 11
         t2 = ndimage.distance_transform_edt(~sk) <= larg
         t2 = ndimage.binary_closing(t2, iterations=3)
         N[t_ & ~t2] = GRAMA; N[t2 & np.isin(N, [GRAMA, LAVOURA, TRIGO, ARVORE])] = TRILHA
@@ -160,6 +168,10 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     if nl: px.borda(img, N == LAVOURA, 1, (110, 76, 44), (70, 48, 28))
     put(N == TRIGO, px.trigo(NH, NW))
     put(tri, trc)
+    if 'pavimento' in extras:   # ruas da vila élfica: pedra creme com rejunte e meio-fio
+        pav = tri & (ampliar(extras['pavimento'].astype(np.uint8) * TRILHA) == TRILHA)
+        rua = px.pedras(pav, [C(232, 220, 190), C(240, 230, 204), C(224, 210, 178), C(246, 238, 216)], (176, 156, 118), (252, 246, 230), sp=6, seed=seed)
+        img[pav] = rua[pav]; px.borda(img, pav, 2, (236, 224, 196), (120, 104, 80))
     borda_tri = tri & ~ndimage.binary_erosion(tri, iterations=1); img[borda_tri] = np.clip(img[borda_tri].astype(int) - 26, 0, 255)
     # água: margem de areia/pedrinha, contorno escuro e o desenho da água
     ag = (N == AGUA)
@@ -207,15 +219,31 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         for j, sl in enumerate(ndimage.find_objects(lab)):
             m0 = lab[sl] == j + 1
             if m0.sum() < 60: continue
-            h0, w0 = m0.shape; hh, ww = int(max(34, h0 * 1.7)), int(max(40, w0 * 1.7))   # casa retangular ~1,7x a da planta
-            m = np.ones((hh, ww), bool)
-            if hh > 60 and ww > 60 and j % 2: m[: hh // 2, ww // 2:] = False                      # algumas em L
+            h0, w0 = m0.shape
+            if extras.get('estilo') == 'elfo':   # casa élfica: retângulo ou oval limpo no tamanho da planta
+                hh, ww = m0.shape
+                if m0.sum() < 200: continue
+                if m0.mean() >= .84: m = np.ones((hh, ww), bool)
+                else:
+                    yy_, xx_ = np.mgrid[0:hh, 0:ww]; m = ((yy_ - (hh - 1) / 2) / (hh / 2)) ** 2 + ((xx_ - (ww - 1) / 2) / (ww / 2)) ** 2 <= 1
+            else:
+                hh, ww = int(max(34, h0 * 1.7)), int(max(40, w0 * 1.7))   # casa retangular ~1,7x a da planta
+                m = np.ones((hh, ww), bool)
+                if hh > 60 and ww > 60 and j % 2: m[: hh // 2, ww // 2:] = False                      # algumas em L
             cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
             Y, X = int(cy - m.shape[0] / 2), int(cx - m.shape[1] / 2)
             if Y < 40 or X < 40 or Y + m.shape[0] > NH - 40 or X + m.shape[1] > NW - 40: continue
             if usado[Y:Y + m.shape[0], X:X + m.shape[1]][m].any(): continue
             if (ndimage.binary_dilation(ag, iterations=8)[Y:Y + m.shape[0], X:X + m.shape[1]] & m).any(): continue   # nunca casa em cima de água
-            spr = px.palha(m, seed=j)   # vila de interior: telhado de palha
+            if extras.get('estilo') == 'elfo':
+                spr = px.telhado(m, [C(70, 12, 22), C(112, 22, 34), C(156, 34, 44), C(204, 64, 64)], [C(222, 172, 52), C(255, 226, 120)], (40, 8, 14), seed=j, chamine=False, curvo=m.mean() < .9)
+                if m.sum() > 900:   # gema verde no meio do telhado
+                    gy_, gx_ = [int(v) for v in ndimage.center_of_mass(m)]
+                    for dy_ in range(-3, 4):
+                        for dx_ in range(-3 + abs(dy_), 4 - abs(dy_)):
+                            if 0 <= gy_ + dy_ < m.shape[0] and 0 <= gx_ + dx_ < m.shape[1]: spr[gy_ + dy_, gx_ + dx_, :3] = (40, 200, 110) if dx_ + dy_ < 0 else (20, 130, 70)
+            else:
+                spr = px.palha(m, seed=j)   # vila de interior: telhado de palha
             px.sombra(img, X, Y, spr[..., 3] > 0, .38, 6, 9); px.paste(img, spr, X, Y); px.paste(top, spr, X, Y)
             core = np.zeros((NH, NW), bool); core[Y:Y + m.shape[0], X:X + m.shape[1]] = ndimage.binary_erosion(m, iterations=5); bloq |= core
             usado[max(0, Y - 6):Y + m.shape[0] + 6, max(0, X - 6):X + m.shape[1] + 6] = True
@@ -244,11 +272,16 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
                 spr = px.barraca(30, 22, [(196, 52, 52), (60, 120, 196), (226, 170, 40), (70, 150, 80)][k_])
                 px.sombra(img, bx_, by_, spr[..., 3] > 0, .32, 3, 5); px.paste(img, spr, bx_, by_); px.paste(top, spr, bx_, by_)
                 usado[by_ - 4:by_ + 26, bx_ - 4:bx_ + 34] = True; bloq[by_ + 4:by_ + 18, bx_ + 4:bx_ + 26] = True
-            for t_ in range(3000):
+            if 'fonte' in extras: wx_, wy_ = extras['fonte']
+            for t_ in range(0 if 'fonte' in extras else 3000):
                 wx_, wy_ = cx_ + int(rng.integers(-200, 200)), cy_ + int(rng.integers(-140, 140))
                 if not tri[wy_ - 18:wy_ + 18, wx_ - 18:wx_ + 18].any() and tri[wy_ - 34:wy_ + 34, wx_ - 34:wx_ + 34].any() and not usado[wy_ - 20:wy_ + 20, wx_ - 20:wx_ + 20].any(): break
-            spr = px.fonte(12); px.sombra(img, wx_ - 13, wy_ - 13, spr[..., 3] > 0, .3, 3, 4); px.paste(img, spr, wx_ - 13, wy_ - 13)
-            bloq[wy_ - 10:wy_ + 10, wx_ - 10:wx_ + 10] = True; extras['poco'] = (wx_ * 2, wy_ * 2)
+            Rf = 26 if 'fonte' in extras else 12
+            spr = px.fonte(Rf); px.sombra(img, wx_ - Rf - 1, wy_ - Rf - 1, spr[..., 3] > 0, .3, 3, 4); px.paste(img, spr, wx_ - Rf - 1, wy_ - Rf - 1)
+            if 'fonte' in extras:   # cristal verde no meio da fonte élfica
+                for dy_ in range(-7, 5):
+                    hw = max(0, 3 - abs(dy_ + 1) // 2); img[wy_ + dy_, wx_ - hw:wx_ + hw + 1] = (60, 220, 150) if dy_ < -1 else (30, 150, 100)
+            bloq[wy_ - Rf + 2:wy_ + Rf - 2, wx_ - Rf + 2:wx_ + Rf - 2] = True; extras['poco'] = (wx_ * 2, wy_ * 2)
         N[tel] = GRAMA
     # ---------- árvores: copas grandes onde a planta tem mata, poucas soltas no campo
     arv = (N == ARVORE)
@@ -264,7 +297,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     for y, x in sol:
         if not occ[y, x]: R = int(rng.integers(11, 20)); arvs.append((x, y, R)); occ[max(0, y - R):y + R, max(0, x - R):x + R] = True
     # um fundo de mata escura por baixo para não aparecer buraco entre as copas
-    fundo = arv & ndimage.binary_erosion(arv, iterations=4); img[fundo] = (np.array(B['copas'][0][0]) * .9).astype(np.uint8)
+    fundo = arv & ndimage.binary_erosion(arv, iterations=4); img[fundo] = B.get('fundo', (np.array(B['copas'][0][0]) * .9).astype(np.uint8))
     dtri = ndimage.distance_transform_edt(~(tri | (N == TRILHA)))
     arvs = [(x, y, R) for x, y, R in arvs if dtri[min(NH - 1, y), min(NW - 1, x)] > R * .95 + 3]
     arvs.sort(key=lambda a: a[1])

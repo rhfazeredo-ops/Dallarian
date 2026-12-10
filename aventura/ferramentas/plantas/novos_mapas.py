@@ -6,6 +6,7 @@ import sys, json, random, math, base64
 import numpy as np
 sys.path.insert(0, '.')
 import classes, gerar, planta
+AGUA_ = classes.AGUA
 
 W, H = planta.W, planta.H
 # id: (nome, níveis, posição na grade nova, bioma, planta, monstros, recursos)
@@ -22,9 +23,14 @@ NOVOS = {
     'cume':     ('Cume dos Ventos', '24-27', (1, 0), 'canion', 'canion', [('golem', 8), ('escorpiao_rubro', 7)], [('cristal', 5)]),
     'geleira':  ('Geleira Funda', '26-29', (0, 1), 'neve', 'g:neve', [('lobo_gelo', 9), ('golem_gelo', 6)], [('cristal', 6)]),
     'caldeira': ('Caldeira de Brasa', '28-30', (4, 0), 'cinza', 'g:cinza', [('salamandra', 9), ('golem_magma', 6)], [('cristal', 5)]),
+    'folhaurea': ('Folháurea', None, (6, 1), 'outono', 'elfa', [], []),
+    'bosque_dourado': ('Bosque Dourado', '1-5', (6, 2), 'outono', 'g:outono', [('enguia', 9), ('elemental', 7)], [('erva', 6)]),
 }
+VILAS = {'aldeia': dict(quem=['odilon', 'rosalva', 'tonho', 'lia', 'zeca', 'dimas', 'juvencio', 'iara', 'nara'], grifo='bia', praca='Praça do Poço'),
+         'folhaurea': dict(quem=['liriel', 'elowen', 'thalor', 'nym', 'sael', 'vaela', 'kaelis', 'orien'], grifo='ilya', praca='Fonte do Cristal')}
+CHEFES = {'bosque_dourado': [('serpe_ancia', W - 520, H - 420)]}
 # saídas novas (os dois lados); mapas vizinhos sem ligação ficam fechados para não pular faixa de nível
-LIGA = [('aldeia', 'E', 'campos'), ('aldeia', 'N', 'riacho'), ('campos', 'E', 'trigais'), ('campos', 'S', 'lago'), ('trigais', 'N', 'desfiladeiro'),
+LIGA = [('folhaurea', 'S', 'bosque_dourado'), ('bosque_dourado', 'W', 'valsanthar'), ('aldeia', 'E', 'campos'), ('aldeia', 'N', 'riacho'), ('campos', 'E', 'trigais'), ('campos', 'S', 'lago'), ('trigais', 'N', 'desfiladeiro'),
         ('charco', 'E', 'pantano'), ('geleira', 'E', 'picos'), ('geleira', 'S', 'charco'), ('cume', 'S', 'picos'), ('cervos', 'S', 'floresta'),
         ('mata', 'S', 'bosque'), ('mata', 'E', 'caldeira'), ('caldeira', 'S', 'cinzas'), ('praia', 'W', 'costa')]
 OPOSTO = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N'}
@@ -45,9 +51,16 @@ def construir(rid, w):
     nome, lvl, pos, bioma, plano, mobs, nos = NOVOS[rid]
     exits = [{'side': s, 'to': t} for a, s, t in LIGA if a == rid] + [{'side': OPOSTO[s], 'to': a} for a, s, t in LIGA if t == rid]
     seed = sum(map(ord, rid))
-    if plano.startswith('g:'): L, ex = gerar.gerar(plano[2:], exits, seed)
+    chefes = CHEFES.get(rid, [])
+    if plano == 'elfa':   # vila élfica: planta do dono menor, no meio de um bosque de outono
+        T_ = 300; L, ex = gerar.gerar('outono', exits, seed); E, dentro = classes.vila_elfica(T_); y0, x0 = (360 - T_) // 2, (600 - T_) // 2
+        L[L == AGUA_] = classes.GRAMA   # o riacho é o da vila
+        sub = L[y0:y0 + T_, x0:x0 + T_]; sub[dentro] = E[dentro]; sub[~dentro & (E == AGUA_)] = AGUA_
+        pav = np.zeros_like(L, bool); pav[y0:y0 + T_, x0:x0 + T_] = dentro
+        ex = {'estilo': 'elfo', 'sem_esqueleto': True, 'pavimento': pav, 'fonte': ((x0 + T_ // 2) * 4, (y0 + T_ // 2) * 4)}
+    elif plano.startswith('g:'): L, ex = gerar.gerar(plano[2:], exits, seed, protege=[(x / 8, y / 8) for _, x, y in chefes])
     else: L, ex = classes.PLANOS[plano]()
-    reg, livre, tri, casas = planta.render(rid, L, bioma, exits, ex, aldeia=(rid == 'aldeia'), seed=seed)
+    reg, livre, tri, casas = planta.render(rid, L, bioma, exits, ex, aldeia=(rid in VILAS), seed=seed)
     rnd = random.Random(seed); spawns, nodes, npcs = [], [], []
     # nada nasce perto das saídas
     for e in exits:
@@ -58,15 +71,18 @@ def construir(rid, w):
         for x, y in pontos(livre, int(cnt * 5.6), rnd, 70, usados): usados.append((x, y)); spawns.append({'k': k, 'x': x, 'y': y})
     for i, sp in enumerate(spawns):
         if i % 5 == 2: sp['elite'] = True
+    for k, x, y in chefes:   # chefe no canto: célula livre mais perto do ponto pedido
+        ys_, xs_ = np.nonzero(livre); j = np.argmin((xs_ * 16 - x) ** 2 + (ys_ * 16 - y) ** 2); spawns.append({'k': k, 'x': int(xs_[j] * 16 + 8), 'y': int(ys_[j] * 16 + 8), 'boss': True})
     for k, cnt in nos:
         for x, y in pontos(livre, int(cnt * 4.5), rnd, 60, usados): usados.append((x, y)); nodes.append({'item': k, 'x': x, 'y': y})
     R = {'labels': [], 'id': rid, 'name': nome, 'lvl': lvl, 'img': f'img/world/{rid}.png', 'w': W, 'h': H, 'grid': list(pos), 'exits': exits,
          'spawns': spawns, 'npcs': npcs, 'nodes': nodes, 'props': [], 'safe': rid == 'aldeia', 'statue': None, 'cont': 'aldren', **reg}
-    if rid == 'aldeia':
+    if rid in VILAS:
+        V = VILAS[rid]
         poco = ex.get('poco', (W // 2, H // 2)); R['statue'] = list(poco); R['plan'] = True
         R['road'] = {'cell': 16, 'w': W // 16, 'h': H // 16, 'data': pack(tri)}
         casas.sort(key=lambda c: math.hypot(c[0] - poco[0], c[1] - poco[1]))
-        quem = ['odilon', 'rosalva', 'tonho', 'lia', 'zeca', 'dimas', 'juvencio', 'iara', 'nara']
+        quem = V['quem']
         M = unpack(reg['mask'])
         def solto(x, y):
             gx, gy = int(x // 16), int(y // 16); return 0 <= gx < M.shape[1] and 0 <= gy < M.shape[0] and not M[max(0, gy - 2):gy + 3, max(0, gx - 2):gx + 3].any()
@@ -84,8 +100,8 @@ def construir(rid, w):
             x, y = int(xs[j] * 16), int(ys[j] * 16)
             if solto(x, y) and solto(x + 60, y - 14) and solto(x + 30, y - 40) and math.hypot(x - poco[0], y - poco[1]) > 360: best = (x, y); break
         best = best or (poco[0] + 400, poco[1] + 300)
-        npcs.append({'id': 'bia', 'x': best[0], 'y': best[1], 'gryph': [best[0] + 60, best[1] - 14]})
-        R['labels'] = [{'k': 'label', 'x': poco[0], 'y': poco[1] - 70, 't': 'Praça do Poço'}]
+        npcs.append({'id': V['grifo'], 'x': best[0], 'y': best[1], 'gryph': [best[0] + 60, best[1] - 14]})
+        R['labels'] = [{'k': 'label', 'x': poco[0], 'y': poco[1] - 90, 't': V['praca']}]
         print('casas', len(casas), 'npcs', [(n['id'], n['x'], n['y']) for n in npcs])
     return R
 
@@ -100,6 +116,7 @@ if __name__ == '__main__':
         C['grid'] = {f'{int(k.split(",")[0]) + 1},{int(k.split(",")[1]) + 1}': v for k, v in C['grid'].items()}
         C['cols'], C['rows'], C['v2'] = 6, 6, True
         w['grid'] = {f'{int(k.split(",")[0]) + 1},{int(k.split(",")[1]) + 1}': v for k, v in w['grid'].items()}
+    C['cols'] = max(C['cols'], 7)
     for rid in NOVOS:
         if so and rid not in so: continue
         print('==', rid); w['regions'][rid] = construir(rid, w)
@@ -118,5 +135,14 @@ if __name__ == '__main__':
         else: continue
         break
     w['start'] = {'region': 'aldeia', 'x': st[0], 'y': st[1]}; C['start'] = dict(w['start'])
+    if 'folhaurea' in w['regions']:
+        Fv = w['regions']['folhaurea']; Mf = unpack(Fv['mask']); fx, fy = Fv['statue']; stf = (fx, fy + 140)
+        for r_ in range(120, 700, 16):
+            ok_ = False
+            for a_ in range(90, 450, 20):
+                x_, y_ = fx + r_ * math.cos(math.radians(a_)), fy + r_ * math.sin(math.radians(a_)); gx, gy = int(x_ // 16), int(y_ // 16)
+                if not Mf[gy - 2:gy + 3, gx - 2:gx + 3].any(): stf = (int(x_), int(y_)); ok_ = True; break
+            if ok_: break
+        w['startElfo'] = {'region': 'folhaurea', 'x': stf[0], 'y': stf[1]}
     json.dump(w, open('../px/world/world.json', 'w'))
     print('ok', len(w['regions']))
