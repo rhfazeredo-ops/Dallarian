@@ -165,3 +165,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   ficam com o dono mais perto). Ícones novos no fim de img/ico2.png (mn_elmo, mn_picareta, mn_amuleto, mn_manoplas, mn_anel, coroa_serpe) + lista ICO2.
 - Ataque corpo a corpo: pega tudo num leque à frente (até 64+raio, cos>.2) ou colado (26+raio); vira para o inimigo mais perto até 130.
 - Corte de Luz da paladina: linha reta de 230 no chão, inteira de uma vez, brilho dourado e faíscas; acerta entre 0,12 e 0,3 s. Paladina F=0.06.
+
+## Chefe de dungeon e dungeons fechadas (10/12)
+- `dgBossAbilities` (game.js): chefe com `dgBoss` alterna **Salto Esmagador** (círculo vermelho crescendo em volta dele, salta e cai) e **Golpe Devastador** (cone vermelho grande à frente, ângulo travado no início).
+  Barra de carga em cima dele (`m.cast`), parado durante a carga; `updCast`, `drawCasts`, `dentroCast`; tremor de câmera (`tremor`) na queda. Mais rápido abaixo de 40% de vida.
+- Ataque dos mobs da DG mais marcado (`gpt/mobs_cima.py`): recuo, avanço forte, giro maior, clarão do tiro, rastro do bote.
+- Só dungeons com `pronta` ficam no jogo (fim do data13.js remove as outras do mapa, menu, NPCs e missões).

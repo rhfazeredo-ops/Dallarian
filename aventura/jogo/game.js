@@ -1266,7 +1266,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
@@ -1326,6 +1326,7 @@ function update(dt) {
       if (hd < 8) { m.evade = false; m.agg = false; m.hp = m.mhp; } else { m.x += hx / hd * D.spd * 1.4 * dt; m.y += hy / hd * D.spd * 1.4 * dt; m.dir = dirTo(hx, hy); if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } }
       continue;
     }
+    if (m.cast) { if (m.evade || P.dead || P.fantasma) m.cast = null; else { updCast(m, D, dt); continue; } }   // chefe carregando habilidade: parado
     if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
@@ -1341,6 +1342,7 @@ function update(dt) {
     if (m.agg) {
       m.dir = dirTo(ddx, ddy);
       if (D.world) wbAbilities(m, D, dt);
+      if (D.dgBoss && dgBossAbilities(m, D, dt)) continue;
       if (dist < D.range && m.cd <= 0) { m.st = 'attack'; m.t = 0; m.hitDone = false; continue; }
       if (dist > D.range - 8) { vx = ddx / dist; vy = ddy / dist; }
       if (!P.target) P.target = m;
@@ -1353,8 +1355,49 @@ function update(dt) {
     for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
     m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
   }
-  updateTeles(dt); updEvent(dt);
+  updateTeles(dt); updEvent(dt); tremor = Math.max(0, tremor - dt);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
+}
+let tremor = 0;
+// Chefe de dungeon: alterna Salto Esmagador (círculo vermelho crescendo em volta dele) e Golpe Devastador (cone vermelho grande à frente).
+// Barra de carga em cima dele; durante a carga ele fica parado. No fim pula/bate e acerta quem estiver na área.
+function dgBossAbilities(m, D, dt) {
+  m.sk = (m.sk ?? 3) - dt; if (m.sk > 0 || m.st === 'attack') return false;
+  m.sk = m.hp < m.mhp * .4 ? 4.2 : 5.5; m.alt = !m.alt;
+  const nome = D.n.split(',')[0];
+  if (m.alt) { m.cast = { k: 'pulo', n: 'Salto Esmagador', t: 0, dur: 1.9, r: 150, dmg: m.dmg * 2.1 }; msg(nome + ' vai pular! Saia da área vermelha!', '#ff8a6a'); }
+  else { const a = Math.atan2((P.y - m.y) / .8, P.x - m.x); m.cast = { k: 'cone', n: 'Golpe Devastador', t: 0, dur: 1.5, R: 230, ang: a, half: .62, dmg: m.dmg * 1.9 }; m.dir = dirTo(P.x - m.x, P.y - m.y); msg(nome + ' ergue a arma! Saia da frente dele!', '#ff8a6a'); }
+  m.st = 'idle'; m.t = 0; SND.play('tele'); return true;
+}
+function dentroCast(m, c) {
+  const dx = P.x - m.x, dy = (P.y - m.y) / .8, d = Math.hypot(dx, dy);
+  if (c.k === 'pulo') return d <= c.r;
+  if (d > c.R) return false; if (d < 24) return true;
+  let da = Math.atan2(dy, dx) - c.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= c.half;
+}
+function updCast(m, D, dt) {
+  const c = m.cast; c.t += dt; m.cd = Math.max(m.cd, .6);
+  if (c.k === 'cone') { if (c.t > c.dur * .7 && m.st !== 'attack') { m.st = 'attack'; m.t = 0; m.hitDone = true; } }   // levanta a arma no fim da carga
+  else if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; }
+  if (c.k === 'pulo' && c.t >= c.dur && !c.pulou) { c.pulou = 1; c.jt = 0; SND.play('roar'); }
+  if (c.pulou) { c.jt += dt; if (c.jt < .42) return; }   // no ar
+  else if (c.t < c.dur) return;
+  m.cast = null; m.st = c.k === 'cone' ? m.st : 'idle';
+  SND.play('boom'); tremor = c.k === 'pulo' ? .45 : .3;
+  fxs.push(c.k === 'pulo' ? { kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' } : { kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half });
+  if (!P.dead && dentroCast(m, c)) playerHit(m, c.dmg);
+}
+function drawCasts(cx, cy) {   // áreas vermelhas no chão, crescendo até o limite
+  for (const m of mobs) { const c = m.cast; if (!c || m.dead) continue;
+    const k = Math.min(1, c.t / c.dur), x = Math.round(m.x - cx), y = Math.round(m.y - cy), pulse = .5 + .5 * Math.sin(gt * 16);
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, .8);
+    const forma = (rr) => { ctx.beginPath(); if (c.k === 'pulo') ctx.arc(0, 0, rr, 0, 7); else { ctx.moveTo(0, 0); ctx.arc(0, 0, rr, c.ang - c.half, c.ang + c.half); ctx.closePath(); } };
+    const L = c.k === 'pulo' ? c.r : c.R;
+    ctx.globalAlpha = .16 + .08 * pulse; ctx.fillStyle = '#ff2a1a'; forma(L); ctx.fill();
+    ctx.globalAlpha = .42; ctx.fillStyle = '#ff3a22'; forma(L * k); ctx.fill();
+    ctx.globalAlpha = .9; ctx.strokeStyle = '#ff5a40'; ctx.lineWidth = 2; forma(L); ctx.stroke();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
 }
 function wbAbilities(m, D, dt) {
   if (!m.yell) { m.yell = 1; msg(D.n + ': "Quem ousa me despertar?!"', '#ff9a3a'); SND.play('roar'); }
@@ -1779,8 +1822,10 @@ function drawAura(m, x, y, D, sx0, sy0, C) {
 function drawMob(m, cx, cy) {
   const D = MOBS[m.k], A = MA[m.st], ri = ROWS.indexOf(m.dir), C = D.cell, img = IM[D.img];
   let f = Math.floor(m.t * A.fps); f = m.st === 'attack' ? Math.min(f, A.n - 1) : f % A.n;
-  const sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - C / 2, y = sy - C / 2;
-  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4, D.r, 0, 0, Math.PI * 2); ctx.fill();
+  const c = m.cast, jk = c && c.pulou ? Math.min(1, c.jt / .42) : 0, jy = jk ? Math.sin(jk * Math.PI) * 70 : c && c.k === 'pulo' ? Math.min(1, c.t / c.dur) * 6 : 0;   // agacha na carga e salta no fim
+  const tre = c && !c.pulou && c.t > c.dur * .6 ? rnd(-1.5, 1.5) : 0;
+  const sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - C / 2 + tre, y = sy - C / 2 - (jk ? jy : -jy);
+  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4 * (1 - jk * .35), D.r * (1 - jk * .35), 0, 0, Math.PI * 2); ctx.fill();
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
   ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, C, C);
   if (!m.dead) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
@@ -1791,6 +1836,7 @@ function drawMob(m, cx, cy) {
     bar(bx, by, w, 3, m.hp / m.mhp, m.evade ? '#9a93a8' : '#d8463c');
     const tag = D.world ? ' ♛' : D.boss ? ' ☠' : m.rare ? ' ✦Raro' : m.elite ? ' ◆Elite' : '';
     txt(`${D.n} ${m.lv}${tag}`, sx, by - 3, D.world ? '#ff9a3a' : m.rare ? '#dfe6ff' : m.elite ? '#d49cff' : diffColor(m.lv), 'center', 8);
+    if (c && !c.pulou) { const cw = 70, cyb = by - 22; ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(sx - cw / 2 - 1, cyb - 1, cw + 2, 7); ctx.fillStyle = '#ffb02a'; ctx.fillRect(sx - cw / 2, cyb, cw * Math.min(1, c.t / c.dur), 5); txt(c.n, sx, cyb - 3, '#ffd27a', 'center', 8); }
   }
 }
 function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
@@ -1884,7 +1930,7 @@ function render() {
   ctx.fillStyle = '#1a1426'; ctx.fillRect(0, 0, VW, VH);
   if (!WORLD || loadedN < toLoad || !R) { hudFrame(); txt('Carregando Aldren… ' + loadedN + '/' + toLoad, VW / 2, VH / 2, '#fbe4a0', 'center', 12); return; }
   if (flight || sail) { hudFrame(); return flight ? renderFlight() : renderSail(); }
-  const cx = Math.round(Math.max(0, Math.min(R.w - VW, P.x - VW / 2))), cy = Math.round(Math.max(0, Math.min(R.h - VH, P.y - VH / 2)));
+  const tr = tremor > 0 ? tremor * 9 : 0, cx = Math.round(Math.max(0, Math.min(R.w - VW, P.x - VW / 2)) + (tr ? rnd(-tr, tr) : 0)), cy = Math.round(Math.max(0, Math.min(R.h - VH, P.y - VH / 2)) + (tr ? rnd(-tr, tr) : 0));
   drawRegionView(R.id, cx, cy, VW, VH, 0, 0); drawWater(cx, cy); if (Math.floor(gt * 2) !== Math.floor((gt - .016) * 2)) prefetchAround(R.id, P.x, P.y);
   if (R.statue && !R.plan) ctx.drawImage(IM.flame, (Math.floor(gt * 8) % 4) * 24, 0, 24, 32, R.statue[0] - cx - 12, R.statue[1] - cy + 6, 24, 32);
   for (const l of R.labels || []) txt(l.t, l.x - cx, l.y - cy, '#fbe4a0', 'center', 8);
@@ -1899,6 +1945,7 @@ function render() {
     else ctx.drawImage(img, (Math.floor(gt * 2) % 2) * 24, 0, 24, 24, Math.round(n.x - cx - 12), Math.round(n.y - cy - 12), 24, 24);
     if ((n.sid || needsItem(n.item)) && Math.floor(gt * 3) % 2) { ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(n.x - cx + 8), Math.round(n.y - cy - 12), 2, 2); }
   }
+  drawCasts(cx, cy);
   for (const z of teles) {
     if (z.t < 0) continue; const k = Math.min(1, z.t / z.dur), c = ELEM[MOB_ELEM[z.m.k]].c, x = Math.round(z.x - cx), y = Math.round(z.y - cy), pulse = .5 + .5 * Math.sin(gt * 18);
     ctx.globalAlpha = .22 + .12 * pulse; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.fill();
@@ -1939,6 +1986,8 @@ function render() {
     if (f.kind === 'bub') { let fr; if (f.end) fr = 12 + Math.min(3, Math.floor(f.end * 12)); else if (f.t < 4 / 14) fr = Math.floor(f.t * 14); else fr = 4 + Math.floor(f.t * 10) % 8; ctx.drawImage(IM.bub, fr * 128, 0, 128, 128, Math.round(P.x - cx - 64), Math.round(P.y - cy - 64), 128, 128); }
     if (f.kind === 'lvl') { ctx.globalAlpha = 1 - f.t / 1.4; ctx.fillStyle = '#fff4c0'; ctx.fillRect(Math.round(P.x - cx - 14), 0, 28, Math.round(P.y - cy)); ctx.globalAlpha = 1; txt('NÍVEL ' + SV.lvl + '!', Math.round(P.x - cx), Math.round(P.y - cy - 56 - f.t * 10), '#ffd23a', 'center', 12); }
     if (f.kind === 'loot') { ctx.globalAlpha = Math.max(0, 1 - f.t / 1.2); ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x - cx - 6), Math.round(f.y - cy - 60), 12, 60); ctx.globalAlpha = 1; }
+    if (f.kind === 'conefx') { const k = f.t / .45; ctx.save(); ctx.translate(f.x - cx, f.y - cy); ctx.scale(1, .8); ctx.globalAlpha = .8 * (1 - k); ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.R * (.75 + .25 * k), f.ang - f.half, f.ang + f.half); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = f.ang - f.half + f.half * 2 * (i + .5) / 5, r0 = f.R * (.3 + .6 * k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 26), Math.sin(a) * (r0 + 26)); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
     if (f.kind === 'blast') { const k = f.t / .5; ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * (.6 + .5 * k), f.r * .8 * (.6 + .5 * k), 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * .5 * (1 - k), f.r * .4 * (1 - k), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }

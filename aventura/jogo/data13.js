@@ -20,3 +20,10 @@ Object.assign(ITEMS, {
 });
 DUNGEONS.minas.artefatos = ['mn_elmo', 'mn_picareta', 'mn_amuleto', 'mn_manoplas', 'mn_anel'];
 DUNGEONS.minas.boss = 'dgb_minas'; DUNGEONS.minas.pronta = true;
+// Por enquanto só a dungeon pronta fica aberta: as outras saem do mapa, do menu, dos NPCs e das missões até ganharem arte e interior.
+{
+  for (const id of Object.keys(DUNGEONS)) { const D = DUNGEONS[id]; if (D.pronta) continue;
+    window.ESCONDIDOS = window.ESCONDIDOS.filter(e => e.id !== D.npc);
+    for (let i = QUESTS.length - 1; i >= 0; i--) if (QUESTS[i].id === D.quest) QUESTS.splice(i, 1);
+    delete DUNGEONS[id]; }
+}

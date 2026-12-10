@@ -51,19 +51,29 @@ def folha(sq, tam, tipo, C, pernas):
             if legs: c.alpha_composite(legs(ri, f))
             ang = (math.sin(f / 8 * 6.283) * 8) if not pernas and tipo != 'magia' else 0   # bichos sem pernas: corpo serpenteia
             c.alpha_composite(cel(dirs[ri], -fy * math.sin(f / 8 * 6.283) * (2 if not pernas else 0), (-1 if f % 4 in (1, 2) else 0) if pernas else 0, ang)); sh.alpha_composite(c, (f * C, (4 + ri) * C))
-        av, gi = {'tiro': ([0, -1, -3, -2, -1, 0], [0] * 6), 'estocada': ([0, -3, 6, 8, 4, 1], [0] * 6), 'bote': ([0, -4, 8, 11, 5, 1], [0] * 6),
-                  'magia': ([0] * 6, [0] * 6)}.get(tipo, ([0, -2, 5, 7, 3, 0], [0, -14, 10, 18, 8, 0]))
+        # ataque bem marcado: recua/agacha (quadro 1), avança forte (2-3) e volta; giro do corpo maior em corte/pancada
+        av, gi = {'tiro': ([0, -2, -6, -4, -2, 0], [0, -6, 4, 2, 0, 0]), 'estocada': ([0, -6, 10, 14, 6, 1], [0] * 6), 'bote': ([0, -7, 13, 18, 8, 1], [0, 0, 0, 0, 0, 0]),
+                  'magia': ([0] * 6, [0] * 6)}.get(tipo, ([0, -5, 9, 13, 6, 1], [0, -30, 16, 32, 12, 0]))
+        es = {'magia': [0, .08, .16, .1, .04, 0]}.get(tipo, [0, .07, .03, -.03, 0, 0])   # incha ao tomar impulso
+        K = C / 112
         for f in range(6):
-            c = cel(dirs[ri], fx * av[f], fy * av[f], gi[f] * (1 if ri in (0, 1) else -1), 1 + ([0, .08, .16, .1, .04, 0][f] if tipo == 'magia' else 0))
+            c = cel(dirs[ri], fx * av[f] * K, fy * av[f] * K, gi[f] * (1 if ri in (0, 1) else -1), 1 + es[f])
             d = ImageDraw.Draw(c); cx_, cy_ = C // 2 + fx * C * .22, C // 2 + fy * C * .22
             if tipo == 'corte' and f in (2, 3):
                 base = math.atan2(fy, fx)
-                for k in range(14):
-                    an = base - 1.1 + 2.2 * k / 13; R0 = C * .16; x, y = C // 2 + math.cos(an) * R0 + fx * 4, C // 2 + math.sin(an) * R0 + fy * 4
+                for k in range(18):
+                    an = base - 1.4 + 2.8 * k / 17; R0 = C * .2; x, y = C // 2 + math.cos(an) * R0 + fx * 4, C // 2 + math.sin(an) * R0 + fy * 4
                     d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=(255, 255, 255, 230) if k > 6 else (200, 214, 236, 170))
-            if tipo == 'pancada' and f == 3:
+            if tipo == 'pancada' and f in (3, 4):
+                L0 = 1 if f == 3 else 1.5
                 for k in range(8):
-                    an = k * math.pi / 4; L = C * (.07 if k % 2 == 0 else .04); d.line([(cx_, cy_), (cx_ + math.cos(an) * L, cy_ + math.sin(an) * L)], fill=(255, 236, 150, 255), width=2)
+                    an = k * math.pi / 4 + (.4 if f == 4 else 0); L = C * (.09 if k % 2 == 0 else .05) * L0; r0 = 0 if f == 3 else C * .05
+                    d.line([(cx_ + math.cos(an) * r0, cy_ + math.sin(an) * r0), (cx_ + math.cos(an) * L, cy_ + math.sin(an) * L)], fill=(255, 236, 150, 255 if f == 3 else 150), width=2)
+            if tipo == 'tiro' and f == 2:   # clarão do disparo
+                x, y = C // 2 + fx * C * .28, C // 2 + fy * C * .28; d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(255, 220, 140, 220)); d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 255, 230, 255))
+            if tipo == 'bote' and f in (2, 3):   # rastro do bote
+                for k in range(3):
+                    x, y = C // 2 - fx * (10 + k * 7), C // 2 - fy * (10 + k * 7); d.line([(x - fy * 8, y - fx * 8), (x + fy * 8, y + fx * 8)], fill=(255, 255, 255, 150 - k * 40), width=1)
             if tipo == 'magia' and f in (2, 3):
                 d.ellipse([C // 2 - 16, C // 2 - 16, C // 2 + 16, C // 2 + 16], outline=(170, 255, 255, 200), width=2)
             sh.alpha_composite(c, (f * C, (8 + ri) * C))
