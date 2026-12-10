@@ -179,6 +179,13 @@ function mkMob(sp) {
     dir: 'down', st: 'idle', t: Math.random(), flash: 0, cd: 0, dead: 0, resp: 0, wx: sp.x, wy: sp.y, wt: Math.random() * 3, hitDone: false, show: 0, agg: false, evade: false };
 }
 // chão livre mais perto (mapas redesenhados podem ter posto pedra/árvore em cima de um ponto antigo)
+function portalSpot(x, y) {   // clareira para a porta da dungeon: nada bloqueando, sem água e sem copa de árvore por cima num raio de ~75
+  const ok = (a, b) => { if (a < 120 || b < 120 || a > R.w - 120 || b > R.h - 120) return false;
+    for (let k = 0; k < 13; k++) { const r = k ? 75 : 0, an = k / 12 * 6.283, X = a + Math.cos(an) * r, Y = b + Math.sin(an) * r * .8;
+      if (blockedAt(X, Y, 8) || waterAt(R, X, Y) || underTop(X, Y)) return false; } return true; };
+  for (let d = 0; d < 1400; d += 24) for (let k = 0; k < (d ? 24 : 1); k++) { const a = k / 24 * 6.283, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (ok(X, Y)) return [Math.round(X), Math.round(Y)]; }
+  return freeSpot(x, y, 46);
+}
 function freeSpot(x, y, r = 16) {
   const ok = (a, b) => a > 40 && b > 40 && a < R.w - 40 && b < R.h - 40 && !blockedAt(a, b, r) && !waterAt(R, a, b);
   if (ok(x, y)) return [x, y];
@@ -197,6 +204,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
+  portais = Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
@@ -645,10 +653,12 @@ function findNearby() {
   let best = null, bd = 56;
   for (const n of npcs) { const d = Math.hypot(n.x - P.x, n.y - P.y) + (n.cit || n.soldier ? 12 : 0); if (d < bd) { bd = d; best = { kind: 'npc', ref: n }; } }
   for (const n of nodes) { if (n.gone > 0) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d < bd) { bd = d; best = { kind: 'node', ref: n }; } }
+  for (const p of portais) { const d = Math.hypot(p.x - P.x, p.y - P.y) - 40; if (d < bd) { bd = d; best = { kind: 'dg', ref: p }; } }
   return best;
 }
 function interact() {
   if (!nearby || P.dead) return;
+  if (nearby.kind === 'dg') { openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
   if (n.sid) { if (addItem(n.scroll)) { SV.scrolls.push(n.sid); n.gone = 1e9; msg('Você encontrou: ' + ITEMS[n.scroll].n + '! Estude na bolsa.', '#8cc8ff'); SND.play('epic'); save(); } return; }
@@ -914,6 +924,7 @@ function openBigMap() {
   }
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
     marks.push(`<span class="bm-exit" style="${pos(p[0], p[1])}">➜ ${esc((WORLD.regions[ex.to] || {}).name || ex.to)}</span>`); }
+  for (const p of portais) { const D = DUNGEONS[p.id]; marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:${dgCor(D)};text-shadow:0 0 4px ${dgCor(D)}">◉<i>${esc(D.n)} (nv ${D.lv[0]}–${D.lv[1]})</i></span>`); }
   if (typeof EV !== 'undefined' && EV && !EV.done) marks.push(`<span class="bm-npc" style="${pos(EV.x, EV.y)}">⭐</span>`);
   marks.push(`<span class="bm-me" style="${pos(P.x, P.y)}"></span>`);
   o.innerHTML = `<div class="bm-top"><b>${esc(r.name || '')}</b><span>${r.lvl ? 'Níveis ' + esc(r.lvl) : ''}</span>
@@ -930,20 +941,22 @@ function openBigMap() {
 function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
 function openMap() {
   const C = CONT();
-  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio`, '', C.cols >= 6 ? 'wide mapw' : 'wide');
+  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio · ◉ dungeon (verde = fácil, vermelho = difícil)`, '', C.cols >= 6 ? 'wide mapw' : 'wide');
   const stars = questRegions(); let h = `<div class="mapg${C.cols >= 6 ? ' c6' : ''}" style="grid-template-columns:repeat(${C.cols},1fr)">`;
   for (let gy = 0; gy < C.rows; gy++) for (let gx = 0; gx < C.cols; gx++) {
     const id = C.grid[gx + ',' + gy]; if (!id) { h += '<div></div>'; continue; }
     const r = WORLD.regions[id], here = id === R.id;
     const fl = Object.values(FLIGHTS).some(f => f.region === id), inn = Object.values(INNS).some(f => f.region === id);
-    const sh = r.npcs.some(n => NPCS[n.id] && NPCS[n.id].ship);
-    h += `<div class="reg ${here ? 'here' : ''}" style="background-image:url(img/world/mini/${id}.png)">${stars.has(id) ? '<i>★</i>' : ''}<i style="left:3px;right:auto">${fl ? '🦅' : ''}${inn ? '🏠' : ''}${sh ? '⛵' : ''}</i>
+    const sh = r.npcs.some(n => NPCS[n.id] && NPCS[n.id].ship), dg = Object.values(window.DUNGEONS || {}).find(D => D.region === id);
+    h += `<div class="reg ${here ? 'here' : ''}" style="background-image:url(img/world/mini/${id}.png)">${stars.has(id) ? '<i>★</i>' : ''}<i style="left:3px;right:auto">${fl ? '🦅' : ''}${inn ? '🏠' : ''}${sh ? '⛵' : ''}${dg ? `<b style="color:${dgCor(dg)};text-shadow:0 0 4px ${dgCor(dg)}">◉</b>` : ''}</i>
       ${here ? `<div class="me" style="left:${P.x / r.w * 100}%;top:${P.y / r.h * 100}%"></div>` : ''}<span>${esc(r.name)}${r.lvl ? ' <span class="qg">' + r.lvl + '</span>' : ''}</span></div>`;
   }
   let wb = '';
   for (const id in WBOSS) { const W2 = WBOSS[id]; if (WORLD.regions[W2.region].cont !== R.cont) continue; const due = SV.resp['wb:' + id] || 0, left = due - Date.now();
     wb += `<div style="margin-top:4px"><span style="color:#ff8000">♛ ${esc(MOBS[id].n)}</span> <span class="qg">nv ${MOBS[id].lv} · ${esc(W2.area)}</span> — ${left > 0 ? `<span class="qg">volta em ${Math.ceil(left / 60000)} min</span>` : '<span style="color:#7fe07f">ativo agora</span>'}</div>`; }
-  body.innerHTML = h + '</div>' + (wb ? `<div style="margin-top:8px"><b>Chefes de mundo</b>${wb}</div>` : '');
+  let dgs = ''; for (const id in (window.DUNGEONS || {})) { const D = DUNGEONS[id]; if (WORLD.regions[D.region].cont !== R.cont) continue;
+    dgs += `<div style="margin-top:4px"><span style="color:${dgCor(D)}">◉ ${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}</span></div>`; }
+  body.innerHTML = h + '</div>' + (wb ? `<div style="margin-top:8px"><b>Chefes de mundo</b>${wb}</div>` : '') + (dgs ? `<div style="margin-top:8px"><b>Dungeons</b>${dgs}</div>` : '');
 }
 
 // ---------------------------------------------------------------- gryphon flights
@@ -1472,6 +1485,32 @@ function drawBicho(b, cx, cy) {
 // ---------------------------------------------------------------- evento raro: sombra de um dragão enorme cruzando o céu (prenúncio da Terra dos Dragões)
 const ALCANCE_FLECHA = 260;   // flecha (herói e inimigo) voa no máximo isto e some
 const mshots = [];
+let portais = [];
+const dgCor = D => diffColor(Math.round((D.lv[0] + D.lv[1]) / 2));   // verde = fácil para o seu nível ... vermelho = difícil
+function drawPortal(p, cx, cy) {   // arco de pedras com redemoinho na cor da dificuldade
+  const D = DUNGEONS[p.id], x = Math.round(p.x - cx), y = Math.round(p.y - cy), col = dgCor(D), t = gt;
+  ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 4, y + 8, 46, 34, 0, 0, 7); ctx.fill(); ctx.restore();
+  const g = ctx.createRadialGradient(x, y, 2, x, y, 34); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 34, 28, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, 33, 27, 0, 0, 7); ctx.clip(); ctx.lineWidth = 3;   // braços do redemoinho girando
+  for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? 'rgba(255,255,255,.55)' : col; ctx.beginPath();
+    for (let i = 0; i <= 26; i++) { const r = i * 1.3, a = t * 2.2 + k * Math.PI / 2 + i * .32; const px_ = x + Math.cos(a) * r, py_ = y + Math.sin(a) * r * .82; i ? ctx.lineTo(px_, py_) : ctx.moveTo(px_, py_); } ctx.stroke(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) {   // pedras do arco
+    const a = i / 14 * 6.283, sx = x + Math.cos(a) * 40, sy = y + Math.sin(a) * 33, w = i % 3 ? 11 : 14;
+    ctx.fillStyle = '#2a2430'; ctx.fillRect(Math.round(sx - w / 2 - 1), Math.round(sy - w / 2 - 1), w + 2, w + 2);
+    ctx.fillStyle = i % 2 ? '#8a8490' : '#a49eaa'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - w / 2), w, w);
+    ctx.fillStyle = '#c8c2cc'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - w / 2), w, 2); }
+  for (const sx of [-50, 50]) { ctx.fillStyle = '#2a2430'; ctx.fillRect(x + sx - 9, y - 18, 18, 30); ctx.fillStyle = '#9a94a2'; ctx.fillRect(x + sx - 8, y - 17, 16, 28);   // pilares com runas acesas
+    ctx.fillStyle = col; ctx.globalAlpha = .6 + .4 * Math.sin(t * 3); ctx.fillRect(x + sx - 2, y - 12, 4, 4); ctx.fillRect(x + sx - 2, y - 2, 4, 4); ctx.globalAlpha = 1; }
+  if (Math.hypot(P.x - p.x, P.y - p.y) < 260) txt(D.n + '  (nv ' + D.lv[0] + '–' + D.lv[1] + ')', x, y - 52, col, 'center', 11);
+}
+function openDungeon(id) {
+  const D = DUNGEONS[id], col = dgCor(D);
+  const body = openPanel(D.n, `Dungeon · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
+  body.innerHTML = `<div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>
+    <div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada. Em breve você poderá entrar, com uma missão de abertura, salões cheios de inimigos, o chefe e 5 artefatos únicos.</div>`;
+}
 function drawMshots(cx, cy) {
   for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
     ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x, y); ctx.stroke();
@@ -1760,6 +1799,7 @@ function render() {
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;
   for (const n of npcs) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
+  for (const p of portais) ents.push({ y: p.y - 40, d: () => drawPortal(p, cx, cy) });
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
   ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
@@ -1872,6 +1912,7 @@ function drawMinimap() {
     if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) ? '#ff3b3b' : '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
+  for (const p of portais) dot(p.x, p.y, dgCor(DUNGEONS[p.id]), 3.4);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
   const a = { down: Math.PI, up: 0, left: -Math.PI / 2, right: Math.PI / 2 }[P.dir] || 0;
   g.save(); g.translate(px / 2, px / 2); g.rotate(a); g.fillStyle = '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .015;
@@ -1926,7 +1967,7 @@ function hudFrame() {
   hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
   { const bm = P.mtId || bestMount(); hset($h('sk-mnt'), 'display', bm ? 'flex' : 'none'); if (bm) hset($h('imnt'), 'cssText', icCss(ITEMS[bm].ic)); hset($h('sk-mnt'), 'filter', P.mt != null ? 'brightness(1.35)' : 'none'); }
   hset($h('sk-pot'), 'opacity', hp ? '1' : '.5'); hset($h('sk-mpot'), 'opacity', mpp ? '1' : '.5');
-  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : 'Pegar');
+  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? 'Entrar' : 'Pegar');
   // xp
   if (SV.lvl < LEVEL_CAP) {
     const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
