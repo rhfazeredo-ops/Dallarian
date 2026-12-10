@@ -25,12 +25,13 @@ NOVOS = {
     'caldeira': ('Caldeira de Brasa', '28-30', (4, 0), 'cinza', 'g:cinza', [('salamandra', 9), ('golem_magma', 6)], [('cristal', 5)]),
     'folhaurea': ('Folháurea', None, (6, 1), 'outono', 'elfa', [], []),
     'bosque_dourado': ('Bosque Dourado', '1-5', (6, 2), 'outono', 'g:outono', [('enguia', 9), ('elemental', 7)], [('erva', 6)]),
+    'salteadores': ('Acampamento dos Salteadores', '5-9', (6, 3), 'campo', 'acampamento', [('salteador', 9), ('salteadora', 7), ('brutamontes', 4)], [('erva', 5)]),
 }
 VILAS = {'aldeia': dict(quem=['odilon', 'rosalva', 'tonho', 'lia', 'zeca', 'dimas', 'juvencio', 'iara', 'nara'], grifo='bia', praca='Praça do Poço'),
          'folhaurea': dict(quem=['liriel', 'elowen', 'thalor', 'nym', 'sael', 'vaela', 'kaelis', 'orien'], grifo='ilya', praca='Fonte do Cristal')}
 CHEFES = {'bosque_dourado': [('serpe_ancia', W - 520, H - 420)]}
 # saídas novas (os dois lados); mapas vizinhos sem ligação ficam fechados para não pular faixa de nível
-LIGA = [('folhaurea', 'S', 'bosque_dourado'), ('bosque_dourado', 'W', 'valsanthar'), ('aldeia', 'E', 'campos'), ('aldeia', 'N', 'riacho'), ('campos', 'E', 'trigais'), ('campos', 'S', 'lago'), ('trigais', 'N', 'desfiladeiro'),
+LIGA = [('folhaurea', 'S', 'bosque_dourado'), ('salteadores', 'N', 'bosque_dourado'), ('salteadores', 'W', 'praia'), ('bosque_dourado', 'W', 'valsanthar'), ('aldeia', 'E', 'campos'), ('aldeia', 'N', 'riacho'), ('campos', 'E', 'trigais'), ('campos', 'S', 'lago'), ('trigais', 'N', 'desfiladeiro'),
         ('charco', 'E', 'pantano'), ('geleira', 'E', 'picos'), ('geleira', 'S', 'charco'), ('cume', 'S', 'picos'), ('cervos', 'S', 'floresta'),
         ('mata', 'S', 'bosque'), ('mata', 'E', 'caldeira'), ('caldeira', 'S', 'cinzas'), ('praia', 'W', 'costa')]
 OPOSTO = {'W': 'E', 'E': 'W', 'N': 'S', 'S': 'N'}

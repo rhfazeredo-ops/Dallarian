@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 import numpy as np, sys
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build
-F = 0.12; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]
+F = 0.095; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
 # recorte e mãos vêm do gpt/maga_cortar.py (folha nova do dono, vista de cima a 90°)
 Z = np.load('ref_ui/maga_recorte.npz'); figs = [(Z[f'fig{i}'], Z[f'mao{i}']) for i in range(4)]

@@ -137,7 +137,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         if e['side'] in 'WE': vao[NH // 2 - G:NH // 2 + G, max(0, x - 120):x + 120] = True
         else: vao[max(0, y - 120):y + 120, NW // 2 - G:NW // 2 + G] = True
     N[ring & ~vao] = ARVORE if B['borda'] == 'arvore' else ROCHA
-    labT, nT = ndimage.label(N == TRILHA)
+    labT, nT = ndimage.label(np.isin(N, [TRILHA, AREIA]) if extras.get('areia_terra') else N == TRILHA)
     if nT:
         tam = ndimage.sum(np.ones_like(labT), labT, range(1, nT + 1)); principal = labT == (1 + int(np.argmax(tam)))
         if principal.sum() < 3000: principal = np.isin(N, [TRILHA, AREIA])
@@ -156,16 +156,16 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     ponte = agua0 & np.isin(N, [TRILHA, AREIA])
     N[agua0 & ~ponte & (N != ARVORE) & (N != ROCHA)] = AGUA
     # ---------- chão
-    img = px.grama2(NH, NW, B['grama'], seed)
+    img = px.neve2(NH, NW, B['grama'], seed) if bioma == 'neve' else px.grama2(NH, NW, B['grama'], seed)
     def put(m, tex): img[m] = tex[m]
     tri = (N == TRILHA) | ponte
     trc = px.trilha2(NH, NW, seed + 3, B.get('trilha', (206, 156, 98)))
-    put(N == AREIA, trc if bioma == 'neve' else cinza_chao(NH, NW, seed) if bioma == 'cinza' else px.areia(NH, NW, seed + 4))
-    lab, nl = ndimage.label(N == LAVOURA); texs = [px.horta(NH, NW), arado(NH, NW, 1), px.trigo(NH, NW), arado(NH, NW, 2), canteiro_flor(NH, NW)]
+    put(N == AREIA, px.trilha2(NH, NW, seed + 11, (196, 146, 92)) if extras.get('areia_terra') else trc if bioma == 'neve' else px.cinza2(NH, NW, seed) if bioma == 'cinza' else px.areia(NH, NW, seed + 4))
+    lab, nl = ndimage.label(N == LAVOURA); texs = [px.horta2(NH, NW, seed), px.sulcos(NH, NW, seed + 1), px.trigo2(NH, NW, seed), px.sulcos(NH, NW, seed + 2, True), canteiro_flor(NH, NW)]
     for j in range(1, nl + 1):
         m = lab == j; put(m, texs[(j * 7 + seed) % len(texs)])
     if nl: px.borda(img, N == LAVOURA, 1, (110, 76, 44), (70, 48, 28))
-    put(N == TRIGO, px.trigo(NH, NW))
+    put(N == TRIGO, px.trigo2(NH, NW, seed + 1))
     put(tri, trc)
     if 'pavimento' in extras:   # ruas da vila élfica: pedra creme com rejunte e meio-fio
         pav = tri & (ampliar(extras['pavimento'].astype(np.uint8) * TRILHA) == TRILHA)
@@ -176,7 +176,8 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     ag = (N == AGUA)
     if ag.any():
         pal = B.get('agua') or None; img[ag] = px.agua(ag, pal, seed + 5)[ag]
-        marg = ndimage.binary_dilation(ag, iterations=3) & ~ag & ~ponte; img[marg] = (196, 172, 120) if bioma not in ('cinza',) else (60, 40, 36)
+        marg = ndimage.binary_dilation(ag, iterations=3) & ~ag & ~ponte
+        img[marg] = (px.areia2(NH, NW, seed + 8, (204, 180, 128))[marg] if bioma not in ('cinza', 'neve') else (60, 40, 36) if bioma == 'cinza' else px.neve2(NH, NW, B['grama'], seed + 3)[marg])
         img[ndimage.binary_dilation(ag, iterations=1) & ~ag & ~ponte] = (60, 50, 40) if bioma != 'cinza' else (30, 16, 12)
     # ponte de tábuas
     if ponte.any():
@@ -204,7 +205,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     # pedra trabalhada (muros de ruína)
     pe = (N == PEDRA)
     if pe.any():
-        t = px.lajotas(NH, NW, 8, 5, (186, 180, 168), (120, 112, 100), seed); img[pe] = t[pe]
+        t = px.lajotas2(NH, NW, 8, 5, (186, 180, 168), (120, 112, 100), seed, musgo=None if bioma in ('cinza', 'neve') else tuple(int(v) for v in B['grama'][1])); img[pe] = t[pe]
         e = pe & ~ndimage.binary_erosion(pe, iterations=1); img[e] = (50, 44, 40)
     chao_caprichado(img, N, tri, ag, ponte, B, bioma, rng)
     top = np.zeros((NH, NW, 4), np.uint8)
@@ -215,6 +216,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         tel = ndimage.binary_dilation(N == TELHADO, iterations=2); lab, nl = ndimage.label(tel)
         telpal = [C(18, 54, 70), C(28, 82, 100), C(42, 112, 130), C(74, 150, 166)]
         usado = np.zeros((NH, NW), bool)
+        proib = ndimage.binary_dilation(tri | ponte, iterations=7) | ndimage.binary_dilation(ag, iterations=8)
         for j, sl in enumerate(ndimage.find_objects(lab)):
             m0 = lab[sl] == j + 1
             if m0.sum() < 60: continue
@@ -230,10 +232,22 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
                 m = np.ones((hh, ww), bool)
                 if hh > 60 and ww > 60 and j % 2: m[: hh // 2, ww // 2:] = False                      # algumas em L
             cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2
-            Y, X = int(cy - m.shape[0] / 2), int(cx - m.shape[1] / 2)
-            if Y < 40 or X < 40 or Y + m.shape[0] > NH - 40 or X + m.shape[1] > NW - 40: continue
-            if usado[Y:Y + m.shape[0], X:X + m.shape[1]][m].any(): continue
-            if (ndimage.binary_dilation(ag, iterations=8)[Y:Y + m.shape[0], X:X + m.shape[1]] & m).any(): continue   # nunca casa em cima de água
+            # NUNCA casa em cima de estrada, ponte ou água: procura a posição livre mais perto; se não houver, encolhe a casa
+            def cabe(m_, Y_, X_):
+                if Y_ < 40 or X_ < 40 or Y_ + m_.shape[0] > NH - 40 or X_ + m_.shape[1] > NW - 40: return False
+                return not (proib[Y_:Y_ + m_.shape[0], X_:X_ + m_.shape[1]] & m_).any()
+            achou = None
+            for esc in (1, .85, .72, .6):
+                m2 = m if esc == 1 else ndimage.zoom(m.astype(np.uint8), esc, order=0).astype(bool)
+                if m2.shape[0] < 24 or m2.shape[1] < 28: break
+                Y0, X0 = int(cy - m2.shape[0] / 2), int(cx - m2.shape[1] / 2)
+                for r_ in range(0, 90, 3):
+                    for dy_, dx_ in ([(0, 0)] if r_ == 0 else [(a_, b_) for a_ in range(-r_, r_ + 1, 3) for b_ in (-r_, r_)] + [(a_, b_) for b_ in range(-r_ + 3, r_, 3) for a_ in (-r_, r_)]):
+                        if cabe(m2, Y0 + dy_, X0 + dx_): achou = (m2, Y0 + dy_, X0 + dx_); break
+                    if achou: break
+                if achou: break
+            if not achou: continue
+            m, Y, X = achou
             if extras.get('estilo') == 'elfo':
                 spr = px.telhado(m, [C(70, 12, 22), C(112, 22, 34), C(156, 34, 44), C(204, 64, 64)], [C(222, 172, 52), C(255, 226, 120)], (40, 8, 14), seed=j, chamine=False, curvo=m.mean() < .9)
                 if m.sum() > 900:   # gema verde no meio do telhado
@@ -245,7 +259,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
                 spr = px.palha(m, seed=j)   # vila de interior: telhado de palha
             px.sombra(img, X, Y, spr[..., 3] > 0, .38, 6, 9); px.paste(img, spr, X, Y); px.paste(top, spr, X, Y)
             core = np.zeros((NH, NW), bool); core[Y:Y + m.shape[0], X:X + m.shape[1]] = ndimage.binary_erosion(m, iterations=5); bloq |= core
-            usado[max(0, Y - 6):Y + m.shape[0] + 6, max(0, X - 6):X + m.shape[1] + 6] = True
+            usado[max(0, Y - 6):Y + m.shape[0] + 6, max(0, X - 6):X + m.shape[1] + 6] = True; proib |= usado
             casas.append((int((X + m.shape[1] / 2) * 2), int((Y + m.shape[0]) * 2 + 18)))
         tel = usado
         # quintal: horta ou cerquinha e barris/caixotes ao lado de cada casa; feira e poço perto do centro
@@ -253,8 +267,8 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
             x, y = hx // 2, hy // 2
             if k_ % 3 == 0:
                 gw_, gh_ = 34, 22; gx_, gy_ = x + 30, y - 6
-                if 0 < gx_ < NW - gw_ and 0 < gy_ < NH - gh_ and not usado[gy_:gy_ + gh_, gx_:gx_ + gw_].any():
-                    t = px.horta(gh_, gw_); img[gy_:gy_ + gh_, gx_:gx_ + gw_] = t
+                if 0 < gx_ < NW - gw_ and 0 < gy_ < NH - gh_ and not usado[gy_:gy_ + gh_, gx_:gx_ + gw_].any() and not proib[gy_:gy_ + gh_, gx_:gx_ + gw_].any():
+                    t = px.horta2(gh_, gw_); img[gy_:gy_ + gh_, gx_:gx_ + gw_] = t
                     img[gy_, gx_:gx_ + gw_] = img[gy_ + gh_ - 1, gx_:gx_ + gw_] = (120, 80, 44); img[gy_:gy_ + gh_, gx_] = img[gy_:gy_ + gh_, gx_ + gw_ - 1] = (120, 80, 44)
                     usado[gy_:gy_ + gh_, gx_:gx_ + gw_] = True
             for q in range(2):
@@ -282,6 +296,75 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
                     hw = max(0, 3 - abs(dy_ + 1) // 2); img[wy_ + dy_, wx_ - hw:wx_ + hw + 1] = (60, 220, 150) if dy_ < -1 else (30, 150, 100)
             bloq[wy_ - Rf + 2:wy_ + Rf - 2, wx_ - Rf + 2:wx_ + Rf - 2] = True; extras['poco'] = (wx_ * 2, wy_ * 2)
         N[tel] = GRAMA
+    # ---------- acampamento de salteadores: fogueira, barracas em roda, torres de vigia, estacas, caixotes e barris
+    if 'acampamento' in extras:
+        proib_c = ndimage.binary_dilation(tri | ponte, iterations=6) | ndimage.binary_dilation(ag, iterations=6)
+        ocup = np.zeros((NH, NW), bool)
+        def livre_em(X, Y, h_, w_, folga=2):
+            if X < 30 or Y < 30 or X + w_ > NW - 30 or Y + h_ > NH - 30: return False
+            return not (proib_c[Y:Y + h_, X:X + w_].any() or ocup[max(0, Y - folga):Y + h_ + folga, max(0, X - folga):X + w_ + folga].any())
+        def poe(spr, X, Y, cima=True, nucleo=3, sombra_=.34):
+            X, Y = int(X), int(Y); h_, w_ = spr.shape[:2]
+            px.sombra(img, X, Y, spr[..., 3] > 0, sombra_, 4, 6); px.paste(img, spr, X, Y)
+            if cima: px.paste(top, spr, X, Y)
+            mm = np.zeros((NH, NW), bool); mm[Y:Y + h_, X:X + w_] = spr[..., 3] > 0
+            ocup[Y:Y + h_, X:X + w_] |= spr[..., 3] > 0; bloq[:] |= ndimage.binary_erosion(mm, iterations=nucleo) if nucleo else mm
+        LONA = [[C(96, 56, 28), C(150, 98, 52), C(196, 140, 80)], [C(110, 70, 36), C(170, 116, 64), C(214, 164, 100)], [C(84, 60, 40), C(132, 100, 70), C(180, 146, 104)]]
+        def barraca_c(R, k):
+            spr = px.conico(R, LONA[k % 3], [C(70, 44, 24), C(110, 74, 40)], (40, 24, 12), anel=None, raios=6)
+            rr = np.random.default_rng(k)
+            for _ in range(4):   # remendos
+                py_, px_ = rr.integers(R // 2, R + R // 2, 2); a_ = spr[py_:py_ + 6, px_:px_ + 7]
+                mk_ = a_[..., 3] > 0; a_[mk_, :3] = np.clip(a_[mk_, :3].astype(int) + rr.integers(-30, 30), 0, 255)
+                a_[0, :, :3][mk_[0]] = (60, 38, 20); a_[:, 0, :3][mk_[:, 0]] = (60, 38, 20)
+            return spr
+        def torre(S=38):
+            o = np.zeros((S, S, 4), np.uint8); o[..., 3] = 255; o[..., :3] = px.tabuas(S, S, True)
+            o[S // 3:2 * S // 3, S // 3:2 * S // 3, :3] = (30, 22, 14)                     # alçapão
+            for t in range(4):   # moldura de troncos
+                o[t, :, :3] = o[-1 - t, :, :3] = o[:, t, :3] = o[:, -1 - t, :3] = (120, 78, 40) if t in (1, 2) else (50, 30, 14)
+            for (a_, b_) in ((0, 0), (0, S - 8), (S - 8, 0), (S - 8, S - 8)):           # postes
+                o[a_:a_ + 8, b_:b_ + 8, :3] = (90, 56, 28); o[a_ + 1:a_ + 4, b_ + 1:b_ + 4, :3] = (150, 104, 58)
+                o[a_, b_:b_ + 8, :3] = o[a_ + 7, b_:b_ + 8, :3] = o[a_:a_ + 8, b_, :3] = o[a_:a_ + 8, b_ + 7, :3] = (40, 24, 12)
+            return o
+        def estacas(n, vertical=False):
+            L_ = n * 7 + 1; o = np.zeros((9, L_, 4), np.uint8); o[3:6, :, 3] = 255; o[3:6, :, :3] = (70, 44, 22)   # corda amarrando
+            for i in range(n):
+                x0 = i * 7; yy_, xx_ = np.mgrid[0:9, 0:8]; r_ = np.hypot(xx_ - 3.5, yy_ - 4); m_ = r_ <= 3.8
+                reg = o[:, x0:x0 + 8]; reg[m_, 3] = 255; reg[m_, :3] = (132, 86, 46)
+                reg[m_ & (xx_ + yy_ < 7), :3] = (178, 124, 70); reg[m_ & (r_ < 1.3), :3] = (220, 176, 120)   # ponta afiada clara
+                reg[m_ & (r_ > 3.0), :3] = (46, 28, 14)
+            return np.rot90(o).copy() if vertical else o
+        camps = extras['acampamento']
+        for ci, (cx, cy, rx, ry, nb, torres) in enumerate(camps):
+            X0, Y0, RX, RY = cx * 4, cy * 4, rx * 4, ry * 4
+            Rf = 16 if ci == 0 else 11; fo = px.fogueira(Rf); poe(fo, X0 - Rf - 1, Y0 - Rf - 1, False, 1)
+            # barracas em roda, fugindo das bocas das trilhas
+            ang0 = rng.uniform(0, 6.28); feitas = 0
+            for k in range(nb * 6):
+                if feitas >= nb: break
+                a_ = ang0 + k * 6.283 / (nb * 1.0) + (k // nb) * .37
+                R_ = 30 if ci == 0 else 26; spr = barraca_c(R_, k + ci)
+                x_, y_ = X0 + math.cos(a_) * RX * .66 - R_, Y0 + math.sin(a_) * RY * .66 - R_
+                if livre_em(int(x_), int(y_), spr.shape[0], spr.shape[1], 10): poe(spr, x_, y_); feitas += 1
+                    
+            # caixotes e barris perto das barracas
+            for k in range(nb * 3):
+                a_ = rng.uniform(0, 6.28); d_ = rng.uniform(.3, .85)
+                spr = px.barril(5) if k % 2 else px.caixote(10); x_, y_ = int(X0 + math.cos(a_) * RX * d_), int(Y0 + math.sin(a_) * RY * d_)
+                if livre_em(x_, y_, spr.shape[0], spr.shape[1], 4): poe(spr, x_, y_, False, 0, .3); cols.append([x_ * 2 + spr.shape[1], y_ * 2 + spr.shape[0], 10])
+            # estacas pontudas em arcos do lado de fora da clareira (abertas nas trilhas)
+            for k in range(22):
+                a_ = k * 6.283 / 22; x_, y_ = X0 + math.cos(a_) * (RX + 10), Y0 + math.sin(a_) * (RY + 10)
+                vert = abs(math.cos(a_)) > .7; n_ = 9 if ci == 0 else 5; spr = estacas(n_, vert)
+                if livre_em(int(x_ - spr.shape[1] / 2), int(y_ - spr.shape[0] / 2), spr.shape[0], spr.shape[1], 3): poe(spr, x_ - spr.shape[1] / 2, y_ - spr.shape[0] / 2, False, 0, .28)
+            if torres:   # torres de vigia nos quatro cantos
+                for a_ in (.785, 2.356, 3.927, 5.498):
+                    spr = torre(40)
+                    for f_ in (1.08, 1.2, .95, 1.32):
+                        x_, y_ = X0 + math.cos(a_) * RX * f_ - 20, Y0 + math.sin(a_) * RY * f_ - 20
+                        if livre_em(int(x_), int(y_), 40, 40, 6): poe(spr, x_, y_, True, 4, .4); break
+        extras['fogueiras'] = [(c[0] * 8, c[1] * 8) for c in camps]
     # ---------- árvores: copas grandes onde a planta tem mata, poucas soltas no campo
     arv = (N == ARVORE)
     d = ndimage.distance_transform_edt(arv)
@@ -327,6 +410,10 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     # ---------- moinho (fazenda)
     if 'moinho' in extras:
         fx, fy = extras['moinho']; mx, my = int(fx * NW), int(fy * NH)
+        dd = ndimage.distance_transform_edt(~(tri | ponte | bloq))   # moinho nunca em cima da estrada
+        if dd[my, mx] < 44:
+            ok = np.argwhere((dd > 44) & (N == GRAMA)); 
+            if len(ok): j = np.argmin((ok[:, 0] - my) ** 2 + (ok[:, 1] - mx) ** 2); my, mx = int(ok[j, 0]), int(ok[j, 1])
         base = px.conico(30, [C(120, 80, 50), C(150, 104, 64), C(176, 128, 80)], [C(90, 60, 36), C(210, 170, 110)], (40, 26, 16), anel=(150, 140, 130), raios=10)
         px.sombra(img, mx - 31, my - 31, base[..., 3] > 0, .36, 7, 9); px.paste(img, base, mx - 31, my - 31); px.paste(top, base, mx - 31, my - 31)
         pa = pas_moinho(58); px.paste(top, pa, mx - pa.shape[1] // 2, my - pa.shape[0] // 2)
@@ -386,8 +473,6 @@ def chao_caprichado(img, N, tri, ag, ponte, B, bioma, rng):
     if ag.any():
         dA = ndimage.distance_transform_edt(ag & ~ponte)
         esp = (dA > 0) & (dA < 2.2) & (px.smooth_noise(h, w, 5, 44) > .45); img[esp] = np.clip(img[esp].astype(int) + 40, 0, 255)
-        fundo = dA > 10; img[fundo] = (img[fundo] * .86).astype(np.uint8)
-        fundo2 = dA > 22; img[fundo2] = (img[fundo2] * .9).astype(np.uint8)
 
 def arado(h, w, seed):
     """terra arada em sulcos (linhas), direção alterna"""

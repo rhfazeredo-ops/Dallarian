@@ -115,3 +115,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   terra arada em leiras (`sulcos`), lajes com chanfro, rachaduras e musgo (`lajotas2`), calçamento com luz/sombra por pedra (`pedras2`), cinzas com brasas.
   Os nomes antigos (grama, agua, areia, terra, trigo, horta, lajotas, pedras) apontam para a v2, então cidades e vilas usam tudo.
 - Sombra do dragão agora usa a folha `img/dragao_sombra.png` (3 poses do ChatGPT: planando, asas em cima, asas embaixo; ref em `ref/dragao_sombra.png`).
+- REGRA: nada em cima de estrada. Casas da vila procuram a posição livre mais perto (ou encolhem) fora de trilha/ponte/água (`proib` em planta.py); moinho, quintais e o acampamento também respeitam.
+- Acampamento dos Salteadores (`salteadores`, grade 6,3, nível 5-9, ao sul do Bosque Dourado e a leste da Praia): planta por regras `classes.acampamento()`
+  (ref `ref/plantas/acampamento_bandidos.jpg`): clareira de terra, fogueira, barracas remendadas em roda, torres de vigia, estacas, caixotes. Monstros humanos
+  salteador/salteadora/brutamontes (`gpt/mobs_bandidos.py`, feitos dos sprites de NPC + arma desenhada). `lang: 'humano'` no monstro = 30% (elite 55%)
+  de cair Cartilha da Língua Comum. Missões e17–e19 (Orien, Kaelis, Vaela). Dados em `data11.js`.
+- Depois de rodar novos_mapas.py, rodar `city/roadgrid.py` (é ele que copia o world.json para o jogo) e `audit/passagens.py`.
+- Maga menor (F=0.095 em maga_anim.py): do tamanho dos NPCs.
+- Referências guardadas para próximos mapas: `ref/plantas/ruinas_mata.jpg`, `encruzilhada_flores.jpg`, `ravina.jpg` (Aldren) e `deserto_canion.jpg` (Além, terra dos orcs).

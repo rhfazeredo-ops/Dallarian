@@ -156,3 +156,35 @@ def vila_elfica(T=290, seed=3):
         if dentro[y0, x0] and not ocup[y0 - 4:y0 + 5, x0 - 4:x0 + 5].any() and L[y0, x0] == GRAMA:
             L[(np.hypot(xx - x0, yy - y0) < rng.integers(3, 6)) & (L == GRAMA)] = ARVORE
     return L, dentro
+
+def acampamento(seed=5):
+    """Acampamento dos Salteadores (referência do dono: clareira de terra com fogueira no meio, barracas em roda, torres de vigia
+    nos cantos, estacas pontudas e trilhas em cruz). Um acampamento grande no meio e dois postos menores; matas em volta."""
+    rng = np.random.default_rng(seed)
+    L = np.full((GH, GW), GRAMA)
+    yy, xx = np.mgrid[0:GH, 0:GW]
+    campos = [(330, 172, 64, 48, 6, True), (150, 286, 34, 26, 2, False), (505, 268, 30, 24, 2, False)]
+    clar = np.zeros((GH, GW), bool)
+    for cx, cy, rx, ry, *_ in campos:
+        ruido = ndimage.zoom(rng.random((GH // 12 + 2, GW // 12 + 2)), 12, order=1)[:GH, :GW] * .18
+        clar |= ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1 + ruido - .09
+    tr = np.zeros((GH, GW), bool)
+    def trilha(pts, w=5):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+            for t in np.linspace(0, 1, n):
+                x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                tr[max(0, int(y - w)):int(y + w + 1), max(0, int(x - w)):int(x + w + 1)] |= ((xx[max(0, int(y - w)):int(y + w + 1), max(0, int(x - w)):int(x + w + 1)] - x) ** 2 + (yy[max(0, int(y - w)):int(y + w + 1), max(0, int(x - w)):int(x + w + 1)] - y) ** 2) <= w * w
+    trilha([(300, 0), (304, 40), (322, 80), (328, 124)])                     # norte -> acampamento
+    trilha([(0, 180), (60, 186), (140, 176), (200, 168), (266, 172)])        # oeste -> acampamento
+    trilha([(318, 220), (296, 250), (230, 270), (184, 282)])                 # acampamento -> posto do sudoeste
+    trilha([(394, 178), (440, 200), (470, 236), (478, 258)])                 # acampamento -> posto do sudeste
+    L[tr] = TRILHA; L[clar] = AREIA
+    # matas: manchas grandes longe das clareiras e trilhas
+    n = ndimage.zoom(rng.random((GH // 30 + 2, GW // 30 + 2)), 30, order=3)[:GH, :GW]
+    longe = ndimage.distance_transform_edt(~(clar | tr)) > 16
+    L[(n > .56) & longe] = ARVORE
+    L = moda(L, 5)
+    L[tr & ~clar] = TRILHA; L[clar] = AREIA
+    return L, {'acampamento': campos, 'sem_esqueleto': True, 'areia_terra': True}
+PLANOS['acampamento'] = acampamento

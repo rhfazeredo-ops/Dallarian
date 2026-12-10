@@ -532,7 +532,7 @@ function kill(m) {
   dropArtifact(m);
   for (const f in FACTIONS) { const F = FACTIONS[f];
     if (F.killRegions.includes(R.id) && qst(f === 'sanvari' ? 'f_s1' : 'f_g1') === 'd' && SV.rep[f] < F.killCap && m.lv >= SV.lvl - 5) { addRep(f, F.killRep, true); num(m.x, m.y - 54, '+' + F.killRep + ' ' + F.race, '#7fe07f'); }
-    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : f === 'humano' ? 1 : 8) && Math.random() < (D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
+    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : f === 'humano' ? 1 : 8) && Math.random() < (D.lang === f ? (m.elite ? .55 : .3) : D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
   }
   if (P.target === m) P.target = null;
   save();
