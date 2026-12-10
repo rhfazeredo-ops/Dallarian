@@ -104,3 +104,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   taverna, missões e1–e8 e a **Língua Comum** (`FACTIONS.humano`): o elfo nasce fluente em Sanvarês e com 0% de Língua Comum; NPC sem raça fala Língua Comum
   para ele (`npcRace`). Cartilhas no chão (`LANG_NODES` h0–h7) e de monstros de Aldren; missão e7 do Orien. Humanos nascem com Língua Comum 100%.
 - Herói novo: lar e grifo iniciais = Ribeira (humanos) ou Folháurea (elfo). Eventos de horda/baú mais leves (ondas 3/4/5, baú com 4 guardiões, intervalo 200–380 s).
+- Sprites dos NPCs novos (Ribeira e Folháurea) por apelido em `gpt/build.py` ALIAS / `npcsheet.js` (Ilya do grifo usa o elfo Tarel). Missões élficas e1–e16.
