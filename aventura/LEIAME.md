@@ -137,3 +137,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Cidade humana: cada casa vira no máximo 2 retângulos (retângulo, L ou T) via casa_simples() em pixelcity.py; pedaços de telhado com menos de 320 px da planta somem.
 - Talentos do Vaelor: TALENTS_ARCANO em data11.js (Arcano, Sangue Élfico, Fenda; mesmos ids da maga). Paladino agora K=0.88 (do tamanho dos outros heróis).
 - NPCs da cidade espalhados: 2x por tipo (não 3x), nascem a 160+ de distância, conversa só a dois e longe de outros, quem fica apertado sai andando.
+- Músicas novas (Suno, do dono): Vila de Ribeira = morning_in_the_village, Folháurea = golden_elven_forest, Bosque Dourado = sunlit_woodland_path.
+  audio.js: chave 'reg:<mapa>' dá música própria a um mapa selvagem (SND.temTrack). Folháurea agora é zona segura (safe) como a Ribeira.
+- Paladino novo do dono (`ref/herois/paladino_cima.png`, 4 vistas): `gpt/pal_novo.py 0.088` gera idle/walk/attack (martelada com estrela de impacto).

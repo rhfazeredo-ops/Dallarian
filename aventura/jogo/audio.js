@@ -89,7 +89,8 @@ const SND = (() => {
   }
   // ---------------------------------------------------------------- real music tracks (one reusable <audio>, routed through Web Audio)
   const TRACKS = { 'town:rakkgor': 'music/ironwood_keep.mp3', 'town:valsanthar': 'music/crimson_and_gold.mp3',
-    'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3' };
+    'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3',
+    'town:aldeia': 'music/morning_in_the_village.mp3', 'town:folhaurea': 'music/golden_elven_forest.mp3', 'reg:bosque_dourado': 'music/sunlit_woodland_path.mp3' };   // 'reg:<mapa>' = música própria de um mapa
   const TVOL = .45;   // música mais baixa
   let tEl = null, tGain = null, trackSrc = '', swapTimer = 0;
   function ensureTrack() {
@@ -155,5 +156,5 @@ const SND = (() => {
     musOn = m; sfxOn = s; if (tEl) { if (musOn) { tryPlay(); tFade(TVOL, .4); } else { tFade(0, .3); tEl.pause(); } } if (!ac) return; const t = ac.currentTime;
     mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(musOn ? .32 : 0, t); sfx.gain.value = sfxOn ? .55 : 0;
   }
-  return { init, play, setMode, setPrefs, get ready() { return !!ac; }, get track() { return tEl ? { src: trackSrc, paused: tEl.paused, t: Math.round(tEl.currentTime), err: tEl.error && tEl.error.code } : null; } };
+  return { init, play, setMode, setPrefs, temTrack: k => !!TRACKS[k], get ready() { return !!ac; }, get track() { return tEl ? { src: trackSrc, paused: tEl.paused, t: Math.round(tEl.currentTime), err: tEl.error && tEl.error.code } : null; } };
 })();

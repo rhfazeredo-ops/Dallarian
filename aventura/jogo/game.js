@@ -604,9 +604,10 @@ const unlockAudio = () => { if (!SND.ready) { SND.init(); applyAudio(); } else S
 for (const ev of ['touchstart', 'mousedown', 'keydown']) addEventListener(ev, unlockAudio, { capture: true });
 function cycleAudio() { const a = SV.audio; SV.audio = a[0] && a[1] ? [0, 1] : !a[0] && a[1] ? [0, 0] : [1, 1]; applyAudio(); msg(SV.audio[0] ? 'Música e sons ligados.' : SV.audio[1] ? 'Música desligada.' : 'Som desligado.', '#fbe4a0'); save(); }
 function musicMode() {
-  if (flight) return 'flight'; if (sail) return 'sea'; if (!R) return null; if (R.safe) return 'town:' + R.id;
+  if (flight) return 'flight'; if (sail) return 'sea'; if (!R) return null; if (R.safe || R.id === 'folhaurea') return 'town:' + R.id;
   if (mobs.some(m => m.agg && !m.dead && MOBS[m.k].world)) return 'world';
   if (R.cont !== 'aldren' && mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare))) return 'boss';
+  if (SND.temTrack && SND.temTrack('reg:' + R.id)) return 'reg:' + R.id;   // mapa com música própria
   return R.cont === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;
 }
 function onDown(e) {

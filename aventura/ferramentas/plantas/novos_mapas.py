@@ -77,7 +77,7 @@ def construir(rid, w):
     for k, cnt in nos:
         for x, y in pontos(livre, int(cnt * 4.5), rnd, 60, usados): usados.append((x, y)); nodes.append({'item': k, 'x': x, 'y': y})
     R = {'labels': [], 'id': rid, 'name': nome, 'lvl': lvl, 'img': f'img/world/{rid}.png', 'w': W, 'h': H, 'grid': list(pos), 'exits': exits,
-         'spawns': spawns, 'npcs': npcs, 'nodes': nodes, 'props': [], 'safe': rid == 'aldeia', 'statue': None, 'cont': 'aldren', **reg}
+         'spawns': spawns, 'npcs': npcs, 'nodes': nodes, 'props': [], 'safe': rid in VILAS, 'statue': None, 'cont': 'aldren', **reg}
     if rid in VILAS:
         V = VILAS[rid]
         poco = ex.get('poco', (W // 2, H // 2)); R['statue'] = list(poco); R['plan'] = True
