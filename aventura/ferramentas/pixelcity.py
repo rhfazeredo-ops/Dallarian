@@ -26,6 +26,28 @@ ESTILO = {
 }
 OSSO = [px.C(220, 206, 170), px.C(246, 238, 214)]
 
+def ret_max(b):
+    """maior retângulo todo verdadeiro numa grade booleana -> (y0, x0, y1, x1, área)"""
+    h, w = b.shape; alt = np.zeros(w, int); best = (0, 0, 0, 0, 0)
+    for y in range(h):
+        alt = np.where(b[y], alt + 1, 0); pil = []
+        for x in range(w + 1):
+            a = alt[x] if x < w else 0; ini = x
+            while pil and pil[-1][1] >= a:
+                ini, aa = pil.pop(); ar = aa * (x - ini)
+                if ar > best[4]: best = (y - aa + 1, ini, y + 1, x, ar)
+            pil.append((ini, a))
+    return best
+def casa_simples(blk):
+    y0, x0, y1, x1, a1 = ret_max(blk); out = np.zeros_like(blk)
+    if a1 == 0: return out
+    out[y0:y1, x0:x1] = True; resto = blk & ~out
+    y0, x0, y1, x1, a2 = ret_max(resto)
+    if a2 >= max(4, a1 * .25):   # ala da casa (vira L ou T), encostada no corpo principal
+        ala = np.zeros_like(blk); ala[y0:y1, x0:x1] = True
+        if (ndimage.binary_dilation(ala) & out).any(): out |= ala
+    return out
+
 def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     E = ESTILO[kind]; rnd = random.Random(seed); rng = np.random.default_rng(seed); cena = []
     NW, NH, ox, oy = CW // 2, CH // 2, OX // 2, OY // 2; K = SC // 2          # plano -> nativo: x*K
@@ -189,7 +211,7 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     # ---------------- construções: telhado desenhado no formato exato ----------------
     lab, n = ndimage.label(roofc); sz = ndimage.sum(roofc, lab, range(1, n + 1)); objs = ndimage.find_objects(lab)
     for i in range(n):
-        if sz[i] < 100: continue
+        if sz[i] < (320 if kind == 'human' else 100): continue   # pedacinho solto de telhado não vira casa
         sl = objs[i]; mk = lab[sl] == i + 1; h, w = mk.shape
         m2 = ndimage.zoom(np.pad(mk, 2).astype(np.float32), K, order=1) > .5
         circ = mk.mean() > (.6 if kind == 'orc' else .7) and abs(np.log(w / h)) < .15 and mk.mean() < .84
@@ -237,6 +259,9 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
             blk = pm.reshape(hh // B, B, ww // B, B).mean((1, 3)) > .5
             blk = ndimage.binary_opening(blk, iterations=1) if blk.sum() > 12 else blk
             if blk.sum() == 0: continue
+            if kind == 'human':   # casa humana de verdade: no máximo 2 retângulos (retângulo ou L), sem remendos nem dentinhos
+                blk = casa_simples(blk)
+                if blk.sum() == 0: continue
             mk = np.kron(blk, np.ones((B, B), bool))[:h, :w]
             if mk.mean() > (.68 if kind == 'orc' else .82): mk[:] = True
             m2 = ndimage.zoom(np.pad(mk, 2).astype(np.float32), K, order=0) > .5

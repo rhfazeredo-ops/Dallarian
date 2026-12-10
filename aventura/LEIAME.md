@@ -134,3 +134,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Natureza do dono (ChatGPT, `ref/natureza/arvores.png` 4x2 e `props.png` 5x3): `city/natureza.py` recorta e reduz com contorno.
   `px.copa`/`px.rocha` agora usam essas peças (árvore escolhida pela paleta do bioma; oliva/marrom = mesma forma recolorida); planta.py espalha
   arbustos, capim, samambaias, flores, cogumelos, tocos e troncos (com colisão) longe das trilhas, e taboas na beira da água. Cidades também.
+- Cidade humana: cada casa vira no máximo 2 retângulos (retângulo, L ou T) via casa_simples() em pixelcity.py; pedaços de telhado com menos de 320 px da planta somem.
