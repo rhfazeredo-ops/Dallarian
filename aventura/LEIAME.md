@@ -157,3 +157,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   vida e dano -25% por 5 min). Estátuas (img/anjo.png, arte do dono): cidades usam a da praça; mapas selvagens com (gx+gy) par; toda dungeon logo
   depois da entrada. lugarAnjo()/temAnjo() em game.js.
 - Mísseis arcanos: saem um de cada vez (0 / 0,09 / 0,18 s), fazem um arco para fora (abre ±1,3 rad) e depois vão para a frente/alvo, cada um 16 px de lado (lado -1/0/1). Morte: tela azulada mais forte (azula já durante a queda) com vinheta.
+- Heroína nova: Lyandra, Paladina (elfa de espada e escudo, classe `paladina`, flag PLD; começa em Folháurea). A = golpe de espada (corpo a corpo do paladino);
+  B = Corte de Luz (fx 'corteluz': ergue a espada, lâmina vertical corre ~150 à frente, acerta a faixa de 30 de largura, dano do martelo);
+  X = Escudo de Luz frontal (P.escudo 2,5 s +0,5/ponto de muralha): bloqueia golpes e flechas que vêm da frente, não anda enquanto ergue.
+  Sprites: `gpt/paladina.py 0.05` (1 vista girada), salão: `gpt/paladina_hub.py`. Lista de heróis do salão agora rola.
