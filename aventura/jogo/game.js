@@ -532,7 +532,7 @@ function kill(m) {
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
   if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
-  if (D.world || D.boss || D.rare) setTimeout(() => SND.play('vitoria'), 250);   // fanfarra de vitória ao derrubar chefe ou raro
+  if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
   if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
   const diff = m.lv - SV.lvl; let mult = Math.max(0, Math.min(1.5, 1 + .15 * diff)); if (diff <= -5) mult = 0;
   const xp = Math.round((25 + 12 * m.lv) * .72 * mult * (D.world ? 20 : D.boss ? 8 : D.rare ? 5 : m.elite ? 2.5 : 1)); if (xp) { const rb = Math.min(Math.floor(SV.rest), xp); SV.rest -= rb; gainXP(xp, rb); }

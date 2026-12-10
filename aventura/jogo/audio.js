@@ -163,10 +163,11 @@ const SND = (() => {
   };
   let oEl = null;
   function oneShot(src) {
-    if (!ac || !musOn) return;
+    if (!ac || !musOn) return false;
     if (!oEl) { oEl = new Audio(); oEl.preload = 'auto'; oEl.setAttribute('playsinline', ''); }
     oEl.src = src; oEl.volume = .9; const p = oEl.play(); if (p && p.catch) p.catch(() => {});
     if (tEl && !tEl.paused) { tFade(.06, .6); oEl.onended = () => { if (musOn) tFade(TVOL, 1.5); }; }
+    return true;
   }
   function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) {} }
   function setPrefs(m, s) {
