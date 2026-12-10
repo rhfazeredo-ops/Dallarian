@@ -130,3 +130,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - 12 bandidos do dono (`gpt/bandidos_folha.py`, ref `ref/herois/bandidos_cima.png`): ataque com investida + corte/pancada/estocada, passada de dois pés.
   Arqueiro e besteiro atiram flechas/virotes de verdade (`mshots`, podem errar). Capitão Rubro = raro no meio do acampamento.
 - Alcance máximo: flechas 260 (`ALCANCE_FLECHA`, herói e inimigo), magias 300–320; depois disso o tiro some.
+- CUIDADO: comentário // no meio de uma linha com várias declarações apaga o resto (bug que travou os tiros de todos em 10/12).

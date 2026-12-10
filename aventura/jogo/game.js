@@ -414,8 +414,9 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
   for (const m of alive()) { const dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy); if (d > range) continue; const front = (dx * fx + dy * fy) / (d || 1); const s = d - front * 60; if (s < bd) { bd = s; best = m; } }
   return best;
 }
+// alcance máximo (RNG): depois disso o tiro se desfaz
 function shootFire(kind, abre = 0) {
-  const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }   // alcance máximo: depois disso o tiro se desfaz, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
+  const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
   const m = fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
