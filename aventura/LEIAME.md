@@ -152,3 +152,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - No jogo: portal de saída no começo (e no lugar do chefe depois que ele cai), escuro fixo (dayLight a=.6) com R.luzes, nada renasce lá dentro,
   chefe (dgBoss) marca SV.dgDone e tem 35% de soltar 1 dos 5 artefatos do conjunto. Menu ◉ Dungeons: só as concluídas entram de qualquer lugar.
 - Minas Esquecidas pronta com monstros provisórios (lagarto-vela, salamandra, elemental, escaravelho; chefe com sprite do golem) até a arte do dono.
+- Espírito (estilo WoW): morreu -> virarFantasma(): corpo fica no lugar (SV.corpo), espírito vai à estátua do anjo mais perto (mesmo mapa,
+  ou o vizinho de nível parecido). Tela azulada, monstros ignoram, sem atacar. Reviver no corpo (50% vida) ou na estátua (75%, mas SV.fraco:
+  vida e dano -25% por 5 min). Estátuas (img/anjo.png, arte do dono): cidades usam a da praça; mapas selvagens com (gx+gy) par; toda dungeon logo
+  depois da entrada. lugarAnjo()/temAnjo() em game.js.

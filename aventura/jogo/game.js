@@ -20,7 +20,7 @@ const ARC = !!(window.HERO && window.HERO.cls === 'arcano');   // Mago Arcano (e
 const MAGA = !!(window.HERO && (window.HERO.cls === 'maga' || ARC));   // classe do herói: Paladino (padrão), Maga de Fogo ou Arqueiro Élfico
 const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const HSPR = ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
-const imgList = { idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
+const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
@@ -76,6 +76,7 @@ if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
 SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
+if (SV.corpo) setTimeout(() => { P.fantasma = true; }, 0);   // saiu do jogo como espírito: continua espírito
 function save() { if (!R) return; try { SV.region = R.id; SV.x = Math.round(P.x); SV.y = Math.round(P.y); SV.hp = Math.round(P.hp); SV.mp = Math.round(P.mp); SV.clock = clock; SV.restAt = Date.now(); SV.restTown = !!R.safe; localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
 
 // ---------------------------------------------------------------- stats
@@ -86,7 +87,8 @@ const T = id => SV.tal[id] || 0;
 function talentPoints() { return Math.max(0, SV.lvl - 9); }
 function spentPoints() { return Object.values(SV.tal).reduce((a, b) => a + b, 0); }
 function bonus() { let hp = 0, dmg = 0, mp = 0; for (const id of SV.eq) if (id && ITEMS[id]) { hp += ITEMS[id].hp || 0; dmg += ITEMS[id].dmg || 0; mp += ITEMS[id].mp || 0; } return { hp, dmg, mp }; }
-const maxHp = () => Math.round((100 + 24 * (SV.lvl - 1) + bonus().hp) * (1 + .04 * T('pele')));
+const fraco = () => SV.fraco && SV.fraco > Date.now();   // enfraquecido por reviver na estátua (5 min)
+const maxHp = () => Math.round((100 + 24 * (SV.lvl - 1) + bonus().hp) * (1 + .04 * T('pele')) * (fraco() ? .75 : 1));
 const maxMp = () => Math.round((80 + 14 * (SV.lvl - 1) + bonus().mp) * (1 + .05 * T('devocao')));
 const atkDmg = () => (18 + 5 * (SV.lvl - 1) + bonus().dmg) * (1 + .03 * T('braco'));
 const spellPow = () => (1 + .06 * T('luz')) * (1 + .3 * bonus().mp / (100 + 14 * SV.lvl));
@@ -204,6 +206,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
+  anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
@@ -393,12 +396,12 @@ const GRB = { rx: 82, ry: 70, dur: 6 };
 const R_PL = 10;
 const grSize = () => 1 + .15 * T('ampla');
 function busy() { return P.dead || panelOpen() || flight || sail; }
-function attack() { if (busy() || P.st === 'attack') return; stopEat(); dismount(true); P.atkQ = false;
+function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (!MAGA && !ARQ) { let best = null, bd = 90; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
     if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play('swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
-  if (busy() || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
+  if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
   if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('hammer');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
@@ -438,7 +441,7 @@ function shootFire(kind, abre = 0) {
   let vx = (tx - ox) / d2 * sp, vy = (ty2 - oy) / d2 * sp; if (abre) { const c = Math.cos(abre), s_ = Math.sin(abre); [vx, vy] = [vx * c - vy * s_, vx * s_ + vy * c]; }   // os 3 tiros arcanos saem abertos e depois buscam o alvo
   shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
 }
-function castHammer() { if (busy() || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
+function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
   if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const a of [-.32, 0, .32]) shootFire('amis', a); } else shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
@@ -521,7 +524,7 @@ const alive = () => mobs.filter(m => !m.dead);
 function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
 function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
 function hurt(m, v, crit, col) {
-  if (m.dead || m.evade) return; v = Math.max(1, Math.round(v)); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
+  if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
   num(m.x + rnd(-5, 5), m.y - 26, v + (crit ? '!' : ''), col || (crit ? '#ffd23a' : '#fbe4a0'), crit);
   if (m.hp <= 0) kill(m);
 }
@@ -566,7 +569,7 @@ function kill(m) {
   save();
 }
 function playerHit(m, dmg) {
-  if (P.dead) return; stopEat();
+  if (P.dead || P.fantasma) return; stopEat();
   if (P.invul > 0) { num(P.x, P.y - 40, 'IMUNE', '#fff8d8'); SND.play('block'); return; }
   const el = MOB_ELEM[m.k]; let phys = dmg, elem = 0;
   if (el) { elem = dmg * .4 * (1 - resist()); phys = dmg * .6; }
@@ -575,11 +578,48 @@ function playerHit(m, dmg) {
   P.hp -= total; P.lastHurt = 0; dismount(true); SND.play('hurt'); num(P.x, P.y - 40, '-' + total, el ? ELEM[el].c : '#ff7a5c');
   if (P.hp <= 0) die();
 }
-function die() { dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Sua alma volta à estátua do anjo...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
+function die() { dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Seu espírito vai até a estátua do anjo mais próxima...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
 function respawnAtStatue() {
   const towns = Object.values(WORLD.regions).filter(r => r.statue && r.cont === R.cont);
   const [gx, gy] = R.grid; towns.sort((a, b) => (Math.abs(a.grid[0] - gx) + Math.abs(a.grid[1] - gy)) - (Math.abs(b.grid[0] - gx) + Math.abs(b.grid[1] - gy)));
   const t = towns[0]; P.dead = 0; P.hp = Math.round(maxHp() * .6); P.mp = Math.round(maxMp() * .6); enterRegion(t.id, t.statue[0], t.statue[1] + 46);
+}
+// ---------------------------------------------------------------- espírito: ao morrer vira fantasma na estátua mais perto; volta ao corpo ou revive na estátua (enfraquecido 5 min)
+let anjo = null;
+const temAnjo = r => !!r.dg || (!r.statue && !r.safe && Array.isArray(r.grid) && (r.grid[0] + r.grid[1]) % 2 === 0);
+function lugarAnjo() {   // estátua do mapa atual (cidade = estátua da praça; dungeon = logo depois da entrada; mapas selvagens alternados)
+  if (R.statue) return { x: R.statue[0], y: R.statue[1] + 46, cidade: true };
+  if (!temAnjo(R)) return null;
+  const [x, y] = R.dg ? portalSpot(R.saida[0] + 200, R.saida[1] + 40) : portalSpot(R.w / 2 + 260, R.h / 2 - 160); return { x, y };
+}
+function virarFantasma() {
+  SV.corpo = { region: R.id, x: Math.round(P.x), y: Math.round(P.y) }; P.dead = 0; P.fantasma = true; P.hp = maxHp(); P.target = null;
+  let alvo = R.id;
+  if (!R.dg && !temAnjo(R) && !R.statue) {
+    const [gx, gy] = R.grid || [0, 0]; let best = 1e9;
+    for (const id in WORLD.regions) { const r = WORLD.regions[id]; if (r.cont !== R.cont || !Array.isArray(r.grid) || !(r.statue || temAnjo(r))) continue;
+      const lv = r.lvl ? (+r.lvl.split('-')[0] + +r.lvl.split('-')[1]) / 2 : SV.lvl;   // perto E de nível parecido (não manda o novato para um mapa perigoso)
+      const d = Math.abs(r.grid[0] - gx) + Math.abs(r.grid[1] - gy) + (r.statue ? .5 : 0) + Math.max(0, lv - SV.lvl - 2) * .5; if (d < best) { best = d; alvo = id; } }
+  }
+  const go = () => { const a = lugarAnjo() || { x: P.x, y: P.y }; P.x = a.x; P.y = a.y + 60; msg('Você é um espírito. Ande até o seu corpo para reviver, ou fale com a estátua (revive aqui, mas fica enfraquecido por 5 min).', '#9fd0ff'); save(); };
+  if (alvo !== R.id) { enterRegion(alvo, 0, 0); } go();
+}
+function reviver(naEstatua) {
+  P.fantasma = false; SV.corpo = null; P.hp = Math.round(maxHp() * (naEstatua ? .75 : .5)); P.mp = Math.round(maxMp() * .5);
+  if (naEstatua) { SV.fraco = Date.now() + 5 * 60000; P.hp = Math.round(maxHp() * .75); msg('Você reviveu na estátua. Enfraquecido: vida e dano -25% por 5 minutos.', '#ffb070'); }
+  else msg('Você voltou ao seu corpo.', '#7fe07f');
+  fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 40, c: '#bfe0ff' }); SND.play('shield'); save();
+}
+function drawAnjo(cx, cy) {
+  if (!anjo || anjo.cidade || !IM.anjo || !IM.anjo.complete) return; const w = IM.anjo.naturalWidth, h = IM.anjo.naturalHeight, x = Math.round(anjo.x - cx - w / 2), y = Math.round(anjo.y - cy - h / 2);
+  ctx.save(); ctx.globalAlpha = .3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + w / 2 + 4, y + h / 2 + 8, w * .45, h * .42, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.drawImage(IM.anjo, x, y);
+  if (P.fantasma) { ctx.save(); ctx.globalAlpha = .35 + .2 * Math.sin(gt * 3); ctx.fillStyle = '#bfe0ff'; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w * .5, h * .55, 0, 0, 7); ctx.fill(); ctx.restore(); }
+}
+function drawCorpo(cx, cy) {
+  if (!SV.corpo || SV.corpo.region !== R.id) return; const x = Math.round(SV.corpo.x - cx), y = Math.round(SV.corpo.y - cy);
+  ctx.save(); ctx.globalAlpha = .55; ctx.filter = 'grayscale(1)'; const f = IM.idle; if (f && f.complete) ctx.drawImage(f, 0, 0, 128, 128, x - 64, y - 70, 128, 128); ctx.restore();
+  if (P.fantasma) txt('seu corpo', x, y - 44, '#bfe0ff', 'center', 10);
 }
 function hearthHome() { const s = npcSpot(INNS[SV.home].npc); SV.hearthAt = Date.now() + 10 * 60000; fadeTo(() => { enterRegion(s.region, s.x, s.y + 34); msg('Bem-vindo de volta à ' + INNS[SV.home].n + '.', '#f4b840'); }); }
 
@@ -658,11 +698,16 @@ function findNearby() {
   let best = null, bd = 56;
   for (const n of npcs) { const d = Math.hypot(n.x - P.x, n.y - P.y) + (n.cit || n.soldier ? 12 : 0); if (d < bd) { bd = d; best = { kind: 'npc', ref: n }; } }
   for (const n of nodes) { if (n.gone > 0) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d < bd) { bd = d; best = { kind: 'node', ref: n }; } }
+  if (P.fantasma) { best = null; bd = 70;
+    if (anjo && Math.hypot(anjo.x - P.x, anjo.y - P.y) - 30 < bd) best = { kind: 'anjo' };
+    if (SV.corpo && SV.corpo.region === R.id && Math.hypot(SV.corpo.x - P.x, SV.corpo.y - P.y) < 80) best = { kind: 'corpo' }; return best; }
   for (const p of portais) { const d = Math.hypot(p.x - P.x, p.y - P.y) - 40; if (d < bd) { bd = d; best = { kind: 'dg', ref: p }; } }
   return best;
 }
 function interact() {
   if (!nearby || P.dead) return;
+  if (nearby.kind === 'anjo') { reviver(true); return; }
+  if (nearby.kind === 'corpo') { reviver(false); return; }
   if (nearby.kind === 'dg') { if (nearby.ref.id === '__sair') sairDG(); else openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
@@ -1156,7 +1201,7 @@ function update(dt) {
   secT += dt; if (secT >= 1) { secT -= 1; if (R) { if (R.safe) restTick(1, true); wbCheck(); } }
   if (flight) { updFlight(dt); return; }
   if (sail) { sail.t += dt; if (sail.t >= sail.dur) endSail(); return; }
-  if (P.dead) { P.dead += dt; if (P.dead > 2.2) respawnAtStatue(); return; }
+  if (P.dead) { P.dead += dt; if (P.dead > 2.2) virarFantasma(); return; }
   const inCombat = mobs.some(m => m.agg && !m.dead);
   if (P.lastHurt > 4 && !inCombat) P.hp = Math.min(maxHp(), P.hp + maxHp() * (.03 + .02 * T('folego')) * dt);
   P.mp = Math.min(maxMp(), P.mp + maxMp() * (P.lastCast > 5 ? .035 : .006) * (1 + .2 * T('meditacao')) * dt);
@@ -1270,8 +1315,8 @@ function update(dt) {
       continue;
     }
     const grey = m.lv - SV.lvl <= -4;
-    if (!m.agg && !P.dead && !grey && dist < D.aggro) m.agg = true;
-    if (m.agg && (home > (D.world ? 560 : 380) || P.dead)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
+    if (!m.agg && !P.dead && !P.fantasma && !grey && dist < D.aggro) m.agg = true;
+    if (m.agg && (home > (D.world ? 560 : 380) || P.dead || P.fantasma)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
     let vx = 0, vy = 0;
     if (m.agg) {
       m.dir = dirTo(ddx, ddy);
@@ -1667,14 +1712,14 @@ function drawShot(s, cx, cy) {
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
   const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
-  if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead);
+  if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead); else if (P.fantasma) { ctx.globalAlpha = .5 + .1 * Math.sin(gt * 4); ctx.filter = 'grayscale(.6) brightness(1.4)'; }
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela
     const mf = P.st === 'walk' ? 1 + Math.floor(P.t * 7) % 2 : 0; hy = P.st === 'walk' ? (Math.floor(P.t * 7) % 2) : 0;
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   ctx.drawImage(IM[st], f * CELL, r * CELL, CELL, CELL, Math.round(x - CELL / 2), Math.round(y - CELL / 2 - (mt ? 2 : 0) - hy), CELL, CELL);
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1; ctx.filter = 'none';
   if (P.eat) icon(P.eat.ic, x - 8, y - 52 + Math.sin(gt * 4) * 2, 16);
 }
 // purple aura that hugs the monster's silhouette (elites and rares): built once per sprite sheet
@@ -1838,6 +1883,8 @@ function render() {
   sayList.length = 0;
   for (const n of npcs) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
   for (const p of portais) ents.push({ y: p.y - 40, d: () => drawPortal(p, cx, cy) });
+  if (anjo && !anjo.cidade) ents.push({ y: anjo.y, d: () => drawAnjo(cx, cy) });
+  if (SV.corpo && SV.corpo.region === R.id) ents.push({ y: SV.corpo.y - 30, d: () => drawCorpo(cx, cy) });
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
   ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
@@ -1857,6 +1904,8 @@ function render() {
   drawTopLayer(cx, cy);
   drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
+  if (P.fantasma) { ctx.fillStyle = 'rgba(110,170,255,.28)'; ctx.fillRect(0, 0, VW, VH); txt('ESPÍRITO — volte ao corpo ou reviva na estátua', VW / 2, 66, '#dff0ff', 'center', 11); }
+  else if (fraco()) txt('Enfraquecido ' + Math.ceil((SV.fraco - Date.now()) / 60000) + ' min', 92, 60, '#ffb070', 'left', 9);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1
   renderHUD();
@@ -1950,6 +1999,8 @@ function drawMinimap() {
     if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) || '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
+  if (anjo && !anjo.cidade) dot(anjo.x, anjo.y, '#e8e0c8', 2.6);
+  if (SV.corpo && SV.corpo.region === R.id) dot(SV.corpo.x, SV.corpo.y, '#bfe0ff', 3);
   for (const p of portais) dot(p.x, p.y, p.id === '__sair' ? '#7fd0ff' : dgCor(DUNGEONS[p.id]), 3.4);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
   const a = { down: Math.PI, up: 0, left: -Math.PI / 2, right: Math.PI / 2 }[P.dir] || 0;
@@ -2005,7 +2056,7 @@ function hudFrame() {
   hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
   { const bm = P.mtId || bestMount(); hset($h('sk-mnt'), 'display', bm ? 'flex' : 'none'); if (bm) hset($h('imnt'), 'cssText', icCss(ITEMS[bm].ic)); hset($h('sk-mnt'), 'filter', P.mt != null ? 'brightness(1.35)' : 'none'); }
   hset($h('sk-pot'), 'opacity', hp ? '1' : '.5'); hset($h('sk-mpot'), 'opacity', mpp ? '1' : '.5');
-  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? (nearby.ref.id === '__sair' ? 'Sair' : 'Entrar') : 'Pegar');
+  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'anjo' ? 'Reviver aqui' : nearby.kind === 'corpo' ? 'Reviver' : nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? (nearby.ref.id === '__sair' ? 'Sair' : 'Entrar') : 'Pegar');
   // xp
   if (SV.lvl < LEVEL_CAP) {
     const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
