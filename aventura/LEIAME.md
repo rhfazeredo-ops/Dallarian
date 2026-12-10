@@ -63,3 +63,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Ataque básico: segurar o botão repete o ataque (`atkHold`); paladino vira para o inimigo mais perto antes do golpe.
 - Mapa grande abre no toque (touchstart) e fecha no X ou tocando fora (guarda de 250 ms).
 - Cidades: cada NPC de vida urbana ×3; o terceiro fica parado (`still`), olha em volta e conversa. Pássaros em bando (3–7) cruzam a tela a cada 18–43 s.
+- Cavalos novos (dez/2026): folha do dono 3x4 com fundo verde (`ref_ui/cavalos.png`: linhas branco, negro, alazão, caramelo; colunas parado, passo, retrato)
+  → `ferramentas/cavalos.py` gera `img/montarias.png` (passo B = passo espelhado; outras direções por rotação) e troca os ícones das rédeas (células 0–3 do `ico2.png`) pelo retrato na moldura.
