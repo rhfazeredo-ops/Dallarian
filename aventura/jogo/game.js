@@ -396,7 +396,10 @@ function shootFire(kind) {
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
   const sp = SPD[kind];
-  shots.push({ kind, x: P.x, y: P.y - 12, vx: (tx - P.x) / d * sp, vy: (ty - P.y + 12) / d * sp, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
+  // arqueiro: a flecha nasce na ponta do arco (linha do arco fica no meio do corpo, não 12 px acima)
+  const [bx, by] = ARQ ? { down: [1, 26], up: [0, -26], left: [-26, 2], right: [26, 4] }[P.dir] : [0, -12];
+  const ox = P.x + bx, oy = P.y + by, ty2 = m ? ty : oy + fy * 240, d2 = Math.hypot(tx - ox, ty2 - oy) || 1;
+  shots.push({ kind, x: ox, y: oy, vx: (tx - ox) / d2 * sp, vy: (ty2 - oy) / d2 * sp, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
 }
 function castHammer() { if (busy() || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
   if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
@@ -885,11 +888,12 @@ function openBigMap() {
     <button class="btn" id="bmCont">Continente</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
     <div class="bm-wrap"><div class="bm-map" style="aspect-ratio:${r.w}/${r.h};background-image:url(${(IM['mini_' + r.id] || {}).src || 'img/world/mini/' + r.id + '.png'})">${marks.join('')}</div></div>`;
   box.appendChild(o);
-  const t0 = performance.now(), tap = (el, f) => { const h = e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - t0 > 250) f(); }; el.addEventListener('touchstart', h, { passive: false }); el.addEventListener('mousedown', h); };
-  tap(o.querySelector('#bmX'), closeBigMap); tap(o.querySelector('#bmCont'), () => { closeBigMap(); openMap(); });
-  tap(o.querySelector('.bm-wrap'), () => {});   // tocar no mapa não faz nada; fora dele (barra escura) fecha
-  o.addEventListener('touchstart', e => { e.stopPropagation(); if (e.target === o) { e.preventDefault(); if (performance.now() - t0 > 250) closeBigMap(); } }, { passive: false });
-  o.addEventListener('mousedown', e => { e.stopPropagation(); if (e.target === o && performance.now() - t0 > 250) closeBigMap(); });
+  // qualquer toque fecha (no X, no mapa ou fora); só o botão Continente abre o mapa do continente. touchend + click: funciona em qualquer celular
+  const t0 = performance.now(); let feito = false;
+  const fim = e => { if (feito || performance.now() - t0 < 300) return; feito = true; e.preventDefault(); e.stopPropagation();
+    const cont = e.target.closest && e.target.closest('#bmCont'); closeBigMap(); if (cont) openMap(); };
+  for (const ev of ['touchstart', 'mousedown']) o.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  o.addEventListener('touchend', fim, { passive: false }); o.addEventListener('click', fim);
 }
 function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
 function openMap() {

@@ -26,6 +26,10 @@ def build(rid, plan, kind, exits, npcs, labels, statue):
     sides = [e['side'] for e in exits]
     def road(pts): WG.path(dr, pts, 70, ROAD[0], ROAD[1]); WG.road_noise(dr, pts, 70, ROAD[1], 900)
     road([(gate[0], CH), (gate[0], gate[1] - 30)])
+    if kind == 'human':   # portões laterais da muralha ligados às estradas de fora
+        GY = OY + 672 * SC
+        if 'W' in sides: road([(260, GY), (OX + 60 * SC, GY)])
+        if 'E' in sides: road([(CW - 260, GY), (OX + 1194 * SC, GY)])
     if 'W' in sides or 'N' in sides: road([(0 if 'W' in sides else 260, CH // 2), (260, CH // 2), (260, CH - 110), (gate[0], CH - 110)])
     if 'E' in sides: road([(CW, CH // 2), (CW - 260, CH // 2), (CW - 260, CH - 110), (gate[0], CH - 110)])
     if 'N' in sides: road([(gate[0], 0), (gate[0], 110), (260, 110), (260, CH // 2)])
@@ -44,7 +48,7 @@ def build(rid, plan, kind, exits, npcs, labels, statue):
     for _ in range(420):
         x, y = rnd.randrange(120, CW - 120), rnd.randrange(120, CH - 120)
         if OX - 160 < x < OX + PLAN * SC + 160 and OY - 160 < y < OY + PLAN * SC + 220: continue
-        if abs(x - 260) < 110 or abs(x - (CW - 260)) < 110 or abs(y - 110) < 110 or abs(y - (CH - 110)) < 110 or abs(x - gate[0]) < 110 or abs(y - CH / 2) < 90: continue
+        if abs(x - 260) < 110 or abs(x - (CW - 260)) < 110 or abs(y - 110) < 110 or abs(y - (CH - 110)) < 110 or abs(x - gate[0]) < 110 or abs(y - CH / 2) < 90 or abs(y - (OY + 672 * SC)) < 110: continue
         r = rnd.randint(26, 40); tree(dr, x, y, r, pal); cols.append([x, y, int(r * .78)])
     # the plan itself
     pl = Image.open(plan).convert('RGB').resize((PLAN * SC, PLAN * SC), Image.NEAREST)

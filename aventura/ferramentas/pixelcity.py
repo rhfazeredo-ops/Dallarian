@@ -160,8 +160,7 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
     nx = lambda x: ox + x * K; ny = lambda y: oy + y * K
     # ---------------- muralha, torres, portão ----------------
     if kind == 'human':
-        segs = [[(380, 24), (872, 24), (1226, 350), (1226, 895), (905, 1226), (712, 1226)], [(545, 1226), (350, 1226), (28, 895), (28, 350), (380, 24)]]
-        torres = [(380, 24), (872, 24), (1226, 350), (1226, 895), (905, 1226), (350, 1226), (28, 895), (28, 350), (200, 155), (1055, 155), (1225, 640), (28, 640), (200, 1080), (1055, 1080)]
+        segs = MK.HUM_SEGS; torres = MK.HUM_TORRES
         portao = ((540, 1218), (712, 1218)); RT = 30
     elif kind == 'orc':
         segs = [[MK.orc_p(*p) for p in L] for L in MK.ORC_LINHAS]

@@ -65,3 +65,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Cidades: cada NPC de vida urbana ×3; o terceiro fica parado (`still`), olha em volta e conversa. Pássaros em bando (3–7) cruzam a tela a cada 18–43 s.
 - Cavalos novos (dez/2026): folha do dono 3x4 com fundo verde (`ref_ui/cavalos.png`: linhas branco, negro, alazão, caramelo; colunas parado, passo, retrato)
   → `ferramentas/cavalos.py` gera `img/montarias.png` (passo B = passo espelhado; outras direções por rotação) e troca os ícones das rédeas (células 0–3 do `ico2.png`) pelo retrato na moldura.
+- Portões leste e oeste na muralha da Vila de Aldren (dez/2026): vão entre torres em y 615 e 730 da planta (`mask.HUM_SEGS`/`HUM_TORRES`,
+  usados também pelo `pixelcity.py`); a planta `city/human.png` ganhou piso de pedra no lugar da torre do meio e das árvores na frente do portão
+  (original em `human_sem_portoes_laterais.png`); `build_city.py` liga cada portão à estrada de fora (y da planta 672).
+- Flecha nasce na ponta do arco por direção (`shootFire`, só ARQ). Mapa grande: qualquer toque fecha (touchend + click), só "Continente" abre o continente.
+- Pés andando: `ferramentas/pes.py` (bota com punho dourado; pé da frente sai da silhueta, o de trás aparece atrás) usado pelo arqueiro e pela maga.
+  Maga encolhida (F 0,098; o cabelo é um bloco cheio e parecia maior que os outros). Arte do salão do arqueiro: `ferramentas/arq_hub.py`.

@@ -7,7 +7,7 @@ sys.path.insert(0, 'gpt'); import build
 a = np.array(Image.open('ref_ui/maga_cima.png').convert('RGB')).astype(int)
 bg = np.array([203, 203, 202]); m = np.abs(a - bg).sum(2) > 30; m = ndimage.binary_opening(m, iterations=1)
 segs = [(111, 504), (644, 1014), (1149, 1521), (1660, 2052)]   # baixo, esquerda, direita, cima
-F = 0.118; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]
+F = 0.098; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]   # F menor: o cabelo dela é um bloco cheio e parecia grande demais
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
 figs = []
 for i, (x0, x1) in enumerate(segs):
@@ -15,7 +15,7 @@ for i, (x0, x1) in enumerate(segs):
     rgba = np.zeros(sub.shape[:2] + (4,), np.uint8); rgba[..., :3] = sub; rgba[..., 3] = mm * 255
     rgba = rgba[ys[0]:ys[-1] + 1]; hl = np.load(f'/tmp/hand{i}.npy')
     figs.append((rgba, hl))
-PAD = 60
+PAD = 90
 def compose(i, off1, off2, body=(0, 0)):
     rgba, hl = figs[i]; h, w = hl.shape
     out = np.zeros((h + 2 * PAD, w + 2 * PAD, 4), np.uint8)
@@ -28,16 +28,15 @@ def compose(i, off1, off2, body=(0, 0)):
     return Image.fromarray(out)
 def small(i, off1=(0, 0), off2=(0, 0), body=(0, 0)):
     return build.shrink(compose(i, off1, off2, body), F)
-pants = (120, 40, 44); boots = (74, 44, 30)
-def legs(step):
-    L = Image.new('RGBA', (C, C)); d = ImageDraw.Draw(L); s = [0, 1, 0, -1][step % 4]
-    for sd, ext in ((-1, 3 * s), (1, -3 * s)): build.leg_p(d, C // 2 + sd * 4, C // 2 + 10, 6 + ext, pants, boots)
-    return L
+import pes
 REF = [small(i) for i in range(4)]
+def _rest(i):
+    c = Image.new('RGBA', (C, C)); sp = REF[i]; c.alpha_composite(sp, (C // 2 - sp.width // 2, C // 2 - sp.height // 2)); return c
+legs = pes.fazer([_rest(i) for i in range(4)], C, lat=4, frente=1, tras=0, cal=(120, 36, 44), bot=(74, 44, 30))
 def cell(i, sp, step=None, extra=None):
     c = Image.new('RGBA', (C, C))
     if step is not None:
-        lg = legs(step); c.alpha_composite(lg.rotate(ROTA[i], resample=Image.NEAREST) if ROTA[i] else lg)
+        c.alpha_composite(legs(i, step))
     ref = REF[i]; dx = (sp.width - ref.width) // 2; dy = (sp.height - ref.height) // 2   # centraliza pelo tamanho do quadro parado
     c.alpha_composite(sp, (C // 2 - sp.width // 2, C // 2 - sp.height // 2))
     if extra: extra(c, i)
