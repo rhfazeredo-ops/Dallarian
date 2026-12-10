@@ -185,3 +185,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Raros usam a cada ~7 s, chefes ~5,5 s; abaixo de 40% de vida, mais rápido e mais círculos/tiros. Chefes de mundo seguem com `wbAbilities`.
 - Arte nova (vista de cima do dono) de 16 chefes e raros: `gpt/mobs_cima.py chefes1|chefes2|chefes3` (centro pela caixa da figura, `CENTRO_CAIXA`). Células maiores no fim do data13.js
   (golem/Vorath 208, Tyrvax 240, hidra/Mãe-Musgo/yeti/escaravelho/colosso/lorde 192) para o golpe não cortar a figura. Referências em `ref/chefes`.
+- Paladina v2 (`gpt/paladina.py 0.06`): placas das pernas cortadas da arte (pareciam pés parados); pés animados de `pes.py` com passada frente/trás;
+  braço da espada em camada própria (pixels à esquerda de x 585 e abaixo de y 415 na arte), girado no ombro: ±7° no passo e ±2° parada.
