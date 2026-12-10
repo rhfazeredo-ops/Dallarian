@@ -40,6 +40,12 @@ BIOMAS = {
                   copas=[[C(30, 22, 20), C(48, 34, 30), C(70, 50, 42), C(96, 70, 56), C(130, 96, 72)]],
                   borda='rocha', rocha=[C(24, 18, 28), C(46, 36, 56), C(72, 58, 84), C(108, 90, 122)],
                   agua=[C(150, 30, 16), C(210, 70, 20), C(246, 140, 30), C(255, 230, 120)], flores=[(255, 140, 40)], trilha=(104, 86, 78)),
+    'savana': dict(grama=[C(120, 100, 46), C(146, 124, 56), C(172, 148, 68), C(196, 170, 84), C(220, 196, 110)],
+                   copas=[[C(40, 60, 26), C(62, 86, 34), C(90, 114, 44), C(124, 142, 60), C(170, 180, 90)]],
+                   borda='arvore', agua=[C(40, 96, 120), C(56, 124, 146), C(80, 152, 166), C(180, 222, 226)], flores=[(240, 200, 80), (230, 120, 60)]),
+    'seco': dict(grama=[C(110, 104, 52), C(134, 124, 62), C(156, 142, 74), C(178, 162, 90), C(204, 186, 112)],
+                 copas=[[C(44, 58, 30), C(66, 82, 38), C(94, 108, 50), C(128, 136, 66), C(170, 172, 96)]],
+                 borda='rocha', rocha=[C(90, 52, 40), C(132, 80, 56), C(170, 112, 76), C(206, 150, 106)], flores=[(240, 200, 80)]),
     'praia': dict(grama=[C(70, 128, 58), C(86, 146, 64), C(104, 164, 74), C(124, 180, 86), C(150, 200, 100)],
                   copas=[[C(30, 80, 34), C(46, 110, 42), C(70, 144, 52), C(104, 176, 66), C(160, 214, 100)]],
                   borda='rocha', agua=[C(20, 84, 130), C(30, 118, 166), C(50, 156, 190), C(170, 232, 236)], flores=[(250, 216, 84), (244, 120, 120)]),
@@ -71,11 +77,42 @@ def caminho_reto(N, a, b, larg, cls=TRILHA, seed=0):
 def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     extras = {} if extras is None else extras; B = BIOMAS[bioma]; rnd = random.Random(seed); rng = np.random.default_rng(seed)
     N = ampliar(L)
+    # limpeza da planta: poças e manchas de terra soltas viram grama, trilha com borda lisa
+    def tira_pequenos(cls, minimo, para=GRAMA):
+        lab_, n_ = ndimage.label(N == cls)
+        if n_:
+            tam_ = ndimage.sum(np.ones_like(lab_), lab_, range(1, n_ + 1)); N[np.isin(lab_, 1 + np.nonzero(tam_ < minimo)[0])] = para
+    t_ = N == TRILHA
+    if t_.sum() > 4000 and 'agua' not in extras:
+        # estradas da planta refeitas com largura constante: esqueleto da trilha, sem pontas curtas, redesenhado liso
+        from skimage.morphology import skeletonize
+        base_ = ndimage.binary_opening(t_, iterations=6 if aldeia else 2)
+        lb_, nb_ = ndimage.label(~base_); tb_ = ndimage.sum(np.ones_like(lb_), lb_, range(1, nb_ + 1))
+        base_ |= np.isin(lb_, 1 + np.nonzero(tb_ < 40000)[0])   # tapa buracos: mancha vira uma estrada só, sem teia
+        sk = skeletonize(base_)
+        for _ in range(70 if aldeia else 30):   # corta pontinhas (galhos curtos do esqueleto)
+            viz = ndimage.convolve(sk.astype(np.uint8), np.ones((3, 3), np.uint8), mode='constant') - sk
+            sk &= ~((viz <= 1) & sk & ~ndimage.binary_dilation(np.pad(np.zeros((NH - 2, NW - 2), bool), 1, constant_values=True), iterations=40))
+        larg = 12 if aldeia else 11
+        t2 = ndimage.distance_transform_edt(~sk) <= larg
+        t2 = ndimage.binary_closing(t2, iterations=3)
+        N[t_ & ~t2] = GRAMA; N[t2 & np.isin(N, [GRAMA, LAVOURA, TRIGO, ARVORE])] = TRILHA
+        tira_pequenos(TRILHA, 15000)   # pedaço solto de estrada que não leva a lugar nenhum
+        if aldeia:   # praça no meio das casas
+            ys_, xs_ = np.nonzero(N == TELHADO)
+            if len(ys_):
+                cy_, cx_ = int(np.median(ys_)), int(np.median(xs_)); yy_, xx_ = np.mgrid[0:NH, 0:NW]
+                pr = (xx_ - cx_) ** 2 / 1.4 + (yy_ - cy_) ** 2 < 75 ** 2; N[pr & (N == GRAMA)] = TRILHA
+    else:
+        t2 = ndimage.binary_closing(ndimage.binary_opening(t_, iterations=4), iterations=4)
+        N[t_ & ~t2] = GRAMA; N[t2 & (N == GRAMA)] = TRILHA
+    tira_pequenos(TRILHA, 2500); tira_pequenos(AGUA, 4000 if aldeia else 600)
+    agua_limpa = N == AGUA
     if 'moinho' in extras:   # as pás desenhadas na planta não são trilha: vira grama em volta do moinho
         fx, fy = extras['moinho']; yy, xx = np.mgrid[0:NH, 0:NW]; perto = (xx - fx * NW) ** 2 + (yy - fy * NH) ** 2 < 120 ** 2
         N[perto & (N != ARVORE)] = GRAMA
     # lavouras grandes são cortadas em talhões com faixas de grama (como na planta)
-    lab0, n0 = ndimage.label(N == LAVOURA)
+    lab0, n0 = ndimage.label(np.isin(N, [LAVOURA, TRIGO]))
     for j, sl in enumerate(ndimage.find_objects(lab0)):
         m = lab0[sl] == j + 1
         if m.sum() < 60000: continue
@@ -92,7 +129,12 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         if e['side'] in 'WE': vao[NH // 2 - G:NH // 2 + G, max(0, x - 120):x + 120] = True
         else: vao[max(0, y - 120):y + 120, NW // 2 - G:NW // 2 + G] = True
     N[ring & ~vao] = ARVORE if B['borda'] == 'arvore' else ROCHA
-    andavel = np.isin(N, [TRILHA, AREIA])
+    labT, nT = ndimage.label(N == TRILHA)
+    if nT:
+        tam = ndimage.sum(np.ones_like(labT), labT, range(1, nT + 1)); principal = labT == (1 + int(np.argmax(tam)))
+        if principal.sum() < 3000: principal = np.isin(N, [TRILHA, AREIA])
+    else: principal = np.isin(N, [TRILHA, AREIA])
+    andavel = principal
     for i, e in enumerate(exits):
         x, y = mids[e['side']]
         alvo = andavel.copy(); alvo[:120, :] = alvo[-120:, :] = False; alvo[:, :120] = alvo[:, -120:] = False
@@ -102,6 +144,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         caminho_reto(N, (x, y), (tx, ty), 13, TRILHA, seed + i)
     # trilha que cruza a água vira ponte (fica marcada para desenhar tábuas)
     agua0 = (ampliar(extras['agua'].astype(np.uint8) * AGUA) == AGUA) if 'agua' in extras else (ampliar(L) == AGUA)
+    agua0 &= agua_limpa | np.isin(N, [TRILHA, AREIA])   # poça removida na limpeza não volta
     ponte = agua0 & np.isin(N, [TRILHA, AREIA])
     N[agua0 & ~ponte & (N != ARVORE) & (N != ROCHA)] = AGUA
     # ---------- chão
@@ -152,6 +195,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     if pe.any():
         t = px.lajotas(NH, NW, 8, 5, (186, 180, 168), (120, 112, 100), seed); img[pe] = t[pe]
         e = pe & ~ndimage.binary_erosion(pe, iterations=1); img[e] = (50, 44, 40)
+    chao_caprichado(img, N, tri, ag, ponte, B, bioma, rng)
     top = np.zeros((NH, NW, 4), np.uint8)
     cols, bloq = [], (ag & ~ponte) | ro | pe
     # ---------- aldeia: casas pelo formato dos telhados da planta (aumentadas), com sombra
@@ -170,6 +214,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
             Y, X = int(cy - m.shape[0] / 2), int(cx - m.shape[1] / 2)
             if Y < 40 or X < 40 or Y + m.shape[0] > NH - 40 or X + m.shape[1] > NW - 40: continue
             if usado[Y:Y + m.shape[0], X:X + m.shape[1]][m].any(): continue
+            if (ndimage.binary_dilation(ag, iterations=8)[Y:Y + m.shape[0], X:X + m.shape[1]] & m).any(): continue   # nunca casa em cima de água
             spr = px.palha(m, seed=j)   # vila de interior: telhado de palha
             px.sombra(img, X, Y, spr[..., 3] > 0, .38, 6, 9); px.paste(img, spr, X, Y); px.paste(top, spr, X, Y)
             core = np.zeros((NH, NW), bool); core[Y:Y + m.shape[0], X:X + m.shape[1]] = ndimage.binary_erosion(m, iterations=5); bloq |= core
@@ -278,6 +323,39 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
            'top': {'cell': CELL, 'w': gw, 'h': gh, 'data': pack(tg)},
            'water': {'cell': CELL, 'w': gw, 'h': gh, 'data': pack(WT), 'kind': 'lava' if bioma == 'cinza' else 'gelo' if bioma == 'neve' else 'agua'}}
     return reg, livre_c, trilha_c, casas
+
+def chao_caprichado(img, N, tri, ag, ponte, B, bioma, rng):
+    """Detalhes do chão: manchas grandes de grama mais clara/escura, tufos, trevos, folhas, sulcos de roda nas estradas,
+    grama invadindo a beira da trilha, espuma na margem e água mais funda no meio."""
+    h, w = N.shape; gr = (N == GRAMA)
+    big = px.smooth_noise(h, w, 90, 41) - .5; mid = px.smooth_noise(h, w, 30, 42) - .5
+    v = (big * 34 + mid * 16).astype(int)[..., None]
+    img[gr] = np.clip(img[gr].astype(int) + v[gr], 0, 255)
+    r = rng.random((h, w))
+    G = [np.array(c) for c in B['grama']]
+    # tufos em "v" (2 tons) e trevos
+    t = gr & (r < .0035)
+    for dy, dx, c in ((0, 0, G[0]), (-1, -1, G[1]), (-1, 1, G[1]), (-2, -1, G[3]), (-2, 1, G[3])):
+        img[np.roll(np.roll(t, dy, 0), dx, 1) & gr] = c
+    tr_ = gr & (r > .9975)
+    for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1)): img[np.roll(np.roll(tr_, dy, 0), dx, 1) & gr] = G[4] if dy == dx else G[2]
+    # folhas caídas perto das matas
+    if bioma in ('floresta', 'sombrio', 'campo', 'charco'):
+        perto = ndimage.binary_dilation(N == ARVORE, iterations=24) & gr & (rng.random((h, w)) < .006)
+        img[perto] = (150, 110, 46) if bioma != 'sombrio' else (90, 70, 110)
+    # trilha: borda irregular com grama invadindo, sulcos de roda nas estradas largas, pedrinhas
+    tt = tri & ~ponte
+    dT = ndimage.distance_transform_edt(tt)
+    inv = tt & (dT < 2.2) & (px.smooth_noise(h, w, 4, 43) > .55); img[inv] = G[2]
+    largo = ndimage.binary_dilation(dT >= 9, iterations=9) & tt
+    sulco = largo & (np.abs(dT - 5) < .7); img[sulco] = np.clip(img[sulco].astype(int) - 22, 0, 255)
+    meio = tt & (dT >= 8) & (r < .004); img[meio] = (150, 110, 70) if bioma != 'neve' else (150, 160, 178)
+    # água: espuma na margem e fundo mais escuro no meio
+    if ag.any():
+        dA = ndimage.distance_transform_edt(ag & ~ponte)
+        esp = (dA > 0) & (dA < 2.2) & (px.smooth_noise(h, w, 5, 44) > .45); img[esp] = np.clip(img[esp].astype(int) + 40, 0, 255)
+        fundo = dA > 10; img[fundo] = (img[fundo] * .86).astype(np.uint8)
+        fundo2 = dA > 22; img[fundo2] = (img[fundo2] * .9).astype(np.uint8)
 
 def arado(h, w, seed):
     """terra arada em sulcos (linhas), direção alterna"""

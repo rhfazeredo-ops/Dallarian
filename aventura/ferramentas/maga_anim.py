@@ -4,17 +4,10 @@ from PIL import Image, ImageDraw
 import numpy as np, sys
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build
-a = np.array(Image.open('ref_ui/maga_cima.png').convert('RGB')).astype(int)
-bg = np.array([203, 203, 202]); m = np.abs(a - bg).sum(2) > 30; m = ndimage.binary_opening(m, iterations=1)
-segs = [(111, 504), (644, 1014), (1149, 1521), (1660, 2052)]   # baixo, esquerda, direita, cima
-F = 0.098; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]   # F menor: o cabelo dela é um bloco cheio e parecia grande demais
+F = 0.12; S = 1 / F; C = 128; ROTA = [0, -90, 90, 180]
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
-figs = []
-for i, (x0, x1) in enumerate(segs):
-    sub = a[:, x0:x1 + 1]; mm = m[:, x0:x1 + 1]; ys = np.where(mm.any(1))[0]
-    rgba = np.zeros(sub.shape[:2] + (4,), np.uint8); rgba[..., :3] = sub; rgba[..., 3] = mm * 255
-    rgba = rgba[ys[0]:ys[-1] + 1]; hl = np.load(f'/tmp/hand{i}.npy')
-    figs.append((rgba, hl))
+# recorte e mãos vêm do gpt/maga_cortar.py (folha nova do dono, vista de cima a 90°)
+Z = np.load('ref_ui/maga_recorte.npz'); figs = [(Z[f'fig{i}'], Z[f'mao{i}']) for i in range(4)]
 PAD = 90
 def compose(i, off1, off2, body=(0, 0)):
     rgba, hl = figs[i]; h, w = hl.shape
@@ -32,7 +25,7 @@ import pes
 REF = [small(i) for i in range(4)]
 def _rest(i):
     c = Image.new('RGBA', (C, C)); sp = REF[i]; c.alpha_composite(sp, (C // 2 - sp.width // 2, C // 2 - sp.height // 2)); return c
-legs = lambda i, step: Image.new('RGBA', (C, C))   # sem pés de código até chegar a folha de andar desenhada
+legs = pes.fazer([_rest(i) for i in range(4)], C, lat=5, frente=-4, tras=-4, cal=(120, 36, 44), bot=(74, 44, 30))   # só a pontinha das botas aparece sob o vestido
 def cell(i, sp, step=None, extra=None):
     c = Image.new('RGBA', (C, C))
     if step is not None:

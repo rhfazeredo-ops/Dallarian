@@ -3,7 +3,7 @@ e o corpo balança, atirando puxa a corda para trás e dá o tranco para a frent
 from PIL import Image, ImageDraw
 import numpy as np, sys
 sys.path.insert(0, 'gpt'); import build
-F = 0.118; C = 128; ROTA = [0, -90, 90, 180]; FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
+F = 0.132; C = 128; ROTA = [0, -90, 90, 180]; FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
 SM, ANC = [], []
 for k in ('down', 'left', 'right', 'up'):
     im = Image.open(f'ref_ui/arq_{k}.png').convert('RGBA'); a = np.array(im).astype(int)
@@ -42,8 +42,10 @@ def legs(i, step):
         x = C / 2 + px * lat + fx * t; y = C / 2 + py * lat + fy * t
         L.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2))))
     return L
-def legs(i, step):   # pés feitos por código ficaram feios: sem pés até chegar a folha de andar desenhada
-    return Image.new('RGBA', (C, C))
+sys.path.insert(0, 'gpt'); import pes
+def _rest(i):
+    c = Image.new('RGBA', (C, C)); sp = SM[i]; ax, ay = ANC[i]; c.alpha_composite(sp, (int(round(C / 2 - ax)), int(round(C / 2 - ay)))); return c
+legs = pes.fazer([_rest(i) for i in range(4)], C, lat=5, frente=-4, tras=-4, so_tras=True)   # só a ponta das botas sai de baixo do corpo (o arco fica por cima)
 def cell(i, dx=0, dy=0, step=None):
     c = Image.new('RGBA', (C, C))
     if step is not None: c.alpha_composite(legs(i, step))

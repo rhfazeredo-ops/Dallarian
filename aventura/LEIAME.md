@@ -86,3 +86,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   bichinhos por região (`BICHOS`, `bichosDaRegiao`): coelho, esquilo, sapo, pato (na água), cervo, galinha (vila), raposa, lagartixa — andam, pulam e fogem.
 - Vila de Ribeira com telhado de palha: `pixelart.palha(mask)` (volume com luz de cima-esquerda, fios descendo pela água, cumeeira amarrada, beiral desfiado).
 - Velocidade a pé 115 (era 74); cavalos +80/+80/+95/+130%. Pés de código tirados do arqueiro e da maga (esperando folha de andar desenhada); passo deles a 10 fps.
+- Chão caprichado (dez/2026): os 10 mapas selvagens antigos de Aldren foram redesenhados com o `planta.py` (`plantas/refazer_antigos.py`: tipos novos
+  campo/savana/desfiladeiro/ruinas no `gerar.py`, biomas savana/seco). Monstros, chefes, recursos e NPCs mantidos (movidos para a célula livre mais perto;
+  NPCs e chefes ganham clareira). NÃO usar mais o `estradas.py` nesses mapas. Estradas da planta refeitas pelo esqueleto (largura constante, sem pontas
+  soltas), saídas ligadas à rede principal, ponte onde cruza água, ponte para a ilha do Lago Espelhado, casas nunca sobre água, manchas, tufos, sulcos de roda e espuma.
+- Heróis com arte nova vista de cima a 90°: `arq_cortar.py` (folha 2x2 em fundo verde) e `maga_cortar.py` (4 vistas em fundo cinza; recorte pelo fundo
+  ligado à borda + máscara das mãos de fogo em `ref_ui/maga_recorte.npz`) -> `arq_anim.py`/`maga_anim.py`. Pés pelo `pes.py` só com a ponta das botas
+  (arqueiro mostra só o pé de trás; o da frente fica sob o arco).

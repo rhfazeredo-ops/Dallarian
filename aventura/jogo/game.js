@@ -399,7 +399,7 @@ function shootFire(kind) {
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
   const sp = SPD[kind];
   // arqueiro: a flecha nasce na ponta do arco (linha do arco fica no meio do corpo, não 12 px acima)
-  const [bx, by] = ARQ ? { down: [1, 26], up: [0, -26], left: [-26, 2], right: [26, 4] }[P.dir] : [0, -12];
+  const [bx, by] = ARQ ? { down: [0, 22], up: [0, -26], left: [-26, 1], right: [26, 2] }[P.dir] : [0, -12];
   const ox = P.x + bx, oy = P.y + by, ty2 = m ? ty : oy + fy * 240, d2 = Math.hypot(tx - ox, ty2 - oy) || 1;
   shots.push({ kind, x: ox, y: oy, vx: (tx - ox) / d2 * sp, vy: (ty2 - oy) / d2 * sp, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
 }

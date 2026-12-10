@@ -13,7 +13,7 @@ def pe(cal=(78, 28, 34), bot=(104, 54, 32)):
     d.rounded_rectangle([1, 6, 6, 11], 2, fill=sh(bot, 1)); d.line([(2, 7), (2, 10)], fill=sh(bot, 1.35)); d.line([(5, 8), (5, 11)], fill=sh(bot, .68))
     return im.resize((10, 16), Image.NEAREST)
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]; ROTA = [0, -90, 90, 180]
-def fazer(corpos, C=128, lat=5, frente=4, tras=3, **cor):
+def fazer(corpos, C=128, lat=5, frente=4, tras=3, so_tras=False, **cor):
     """corpos: 4 imagens CxC do corpo parado (baixo, esquerda, direita, cima). Devolve legs(i, passo) -> camada CxC."""
     P = pe(**cor); reach = []
     for i, c in enumerate(corpos):
@@ -34,6 +34,7 @@ def fazer(corpos, C=128, lat=5, frente=4, tras=3, **cor):
         fx, fy = FW[i]; px, py = -fy, fx; p = P.rotate(ROTA[i], resample=Image.NEAREST, expand=True)
         for k, l in enumerate((-lat, lat)):
             fr, bk = reach[i][k]; adiante = (s > 0) == (k == 0)
+            if so_tras and adiante: continue   # pé da frente fica escondido (arco e braços na frente do corpo)
             t = fr + frente if adiante else -(bk + tras)
             x = C / 2 + px * l + fx * t; y = C / 2 + py * l + fy * t
             L.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2))))
