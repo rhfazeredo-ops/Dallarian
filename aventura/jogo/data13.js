@@ -27,3 +27,5 @@ DUNGEONS.minas.boss = 'dgb_minas'; DUNGEONS.minas.pronta = true;
     for (let i = QUESTS.length - 1; i >= 0; i--) if (QUESTS[i].id === D.quest) QUESTS.splice(i, 1);
     delete DUNGEONS[id]; }
 }
+// Arte nova dos chefes e raros (vista de cima do dono): células maiores para o corpo inteiro caber no golpe.
+for (const [k, c] of [['golem_anciao', 208], ['rei_vorath', 208], ['tyrvax', 240], ['hidra_lodo', 192], ['mae_musgo', 192], ['yeti', 192], ['escaravelho_rei', 192], ['colosso_cristal', 192], ['lorde_espectral', 192]]) if (MOBS[k]) MOBS[k].cell = c;

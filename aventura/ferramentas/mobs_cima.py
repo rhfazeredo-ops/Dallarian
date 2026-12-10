@@ -9,6 +9,12 @@ sys.path.insert(0, 'gpt'); import build, pes
 FOLHAS = {
   'kobolds': ('ref_ui/kobolds_cima.png', 3, 2, [('dg_kobold', 'pancada', 50, 112, True), ('dg_kobold_cavador', 'pancada', 52, 112, True), ('dg_kobold_furtivo', 'corte', 46, 112, True),
               ('dg_kobold_xama', 'tiro', 52, 112, True), ('dg_besouro', 'bote', 54, 112, False), ('dgb_minas', 'pancada', 104, 176, True)]),
+  'chefes1': ('ref_ui/chefes1_cima.png', 3, 2, [('lobo_rei', 'bote', 100, 160, False), ('golem_anciao', 'pancada', 122, 208, True), ('boss_rei_vorath', 'corte', 122, 208, True),
+              ('boss_tyrvax', 'bote', 150, 240, False), ('rare_rasga_areia', 'bote', 108, 160, False), ('rare_hidra_lodo', 'bote', 110, 192, False)]),
+  'chefes2': ('ref_ui/chefes2_cima.png', 3, 2, [('rare_cervo_trovao', 'estocada', 108, 160, False), ('rare_mae_musgo', 'pancada', 112, 192, True), ('rare_olho_vazio', 'magia', 100, 160, False),
+              ('rare_yeti', 'pancada', 110, 192, True), ('rare_rainha_carnivora', 'bote', 110, 160, False), ('rare_escaravelho_rei', 'estocada', 100, 192, False)]),
+  'chefes3': ('ref_ui/chefes3_cima.png', 2, 2, [('rare_rei_pantera', 'bote', 104, 160, False), ('rare_colosso_cristal', 'pancada', 114, 192, True), ('rare_lorde_espectral', 'corte', 112, 192, False),
+              ('rare_senhor_tempestade', 'magia', 114, 160, False)]),
   'bosque': ('ref_ui/bosque_cima.png', 2, 2, [('enguia', 'bote', 62, 112, False), ('elemental', 'magia', 36, 112, False), ('serpe_ancia', 'bote', 130, 160, False), None]),
 }
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
@@ -30,6 +36,7 @@ def cortar(src, cols, rows):
         if k not in dono: out.append(None); continue
         f = np.isin(lf, dono[k]); ys, xs = np.nonzero(f); sub = RGBA.copy(); sub[~f, 3] = 0; sub = sub[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         m = sub[..., 3] > 0; d = ndimage.distance_transform_edt(m); cy, cx = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 6)), d.shape)
+        if CENTRO_CAIXA: cy, cx = sub.shape[0] // 2, sub.shape[1] // 2   # chefes grandes: centro da figura inteira (cabe na célula)
         h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h - cy) * 2 + 16); sq = np.zeros((S, S, 4), np.uint8); oy, ox = S // 2 - cy, S // 2 - cx; sq[oy:oy + h, ox:ox + w] = sub
         out.append((sq, max(h, w)))
     return out
@@ -78,8 +85,8 @@ def folha(sq, tam, tipo, C, pernas):
                 d.ellipse([C // 2 - 16, C // 2 - 16, C // 2 + 16, C // 2 + 16], outline=(170, 255, 255, 200), width=2)
             sh.alpha_composite(c, (f * C, (8 + ri) * C))
     return sh
-qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]
+qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]; CENTRO_CAIXA = qual.startswith('chefes')
 for item, spec in zip(cortar(src, cols, rows), specs):
     if spec is None or item is None: continue
     nome, tipo, tam, C, pernas = spec; sq, tsrc = item; tam_src = [tsrc]
-    folha(sq, tam, tipo, C, pernas).save(f'dist/img/mob_{nome}.png', optimize=True); print(nome, C)
+    folha(sq, tam, tipo, C, pernas).save(f'dist/img/{nome if nome.startswith(("rare_", "boss_")) else "mob_" + nome}.png', optimize=True); print(nome, C)
