@@ -375,7 +375,7 @@ function collideCircle(o, r) {
 
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
-const TAL = MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
+const TAL = ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
@@ -1143,7 +1143,7 @@ function update(dt) {
     const s = shots[i]; s.t += dt;
     if (s.tgt && !s.tgt.dead) { const dx = s.tgt.x - s.x, dy = s.tgt.y - 10 - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.hypot(s.vx, s.vy); s.vx += (dx / d * sp - s.vx) * Math.min(1, dt * 8); s.vy += (dy / d * sp - s.vy) * Math.min(1, dt * 8); }
     s.x += s.vx * dt; s.y += s.vy * dt;
-    let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'amis' ? 10 : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
+    let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'amis' ? 10 * grSize() : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
     if (s.kind === 'gold' && hit) {   // atravessa: dano em cada um, segue voando
       s.hit.add(hit); const [v, c] = rollCrit((40 + 8 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(hit, v, c, '#ffe68a');
       fxs.push({ kind: 'blast', t: .2, x: hit.x, y: hit.y, r: 22, c: '#ffd84a' }); hit = null;
@@ -1580,7 +1580,7 @@ function drawShot(s, cx, cy) {
   const PAL = ARC ? ['#4a1a8a', '#9a4dff', '#d0a0ff', '#f6ecff'] : ['#c4283a', '#ff7a1a', '#ffd040', '#fff4c0'];
   for (let i = n; i >= 1; i--) { const k = i / n; ctx.globalAlpha = .5 * (1 - k * .7); ctx.fillStyle = i > n / 2 ? PAL[0] : PAL[1];
     const q = Math.round((big ? 7 : 4) * (1 - k * .6)); ctx.fillRect(Math.round(x - s.vx / vl * i * (big ? 7 : 6) - q), Math.round(y - s.vy / vl * i * (big ? 7 : 6) - q), q * 2, q * 2); }
-  ctx.globalAlpha = 1; const r = big ? 10 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
+  ctx.globalAlpha = 1; const r = big ? 10 : ARC ? 7 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
   for (const [c, k] of [[PAL[0], 1], [PAL[1], .75], [PAL[2], .45], [PAL[3], .2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), Math.max(1, r * k + (k < 1 ? 0 : fl)), 0, 7); ctx.fill(); }
 }
 function drawPlayer(x, y) {

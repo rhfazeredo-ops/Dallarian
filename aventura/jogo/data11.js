@@ -27,3 +27,30 @@
     Q('e19', 'vaela', 7, 'O Brutamontes do Bando', 'Os brutamontes do bando guardam o que foi roubado. Tome deles 6 Bolsas Roubadas para devolvermos aos mercadores.', { type: 'loot', item: 'bolsa_roubada', mob: 'brutamontes', chance: .6, n: 6 }, 'Os mercadores humanos vão gostar de saber que um elfo devolveu o dinheiro deles.', { req: 'e18' }),
   );
 }
+// Mago Arcano (Vaelor, elfo sangrento): árvore própria com os mesmos ids da maga (os efeitos já existem), textos arcanos.
+window.TALENTS_ARCANO = {
+  arcano: { n: 'Arcano', c: '#b07cff', list: [
+    { id: 'braco',    n: 'Foco Arcano',          t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'seta_fogo' },
+    { id: 'certeiro', n: 'Olhar do Vazio',       t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'critico' },
+    { id: 'impeto',   n: 'Passo Etéreo',         t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Ruptura Arcana',       t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'combustao' },
+    { id: 'pesado',   n: 'Mísseis Maiores',      t: 2, max: 3, d: r => `+${10 * r}% de dano dos 3 Mísseis Arcanos`, ic: 'bola_fogo' },
+    { id: 'julgamento', n: 'Sobrecarga',         t: 3, max: 1, d: r => `O Tiro Arcano tem 15% de chance de explodir (+60% de dano)`, ic: 'combustao' },
+  ] },
+  sangue: { n: 'Sangue Élfico', c: '#d0406a', list: [
+    { id: 'devocao',  n: 'Poço de Mana',         t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'mente_arcana' },
+    { id: 'luz',      n: 'Sangue Antigo',        t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade`, ic: 'poder' },
+    { id: 'meditacao',n: 'Sede de Mana',         t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Mísseis Certeiros',    t: 1, max: 2, d: r => `Os Mísseis Arcanos acertam numa área ${15 * r}% maior`, ic: 'bola_fogo' },
+    { id: 'rapida',   n: 'Conjuração Rápida',    t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'velocidade' },
+    { id: 'graca',    n: 'Fluxo Infinito',       t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'mente_arcana' },
+  ] },
+  fenda: { n: 'Fenda', c: '#7a8cff', list: [
+    { id: 'pele',     n: 'Pele Encantada',       t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Véu Arcano',           t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Salto Distante',       t: 1, max: 2, d: r => `O Teleporte Arcano vai +${15 * r} mais longe`, ic: 'velocidade' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Recuperação Élfica',   t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'fenix' },
+    { id: 'egide',    n: 'Fenda Restauradora',   t: 3, max: 1, d: r => `O Teleporte Arcano também cura ${25 * r}% da vida`, ic: 'fenix' },
+  ] },
+};

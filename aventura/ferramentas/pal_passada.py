@@ -3,13 +3,16 @@ aumenta 15% cada quadro (a partir de ref_ui/pal_antigo) e refaz o andar = corpo 
 import sys, numpy as np
 from PIL import Image
 sys.path.insert(0, 'gpt'); import pes
-C = 128; K = 1.15
+C = 128; K = 0.88
 def escala(sheet):
     W, H = sheet.size; out = Image.new('RGBA', (W, H))
     for y in range(0, H, C):
         for x in range(0, W, C):
-            c = sheet.crop((x, y, x + C, y + C)); s = int(round(C * K)); c = c.resize((s, s), Image.NEAREST)
-            o = (s - C) // 2; out.alpha_composite(c.crop((o, o, o + C, o + C)), (x, y))
+            c = sheet.crop((x, y, x + C, y + C)); s = int(round(C * K))
+            if K >= 1: c = c.resize((s, s), Image.NEAREST); o = (s - C) // 2; out.alpha_composite(c.crop((o, o, o + C, o + C)), (x, y))
+            else:   # menor: reduz com média (BOX) e volta a ter pixels firmes
+                sys.path.insert(0, 'gpt'); import build
+                sm = build.shrink(c, K); out.alpha_composite(sm, (x + (C - sm.width) // 2, y + (C - sm.height) // 2))
     return out
 idle = escala(Image.open('ref_ui/pal_antigo/paladino_idle.png').convert('RGBA'))
 atk = escala(Image.open('ref_ui/pal_antigo/paladino_attack.png').convert('RGBA'))
