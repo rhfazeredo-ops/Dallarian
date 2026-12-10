@@ -54,3 +54,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `passagens.py` abre passagens na máscara das cidades (Círculo Arcano de Valsanthar estava fechado pelas galerias) —
   rodar de novo depois de `build_city.py` + `roadgrid.py`.
 - Barracas do mercado agora bloqueiam. Chegada por grifo/renascer cai sempre num ponto livre e alcançável (conferido no jogo).
+
+## Arqueiro élfico, escudo de fogo em anel, cidades vivas (dez/2026)
+- Classe `ARQ` (Elarion, nome provisório): ataque básico = flecha (`shootFire('arrow')`), B = Rede Mágica (`net`, prende o alvo com `m.root`
+  por 3 s, 1,2 s em chefe, + talento muralha), X = Disparo Dourado (`gold`, atravessa vários alvos). Árvore própria `TALENTS_ARQ` (precisão/natureza/sobrevivência).
+  Folhas `img/arq_*.png` feitas por `ferramentas/arq_anim.py` (âncora no cabelo); ícones `ferramentas/arq_ic.py` → `img/ico2.png`.
+- Escudo de fogo da Ignara = anel contínuo de 44 chamas em volta dela (`drawFireShield`).
+- Ataque básico: segurar o botão repete o ataque (`atkHold`); paladino vira para o inimigo mais perto antes do golpe.
+- Mapa grande abre no toque (touchstart) e fecha no X ou tocando fora (guarda de 250 ms).
+- Cidades: cada NPC de vida urbana ×3; o terceiro fica parado (`still`), olha em volta e conversa. Pássaros em bando (3–7) cruzam a tela a cada 18–43 s.

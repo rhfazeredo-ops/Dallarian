@@ -15,8 +15,10 @@ const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
 
 // ---------------------------------------------------------------- assets
 const IM = {};
-const MAGA = !!(window.HERO && window.HERO.cls === 'maga');   // classe do herói: Paladino (padrão) ou Maga de Fogo
-const imgList = { idle: MAGA ? 'maga_idle' : 'paladino_idle', walk: MAGA ? 'maga_walk' : 'paladino_walk', attack: MAGA ? 'maga_attack' : 'paladino_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
+const MAGA = !!(window.HERO && window.HERO.cls === 'maga');   // classe do herói: Paladino (padrão), Maga de Fogo ou Arqueiro Élfico
+const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
+const HSPR = MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const imgList = { idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
@@ -258,14 +260,15 @@ function spawnRoadPatrol() {
 function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
-  L.ids.forEach((sid, i) => {
+  const ids = []; for (let rep = 0; rep < 3; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 2]));   // 3x mais gente: andando, parada ou conversando
+  ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
       const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
       if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o.x = p[0]; o.y = p[1]; }
       const x0 = o.x, y0 = o.y;
       if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
       collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
-      npcs.push({ id: sid, cit: true, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
+      npcs.push({ id: sid, cit: true, still, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
     }
   });
 }
@@ -288,11 +291,12 @@ function updNpcs(dt) {
     if (dp < 46 && n.st !== 'chat') { n.st = 'idle'; n.t = Math.max(n.t, 1.5); n.moving = false; faceTo(n, P.x, P.y); continue; }
     n.t -= dt; n.moving = false;
     if (n.st === 'idle' && n.t <= 0) {
-      if (n.cit && Math.random() < .45) {   // look for someone to chat with
+      if (n.cit && Math.random() < (n.still ? .3 : .6)) {   // look for someone to chat with
         const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260 && (!R.road || roadLine(n.x, n.y, o.x, o.y)));
         if (m) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
           n.st = m.st = 'meet'; n.pal = m; m.pal = n; n.tx = mx + sd * 17; n.ty = my; m.tx = mx - sd * 17; m.ty = my; n.t = m.t = 10; continue; }
       }
+      if (n.still) { n.t = rnd(3, 9); n.dir = ['down', 'left', 'right', 'up'][Math.floor(Math.random() * 4)]; if (Math.random() < .2 && Math.hypot(P.x - n.x, P.y - n.y) < 400) npcSay(n, 'chat'); continue; }   // parado: olha em volta, fala sozinho
       const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
       if (R.road) { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
       else { n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; }
@@ -355,17 +359,24 @@ function collideCircle(o, r) {
 
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
-const TAL = MAGA ? TALENTS_MAGA : TALENTS;
+const TAL = MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
 const R_PL = 10;
 const grSize = () => 1 + .15 * T('ampla');
 function busy() { return P.dead || panelOpen() || flight || sail; }
-function attack() { if (busy() || P.st === 'attack') return; stopEat(); dismount(true); P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play('swing'); }
+function attack() { if (busy() || P.st === 'attack') return; stopEat(); dismount(true); P.atkQ = false;
+  if (!MAGA && !ARQ) { let best = null, bd = 90; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play('swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
+  if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('hammer');
+    if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
+    return;
+  }
   if (MAGA) {   // Escudo de Fogo: absorve dano e queima quem chega perto
     SK.shield.left = SK.shield.cd * cdMul(); P.fsh = { t: 8 + T('muralha'), abs: Math.round(maxHp() * (.35 + .1 * T('muralha'))), tick: 0 }; SND.play('shield');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
@@ -380,14 +391,15 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
   return best;
 }
 function shootFire(kind) {
-  const m = fireTarget(kind === 'fball' ? 300 : 240), [fx, fy] = FWDV[P.dir];
+  const RNG = { fball: 300, bolt: 240, arrow: 270, net: 270, gold: 360 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760 };
+  const m = fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
-  const sp = kind === 'fball' ? 330 : 430;
-  shots.push({ kind, x: P.x, y: P.y - 12, vx: (tx - P.x) / d * sp, vy: (ty - P.y + 12) / d * sp, t: 0, life: (kind === 'fball' ? 300 : 240) / sp + .05, tgt: m });
+  const sp = SPD[kind];
+  shots.push({ kind, x: P.x, y: P.y - 12, vx: (tx - P.x) / d * sp, vy: (ty - P.y + 12) / d * sp, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
 }
 function castHammer() { if (busy() || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
-  if (MAGA) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('fball'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
+  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
@@ -572,7 +584,7 @@ function onDown(e) {
     if (flight || sail) continue;
     if (hit(b.menu)) { openMenu(); continue; } if (hit(b.bag)) { openBags(); continue; } if (hit(b.mmap)) { openBigMap(); continue; }
     if (P.dead) continue;
-    if (hit(b.mnt) && (P.mtId || bestMount())) { toggleMount(); continue; } if (hit(b.atk)) { attack(); continue; } if (hit(b.sh)) { castShield(); continue; } if (hit(b.hm)) { castHammer(); continue; }
+    if (hit(b.mnt) && (P.mtId || bestMount())) { toggleMount(); continue; } if (hit(b.atk)) { atkHold = t.identifier ?? 'm'; P.atkQ = true; attack(); continue; } if (hit(b.sh)) { castShield(); continue; } if (hit(b.hm)) { castHammer(); continue; }
     if (hit(b.pot)) { const p = bestPotion('hp'); p ? useItem(p) : msg('Sem poções de cura.'); continue; }
     if (hit(b.mpot)) { const p = bestPotion('mp'); p ? useItem(p) : msg('Sem poções de mana.'); continue; }
     if (nearby && hit(b.act)) { interact(); continue; }
@@ -580,7 +592,8 @@ function onDown(e) {
   }
 }
 function onMove(e) { for (const t of e.changedTouches || [e]) if ((t.identifier ?? 'm') === joy.id) { const [x, y] = toGame(t.clientX, t.clientY); joy.x = x; joy.y = y; } }
-function onUp(e) { for (const t of e.changedTouches || [e]) if ((t.identifier ?? 'm') === joy.id) joy.id = null; }
+let atkHold = null;   // segurar o botão A = continua atacando
+function onUp(e) { for (const t of e.changedTouches || [e]) { const id = t.identifier ?? 'm'; if (id === joy.id) joy.id = null; if (id === atkHold) atkHold = null; } }
 cv.addEventListener('touchstart', onDown, { passive: false }); cv.addEventListener('touchmove', e => { e.preventDefault(); onMove(e); }, { passive: false });
 cv.addEventListener('touchend', onUp); cv.addEventListener('touchcancel', onUp);
 cv.addEventListener('mousedown', e => { onDown(e); const mm = ev => onMove(ev), mu = ev => { onUp(ev); removeEventListener('mousemove', mm); removeEventListener('mouseup', mu); }; addEventListener('mousemove', mm); addEventListener('mouseup', mu); });
@@ -632,7 +645,7 @@ const ARTL = ['anel_safira', 'amuleto_safira', 'talisma_safira', 'tomo_safira', 
 const ARTMAP = { amuleto_old: 'amuleto_safira', anel_old: 'anel_rubi', talisma_old: 'talisma_esmeralda' };
 const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
 // [folha, índice] do ícone novo de 32px, ou null para a folha antiga
-const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana'];   // folha img/ico2.png (Pixelwright: icones_itens)
+const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana', 'flecha', 'rede_magica', 'disparo_dourado', 'aljava', 'olho_aguia', 'folha_elfica'];   // folha img/ico2.png (Pixelwright: icones_itens)
 function newIc(ic) { let i = habIdx(ic); if (i >= 0) return ['hab', i, 16]; i = ARTL.indexOf(ARTMAP[ic] || ic); if (i >= 0) return ['art', i, ARTL.length]; i = ICO2.indexOf(ic); return i >= 0 ? ['ico2', i, ICO2.length] : null; }
 function icCss(ic, s = 48) { const n = newIc(ic); if (n) return `background-image:url(img/${n[0]}.png);background-size:${n[2] * s}px ${s}px;background-position:-${n[1] * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
 function habDiv(ic, d) { const n = newIc(ic) || ['hab', 0, 16], t = d * 32 / 28, o = t * 2 / 32; return `<div class="hb" style="width:${d}px;height:${d}px;background-image:url(img/${n[0]}.png);background-size:${n[2] * t}px ${t}px;background-position:-${n[1] * t + o}px -${o}px"></div>`; }
@@ -808,7 +821,7 @@ function openLog(tab = 'a', sel) {
 }
 function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
-  const body = openPanel(MAGA ? 'Talentos da Maga de Fogo' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const body = openPanel(MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
   let h = `<div class="tcols">`;
   for (const b in TAL) {
@@ -870,10 +883,13 @@ function openBigMap() {
   marks.push(`<span class="bm-me" style="${pos(P.x, P.y)}"></span>`);
   o.innerHTML = `<div class="bm-top"><b>${esc(r.name || '')}</b><span>${r.lvl ? 'Níveis ' + esc(r.lvl) : ''}</span>
     <button class="btn" id="bmCont">Continente</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
-    <div class="bm-wrap"><div class="bm-map" style="aspect-ratio:${r.w}/${r.h};background-image:url(img/world/mini/${r.id}.png)">${marks.join('')}</div></div>`;
+    <div class="bm-wrap"><div class="bm-map" style="aspect-ratio:${r.w}/${r.h};background-image:url(${(IM['mini_' + r.id] || {}).src || 'img/world/mini/' + r.id + '.png'})">${marks.join('')}</div></div>`;
   box.appendChild(o);
-  o.querySelector('#bmX').onclick = closeBigMap; o.querySelector('#bmCont').onclick = () => { closeBigMap(); openMap(); };
-  o.addEventListener('pointerdown', e => e.stopPropagation());
+  const t0 = performance.now(), tap = (el, f) => { const h = e => { e.preventDefault(); e.stopPropagation(); if (performance.now() - t0 > 250) f(); }; el.addEventListener('touchstart', h, { passive: false }); el.addEventListener('mousedown', h); };
+  tap(o.querySelector('#bmX'), closeBigMap); tap(o.querySelector('#bmCont'), () => { closeBigMap(); openMap(); });
+  tap(o.querySelector('.bm-wrap'), () => {});   // tocar no mapa não faz nada; fora dele (barra escura) fecha
+  o.addEventListener('touchstart', e => { e.stopPropagation(); if (e.target === o) { e.preventDefault(); if (performance.now() - t0 > 250) closeBigMap(); } }, { passive: false });
+  o.addEventListener('mousedown', e => { e.stopPropagation(); if (e.target === o && performance.now() - t0 > 250) closeBigMap(); });
 }
 function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
 function openMap() {
@@ -1096,9 +1112,21 @@ function update(dt) {
     const s = shots[i]; s.t += dt;
     if (s.tgt && !s.tgt.dead) { const dx = s.tgt.x - s.x, dy = s.tgt.y - 10 - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.hypot(s.vx, s.vy); s.vx += (dx / d * sp - s.vx) * Math.min(1, dt * 8); s.vy += (dy / d * sp - s.vy) * Math.min(1, dt * 8); }
     s.x += s.vx * dt; s.y += s.vy * dt;
-    let hit = null; for (const m of alive()) if (Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : 8)) { hit = m; break; }
+    let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
+    if (s.kind === 'gold' && hit) {   // atravessa: dano em cada um, segue voando
+      s.hit.add(hit); const [v, c] = rollCrit((40 + 8 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(hit, v, c, '#ffe68a');
+      fxs.push({ kind: 'blast', t: .2, x: hit.x, y: hit.y, r: 22, c: '#ffd84a' }); hit = null;
+    }
     if (hit || s.t > s.life) {
-      if (s.kind === 'bolt') {
+      if (s.kind === 'arrow') {
+        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c);
+          if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: hit.x, y: hit.y }); } }
+      } else if (s.kind === 'net') {
+        if (hit) { hurt(hit, atkDmg() * .5 * (1 + .1 * T('pesado')), false, '#9cf07a'); if (!hit.dead) { hit.root = (MOBS[hit.k].boss || MOBS[hit.k].world ? 1.2 : 3) + T('muralha'); hit.st = 'idle'; } }
+        fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 8, r: 26, c: '#7fe07a' });
+      } else if (s.kind === 'gold') {
+        fxs.push({ kind: 'blast', t: .15, x: s.x, y: s.y + 8, r: 18, c: '#ffd84a' });
+      } else if (s.kind === 'bolt') {
         if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, '#ffb070');
           if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: '#ff8a2a' }); } }
         fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: '#ff8a2a' });
@@ -1121,12 +1149,13 @@ function update(dt) {
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
+  if ((atkHold !== null || P.atkQ) && P.st !== 'attack' && !P.dead) attack();
   const [dx, dy] = inputVec();
   if ((dx || dy) && (P.eat || P.cast)) stopEat();
   if (P.st === 'attack') {
     if (!P.hitDone && P.t * PA.attack.fps >= 4) {
       P.hitDone = true; const [fx, fy] = FWDV[P.dir], hx = P.x + fx * 36, hy = P.y + fy * 36;
-      if (MAGA) shootFire('bolt');
+      if (MAGA) shootFire('bolt'); else if (ARQ) shootFire('arrow');
       else for (const m of alive()) if (Math.hypot(m.x - hx, m.y - hy) < 28 + MOBS[m.k].r) {
         const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c);
         if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: m.x, y: m.y }); }
@@ -1161,7 +1190,7 @@ function update(dt) {
     if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
-  updNpcs(dt);
+  updNpcs(dt); updBirds(dt);
   nearby = findNearby();
   for (const m of mobs) {
     const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
@@ -1172,6 +1201,7 @@ function update(dt) {
       if (hd < 8) { m.evade = false; m.agg = false; m.hp = m.mhp; } else { m.x += hx / hd * D.spd * 1.4 * dt; m.y += hy / hd * D.spd * 1.4 * dt; m.dir = dirTo(hx, hy); if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } }
       continue;
     }
+    if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true; if (dist < D.range + 14) playerHit(m, m.dmg); }
       if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
@@ -1252,6 +1282,28 @@ function underTop(x, y) {
   if (!M.G) { const raw = atob(M.data); M.G = new Uint8Array(M.w * M.h); for (let i = 0; i < M.G.length; i++) M.G[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; }
   const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell); return cx >= 0 && cy >= 0 && cx < M.w && cy < M.h && M.G[cy * M.w + cx] === 1;
 }
+// ---------------------------------------------------------------- pássaros: de vez em quando um bando cruza a tela (sombra no chão)
+let birds = null, birdCd = 8;
+function updBirds(dt) {
+  if (birds) { birds.t += dt; if (birds.t > birds.life) birds = null; return; }
+  birdCd -= dt; if (birdCd > 0 || flight || !R) return; birdCd = 18 + Math.random() * 25;
+  const ang = Math.random() * 6.283, sp = 120 + Math.random() * 50, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp * .7, n = 3 + Math.floor(Math.random() * 5);
+  const x0 = P.x - vx * 3.2, y0 = P.y - vy * 3.2, list = [];
+  for (let i = 0; i < n; i++) list.push({ ox: (i ? (Math.random() - .5) * 70 : 0) - Math.cos(ang) * i * 14, oy: (Math.random() - .5) * 50 - Math.sin(ang) * i * 10, ph: Math.random() * 6 });
+  birds = { x0, y0, vx, vy, t: 0, life: 6.5, list, dark: Math.random() < .5 };
+}
+function drawBirds(cx, cy) {
+  if (!birds) return; const b = birds;
+  for (const k of b.list) {
+    const x = Math.round(b.x0 + b.vx * b.t + k.ox - cx), y = Math.round(b.y0 + b.vy * b.t + k.oy - cy), up = Math.sin(gt * 12 + k.ph) > 0;
+    ctx.globalAlpha = .18; ctx.fillStyle = '#000'; ctx.fillRect(x + 26, y + 60, 6, 2);   // sombra lá embaixo
+    ctx.globalAlpha = 1; ctx.fillStyle = b.dark ? '#2a2230' : '#f2efe6';
+    ctx.fillRect(x - 1, y, 3, 2);
+    if (up) { ctx.fillRect(x - 4, y - 2, 3, 1); ctx.fillRect(x - 6, y - 3, 2, 1); ctx.fillRect(x + 2, y - 2, 3, 1); ctx.fillRect(x + 5, y - 3, 2, 1); }
+    else { ctx.fillRect(x - 5, y + 1, 4, 1); ctx.fillRect(x + 2, y + 1, 4, 1); }
+    if (!b.dark) { ctx.fillStyle = '#3a3444'; ctx.fillRect(x, y, 1, 1); }
+  }
+}
 function drawTopLayer(cx, cy) {
   if (!R.top) return; const id = R.id + '_top';
   const tx0 = Math.max(0, Math.floor(cx / TILE)), ty0 = Math.max(0, Math.floor(cy / TILE)), tx1 = Math.min(Math.ceil(R.w / TILE) - 1, Math.floor((cx + VW) / TILE)), ty1 = Math.min(Math.ceil(R.h / TILE) - 1, Math.floor((cy + VH) / TILE));
@@ -1267,13 +1319,45 @@ function pixFlame(x, y, s, ph) {   // chaminha em blocos (pixel art): vermelho, 
   const L = [['#c4283a', 3, 4 + w], ['#ff7a1a', 2, 3 + w], ['#ffd040', 1, 2], ['#fff4c0', 0.5, 1]];
   for (const [c, hw, h] of L) { ctx.fillStyle = c; const ww = Math.max(1, Math.round(hw)) * k; ctx.fillRect(Math.round(x - ww / 2), Math.round(y - h * k), ww, h * k); }
 }
-function drawFireShield(x, y) {
-  const n = 10, R = 30, a = Math.min(1, P.fsh.t * 2);
-  ctx.globalAlpha = .25 * a; ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.ellipse(x, y, R + 8, (R + 8) * .75, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a;
-  for (let i = 0; i < n; i++) { const an = gt * 2.2 + i * Math.PI * 2 / n; pixFlame(x + Math.cos(an) * R, y + Math.sin(an) * R * .75 + 4, 2, gt * 9 + i); }
+function drawFireShield(x, y) {   // um círculo só, feito de fogo, em volta da Ignara
+  const R = 30, a = Math.min(1, P.fsh.t * 2), n = 44;
+  ctx.globalAlpha = .22 * a; ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.ellipse(x, y + 2, R + 6, (R + 6) * .75, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = a;
+  for (let i = 0; i < n; i++) {   // anel contínuo: base vermelha/laranja e línguas de chama que sobem e tremem
+    const an = i * Math.PI * 2 / n + gt * .8, px_ = Math.round(x + Math.cos(an) * R), py_ = Math.round(y + 2 + Math.sin(an) * R * .75);
+    const h = 3 + Math.round((Math.sin(gt * 11 + i * 2.3) + 1) * 2.2 + (i % 3 === 0 ? 2 : 0));
+    ctx.fillStyle = '#9a1c26'; ctx.fillRect(px_ - 2, py_ - 1, 4, 3);
+    ctx.fillStyle = '#e8402a'; ctx.fillRect(px_ - 2, py_ - h, 4, h);
+    ctx.fillStyle = '#ff8a1a'; ctx.fillRect(px_ - 1, py_ - h + 1, 2, h - 1);
+    if (h > 5) { ctx.fillStyle = '#ffd040'; ctx.fillRect(px_ - 1, py_ - 3, 2, 2); }
+    if ((i + Math.floor(gt * 8)) % 9 === 0) { ctx.fillStyle = '#ffe9a0'; ctx.fillRect(px_, py_ - h - 3 - Math.round((gt * 20 + i) % 4), 1, 1); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawNetOn(m, cx, cy) {   // rede verde brilhante em volta do monstro preso
+  const x = Math.round(m.x - cx), y = Math.round(m.y - cy - 6), r = MOBS[m.k].r + 6, a = Math.min(1, m.root * 2);
+  ctx.globalAlpha = .9 * a; ctx.strokeStyle = '#9cf07a'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(x, y, r, r * .8, 0, 0, 7); ctx.stroke();
+  for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x + k * r / 3 - r * .5, y - r * .7); ctx.lineTo(x + k * r / 3 + r * .5, y + r * .7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + k * r / 3 + r * .5, y - r * .7); ctx.lineTo(x + k * r / 3 - r * .5, y + r * .7); ctx.stroke(); }
+  ctx.fillStyle = '#e8ffd0'; for (let k = 0; k < 4; k++) { const an = gt * 3 + k * 1.57; ctx.fillRect(Math.round(x + Math.cos(an) * r) - 1, Math.round(y + Math.sin(an) * r * .8) - 1, 2, 2); }
   ctx.globalAlpha = 1;
 }
 function drawShot(s, cx, cy) {
+  if (s.kind === 'arrow' || s.kind === 'gold' || s.kind === 'net') {
+    const x = s.x - cx, y = s.y - cy, vl = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / vl, uy = s.vy / vl;
+    if (s.kind === 'arrow') {
+      ctx.strokeStyle = '#6b4532'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - ux * 14, y - uy * 14); ctx.lineTo(x, y); ctx.stroke();
+      ctx.fillStyle = '#d6dde6'; ctx.fillRect(Math.round(x - 2), Math.round(y - 2), 4, 4);
+      ctx.fillStyle = '#e8505c'; ctx.fillRect(Math.round(x - ux * 14 - 2), Math.round(y - uy * 14 - 2), 4, 4);
+    } else if (s.kind === 'gold') {
+      for (let i = 8; i >= 0; i--) { ctx.globalAlpha = (1 - i / 9) * .8; ctx.fillStyle = i > 4 ? '#cf9a35' : '#ffd84a'; const q = Math.round(6 * grSize() * (1 - i / 12)); ctx.fillRect(Math.round(x - ux * i * 9 - q), Math.round(y - uy * i * 9 - q), q * 2, q * 2); }
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff6c8'; ctx.fillRect(Math.round(x - 3), Math.round(y - 3), 6, 6);
+    } else {
+      const r = 6 + Math.min(8, s.t * 30); ctx.strokeStyle = '#9cf07a'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.moveTo(x - r * .7, y - r * .7); ctx.lineTo(x + r * .7, y + r * .7); ctx.moveTo(x + r * .7, y - r * .7); ctx.lineTo(x - r * .7, y + r * .7); ctx.stroke();
+    }
+    return;
+  }
   const x = s.x - cx, y = s.y - cy, big = s.kind === 'fball', n = big ? 6 : 4, vl = Math.hypot(s.vx, s.vy) || 1;
   for (let i = n; i >= 1; i--) { const k = i / n; ctx.globalAlpha = .5 * (1 - k * .7); ctx.fillStyle = i > n / 2 ? '#c4283a' : '#ff7a1a';
     const q = Math.round((big ? 7 : 4) * (1 - k * .6)); ctx.fillRect(Math.round(x - s.vx / vl * i * (big ? 7 : 6) - q), Math.round(y - s.vy / vl * i * (big ? 7 : 6) - q), q * 2, q * 2); }
@@ -1379,7 +1463,7 @@ function nightLights(cx, cy) {
   push(P.x, P.y, 84, null, .6, 0);
   if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
   if (P.fsh) push(P.x, P.y, 130, [255, 140, 60], 1, 1);
-  for (const s of shots) push(s.x, s.y, s.kind === 'fball' ? 120 : 70, [255, 150, 70], 1, 1);
+  for (const s of shots) if (s.kind !== 'arrow') push(s.x, s.y, s.kind === 'fball' ? 120 : 70, s.kind === 'gold' ? [255, 220, 90] : s.kind === 'net' ? [140, 240, 120] : [255, 150, 70], 1, 1);
   for (const g of grounds) push(g.x, g.y, 130, [255, 214, 110], 1, 1);
   for (const f of fxs) {
     if (f.kind === 'ham' && f.landed) push(f.x, f.y, 170, [255, 236, 160], Math.max(0, 1 - f.t * 1.5), 0);
@@ -1456,6 +1540,7 @@ function render() {
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   if (P.fsh) drawFireShield(P.x - cx, P.y - cy);
   for (const s of shots) drawShot(s, cx, cy);
+  for (const m of mobs) if (m.root > 0 && !m.dead) drawNetOn(m, cx, cy);
   for (const f of fxs) {
     if (f.kind === 'ham') { const fr = Math.min(7, Math.floor(f.t * 14)); ctx.drawImage(IM.ham, fr * 192, 0, 192, 192, Math.round(f.x - cx - 96), Math.round(f.y - cy - 96), 192, 192); }
     if (f.kind === 'bub') { let fr; if (f.end) fr = 12 + Math.min(3, Math.floor(f.end * 12)); else if (f.t < 4 / 14) fr = Math.floor(f.t * 14); else fr = 4 + Math.floor(f.t * 10) % 8; ctx.drawImage(IM.bub, fr * 128, 0, 128, 128, Math.round(P.x - cx - 64), Math.round(P.y - cy - 64), 128, 128); }
@@ -1466,6 +1551,7 @@ function render() {
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
   drawTopLayer(cx, cy);
+  drawBirds(cx, cy);
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1
@@ -1513,9 +1599,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${habDiv(MAGA ? 'seta_fogo' : 'golpe', B.atk.r * 2)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${habDiv(MAGA ? 'bola_fogo' : 'martelo_luz', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${habDiv(MAGA ? 'escudo_fogo' : 'escudo_luz', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${habDiv(MAGA ? 'seta_fogo' : ARQ ? 'flecha' : 'golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${habDiv(MAGA ? 'bola_fogo' : ARQ ? 'rede_magica' : 'martelo_luz', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${habDiv(MAGA ? 'escudo_fogo' : ARQ ? 'disparo_dourado' : 'escudo_luz', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
@@ -1685,7 +1771,7 @@ function boot() {
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (MAGA ? 'maga' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
 }
 let last = performance.now(), saveT = 0;
 function loop(now) {

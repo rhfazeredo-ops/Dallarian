@@ -37,3 +37,30 @@ const TALENTS_MAGA = {
     { id: 'egide',    n: 'Coração de Fênix',   t: 3, max: 1, d: r => `O Escudo de Fogo também cura ${25 * r}% da vida`, ic: 'fenix' },
   ] },
 };
+// Arqueiro Élfico (dez/2026): árvore própria, mesmos ids da do paladino (os efeitos já existem), textos de arco.
+const TALENTS_ARQ = {
+  precisao: { n: 'Precisão', c: '#7fd06a', list: [
+    { id: 'braco',    n: 'Arco Firme',         t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'flecha' },
+    { id: 'certeiro', n: 'Olho de Águia',      t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'olho_aguia' },
+    { id: 'impeto',   n: 'Passos Leves',       t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Ponta Afiada',       t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'critico' },
+    { id: 'pesado',   n: 'Flecha Pesada',      t: 2, max: 3, d: r => `+${10 * r}% de dano da Rede Mágica e do Disparo Dourado`, ic: 'disparo_dourado' },
+    { id: 'julgamento', n: 'Flecha do Sol',    t: 3, max: 1, d: r => `As flechas têm 15% de chance de soltar um raio dourado (+60% de dano)`, ic: 'disparo_dourado' },
+  ] },
+  natureza: { n: 'Natureza', c: '#e6c24a', list: [
+    { id: 'devocao',  n: 'Fôlego da Floresta', t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'folha_elfica' },
+    { id: 'luz',      n: 'Seiva Antiga',       t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade`, ic: 'poder' },
+    { id: 'meditacao',n: 'Canção do Bosque',   t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Disparo Largo',      t: 1, max: 2, d: r => `Disparo Dourado ${15 * r}% mais largo`, ic: 'disparo_dourado' },
+    { id: 'rapida',   n: 'Mãos Ligeiras',      t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'aljava' },
+    { id: 'graca',    n: 'Graça Sanvari',      t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'folha_elfica' },
+  ] },
+  sobrevivencia: { n: 'Sobrevivência', c: '#8cc8ff', list: [
+    { id: 'pele',     n: 'Couro Élfico',       t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Esquiva',            t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Rede Reforçada',     t: 1, max: 2, d: r => `A Rede Mágica prende +${r}s`, ic: 'rede_magica' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Descanso do Caçador', t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'folha_elfica' },
+    { id: 'egide',    n: 'Fuga Élfica',        t: 3, max: 1, d: r => `O Disparo Dourado também cura ${25 * r}% da vida`, ic: 'olho_aguia' },
+  ] },
+};
