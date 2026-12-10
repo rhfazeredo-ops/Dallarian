@@ -92,7 +92,8 @@ const SND = (() => {
     'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3',
     'town:aldeia': 'music/morning_in_the_village.mp3', 'town:folhaurea': 'music/golden_elven_forest.mp3', 'reg:bosque_dourado': 'music/sunlit_woodland_path.mp3',
     'reg:salteadores': 'music/bandit_camp_ostinato.mp3', 'reg:geleira': 'music/frozen_peak.mp3', 'reg:picos': 'music/frozen_peak.mp3',
-    'reg:charco': 'music/swamp_loop.mp3', 'reg:pantano': 'music/swamp_loop.mp3', 'reg:mata': 'music/whispers_in_the_pines.mp3', 'reg:bosque': 'music/whispers_in_the_pines.mp3' };   // 'reg:<mapa>' = música própria de um mapa
+    'reg:charco': 'music/swamp_loop.mp3', 'reg:pantano': 'music/swamp_loop.mp3', 'reg:mata': 'music/whispers_in_the_pines.mp3', 'reg:bosque': 'music/whispers_in_the_pines.mp3',
+    'reg:caldeira': 'music/magma_cavern_pulse.mp3', 'reg:praia': 'music/island_exploration.mp3', 'boss': 'music/final_stand.mp3', 'world': 'music/final_stand.mp3' };   // 'reg:<mapa>' = música própria de um mapa
   const TVOL = .45;   // música mais baixa
   let tEl = null, tGain = null, trackSrc = '', swapTimer = 0;
   function ensureTrack() {
@@ -160,10 +161,17 @@ const SND = (() => {
     },
     zzz: t => [79, 76].forEach((m, i) => tone('sine', mf(m), t + i * .2, .4, .06, { r: .3, dest: sfx })),
   };
+  let oEl = null;
+  function oneShot(src) {
+    if (!ac || !musOn) return;
+    if (!oEl) { oEl = new Audio(); oEl.preload = 'auto'; oEl.setAttribute('playsinline', ''); }
+    oEl.src = src; oEl.volume = .9; const p = oEl.play(); if (p && p.catch) p.catch(() => {});
+    if (tEl && !tEl.paused) { tFade(.06, .6); oEl.onended = () => { if (musOn) tFade(TVOL, 1.5); }; }
+  }
   function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) {} }
   function setPrefs(m, s) {
     musOn = m; sfxOn = s; if (tEl) { if (musOn) { tryPlay(); tFade(TVOL, .4); } else { tFade(0, .3); tEl.pause(); } } if (!ac) return; const t = ac.currentTime;
     mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(musOn ? .32 : 0, t); sfx.gain.value = sfxOn ? .55 : 0;
   }
-  return { init, play, setMode, setPrefs, temTrack: k => !!TRACKS[k], get ready() { return !!ac; }, get track() { return tEl ? { src: trackSrc, paused: tEl.paused, t: Math.round(tEl.currentTime), err: tEl.error && tEl.error.code } : null; } };
+  return { init, play, oneShot, setMode, setPrefs, temTrack: k => !!TRACKS[k], get ready() { return !!ac; }, get track() { return tEl ? { src: trackSrc, paused: tEl.paused, t: Math.round(tEl.currentTime), err: tEl.error && tEl.error.code } : null; } };
 })();

@@ -607,7 +607,7 @@ function cycleAudio() { const a = SV.audio; SV.audio = a[0] && a[1] ? [0, 1] : !
 function musicMode() {
   if (flight) return 'flight'; if (sail) return 'sea'; if (!R) return null; if (R.safe || R.id === 'folhaurea') return 'town:' + R.id;
   if (mobs.some(m => m.agg && !m.dead && MOBS[m.k].world)) return 'world';
-  if (R.cont !== 'aldren' && mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare))) return 'boss';
+  if (mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare) && Math.hypot(m.x - P.x, m.y - P.y) < 700)) return 'boss';   // luta contra chefe/raro
   if (SND.temTrack && SND.temTrack('reg:' + R.id)) return 'reg:' + R.id;   // mapa com música própria
   return R.cont === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;
 }
@@ -1487,8 +1487,9 @@ function updDragao(dt) {
   if (Math.random() < .55) soltarDragao();
 }
 function soltarDragao() {
+  if (SND.oneShot) SND.oneShot('music/the_sky_beholds.mp3');   // toque do dragão passando
   const a = Math.random() * 6.283, L = Math.max(VW, VH) * 1.6;
-  dragao = { t: 0, dur: 7.5, ax: Math.cos(a), ay: Math.sin(a), L, off: (Math.random() - .5) * VH * .6, esc: 1.6 + Math.random() * .6 };
+  dragao = { t: 0, dur: 9.5, ax: Math.cos(a), ay: Math.sin(a), L, off: (Math.random() - .5) * VH * .6, esc: 1.6 + Math.random() * .6 };
   msg('Uma sombra enorme cobre o chão por um instante...', '#c9b8ff');
 }
 const DRG_IMG = new Image(); let DRG_FR = null;   // folha da sombra (3 poses: planando, asas em cima, asas embaixo; cabeça para cima)
