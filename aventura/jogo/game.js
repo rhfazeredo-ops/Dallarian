@@ -1209,7 +1209,7 @@ function update(dt) {
     if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
-  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt);
+  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updDragao(dt);
   nearby = findNearby();
   for (const m of mobs) {
     const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
@@ -1442,6 +1442,44 @@ function drawBicho(b, cx, cy) {
   else if (b.t === 'galinha') { const bica = b.st === 'idle' && pisca ? 2 : 0; R_(-4, -7, 7, 6, c0); R_(-3, -7, 5, 3, c1); R_(2, -10 + bica, 3, 4, c1); R_(4, -12 + bica, 2, 2, c2); R_(5, -8 + bica, 2, 1, '#f0b030'); R_(-6, -8, 2, 3, c0); R_(-1, -1, 1, 2, '#f0b030'); R_(1, -1, 1, 2, '#f0b030'); }
   else if (b.t === 'raposa') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-5, -7, 10, 5, c1); R_(4, -9, 4, 4, c1); R_(7, -7, 2, 2, c2); R_(4, -11, 1, 2, c0); R_(6, -11, 1, 2, c0); R_(-10, -8, 5, 3, c1); R_(-11, -8, 2, 2, c2); R_(-4, -2, 2, 2 + p, c0); R_(2, -2, 2, 2 - p, c0); }
   else if (b.t === 'lagartixa') { R_(-4, -3, 8, 3, c1); R_(3, -4, 3, 3, c1); R_(-9, -2, 5, 1, c0); R_(-3, -1, 1, 2, c0); R_(2, -1, 1, 2, c0); R_(5, -4, 1, 1, c2); }
+}
+
+// ---------------------------------------------------------------- evento raro: sombra de um dragão enorme cruzando o céu (prenúncio da Terra dos Dragões)
+let dragao = null, dragaoCd = 360 + Math.random() * 480;
+function updDragao(dt) {
+  if (dragao) { dragao.t += dt; if (dragao.t > dragao.dur) dragao = null; return; }
+  if (!R || R.safe || flight || sail) return;
+  dragaoCd -= dt; if (dragaoCd > 0) return;
+  dragaoCd = 420 + Math.random() * 600;   // raro: de 7 a 17 minutos fora da cidade (e nem sempre)
+  if (Math.random() < .55) soltarDragao();
+}
+function soltarDragao() {
+  const a = Math.random() * 6.283, L = Math.max(VW, VH) * 1.6;
+  dragao = { t: 0, dur: 7.5, ax: Math.cos(a), ay: Math.sin(a), L, off: (Math.random() - .5) * VH * .6, esc: 1.6 + Math.random() * .6 };
+  msg('Uma sombra enorme cobre o chão por um instante...', '#c9b8ff');
+}
+function drawDragao() {
+  if (!dragao) return; const D = dragao, k = D.t / D.dur;
+  const cx = VW / 2 + D.ax * (k - .5) * D.L - D.ay * D.off, cy = VH / 2 + D.ay * (k - .5) * D.L + D.ax * D.off;
+  const ang = Math.atan2(D.ay, D.ax), bat = Math.sin(D.t * 2.2), s = D.esc * 60, fade = Math.min(1, D.t / .8, (D.dur - D.t) / .8);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); ctx.globalAlpha = .34 * fade; ctx.fillStyle = '#06040c';
+  ctx.beginPath();   // corpo, pescoço e cabeça (para a frente = +x), cauda para trás
+  ctx.ellipse(0, 0, s * 1.1, s * .34, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s * .9, -s * .12); ctx.quadraticCurveTo(s * 1.6, -s * .1, s * 2.0, 0); ctx.quadraticCurveTo(s * 1.6, s * .1, s * .9, s * .12); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(s * 2.1, 0, s * .32, s * .17, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s * 2.25, -s * .12); ctx.lineTo(s * 2.0, -s * .38); ctx.lineTo(s * 2.05, -s * .1); ctx.fill();   // chifres
+  ctx.beginPath(); ctx.moveTo(s * 2.25, s * .12); ctx.lineTo(s * 2.0, s * .38); ctx.lineTo(s * 2.05, s * .1); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-s * .9, -s * .14);   // cauda ondulando
+  for (let i = 1; i <= 10; i++) { const u = i / 10; ctx.lineTo(-s * (.9 + u * 2.2), Math.sin(D.t * 2 + u * 4) * s * .25 * u - s * .14 * (1 - u)); }
+  for (let i = 10; i >= 1; i--) { const u = i / 10; ctx.lineTo(-s * (.9 + u * 2.2), Math.sin(D.t * 2 + u * 4) * s * .25 * u + s * .14 * (1 - u)); }
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-s * 3.1, 0); ctx.lineTo(-s * 3.5, -s * .22); ctx.lineTo(-s * 3.4, 0); ctx.lineTo(-s * 3.5, s * .22); ctx.fill();   // ponta da cauda
+  for (const sg of [-1, 1]) {   // asas de morcego batendo devagar
+    const ab = s * (2.6 + bat * .5) * sg;
+    ctx.beginPath(); ctx.moveTo(s * .5, sg * s * .25); ctx.lineTo(s * .2, ab * .55); ctx.lineTo(s * .55, ab);
+    ctx.lineTo(-s * .1, ab * .82); ctx.lineTo(-s * .45, ab * .95); ctx.lineTo(-s * .7, ab * .7); ctx.lineTo(-s * 1.1, ab * .78); ctx.lineTo(-s * 1.2, ab * .45); ctx.lineTo(-s * .6, sg * s * .25); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 function drawTopLayer(cx, cy) {
   if (!R.top) return; const id = R.id + '_top';
@@ -1691,7 +1729,7 @@ function render() {
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
   drawTopLayer(cx, cy);
-  drawBirds(cx, cy);
+  drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1

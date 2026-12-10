@@ -109,3 +109,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `freeSpot`): Bartô (Lobo Rei), Faelwen (Serpe Anciã), Ilse (Golem Ancião), Durn (Kragmor), Zahir (Sahrûn), Silas (Rei Vorath), Morwen (Nyxalra), Nema (Tyrvax).
   Missões com `esp: true` mostram ! e ? em vermelho (`npcEsp`). Chefes de mundo e pergaminhos de língua também usam `freeSpot` (mapas redesenhados).
 - Chão de tileset caprichado: `pixelart.grama2` (manchas em 3 tons com borda pontilhada, tufos em V, moitinhas, trevos) e `pixelart.trilha2` (terra em 3 tons, pedrinhas com luz e sombra) em todos os mapas do `planta.py`.
+- Evento raro: sombra de um dragão enorme cruzando o céu (`updDragao`/`drawDragao`, 7–17 min fora da cidade, 55% de chance; teste: `DBG('soltarDragao()')`).
