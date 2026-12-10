@@ -178,3 +178,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - B = Clarão Sagrado: cone de luz à frente (R 200, meio-ângulo .62, dano igual à bola de fogo), fx `conefx` com `sac`.
 - X = Clarão Restaurador: cura 35% (+8%/ponto de `muralha`, +20% com `egide`), fx `clarao`.
 - Talentos `TALENTS_SAC` (Luz, Fé, Penitência) no fim do data11.js, mesmos ids de efeito.
+
+## Habilidades de todos os chefes e raros (10/12)
+- `BOSS_SK` (game.js): cada chefe/raro tem 2–3 habilidades do catálogo, com nome próprio, em rodízio (`dgBossAbilities`, `updCast`, `drawCasts`):
+  `pulo` (círculo em volta + salto), `cone` (leque grande), `investida` (faixa reta + avanço rápido), `chuva` (4–5 círculos no jogador), `leque` (linhas e 5–7 projéteis `orbe` na cor do elemento).
+- Raros usam a cada ~7 s, chefes ~5,5 s; abaixo de 40% de vida, mais rápido e mais círculos/tiros. Chefes de mundo seguem com `wbAbilities`.

@@ -1363,7 +1363,7 @@ function update(dt) {
     if (m.agg) {
       m.dir = dirTo(ddx, ddy);
       if (D.world) wbAbilities(m, D, dt);
-      if (D.dgBoss && dgBossAbilities(m, D, dt)) continue;
+      if (BOSS_SK[m.k] && !D.world && dgBossAbilities(m, D, dt)) continue;
       if (dist < D.range && m.cd <= 0) { m.st = 'attack'; m.t = 0; m.hitDone = false; continue; }
       if (dist > D.range - 8) { vx = ddx / dist; vy = ddy / dist; }
       if (!P.target) P.target = m;
@@ -1382,42 +1382,95 @@ function update(dt) {
 let tremor = 0;
 // Chefe de dungeon: alterna Salto Esmagador (círculo vermelho crescendo em volta dele) e Golpe Devastador (cone vermelho grande à frente).
 // Barra de carga em cima dele; durante a carga ele fica parado. No fim pula/bate e acerta quem estiver na área.
+// Habilidades de chefes e raros: cada um tem 2 (ou mais) do catálogo, com nome próprio, alternando.
+// pulo: círculo em volta e salto | cone: leque grande à frente | investida: faixa reta e avanço | chuva: círculos no jogador | leque: linhas e projéteis
+const BOSS_SK = {
+  dgb_minas: [['pulo', 'Salto Esmagador'], ['cone', 'Golpe Devastador']],
+  lobo_rei: [['investida', 'Investida Selvagem'], ['cone', 'Garras Ferozes']],
+  golem_anciao: [['pulo', 'Terremoto'], ['chuva', 'Chuva de Pedras']],
+  rei_vorath: [['cone', 'Lâmina do Rei'], ['investida', 'Carga Real'], ['pulo', 'Julgamento']],
+  tyrvax: [['cone', 'Sopro da Tempestade'], ['chuva', 'Raios do Céu'], ['pulo', 'Rasante']],
+  serpe_ancia: [['leque', 'Cuspe Arcano'], ['investida', 'Bote da Serpe']],
+  bd_capitao: [['investida', 'Carga do Capitão'], ['cone', 'Corte Giratório']],
+  cervo_trovao: [['investida', 'Chifrada'], ['chuva', 'Trovões']],
+  mae_musgo: [['pulo', 'Raízes Esmagadoras'], ['chuva', 'Espinhos do Chão']],
+  rasga_areia: [['investida', 'Mergulho na Areia'], ['leque', 'Rajada de Areia']],
+  hidra_lodo: [['leque', 'Cuspe de Lodo'], ['cone', 'Mordida Tripla']],
+  olho_vazio: [['leque', 'Olhar do Vazio'], ['chuva', 'Fendas do Vazio']],
+  yeti: [['pulo', 'Avalanche'], ['leque', 'Bolas de Neve']],
+  rainha_carnivora: [['cone', 'Mordida Voraz'], ['chuva', 'Esporos Ácidos']],
+  escaravelho_rei: [['investida', 'Rolar'], ['pulo', 'Casco Esmagador']],
+  rei_pantera: [['investida', 'Bote da Pantera'], ['cone', 'Garras Cruzadas']],
+  colosso_cristal: [['pulo', 'Queda de Cristal'], ['leque', 'Estilhaços']],
+  lorde_espectral: [['chuva', 'Almas Perdidas'], ['cone', 'Lâmina Espectral']],
+  senhor_tempestade: [['chuva', 'Tempestade'], ['leque', 'Relâmpagos']],
+};
+const SK_COR = { leque: '#ff7a3a' };
 function dgBossAbilities(m, D, dt) {
-  m.sk = (m.sk ?? 3) - dt; if (m.sk > 0 || m.st === 'attack') return false;
-  m.sk = m.hp < m.mhp * .4 ? 4.2 : 5.5; m.alt = !m.alt;
-  const nome = D.n.split(',')[0];
-  if (m.alt) { m.cast = { k: 'pulo', n: 'Salto Esmagador', t: 0, dur: 1.9, r: 150, dmg: m.dmg * 2.1 }; msg(nome + ' vai pular! Saia da área vermelha!', '#ff8a6a'); }
-  else { const a = Math.atan2((P.y - m.y) / .8, P.x - m.x); m.cast = { k: 'cone', n: 'Golpe Devastador', t: 0, dur: 1.5, R: 230, ang: a, half: .62, dmg: m.dmg * 1.9 }; m.dir = dirTo(P.x - m.x, P.y - m.y); msg(nome + ' ergue a arma! Saia da frente dele!', '#ff8a6a'); }
+  m.sk = (m.sk ?? (D.rare ? 4 : 3)) - dt; if (m.sk > 0 || m.st === 'attack') return false;
+  const L = BOSS_SK[m.k], low = m.hp < m.mhp * .4; m.sk = (D.rare ? 7 : 5.5) * (low ? .75 : 1); m.ski = ((m.ski ?? -1) + 1) % L.length;
+  const [k, n] = L[m.ski], nome = D.n.split(',')[0], a = Math.atan2((P.y - m.y) / .8, P.x - m.x), r = D.r, base = { k, n, t: 0, ang: a };
+  if (k === 'pulo') m.cast = { ...base, dur: 1.9, r: 110 + r * 1.5, dmg: m.dmg * 2.1 };
+  else if (k === 'cone') m.cast = { ...base, dur: 1.5, R: 160 + r * 2.4, half: .62, dmg: m.dmg * 1.9 };
+  else if (k === 'investida') m.cast = { ...base, dur: 1.2, L: 300, w: r * 1.4 + 18, dmg: m.dmg * 1.8 };
+  else if (k === 'chuva') { const q = low ? 5 : 4, zs = [[P.x, P.y]]; for (let i = 1; i < q; i++) zs.push([P.x + rnd(-110, 110), P.y + rnd(-90, 90)]); m.cast = { ...base, dur: 1.7, zs, zr: 48, dmg: m.dmg * 1.7 }; }
+  else if (k === 'leque') { const q = low ? 7 : 5; m.cast = { ...base, dur: 1.1, q, abre: .26, dmg: m.dmg * 1.2 }; }
+  m.dir = dirTo(P.x - m.x, P.y - m.y);
+  msg(nome + ': ' + n + '! ' + { pulo: 'Saia da área vermelha!', cone: 'Saia da frente dele!', investida: 'Saia do caminho!', chuva: 'Saia dos círculos!', leque: 'Desvie dos tiros!' }[k], '#ff8a6a');
   m.st = 'idle'; m.t = 0; SND.play('tele'); return true;
 }
 function dentroCast(m, c) {
   const dx = P.x - m.x, dy = (P.y - m.y) / .8, d = Math.hypot(dx, dy);
   if (c.k === 'pulo') return d <= c.r;
+  if (c.k === 'chuva') return c.zs.some(([x, y]) => Math.hypot(P.x - x, (P.y - y) / .8) <= c.zr);
+  if (c.k === 'investida') { const ux = Math.cos(c.ang), uy = Math.sin(c.ang), ax = c.x0 ?? m.x, ay = c.y0 ?? m.y, px = P.x - ax, py = (P.y - ay) / .8, along = px * ux + py * uy; return along > -20 && along < c.L + 20 && Math.abs(-px * uy + py * ux) <= c.w / 2; }
   if (d > c.R) return false; if (d < 24) return true;
   let da = Math.atan2(dy, dx) - c.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) <= c.half;
 }
 function updCast(m, D, dt) {
   const c = m.cast; c.t += dt; m.cd = Math.max(m.cd, .6);
   if (c.k === 'cone') { if (c.t > c.dur * .7 && m.st !== 'attack') { m.st = 'attack'; m.t = 0; m.hitDone = true; } }   // levanta a arma no fim da carga
+  else if (c.k === 'investida' && c.dash) { if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } }
   else if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; }
   if (c.k === 'pulo' && c.t >= c.dur && !c.pulou) { c.pulou = 1; c.jt = 0; SND.play('roar'); }
   if (c.pulou) { c.jt += dt; if (c.jt < .42) return; }   // no ar
+  else if (c.k === 'investida' && c.t >= c.dur) {   // avança pela faixa
+    if (!c.dash) { c.dash = 1; c.x0 = m.x; c.y0 = m.y; c.feito = 0; SND.play('roar'); }
+    const sp = 900 * dt, ux = Math.cos(c.ang), uy = Math.sin(c.ang) * .8; c.feito += sp;
+    const nx = m.x + ux * sp, ny = m.y + uy * sp; if (!blockedAt(nx, ny, D.r * .6)) { m.x = Math.max(20, Math.min(R.w - 20, nx)); m.y = Math.max(20, Math.min(R.h - 20, ny)); } else c.feito = c.L;
+    if (!c.acertou && !P.dead && Math.hypot(P.x - m.x, P.y - m.y) < D.r + 18) { c.acertou = 1; playerHit(m, c.dmg); }
+    if (Math.random() < .5) fxs.push({ kind: 'blast', t: .3, x: m.x + rnd(-8, 8), y: m.y + 8, r: 10, c: '#b89a70' });
+    if (c.feito < c.L) return;
+    m.cast = null; m.st = 'idle'; tremor = .15; return;
+  }
   else if (c.t < c.dur) return;
-  m.cast = null; m.st = c.k === 'cone' ? m.st : 'idle';
+  m.cast = null; if (c.k !== 'cone') m.st = 'idle';
+  if (c.k === 'leque') {   // solta os tiros pelas linhas mostradas
+    const cor = (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff7a3a';
+    for (let i = 0; i < c.q; i++) { const a = c.ang + (i - (c.q - 1) / 2) * c.abre, sp = 380; mshots.push({ k: 'orbe', cor, x: m.x, y: m.y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * .8 * sp, t: 0, life: 460 / sp, m, dmg: c.dmg }); }
+    m.st = 'attack'; m.t = 0; m.hitDone = true; SND.play('tele'); return;
+  }
   SND.play('boom'); tremor = c.k === 'pulo' ? .45 : .3;
-  fxs.push(c.k === 'pulo' ? { kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' } : { kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half });
+  if (c.k === 'pulo') fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' });
+  else if (c.k === 'cone') fxs.push({ kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half });
+  else if (c.k === 'chuva') { const cor = (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff7a3a'; for (const [x, y] of c.zs) fxs.push({ kind: 'blast', t: 0, x, y, r: c.zr, c: cor }); }
   if (!P.dead && dentroCast(m, c)) playerHit(m, c.dmg);
 }
 function drawCasts(cx, cy) {   // áreas vermelhas no chão, crescendo até o limite
-  for (const m of mobs) { const c = m.cast; if (!c || m.dead) continue;
-    const k = Math.min(1, c.t / c.dur), x = Math.round(m.x - cx), y = Math.round(m.y - cy), pulse = .5 + .5 * Math.sin(gt * 16);
-    ctx.save(); ctx.translate(x, y); ctx.scale(1, .8);
-    const forma = (rr) => { ctx.beginPath(); if (c.k === 'pulo') ctx.arc(0, 0, rr, 0, 7); else { ctx.moveTo(0, 0); ctx.arc(0, 0, rr, c.ang - c.half, c.ang + c.half); ctx.closePath(); } };
-    const L = c.k === 'pulo' ? c.r : c.R;
-    ctx.globalAlpha = .16 + .08 * pulse; ctx.fillStyle = '#ff2a1a'; forma(L); ctx.fill();
-    ctx.globalAlpha = .42; ctx.fillStyle = '#ff3a22'; forma(L * k); ctx.fill();
-    ctx.globalAlpha = .9; ctx.strokeStyle = '#ff5a40'; ctx.lineWidth = 2; forma(L); ctx.stroke();
-    ctx.restore(); ctx.globalAlpha = 1;
+  for (const m of mobs) { const c = m.cast; if (!c || m.dead || c.dash) continue;
+    const k = Math.min(1, c.t / c.dur), pulse = .5 + .5 * Math.sin(gt * 16);
+    const camada = (x, y, forma, L) => { ctx.save(); ctx.translate(Math.round(x - cx), Math.round(y - cy)); ctx.scale(1, .8);
+      ctx.globalAlpha = .16 + .08 * pulse; ctx.fillStyle = '#ff2a1a'; forma(L); ctx.fill();
+      ctx.globalAlpha = .42; ctx.fillStyle = '#ff3a22'; forma(L * k); ctx.fill();
+      ctx.globalAlpha = .9; ctx.strokeStyle = '#ff5a40'; ctx.lineWidth = 2; forma(L); ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; };
+    const circ = rr => { ctx.beginPath(); ctx.arc(0, 0, rr, 0, 7); };
+    if (c.k === 'pulo') camada(m.x, m.y, circ, c.r);
+    else if (c.k === 'cone') camada(m.x, m.y, rr => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, rr, c.ang - c.half, c.ang + c.half); ctx.closePath(); }, c.R);
+    else if (c.k === 'chuva') for (const [x, y] of c.zs) camada(x, y, circ, c.zr);
+    else if (c.k === 'investida') camada(m.x, m.y, rr => { ctx.save(); ctx.rotate(c.ang); ctx.beginPath(); ctx.rect(0, -c.w / 2, rr, c.w); ctx.restore(); }, c.L);
+    else if (c.k === 'leque') { ctx.save(); ctx.translate(Math.round(m.x - cx), Math.round(m.y - cy - 10)); ctx.scale(1, .8); ctx.strokeStyle = '#ff4a30';
+      for (let i = 0; i < c.q; i++) { const a = c.ang + (i - (c.q - 1) / 2) * c.abre; ctx.globalAlpha = .35 + .4 * k; ctx.lineWidth = 2 + 3 * k; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 20, Math.sin(a) * 20); ctx.lineTo(Math.cos(a) * 460, Math.sin(a) * 460); ctx.stroke(); }
+      ctx.restore(); ctx.globalAlpha = 1; }
   }
 }
 function wbAbilities(m, D, dt) {
@@ -1679,6 +1732,7 @@ function openDungeons() {
 }
 function drawMshots(cx, cy) {
   for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
+    if (s.k === 'orbe') { ctx.fillStyle = s.cor; ctx.globalAlpha = .45; ctx.beginPath(); ctx.arc(x - ux * 6, y - uy * 6, 6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff6e0'; ctx.fillRect(Math.round(x - 1), Math.round(y - 2), 3, 3); continue; }
     ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x, y); ctx.stroke();
     ctx.fillStyle = '#d6dde6'; ctx.fillRect(Math.round(x - 1), Math.round(y - 1), 3, 3);
     ctx.fillStyle = s.k === 'virote' ? '#2a2a30' : '#e8e0c8'; ctx.fillRect(Math.round(x - ux * L - 1), Math.round(y - uy * L - 1), 3, 3); }
@@ -1845,7 +1899,7 @@ function drawMob(m, cx, cy) {
   const D = MOBS[m.k], A = MA[m.st], ri = ROWS.indexOf(m.dir), C = D.cell, img = IM[D.img];
   let f = Math.floor(m.t * A.fps); f = m.st === 'attack' ? Math.min(f, A.n - 1) : f % A.n;
   const c = m.cast, jk = c && c.pulou ? Math.min(1, c.jt / .42) : 0, jy = jk ? Math.sin(jk * Math.PI) * 70 : c && c.k === 'pulo' ? Math.min(1, c.t / c.dur) * 6 : 0;   // agacha na carga e salta no fim
-  const tre = c && !c.pulou && c.t > c.dur * .6 ? rnd(-1.5, 1.5) : 0;
+  const tre = c && !c.pulou && !c.dash && c.t > c.dur * .6 ? rnd(-1.5, 1.5) : 0;
   const sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - C / 2 + tre, y = sy - C / 2 - (jk ? jy : -jy);
   ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4 * (1 - jk * .35), D.r * (1 - jk * .35), 0, 0, Math.PI * 2); ctx.fill();
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
@@ -1858,7 +1912,7 @@ function drawMob(m, cx, cy) {
     bar(bx, by, w, 3, m.hp / m.mhp, m.evade ? '#9a93a8' : '#d8463c');
     const tag = D.world ? ' ♛' : D.boss ? ' ☠' : m.rare ? ' ✦Raro' : m.elite ? ' ◆Elite' : '';
     txt(`${D.n} ${m.lv}${tag}`, sx, by - 3, D.world ? '#ff9a3a' : m.rare ? '#dfe6ff' : m.elite ? '#d49cff' : diffColor(m.lv), 'center', 8);
-    if (c && !c.pulou) { const cw = 70, cyb = by - 22; ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(sx - cw / 2 - 1, cyb - 1, cw + 2, 7); ctx.fillStyle = '#ffb02a'; ctx.fillRect(sx - cw / 2, cyb, cw * Math.min(1, c.t / c.dur), 5); txt(c.n, sx, cyb - 3, '#ffd27a', 'center', 8); }
+    if (c && !c.pulou && !c.dash) { const cw = 70, cyb = by - 22; ctx.fillStyle = 'rgba(10,6,4,.75)'; ctx.fillRect(sx - cw / 2 - 1, cyb - 1, cw + 2, 7); ctx.fillStyle = '#ffb02a'; ctx.fillRect(sx - cw / 2, cyb, cw * Math.min(1, c.t / c.dur), 5); txt(c.n, sx, cyb - 3, '#ffd27a', 'center', 8); }
   }
 }
 function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
