@@ -429,7 +429,7 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
   return best;
 }
 // alcance máximo (RNG): depois disso o tiro se desfaz
-function shootFire(kind, abre = 0) {
+function shootFire(kind, abre = 0, lado = 0, espera = 0) {
   const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
   const m = fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
@@ -439,10 +439,10 @@ function shootFire(kind, abre = 0) {
   const [bx, by] = ARQ ? { down: [0, 22], up: [0, -26], left: [-26, 1], right: [26, 2] }[P.dir] : [0, -12];
   const ox = P.x + bx, oy = P.y + by, ty2 = m ? ty : oy + fy * 240, d2 = Math.hypot(tx - ox, ty2 - oy) || 1;
   let vx = (tx - ox) / d2 * sp, vy = (ty2 - oy) / d2 * sp; if (abre) { const c = Math.cos(abre), s_ = Math.sin(abre); [vx, vy] = [vx * c - vy * s_, vx * s_ + vy * c]; }   // os 3 tiros arcanos saem abertos e depois buscam o alvo
-  shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
+  shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05 + (kind === 'amis' ? .4 + espera : 0), tgt: kind === 'gold' ? null : m, hit: new Set(), lado, espera, px: tx, py: ty2, ox: bx, oy: by });
 }
 function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
-  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const a of [-.32, 0, .32]) shootFire('amis', a); } else shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
+  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]]) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
@@ -1209,7 +1209,12 @@ function update(dt) {
   if (P.cast) { P.cast.t += dt; if (P.cast.t >= P.cast.dur) { const c = P.cast; P.cast = null; if (c.mount) { P.mtId = c.mount; P.mt = ITEMS[c.mount].mt; SND.play('coin'); } else hearthHome(); } }
   for (let i = shots.length - 1; i >= 0; i--) {   // projéteis de fogo
     const s = shots[i]; s.t += dt;
-    if (s.tgt && !s.tgt.dead) { const dx = s.tgt.x - s.x, dy = s.tgt.y - 10 - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.hypot(s.vx, s.vy); s.vx += (dx / d * sp - s.vx) * Math.min(1, dt * 8); s.vy += (dy / d * sp - s.vy) * Math.min(1, dt * 8); }
+    if (s.kind === 'amis') {   // míssil arcano: espera a vez na mão, faz o arco para fora e vai para a frente / alvo, cada um um pouco de lado
+      if (s.t < s.espera) { s.x = P.x + s.ox; s.y = P.y + s.oy; continue; }
+      const gx = s.tgt && !s.tgt.dead ? s.tgt.x : s.px, gy = s.tgt && !s.tgt.dead ? s.tgt.y - 10 : s.py, sp = Math.hypot(s.vx, s.vy);
+      let dx = gx - s.x, dy = gy - s.y, d = Math.hypot(dx, dy) || 1; const off = s.lado * 16 * Math.min(1, d / 120); dx += -dy / d * off; dy += dx / d * off; d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(1, dt * (s.t - s.espera < .18 ? 1.5 : 5.5)); s.vx += (dx / d * sp - s.vx) * k; s.vy += (dy / d * sp - s.vy) * k;
+    } else if (s.tgt && !s.tgt.dead) { const dx = s.tgt.x - s.x, dy = s.tgt.y - 10 - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.hypot(s.vx, s.vy); s.vx += (dx / d * sp - s.vx) * Math.min(1, dt * 8); s.vy += (dy / d * sp - s.vy) * Math.min(1, dt * 8); }
     s.x += s.vx * dt; s.y += s.vy * dt;
     let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'amis' ? 10 * grSize() : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
     if (s.kind === 'gold' && hit) {   // atravessa: dano em cada um, segue voando
@@ -1904,7 +1909,10 @@ function render() {
   drawTopLayer(cx, cy);
   drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
-  if (P.fantasma) { ctx.fillStyle = 'rgba(110,170,255,.28)'; ctx.fillRect(0, 0, VW, VH); txt('ESPÍRITO — volte ao corpo ou reviva na estátua', VW / 2, 66, '#dff0ff', 'center', 11); }
+  if (P.fantasma || P.dead) {   // mundo dos espíritos: tela azulada (vai azulando já na hora da morte)
+    const k = P.fantasma ? 1 : Math.min(1, P.dead / 2); ctx.fillStyle = `rgba(70,140,255,${.42 * k})`; ctx.fillRect(0, 0, VW, VH);
+    const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * .3, VW / 2, VH / 2, VW * .7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,40,110,${.5 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
+  if (P.fantasma) { txt('ESPÍRITO — volte ao corpo ou reviva na estátua', VW / 2, 66, '#dff0ff', 'center', 11); }
   else if (fraco()) txt('Enfraquecido ' + Math.ceil((SV.fraco - Date.now()) / 60000) + ' min', 92, 60, '#ffb070', 'left', 9);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1
