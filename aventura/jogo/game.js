@@ -193,7 +193,7 @@ function freeSpot(x, y, r = 16) {
   return [x, y];
 }
 // missão especial (chefe): ! e ? vermelhos
-function npcEsp(id) { return QUESTS.some(q => q.esp && ((q.giver === id && qAvail(q)) || (qTurnIn(q) === id && qReady(q)))); }
+function npcEsp(id) { const q = QUESTS.find(q => q.esp && ((q.giver === id && qAvail(q)) || (qTurnIn(q) === id && qReady(q)))); return q ? (q.esp === 'dg' ? '#3d7bff' : '#ff3b3b') : ''; }   // vermelho = chefe; azul-marinho = dungeon
 function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
   R = WORLD.regions[id];
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
@@ -711,8 +711,8 @@ function openNpc(id) {
   let h = `<p>${speak(N.hi, rc)}</p>`;
   if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
-  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm"${q.esp ? ' style="color:#ff3b3b"' : ''}>?</span>${speak(q.t, rc)}</button>`);
-  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm"${q.esp ? ' style="color:#ff3b3b"' : ''}>!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
+  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm"${q.esp ? ` style="color:${q.esp === 'dg' ? '#3d7bff' : '#ff3b3b'}"` : ''}>?</span>${speak(q.t, rc)}</button>`);
+  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm"${q.esp ? ` style="color:${q.esp === 'dg' ? '#3d7bff' : '#ff3b3b'}"` : ''}>!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
   QUESTS.filter(q => q.giver === id && qOpen(q) && !qFluent(q)).forEach(q => h += `<button class="btn dis" disabled><span class="qm qg">!</span>${speak(q.t, rc)} <span class="red">— você não entende (precisa de ${q.fl}% de ${esc(FACTIONS[rc].lang)})</span></button>`);
   QUESTS.filter(q => qTurnIn(q) === id && qst(q.id) === 'a' && !qReady(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="p"><span class="qm qg">?</span>${speak(q.t, rc)}</button>`);
   const shut = rc && repTier(rc) < 1;
@@ -919,7 +919,7 @@ function openBigMap() {
   for (const L of r.labels || []) if (L.t) marks.push(`<span class="bm-lab" style="${pos(L.x, L.y)}">${esc(L.t)}</span>`);
   for (const n of npcs) {
     const N = NPCS[n.id]; if (!N || n.cit || n.soldier) continue; const mk = npcMark(n.id);
-    const rq = npcEsp(n.id) ? ' style="color:#ff3b3b"' : '', ic = mk === 'avail' ? `<b class="q"${rq}>!</b>` : mk === 'ready' ? `<b class="q"${rq}>?</b>` : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
+    const rq = npcEsp(n.id) ? ` style="color:${npcEsp(n.id)}"` : '', ic = mk === 'avail' ? `<b class="q"${rq}>!</b>` : mk === 'ready' ? `<b class="q"${rq}>?</b>` : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
     marks.push(`<span class="bm-npc" style="${pos(n.x, n.y)}" title="${esc(N.n)}">${ic}<i>${esc(N.n)}</i></span>`);
   }
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
@@ -1509,6 +1509,7 @@ function openDungeon(id) {
   const D = DUNGEONS[id], col = dgCor(D);
   const body = openPanel(D.n, `Dungeon · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
   body.innerHTML = `<div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>
+    <div style="margin-top:6px">${SV.quests[D.quest] ? '' : `<span style="color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</span>`}</div>
     <div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada. Em breve você poderá entrar, com uma missão de abertura, salões cheios de inimigos, o chefe e 5 artefatos únicos.</div>`;
 }
 function drawMshots(cx, cy) {
@@ -1700,7 +1701,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
-  if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : npcEsp(n.id) ? '#ff3b3b' : '#ffd23a', 'center', 16); }
+  if (mk && !n.cit) { const bob = Math.round(Math.sin(t * 4) * 2); txt(mk === 'avail' ? '!' : '?', x, y - 44 + bob, mk === 'prog' ? '#9a93a8' : npcEsp(n.id) || '#ffd23a', 'center', 16); }
   else if (N.flight || N.inn || N.shop || N.ship) txt(N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : '🪙', x, y - 44, '#fff', 'center', 9, false);
 }
 
@@ -1909,7 +1910,7 @@ function drawMinimap() {
   for (const m of mobs) if (!m.dead) dot(m.x, m.y, MOBS[m.k].world ? '#ff8000' : m.rare ? '#e8ecff' : m.elite ? '#c070ff' : MOBS[m.k].boss ? '#ff3030' : m.agg ? '#ff6050' : '#d0503a', MOBS[m.k].world ? 3 : m.rare || MOBS[m.k].boss ? 2 : 1.4);
   for (const n of nodes) if (n.gone <= 0 && (n.sid || needsItem(n.item))) dot(n.x, n.y, n.sid ? '#8cc8ff' : '#ffffff', 1.6);
   for (const n of npcs) { if (n.cit || n.soldier) continue; const mk = npcMark(n.id);
-    if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) ? '#ff3b3b' : '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
+    if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) || '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
   for (const p of portais) dot(p.x, p.y, dgCor(DUNGEONS[p.id]), 3.4);

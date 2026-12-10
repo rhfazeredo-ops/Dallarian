@@ -145,3 +145,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Músicas: caldeira=magma_cavern_pulse, praia=island_exploration, luta contra chefe/raro perto (<700) = final_stand ('boss'/'world'), dragão = the_sky_beholds (SND.oneShot, 10 s, abaixa a música do mapa; sombra dura 9,5 s).
 - Ao matar chefe/raro: toca music/victory_bell.mp3 (3,7 s, do dono) por cima; com música desligada, a fanfarra sintetizada.
 - Dungeons: data12.js (12, nível, região, chefe). Portal no mapa (drawPortal: arco de pedras + redemoinho na cor da dificuldade para o nível do jogador, portalSpot acha clareira), ícone ◉ colorido no minimapa, mapa da região e do continente. openDungeon = por enquanto 'em preparação'.
+- NPCs das dungeons (data12.js, ids dgn_*, sprites por alias): no mesmo mapa da dungeon, ! e ? AZUL-MARINHO (npcEsp devolve a cor; esp:'dg'). Missão dg_<id> = matar o chefe dgb_<id> (provisório, sem arte) e diz o canto do mapa onde fica o portal.
