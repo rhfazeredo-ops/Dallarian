@@ -16,9 +16,10 @@ const shade = document.createElement('canvas'), sctx = shade.getContext('2d');
 
 // ---------------------------------------------------------------- assets
 const IM = {};
-const MAGA = !!(window.HERO && window.HERO.cls === 'maga');   // classe do herói: Paladino (padrão), Maga de Fogo ou Arqueiro Élfico
+const ARC = !!(window.HERO && window.HERO.cls === 'arcano');   // Mago Arcano (elfo sangrento): usa a base da maga, magias roxas
+const MAGA = !!(window.HERO && (window.HERO.cls === 'maga' || ARC));   // classe do herói: Paladino (padrão), Maga de Fogo ou Arqueiro Élfico
 const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
-const HSPR = MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const HSPR = ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const imgList = { idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
@@ -63,7 +64,7 @@ function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = inn
 // ---------------------------------------------------------------- save / state
 const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
 const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
-const ARQ_SV = !!(window.HERO && window.HERO.cls === 'arqueiro');   // elfo (o ARQ de verdade é declarado mais abaixo)
+const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano'));   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
     eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: [ARQ_SV ? 'folhaurea' : 'aldeia'], home: ARQ_SV ? 'folhaurea' : 'aldeia', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
@@ -186,7 +187,7 @@ function freeSpot(x, y, r = 16) {
 }
 // missão especial (chefe): ! e ? vermelhos
 function npcEsp(id) { return QUESTS.some(q => q.esp && ((q.giver === id && qAvail(q)) || (qTurnIn(q) === id && qReady(q)))); }
-function enterRegion(id, x, y, silent) { shots.length = 0;
+function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
   R = WORLD.regions[id];
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
   for (const id in WBOSS) if (WBOSS[id].region === R.id) { const [fx, fy] = freeSpot(WBOSS[id].x, WBOSS[id].y, 30); sps.push({ k: id, x: fx, y: fy, key: 'wb:' + id }); }
@@ -392,6 +393,14 @@ function castShield() {
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
     return;
   }
+  if (ARC) {   // Teleporte Arcano: some e reaparece à frente, para onde está olhando (nunca dentro de parede ou água)
+    const [fx, fy] = FWDV[P.dir]; let dd = 170 + 15 * T('muralha'), nx = P.x, ny = P.y;
+    for (; dd > 20; dd -= 10) { const x = P.x + fx * dd, y = P.y + fy * dd; if (x > 20 && y > 20 && x < R.w - 20 && y < R.h - 20 && !blockedAt(x, y, 12) && !waterAt(R, x, y)) { nx = x; ny = y; break; } }
+    if (nx === P.x && ny === P.y) { P.mp += SK.shield.cost(); return msg('Não há espaço para se teleportar.', '#d9a6ff'); }
+    SK.shield.left = SK.shield.cd * .7 * cdMul(); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 30, c: '#a64dff' }); P.x = nx; P.y = ny; fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 38, c: '#d9a6ff' }); SND.play('shield');
+    if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
+    return;
+  }
   if (MAGA) {   // Escudo de Fogo: absorve dano e queima quem chega perto
     SK.shield.left = SK.shield.cd * cdMul(); P.fsh = { t: 8 + T('muralha'), abs: Math.round(maxHp() * (.35 + .1 * T('muralha'))), tick: 0 }; SND.play('shield');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
@@ -405,8 +414,8 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
   for (const m of alive()) { const dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy); if (d > range) continue; const front = (dx * fx + dy * fy) / (d || 1); const s = d - front * 60; if (s < bd) { bd = s; best = m; } }
   return best;
 }
-function shootFire(kind) {
-  const RNG = { fball: 300, bolt: 240, arrow: 270, net: 270, gold: 360 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760 };
+function shootFire(kind, abre = 0) {
+  const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }   // alcance máximo: depois disso o tiro se desfaz, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
   const m = fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
@@ -414,10 +423,11 @@ function shootFire(kind) {
   // arqueiro: a flecha nasce na ponta do arco (linha do arco fica no meio do corpo, não 12 px acima)
   const [bx, by] = ARQ ? { down: [0, 22], up: [0, -26], left: [-26, 1], right: [26, 2] }[P.dir] : [0, -12];
   const ox = P.x + bx, oy = P.y + by, ty2 = m ? ty : oy + fy * 240, d2 = Math.hypot(tx - ox, ty2 - oy) || 1;
-  shots.push({ kind, x: ox, y: oy, vx: (tx - ox) / d2 * sp, vy: (ty2 - oy) / d2 * sp, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
+  let vx = (tx - ox) / d2 * sp, vy = (ty2 - oy) / d2 * sp; if (abre) { const c = Math.cos(abre), s_ = Math.sin(abre); [vx, vy] = [vx * c - vy * s_, vx * s_ + vy * c]; }   // os 3 tiros arcanos saem abertos e depois buscam o alvo
+  shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05, tgt: kind === 'gold' ? null : m, hit: new Set() });
 }
 function castHammer() { if (busy() || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
-  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
+  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const a of [-.32, 0, .32]) shootFire('amis', a); } else shootFire(MAGA ? 'fball' : 'net'); SND.play('swing'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('hammer'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
@@ -666,6 +676,7 @@ const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
 const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana', 'flecha', 'rede_magica', 'disparo_dourado', 'aljava', 'olho_aguia', 'folha_elfica'];   // folha img/ico2.png (Pixelwright: icones_itens)
 function newIc(ic) { let i = habIdx(ic); if (i >= 0) return ['hab', i, 16]; i = ARTL.indexOf(ARTMAP[ic] || ic); if (i >= 0) return ['art', i, ARTL.length]; i = ICO2.indexOf(ic); return i >= 0 ? ['ico2', i, ICO2.length] : null; }
 function icCss(ic, s = 48) { const n = newIc(ic); if (n) return `background-image:url(img/${n[0]}.png);background-size:${n[2] * s}px ${s}px;background-position:-${n[1] * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
+function arcIc(ic, d) { return habDiv(ic, d).replace('class="hb" style="', 'class="hb" style="filter:hue-rotate(255deg) saturate(1.3);'); }   // ícones do mago arcano: os da maga em roxo
 function habDiv(ic, d) { const n = newIc(ic) || ['hab', 0, 16], t = d * 32 / 28, o = t * 2 / 32; return `<div class="hb" style="width:${d}px;height:${d}px;background-image:url(img/${n[0]}.png);background-size:${n[2] * t}px ${t}px;background-position:-${n[1] * t + o}px -${o}px"></div>`; }
 function iconHtml(id) { return `<div class="ic" style="${icCss(ITEMS[id].ic)}"></div>`; }
 function qname(id) { const I = ITEMS[id]; return `<span style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</span>`; }
@@ -839,7 +850,7 @@ function openLog(tab = 'a', sel) {
 }
 function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
-  const body = openPanel(MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const body = openPanel(ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
   let h = `<div class="tcols">`;
   for (const b in TAL) {
@@ -1131,7 +1142,7 @@ function update(dt) {
     const s = shots[i]; s.t += dt;
     if (s.tgt && !s.tgt.dead) { const dx = s.tgt.x - s.x, dy = s.tgt.y - 10 - s.y, d = Math.hypot(dx, dy) || 1, sp = Math.hypot(s.vx, s.vy); s.vx += (dx / d * sp - s.vx) * Math.min(1, dt * 8); s.vy += (dy / d * sp - s.vy) * Math.min(1, dt * 8); }
     s.x += s.vx * dt; s.y += s.vy * dt;
-    let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
+    let hit = null; for (const m of alive()) if (!s.hit.has(m) && Math.hypot(m.x - s.x, m.y - 10 - s.y) < MOBS[m.k].r + (s.kind === 'fball' ? 14 : s.kind === 'amis' ? 10 : s.kind === 'gold' ? 16 * grSize() : 8)) { hit = m; break; }
     if (s.kind === 'gold' && hit) {   // atravessa: dano em cada um, segue voando
       s.hit.add(hit); const [v, c] = rollCrit((40 + 8 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(hit, v, c, '#ffe68a');
       fxs.push({ kind: 'blast', t: .2, x: hit.x, y: hit.y, r: 22, c: '#ffd84a' }); hit = null;
@@ -1145,10 +1156,13 @@ function update(dt) {
         fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 8, r: 26, c: '#7fe07a' });
       } else if (s.kind === 'gold') {
         fxs.push({ kind: 'blast', t: .15, x: s.x, y: s.y + 8, r: 18, c: '#ffd84a' });
+      } else if (s.kind === 'amis') {
+        if (hit) { const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')) / 3); hurt(hit, v, c, '#d9a6ff'); }
+        fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 6, r: 18, c: '#a64dff' });
       } else if (s.kind === 'bolt') {
-        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, '#ffb070');
-          if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: '#ff8a2a' }); } }
-        fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: '#ff8a2a' });
+        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, ARC ? '#d9a6ff' : '#ffb070');
+          if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: ARC ? '#a64dff' : '#ff8a2a' }); } }
+        fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: ARC ? '#a64dff' : '#ff8a2a' });
       } else {
         const R = 70 * grSize(); SND.play('boom'); fxs.push({ kind: 'blast', t: 0, x: s.x, y: s.y + 10, r: R, c: '#ff6a1a' });
         for (const m of alive()) if (Math.hypot(m.x - s.x, m.y - s.y - 10) < R + MOBS[m.k].r * .5) { const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff9a4a'); m.burn = { t: 3, tick: 0 }; }
@@ -1210,6 +1224,9 @@ function update(dt) {
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
   updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updDragao(dt);
+  for (let i = mshots.length - 1; i >= 0; i--) { const s = mshots[i]; s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;   // flechas dos inimigos
+    if (!P.dead && Math.hypot(P.x - s.x, P.y - 8 - s.y) < 14) { playerHit(s.m, s.dmg); mshots.splice(i, 1); continue; }
+    if (s.t > s.life) mshots.splice(i, 1); }   // voa por cima dos obstáculos e some no alcance máximo
   nearby = findNearby();
   for (const m of mobs) {
     const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
@@ -1222,7 +1239,9 @@ function update(dt) {
     }
     if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
-      if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true; if (dist < D.range + 14) playerHit(m, m.dmg); }
+      if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
+        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; mshots.push({ k: D.shoot, x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
+        else if (dist < D.range + 14) playerHit(m, m.dmg); }
       if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
       continue;
     }
@@ -1445,6 +1464,14 @@ function drawBicho(b, cx, cy) {
 }
 
 // ---------------------------------------------------------------- evento raro: sombra de um dragão enorme cruzando o céu (prenúncio da Terra dos Dragões)
+const ALCANCE_FLECHA = 260;   // flecha (herói e inimigo) voa no máximo isto e some
+const mshots = [];
+function drawMshots(cx, cy) {
+  for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
+    ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = '#d6dde6'; ctx.fillRect(Math.round(x - 1), Math.round(y - 1), 3, 3);
+    ctx.fillStyle = s.k === 'virote' ? '#2a2a30' : '#e8e0c8'; ctx.fillRect(Math.round(x - ux * L - 1), Math.round(y - uy * L - 1), 3, 3); }
+}
 let dragao = null, dragaoCd = 360 + Math.random() * 480;
 function updDragao(dt) {
   if (dragao) { dragao.t += dt; if (dragao.t > dragao.dur) dragao = null; return; }
@@ -1549,14 +1576,15 @@ function drawShot(s, cx, cy) {
     return;
   }
   const x = s.x - cx, y = s.y - cy, big = s.kind === 'fball', n = big ? 6 : 4, vl = Math.hypot(s.vx, s.vy) || 1;
-  for (let i = n; i >= 1; i--) { const k = i / n; ctx.globalAlpha = .5 * (1 - k * .7); ctx.fillStyle = i > n / 2 ? '#c4283a' : '#ff7a1a';
+  const PAL = ARC ? ['#4a1a8a', '#9a4dff', '#d0a0ff', '#f6ecff'] : ['#c4283a', '#ff7a1a', '#ffd040', '#fff4c0'];
+  for (let i = n; i >= 1; i--) { const k = i / n; ctx.globalAlpha = .5 * (1 - k * .7); ctx.fillStyle = i > n / 2 ? PAL[0] : PAL[1];
     const q = Math.round((big ? 7 : 4) * (1 - k * .6)); ctx.fillRect(Math.round(x - s.vx / vl * i * (big ? 7 : 6) - q), Math.round(y - s.vy / vl * i * (big ? 7 : 6) - q), q * 2, q * 2); }
   ctx.globalAlpha = 1; const r = big ? 10 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
-  for (const [c, k] of [['#c4283a', 1], ['#ff7a1a', .75], ['#ffd040', .45], ['#fff4c0', .2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), Math.max(1, r * k + (k < 1 ? 0 : fl)), 0, 7); ctx.fill(); }
+  for (const [c, k] of [[PAL[0], 1], [PAL[1], .75], [PAL[2], .45], [PAL[3], .2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), Math.max(1, r * k + (k < 1 ? 0 : fl)), 0, 7); ctx.fill(); }
 }
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
-  const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' && (MAGA || ARQ) ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
+  const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
   if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead);
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela
@@ -1653,7 +1681,7 @@ function nightLights(cx, cy) {
   push(P.x, P.y, 84, null, .6, 0);
   if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
   if (P.fsh) push(P.x, P.y, 130, [255, 140, 60], 1, 1);
-  for (const s of shots) if (s.kind !== 'arrow') push(s.x, s.y, s.kind === 'fball' ? 120 : 70, s.kind === 'gold' ? [255, 220, 90] : s.kind === 'net' ? [140, 240, 120] : [255, 150, 70], 1, 1);
+  for (const s of shots) if (s.kind !== 'arrow') push(s.x, s.y, s.kind === 'fball' ? 120 : 70, s.kind === 'gold' ? [255, 220, 90] : s.kind === 'net' ? [140, 240, 120] : ARC ? [190, 110, 255] : [255, 150, 70], 1, 1);
   for (const g of grounds) push(g.x, g.y, 130, [255, 214, 110], 1, 1);
   for (const f of fxs) {
     if (f.kind === 'ham' && f.landed) push(f.x, f.y, 170, [255, 236, 160], Math.max(0, 1 - f.t * 1.5), 0);
@@ -1742,7 +1770,7 @@ function render() {
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
   drawTopLayer(cx, cy);
-  drawBirds(cx, cy); drawDragao();
+  drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
   drawEventArrow(cx, cy);
   if (window.SHOW_COLS || /[?&]col=1/.test(location.search)) drawCollisionDebug(cx, cy);   // só para teste: ?col=1
@@ -1790,9 +1818,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${habDiv(MAGA ? 'seta_fogo' : ARQ ? 'flecha' : 'golpe', B.atk.r * 2)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${habDiv(MAGA ? 'bola_fogo' : ARQ ? 'rede_magica' : 'martelo_luz', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${habDiv(MAGA ? 'escudo_fogo' : ARQ ? 'disparo_dourado' : 'escudo_luz', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${ARC ? arcIc('seta_fogo', B.atk.r * 2) : habDiv(MAGA ? 'seta_fogo' : ARQ ? 'flecha' : 'golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${ARC ? arcIc('bola_fogo', B.hm.r * 2) : habDiv(MAGA ? 'bola_fogo' : ARQ ? 'rede_magica' : 'martelo_luz', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${ARC ? arcIc('velocidade', B.sh.r * 2) : habDiv(MAGA ? 'escudo_fogo' : ARQ ? 'disparo_dourado' : 'escudo_luz', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
@@ -1962,7 +1990,7 @@ function boot() {
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
 }
 let last = performance.now(), saveT = 0;
 function loop(now) {

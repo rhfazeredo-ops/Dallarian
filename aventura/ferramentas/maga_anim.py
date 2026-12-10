@@ -25,7 +25,7 @@ import pes
 REF = [small(i) for i in range(4)]
 def _rest(i):
     c = Image.new('RGBA', (C, C)); sp = REF[i]; c.alpha_composite(sp, (C // 2 - sp.width // 2, C // 2 - sp.height // 2)); return c
-legs = pes.fazer([_rest(i) for i in range(4)], C, lat=5, frente=-4, tras=-4, cal=(120, 36, 44), bot=(74, 44, 30))   # só a pontinha das botas aparece sob o vestido
+legs = pes.fazer([_rest(i) for i in range(4)], C, lat=5, frente=-4, tras=-4, so_tras=True, cal=(120, 36, 44), bot=(74, 44, 30))   # só a pontinha das botas aparece sob o vestido
 def cell(i, sp, step=None, extra=None):
     c = Image.new('RGBA', (C, C))
     if step is not None:

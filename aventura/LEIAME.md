@@ -123,3 +123,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Depois de rodar novos_mapas.py, rodar `city/roadgrid.py` (é ele que copia o world.json para o jogo) e `audit/passagens.py`.
 - Maga menor (F=0.095 em maga_anim.py): do tamanho dos NPCs.
 - Referências guardadas para próximos mapas: `ref/plantas/ruinas_mata.jpg`, `encruzilhada_flores.jpg`, `ravina.jpg` (Aldren) e `deserto_canion.jpg` (Além, terra dos orcs).
+- Herói novo: Vaelor, Mago Arcano (elfo sangrento, classe `arcano`, flag `ARC` em game.js; MAGA também fica verdadeiro, então usa a base da maga).
+  A = Tiro Arcano roxo; B = 3 Mísseis Arcanos (cada um 1/3 do dano da Bola de Fogo, saem abertos e buscam o alvo); X = Teleporte Arcano
+  (defensiva: até 170 à frente, nunca em parede/água). Começa em Folháurea como elfo. Sprites: `gpt/arcano_cortar.py` (1 vista de cima girada) + `gpt/arcano_anim.py`; salão: `gpt/arcano_hub.py`.
+- Heróis com a mesma passada curta (pés de `pes.py` com so_tras) e o mesmo andar a 10 qps; paladino 15% maior (`gpt/pal_passada.py`, originais em ref_ui/pal_antigo).
+- 12 bandidos do dono (`gpt/bandidos_folha.py`, ref `ref/herois/bandidos_cima.png`): ataque com investida + corte/pancada/estocada, passada de dois pés.
+  Arqueiro e besteiro atiram flechas/virotes de verdade (`mshots`, podem errar). Capitão Rubro = raro no meio do acampamento.
+- Alcance máximo: flechas 260 (`ALCANCE_FLECHA`, herói e inimigo), magias 300–320; depois disso o tiro some.

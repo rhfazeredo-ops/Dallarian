@@ -6,7 +6,7 @@
     paladino: { n: 'Paladino', art: 'paladino', desc: 'Proteção e poder sagrado. Golpe de martelo, Martelo de Luz e Escudo de Luz.', ok: true },
     maga: { n: 'Maga de Fogo', art: 'maga', desc: 'Ataca de longe com Setas de Fogo, explode inimigos com a Bola de Fogo e se protege com o Escudo de Fogo.', ok: true },
     arqueiro: { n: 'Arqueiro Élfico', art: 'arqueiro', desc: 'Flechas de longe, a Rede Mágica que prende o inimigo para você fugir e o Disparo Dourado que atravessa todos em linha.', ok: true },
-    guerreiro: { n: 'Guerreiro', desc: 'Aço e fúria. Em breve.', ok: false },
+    arcano: { n: 'Mago Arcano', art: 'arcano', desc: 'Elfo sangrento. Tiro Arcano de longe, 3 Mísseis Arcanos que juntos valem uma Bola de Fogo e o Teleporte Arcano para escapar.', ok: true },
   };
   const clsOf = h => CLASSES[h.cls] || CLASSES.paladino;
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
@@ -106,7 +106,7 @@
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
-      ${['paladino', 'maga', 'arqueiro'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
+      ${['paladino', 'maga', 'arqueiro', 'arcano'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
     particles('brasa'); pedestal(h.cls);
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
@@ -123,8 +123,8 @@
     };
   }
   function create() {   // heróis prontos: cada classe é um herói do dono, com nome fixo (Dallarian, Ignara)
-    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion' };
-    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari' };
+    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion', arcano: 'Vaelor' };
+    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari', arcano: 'Elfo Sangrento' };
     const has = k => heroes.some(h => h.cls === k);
     let cls = Object.keys(NOME).find(k => !has(k)) || 'maga';
     const draw = () => {
