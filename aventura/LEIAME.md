@@ -188,3 +188,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Paladina v2 (`gpt/paladina.py 0.06`): placas das pernas cortadas da arte (pareciam pés parados); pés animados de `pes.py` com passada frente/trás;
   braço da espada em camada própria (pixels à esquerda de x 585 e abaixo de y 415 na arte), girado no ombro: ±7° no passo e ±2° parada.
 - Paladina v3: arte nova vista de cima do dono (sem pernas, capa e cabelo ao vento) em `ref_ui/paladina_cima.png` → `gpt/paladina.py 0.044` (braço: x < 500, y > 425; ombro 465,440). A v1 ficou em `paladina_cima_v1.png`.
+- Ícones grandes dos botões (arte do dono): `gpt/icones_hab.py <folha> nome1,nome2,...` recorta os quadros do fundo verde → `img/hab2.png` (96 px) + `hab2.json`;
+  a lista `HAB2` no game.js tem de seguir a mesma ordem. Já tem sac_*, pld_*, arc_* (A, B, X).
