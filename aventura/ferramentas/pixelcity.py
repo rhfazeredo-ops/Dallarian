@@ -252,6 +252,24 @@ def run(base, plan, OX, OY, SC, CW, CH, CELL=16, seed=7, cols=(), kind='human'):
             spr = px.telhado(m2, pal, ouro, E['contorno'], seed=i, curvo=curvo, chamine=not curvo)
         put(spr, nx(x0), ny(y0), 2, 6, 'telhado', sombra=.25)
         if kind == 'orc' and not circ and m2.sum() > 300: px.presas(img, m2, nx(x0), ny(y0)); px.presas(top, m2, nx(x0), ny(y0))
+    # ---------------- estábulo do Rolan (vila): celeiro de madeira + cercado, na frente do castelo ----------------
+    if kind == 'human':
+        EX0, EY0, EX1, EY1 = 524, 490, 574, 524          # celeiro (coordenadas da planta)
+        PX0, PX1 = 576, 606                               # cercado à direita
+        arv[EY0 - 6:EY1 + 6, EX0 - 6:PX1 + 6] = False     # sem árvore em cima
+        mk = np.zeros(((EY1 - EY0) * K, (EX1 - EX0) * K), bool); mk[:] = True
+        madeira = [px.C(70, 34, 22), px.C(110, 52, 30), px.C(150, 74, 40), px.C(186, 102, 56)]
+        celeiro = px.telhado(mk, madeira, [px.C(214, 170, 90), px.C(240, 214, 150)], E['contorno'], seed=77, chamine=False)
+        chao = np.zeros((NH, NW), bool); chao[ny(EY0 - 2):ny(EY1 + 3), nx(PX0):nx(PX1)] = True
+        img[chao] = px.terra(NH, NW)[chao]
+        cerca = chao & ~ndimage.binary_erosion(chao, iterations=2)
+        gate = np.zeros_like(chao); gate[ny(EY0 - 2):ny(EY0 + 1), nx(PX0 + 8):nx(PX0 + 22)] = True   # porteira virada para a rua
+        cerca &= ~gate; img[cerca] = (138, 94, 52); yy_, xx_ = np.nonzero(cerca); post = ((xx_ + yy_) % 10 == 0); img[yy_[post], xx_[post]] = (90, 58, 30)
+        put(celeiro, nx(EX0), ny(EY0), 2, 1, 'estabulo', sombra=.3)
+        porta = np.zeros((6, 14, 4), np.uint8); porta[..., 3] = 255; porta[..., :3] = (60, 34, 20); porta[1:-1, 1:-1, :3] = (96, 58, 32); porta[:, 6:8, :3] = (60, 34, 20)
+        put(porta, nx((EX0 + EX1) / 2) - 7, ny(EY0) - 5, 1, None, 'porta')
+        block[ndimage.binary_dilation(cerca, iterations=1)] = True
+        cena_extra = True
     # ---------------- árvores (copa por cima, tronco bloqueia) e arbustos ----------------
     dt = ndimage.distance_transform_edt(arv); left = arv.copy(); it = 0; yy, xx = np.ogrid[:S, :S]
     folhas = [E['folha'], [px.C(28, 60, 30), px.C(40, 88, 40), px.C(60, 116, 48), px.C(88, 146, 58), px.C(130, 182, 78)]] if kind != 'orc' else \

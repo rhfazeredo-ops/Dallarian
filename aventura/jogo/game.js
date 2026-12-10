@@ -182,6 +182,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0;
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: L.x, y: L.y, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 });
   npcs = R.npcs.map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
+  for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
   settleOnRoads(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
@@ -941,7 +942,7 @@ function updFlight(dt) {
 }
 function endFlight() {
   const B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
-  enterRegion(B.region, B.gryph[0] - 46, B.gryph[1] + 18); P.dir = 'down';
+  enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + 76); P.dir = 'down';
   msg('Bem-vindo a ' + n + '! O grifo descansa.', '#f4b840');
 }
 
