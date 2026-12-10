@@ -82,7 +82,7 @@ def caminho_reto(N, a, b, larg, cls=TRILHA, seed=0):
         N[ys[ok], xs[ok]] = cls
 
 def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
-    extras = {} if extras is None else extras; B = BIOMAS[bioma]; rnd = random.Random(seed); rng = np.random.default_rng(seed)
+    extras = {} if extras is None else extras; B = BIOMAS[bioma]; px._nat.BIOMA = bioma; rnd = random.Random(seed); rng = np.random.default_rng(seed)
     N = ampliar(L)
     # limpeza da planta: poças e manchas de terra soltas viram grama, trilha com borda lisa
     def tira_pequenos(cls, minimo, para=GRAMA):
@@ -407,6 +407,30 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
         if occ[max(0, y - R):y + R, max(0, x - R):x + R].any() or tri[max(0, y - 30):y + 30, max(0, x - 30):x + 30].any(): continue
         spr = px.rocha(R, seed=k); px.sombra(img, x - R, y - R, spr[..., 3] > 0, .3, 3, 4); px.paste(img, spr, x - R - 1, y - R - 1)
         occ[max(0, y - R):y + R, max(0, x - R):x + R] = True; cols.append([int(x * 2), int(y * 2), int(R * 2 * .8)])
+    # ---------- natureza solta: arbustos, capim, samambaias, flores, cogumelos, tocos, troncos e taboas (nunca na trilha)
+    import natureza as NAT
+    DEC = {'campo': [0, 0, 1, 2, 3, 13, 13, 10, 11, 4], 'praia': [0, 3, 3, 13, 10], 'canion': [0, 3, 13, 10], 'outono': [0, 1, 2, 13, 12, 10, 11, 4],
+           'floresta': [0, 0, 4, 4, 12, 10, 11, 3], 'sombrio': [0, 4, 12, 12, 10, 11], 'charco': [3, 3, 4, 12, 10, 11], 'neve': [7, 10, 7],
+           'cinza': [7, 10], 'savana': [3, 3, 0, 10], 'seco': [3, 0, 7]}[bioma]
+    TAM = {0: 16, 1: 16, 2: 16, 3: 14, 4: 15, 7: 13, 10: 14, 11: 24, 12: 11, 13: 12, 14: 13}
+    rm_ = NAT.tipo_arvore(B['copas'][0], 0)[1]
+    longe = ~ndimage.binary_dilation(tri | ponte | ag | bloq | (N == ROCHA) | (N == PEDRA), iterations=10)
+    cand = np.argwhere((N == GRAMA) & ~occ & longe)
+    if len(cand):
+        for k in range(int(300 * (.5 if bioma in ('neve', 'cinza') else 1))):
+            y, x = cand[rng.integers(len(cand))]; t_ = DEC[k % len(DEC)]
+            spr = NAT.peca('prop', t_, TAM[t_] + int(rng.integers(-2, 3)), rm_ if t_ in (0, 1, 2, 3, 4) else None)
+            h_, w_ = spr.shape[:2]; X, Y = int(x - w_ // 2), int(y - h_ // 2)
+            if X < 20 or Y < 20 or X + w_ > NW - 20 or Y + h_ > NH - 20 or occ[Y:Y + h_, X:X + w_].any() or not longe[Y:Y + h_, X:X + w_].all(): continue
+            px.sombra(img, X, Y, spr[..., 3] > 0, .26, 2, 3); px.paste(img, spr, X, Y); occ[Y:Y + h_, X:X + w_] = True
+            if t_ in (10, 11): cols.append([int(x * 2), int(y * 2), int(max(h_, w_) * .7)])
+    if ag.any() and bioma not in ('cinza', 'neve'):   # taboas na beira da água
+        beira = np.argwhere(ndimage.binary_dilation(ag & ~ponte, iterations=6) & ~ndimage.binary_dilation(ag, iterations=2) & ~ndimage.binary_dilation(tri | ponte, iterations=8) & ~occ)
+        for k in range(min(40, len(beira) // 200)):
+            y, x = beira[rng.integers(len(beira))]; spr = NAT.peca('prop', 14, 13 + int(rng.integers(-2, 3)))
+            h_, w_ = spr.shape[:2]; X, Y = int(x - w_ // 2), int(y - h_ // 2)
+            if X < 20 or Y < 20 or X + w_ > NW - 20 or Y + h_ > NH - 20 or occ[Y:Y + h_, X:X + w_].any(): continue
+            px.paste(img, spr, X, Y); occ[Y:Y + h_, X:X + w_] = True
     # ---------- moinho (fazenda)
     if 'moinho' in extras:
         fx, fy = extras['moinho']; mx, my = int(fx * NW), int(fy * NH)

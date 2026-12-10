@@ -131,3 +131,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Arqueiro e besteiro atiram flechas/virotes de verdade (`mshots`, podem errar). Capitão Rubro = raro no meio do acampamento.
 - Alcance máximo: flechas 260 (`ALCANCE_FLECHA`, herói e inimigo), magias 300–320; depois disso o tiro some.
 - CUIDADO: comentário // no meio de uma linha com várias declarações apaga o resto (bug que travou os tiros de todos em 10/12).
+- Natureza do dono (ChatGPT, `ref/natureza/arvores.png` 4x2 e `props.png` 5x3): `city/natureza.py` recorta e reduz com contorno.
+  `px.copa`/`px.rocha` agora usam essas peças (árvore escolhida pela paleta do bioma; oliva/marrom = mesma forma recolorida); planta.py espalha
+  arbustos, capim, samambaias, flores, cogumelos, tocos e troncos (com colisão) longe das trilhas, e taboas na beira da água. Cidades também.

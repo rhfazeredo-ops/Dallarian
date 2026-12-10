@@ -576,3 +576,8 @@ def cinza2(h, w, seed=0):
 # os nomes antigos passam a usar o tileset v2 (cidades, vilas e mapas usam tudo daqui)
 grama, agua, areia, terra, trigo, horta, lajotas = grama2, agua2, areia2, terra2, trigo2, horta2, lajotas2
 def pedras(mask, pal, mortar, hi, sp=5, seed=3, ret=False): return pedras2(mask, pal, mortar, hi, sp, seed)
+
+# natureza desenhada pelo dono (árvores e pedras vistas de cima) no lugar das feitas por código
+import natureza as _nat
+copa_codigo, rocha_codigo = copa, rocha
+copa, rocha = _nat.copa, _nat.rocha
