@@ -146,3 +146,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Ao matar chefe/raro: toca music/victory_bell.mp3 (3,7 s, do dono) por cima; com música desligada, a fanfarra sintetizada.
 - Dungeons: data12.js (12, nível, região, chefe). Portal no mapa (drawPortal: arco de pedras + redemoinho na cor da dificuldade para o nível do jogador, portalSpot acha clareira), ícone ◉ colorido no minimapa, mapa da região e do continente. openDungeon = por enquanto 'em preparação'.
 - NPCs das dungeons (data12.js, ids dgn_*, sprites por alias): no mesmo mapa da dungeon, ! e ? AZUL-MARINHO (npcEsp devolve a cor; esp:'dg'). Missão dg_<id> = matar o chefe dgb_<id> (provisório, sem arte) e diz o canto do mapa onde fica o portal.
+- Interior das dungeons: `plantas/dungeon.py <id>` (DG dict: salões, caminho, atalhos, becos, cores, monstros, chefe) -> região dg_<id> no world.json
+  (cont do continente, sem grade, `dg`, `saida`, `luzes`). Depois: city/roadgrid.py (copia o world.json) + audit/passagens.py + tiles.py.
+  ATENÇÃO: o dungeon.py grava o world.json de uma vez (json.dumps antes); um erro no meio do json.dump já apagou o arquivo uma vez (restaurado do dist).
+- No jogo: portal de saída no começo (e no lugar do chefe depois que ele cai), escuro fixo (dayLight a=.6) com R.luzes, nada renasce lá dentro,
+  chefe (dgBoss) marca SV.dgDone e tem 35% de soltar 1 dos 5 artefatos do conjunto. Menu ◉ Dungeons: só as concluídas entram de qualquer lugar.
+- Minas Esquecidas pronta com monstros provisórios (lagarto-vela, salamandra, elemental, escaravelho; chefe com sprite do golem) até a arte do dono.

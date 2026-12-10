@@ -204,7 +204,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
-  portais = Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
+  portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
@@ -539,7 +539,12 @@ function kill(m) {
   m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN;
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
-  if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
+  if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
+  else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
+  if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
+    if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
+    if (G.artefatos && Math.random() < .35) { const a = G.artefatos[Math.floor(Math.random() * 5)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
+    portais.push({ id: '__sair', x: m.x, y: m.y + 110 }); save(); }
   if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
   if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
   const diff = m.lv - SV.lvl; let mult = Math.max(0, Math.min(1.5, 1 + .15 * diff)); if (diff <= -5) mult = 0;
@@ -658,7 +663,7 @@ function findNearby() {
 }
 function interact() {
   if (!nearby || P.dead) return;
-  if (nearby.kind === 'dg') { openDungeon(nearby.ref.id); return; }
+  if (nearby.kind === 'dg') { if (nearby.ref.id === '__sair') sairDG(); else openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
   if (n.sid) { if (addItem(n.scroll)) { SV.scrolls.push(n.sid); n.gone = 1e9; msg('Você encontrou: ' + ITEMS[n.scroll].n + '! Estude na bolsa.', '#8cc8ff'); SND.play('epic'); save(); } return; }
@@ -924,7 +929,7 @@ function openBigMap() {
   }
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
     marks.push(`<span class="bm-exit" style="${pos(p[0], p[1])}">➜ ${esc((WORLD.regions[ex.to] || {}).name || ex.to)}</span>`); }
-  for (const p of portais) { const D = DUNGEONS[p.id]; marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:${dgCor(D)};text-shadow:0 0 4px ${dgCor(D)}">◉<i>${esc(D.n)} (nv ${D.lv[0]}–${D.lv[1]})</i></span>`); }
+  for (const p of portais) { const D = DUNGEONS[p.id]; if (!D) { marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:#7fd0ff">◉<i>Saída</i></span>`); continue; } marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:${dgCor(D)};text-shadow:0 0 4px ${dgCor(D)}">◉<i>${esc(D.n)} (nv ${D.lv[0]}–${D.lv[1]})</i></span>`); }
   if (typeof EV !== 'undefined' && EV && !EV.done) marks.push(`<span class="bm-npc" style="${pos(EV.x, EV.y)}">⭐</span>`);
   marks.push(`<span class="bm-me" style="${pos(P.x, P.y)}"></span>`);
   o.innerHTML = `<div class="bm-top"><b>${esc(r.name || '')}</b><span>${r.lvl ? 'Níveis ' + esc(r.lvl) : ''}</span>
@@ -1488,7 +1493,7 @@ const mshots = [];
 let portais = [];
 const dgCor = D => diffColor(Math.round((D.lv[0] + D.lv[1]) / 2));   // verde = fácil para o seu nível ... vermelho = difícil
 function drawPortal(p, cx, cy) {   // arco de pedras com redemoinho na cor da dificuldade
-  const D = DUNGEONS[p.id], x = Math.round(p.x - cx), y = Math.round(p.y - cy), col = dgCor(D), t = gt;
+  const D = p.id === '__sair' ? { n: 'Saída', lv: [0, 0] } : DUNGEONS[p.id], x = Math.round(p.x - cx), y = Math.round(p.y - cy), col = p.id === '__sair' ? '#7fd0ff' : dgCor(D), t = gt;
   ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 4, y + 8, 46, 34, 0, 0, 7); ctx.fill(); ctx.restore();
   const g = ctx.createRadialGradient(x, y, 2, x, y, 34); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 34, 28, 0, 0, 7); ctx.fill();
@@ -1503,14 +1508,44 @@ function drawPortal(p, cx, cy) {   // arco de pedras com redemoinho na cor da di
     ctx.fillStyle = '#c8c2cc'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - w / 2), w, 2); }
   for (const sx of [-50, 50]) { ctx.fillStyle = '#2a2430'; ctx.fillRect(x + sx - 9, y - 18, 18, 30); ctx.fillStyle = '#9a94a2'; ctx.fillRect(x + sx - 8, y - 17, 16, 28);   // pilares com runas acesas
     ctx.fillStyle = col; ctx.globalAlpha = .6 + .4 * Math.sin(t * 3); ctx.fillRect(x + sx - 2, y - 12, 4, 4); ctx.fillRect(x + sx - 2, y - 2, 4, 4); ctx.globalAlpha = 1; }
-  if (Math.hypot(P.x - p.x, P.y - p.y) < 260) txt(D.n + '  (nv ' + D.lv[0] + '–' + D.lv[1] + ')', x, y - 52, col, 'center', 11);
+  if (Math.hypot(P.x - p.x, P.y - p.y) < 260) txt(p.id === '__sair' ? 'Saída da dungeon' : D.n + '  (nv ' + D.lv[0] + '–' + D.lv[1] + ')', x, y - 52, col, 'center', 11);
 }
+const hasItem = id => countItem(id) > 0 || SV.eq.includes(id);
+const dgFeita = id => !!(SV.dgDone && SV.dgDone[id]);
+const dgPode = id => { const D = DUNGEONS[id]; return D.pronta && (dgFeita(id) || !!SV.quests[D.quest]); };
+function dgConjunto(D) { return (D.artefatos || []).map(a => `<span style="color:${hasItem(a) ? QCOL.e : '#5a5466'}">${hasItem(a) ? '◆' : '◇'} ${esc(ITEMS[a].n)}</span>`).join('<br>'); }
 function openDungeon(id) {
   const D = DUNGEONS[id], col = dgCor(D);
   const body = openPanel(D.n, `Dungeon · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
-  body.innerHTML = `<div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>
-    <div style="margin-top:6px">${SV.quests[D.quest] ? '' : `<span style="color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</span>`}</div>
-    <div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada. Em breve você poderá entrar, com uma missão de abertura, salões cheios de inimigos, o chefe e 5 artefatos únicos.</div>`;
+  let h = `<div style="display:flex;gap:10px;align-items:flex-start">${D.pronta ? `<div style="width:42%;min-width:120px;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${col};border-radius:6px"></div>` : ''}
+    <div><div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>`;
+  if (!D.pronta) h += `<div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada.</div>`;
+  else if (!dgPode(id)) h += `<div style="margin-top:6px;color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</div>`;
+  else h += `<button class="btn gold" id="dgIn" style="margin-top:8px">Entrar</button>`;
+  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>`;
+  body.innerHTML = h + '</div></div>';
+  const b = body.querySelector('#dgIn'); if (b) b.onclick = () => { closePanel(); entrarDG(id); };
+}
+function entrarDG(id) {
+  const D = DUNGEONS[id], rg = WORLD.regions['dg_' + id]; if (!rg) return msg('Esta dungeon ainda não está pronta.', '#ff8080');
+  if (!R.dg) SV.dgVolta = { region: R.id, x: P.x, y: P.y + 80 };
+  enterRegion('dg_' + id, rg.saida[0], rg.saida[1]); msg(`Você entrou em ${D.n}. ${D.chefe} espera no fundo.`, dgCor(D)); save();
+}
+function sairDG() {
+  const v = SV.dgVolta || { region: DUNGEONS[R.dg].region, x: DUNGEONS[R.dg].x, y: DUNGEONS[R.dg].y + 120 };
+  enterRegion(v.region, v.x, v.y); save();
+}
+function openDungeons() {
+  const body = openPanel('Dungeons', 'Complete uma dungeon uma vez para poder voltar por aqui', '', 'wide');
+  let h = '<div style="display:flex;flex-direction:column;gap:6px">';
+  for (const id in DUNGEONS) { const D = DUNGEONS[id], ok = dgFeita(id);
+    h += `<button class="btn ${ok ? '' : 'dis'}" data-dg="${id}" style="text-align:left"><span style="color:${dgCor(D)}">${ok ? '◉' : '🔒'} ${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}${D.artefatos ? ' · conjunto ' + D.artefatos.filter(hasItem).length + '/5' : ''}</span></button>`; }
+  body.innerHTML = h + '</div><div id="dgFicha" style="margin-top:8px"></div>';
+  body.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const id = b.dataset.dg, D = DUNGEONS[id];
+    if (!dgFeita(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. Faça a primeira vez pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.</div>`; return; }
+    body.querySelector('#dgFicha').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="width:45%;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${dgCor(D)};border-radius:6px"></div>
+      <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Entrar</button></div></div>`;
+    body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; });
 }
 function drawMshots(cx, cy) {
   for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
@@ -1707,6 +1742,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
 
 // ---------------------------------------------------------------- day / night
 function dayLight() {
+  if (R && R.dg) return { a: .6, tint: null };   // dungeon: sempre escuro, só tochas, lanternas e magia iluminam
   const c = clock;
   if (c < .45) return { a: 0, tint: null };
   if (c < .55) { const k = (c - .45) / .1; return { a: .5 * k, tint: `rgba(255,120,40,${.12 * (1 - Math.abs(k - .5) * 2)})` }; }
@@ -1724,6 +1760,7 @@ const ELEM_RGB = { fogo: [255, 120, 40], agua: [80, 170, 255], veneno: [130, 240
 function nightLights(cx, cy) {
   const out = [], push = (x, y, r, c, s, fl) => { if (x + r < cx || y + r < cy || x - r > cx + VW || y - r > cy + VH) return; out.push([x, y, r, c, s, fl]); };
   for (const l of (window.LIGHTS && LIGHTS[R.id]) || []) push(l[0], l[1], l[2], l[3], 1, l[4]);
+  for (const l of R.luzes || []) push(l[0], l[1], l[2], l[3], 1, l[4]);
   if (R.statue) push(R.statue[0], R.statue[1] + 14, 140, [90, 150, 255], 1, 1);
   push(P.x, P.y, 84, null, .6, 0);
   if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
@@ -1878,12 +1915,12 @@ function openMenu() {
   const body = openPanel('Menu', '', '');
   body.innerHTML = `<div class="menu">
     <button class="btn" data-k="map">🗺️ Mapa</button><button class="btn" data-k="bag">🎒 Bolsa</button>
-    <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
+    <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="dgs">◉ Dungeons</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
     <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button>
     <button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
   body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k; SND.play('click');
-    if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents();
+    if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents(); else if (k === 'dgs') openDungeons();
     else if (k === 'snd') { cycleAudio(); openMenu(); } else if (k === 'cols') { window.SHOW_COLS = !window.SHOW_COLS; closePanel(); } else if (k === 'full') { tryFull(); closePanel(); } else if (k === 'hero') { save(); location.reload(); }
   });
 }
@@ -1913,7 +1950,7 @@ function drawMinimap() {
     if (mk === 'avail' || mk === 'ready') { const X = (n.x - ox) * k, Y = (n.y - oy) * k; g.font = `bold ${Math.round(px * .14)}px Cinzel,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText(mk === 'avail' ? '!' : '?', X, Y); g.fillStyle = npcEsp(n.id) || '#ffd23a'; g.fillText(mk === 'avail' ? '!' : '?', X, Y); }
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
-  for (const p of portais) dot(p.x, p.y, dgCor(DUNGEONS[p.id]), 3.4);
+  for (const p of portais) dot(p.x, p.y, p.id === '__sair' ? '#7fd0ff' : dgCor(DUNGEONS[p.id]), 3.4);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
   const a = { down: Math.PI, up: 0, left: -Math.PI / 2, right: Math.PI / 2 }[P.dir] || 0;
   g.save(); g.translate(px / 2, px / 2); g.rotate(a); g.fillStyle = '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .015;
@@ -1968,7 +2005,7 @@ function hudFrame() {
   hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
   { const bm = P.mtId || bestMount(); hset($h('sk-mnt'), 'display', bm ? 'flex' : 'none'); if (bm) hset($h('imnt'), 'cssText', icCss(ITEMS[bm].ic)); hset($h('sk-mnt'), 'filter', P.mt != null ? 'brightness(1.35)' : 'none'); }
   hset($h('sk-pot'), 'opacity', hp ? '1' : '.5'); hset($h('sk-mpot'), 'opacity', mpp ? '1' : '.5');
-  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? 'Entrar' : 'Pegar');
+  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? (nearby.ref.id === '__sair' ? 'Sair' : 'Entrar') : 'Pegar');
   // xp
   if (SV.lvl < LEVEL_CAP) {
     const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
