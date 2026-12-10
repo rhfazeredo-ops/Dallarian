@@ -7,6 +7,7 @@
     maga: { n: 'Maga de Fogo', art: 'maga', desc: 'Ataca de longe com Setas de Fogo, explode inimigos com a Bola de Fogo e se protege com o Escudo de Fogo.', ok: true },
     arqueiro: { n: 'Arqueiro Élfico', art: 'arqueiro', desc: 'Flechas de longe, a Rede Mágica que prende o inimigo para você fugir e o Disparo Dourado que atravessa todos em linha.', ok: true },
     paladina: { n: 'Paladina', art: 'paladina', desc: 'Elfa de espada e escudo. Golpe de espada, Corte de Luz vertical que corre à frente e Escudo de Luz que bloqueia tudo o que vem pela frente (parada enquanto ergue).', ok: true },
+    sacerdotisa: { n: 'Sacerdotisa', art: 'sacerdotisa', desc: 'Humana do Sol. Luz Dourada que surge em cima do inimigo, Clarão Sagrado em cone à frente e Clarão Restaurador que cura a si mesma.', ok: true },
     arcano: { n: 'Mago Arcano', art: 'arcano', desc: 'Elfo sangrento. Tiro Arcano de longe, 3 Mísseis Arcanos que juntos valem uma Bola de Fogo e o Teleporte Arcano para escapar.', ok: true },
   };
   const clsOf = h => CLASSES[h.cls] || CLASSES.paladino;
@@ -107,7 +108,7 @@
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
-      ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
+      ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
     particles('brasa'); pedestal(h.cls);
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
@@ -124,8 +125,8 @@
     };
   }
   function create() {   // heróis prontos: cada classe é um herói do dono, com nome fixo (Dallarian, Ignara)
-    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion', arcano: 'Vaelor', paladina: 'Lyandra' };
-    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari', arcano: 'Elfo Sangrento', paladina: 'Elfa Sanvari' };
+    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion', arcano: 'Vaelor', paladina: 'Lyandra', sacerdotisa: 'Aurélia' };
+    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari', arcano: 'Elfo Sangrento', paladina: 'Elfa Sanvari', sacerdotisa: 'Humana de Aldren' };
     const has = k => heroes.some(h => h.cls === k);
     let cls = Object.keys(NOME).find(k => !has(k)) || 'maga';
     const draw = () => {

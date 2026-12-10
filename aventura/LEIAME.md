@@ -171,3 +171,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Barra de carga em cima dele (`m.cast`), parado durante a carga; `updCast`, `drawCasts`, `dentroCast`; tremor de câmera (`tremor`) na queda. Mais rápido abaixo de 40% de vida.
 - Ataque dos mobs da DG mais marcado (`gpt/mobs_cima.py`): recuo, avanço forte, giro maior, clarão do tiro, rastro do bote.
 - Só dungeons com `pronta` ficam no jogo (fim do data13.js remove as outras do mapa, menu, NPCs e missões).
+
+## Sacerdotisa Aurélia (10/12)
+- Classe `sacerdotisa` (flag `SAC`, sprites `sac_*`, humana, começa em Ribeira). Sprite: `gpt/sacerdotisa.py 0.06` (vista de cima do dono, base paladina.py, cores um pouco mais vivas); salão: `gpt/sacerdotisa_hub.py`.
+- A = Luz Dourada: sem projétil, surge em cima do alvo (`fireTarget(ALCANCE_LUZ=280)`, fx `luzinha`).
+- B = Clarão Sagrado: cone de luz à frente (R 200, meio-ângulo .62, dano igual à bola de fogo), fx `conefx` com `sac`.
+- X = Clarão Restaurador: cura 35% (+8%/ponto de `muralha`, +20% com `egide`), fx `clarao`.
+- Talentos `TALENTS_SAC` (Luz, Fé, Penitência) no fim do data11.js, mesmos ids de efeito.

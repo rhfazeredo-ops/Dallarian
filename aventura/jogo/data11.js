@@ -54,3 +54,30 @@ window.TALENTS_ARCANO = {
     { id: 'egide',    n: 'Fenda Restauradora',   t: 3, max: 1, d: r => `O Teleporte Arcano também cura ${25 * r}% da vida`, ic: 'fenix' },
   ] },
 };
+// Sacerdotisa (humana do Sol): mesmos ids de efeito, nomes dela.
+window.TALENTS_SAC = {
+  luz: { n: 'Luz', c: '#ffd84a', list: [
+    { id: 'braco',    n: 'Luz Concentrada',      t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'poder' },
+    { id: 'certeiro', n: 'Olhar do Sol',         t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'critico' },
+    { id: 'impeto',   n: 'Passos Leves',         t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Luz Ofuscante',        t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'poder' },
+    { id: 'pesado',   n: 'Clarão Intenso',       t: 2, max: 3, d: r => `+${10 * r}% de dano do Clarão Sagrado`, ic: 'martelo_luz' },
+    { id: 'julgamento', n: 'Julgamento Solar',   t: 3, max: 1, d: r => `A Luz Dourada tem 15% de chance de explodir (+60% de dano)`, ic: 'martelo_luz' },
+  ] },
+  fe: { n: 'Fé', c: '#7fb0ff', list: [
+    { id: 'devocao',  n: 'Devoção',              t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'sabedoria' },
+    { id: 'luz',      n: 'Graça do Sol',         t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade (dano e cura)`, ic: 'bencao' },
+    { id: 'meditacao',n: 'Oração',               t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Clarão Amplo',         t: 1, max: 2, d: r => `O Clarão Sagrado vai ${15 * r}% mais longe`, ic: 'martelo_luz' },
+    { id: 'rapida',   n: 'Prece Rápida',         t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'velocidade' },
+    { id: 'graca',    n: 'Fonte Inesgotável',    t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'sabedoria' },
+  ] },
+  penitencia: { n: 'Penitência', c: '#e8e0d0', list: [
+    { id: 'pele',     n: 'Corpo Abençoado',      t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Manto Sagrado',        t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Cura Maior',           t: 1, max: 2, d: r => `O Clarão Restaurador cura +${8 * r}% da vida`, ic: 'bencao' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Penitência',           t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'vigor' },
+    { id: 'egide',    n: 'Milagre',              t: 3, max: 1, d: r => `O Clarão Restaurador cura +20% da vida`, ic: 'bencao' },
+  ] },
+};
