@@ -71,3 +71,16 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Flecha nasce na ponta do arco por direção (`shootFire`, só ARQ). Mapa grande: qualquer toque fecha (touchend + click), só "Continente" abre o continente.
 - Pés andando: `ferramentas/pes.py` (bota com punho dourado; pé da frente sai da silhueta, o de trás aparece atrás) usado pelo arqueiro e pela maga.
   Maga encolhida (F 0,098; o cabelo é um bloco cheio e parecia maior que os outros). Arte do salão do arqueiro: `ferramentas/arq_hub.py`.
+
+## Continente dobrado: Vila de Ribeira e 11 mapas novos (dez/2026)
+- Herói novo começa na **Vila de Ribeira** (`aldeia`), longe do castelo: Odilon, Rosalva (taverna), Tonho (ferreiro, itens iniciais), Lia (poções),
+  Zeca (mercado), Dimas, Juvêncio, Sargenta Iara, Nara e Bia (grifo). Montaria só no estábulo de Aldren; lojas de Aldren ficaram com itens de nível médio.
+  Tudo em `jogo/data8.js` (NPCs, lojas, grifo, taverna, moradores e 24 missões: r1–r10 da vila e n1–n14 dos mapas novos).
+- Grade do continente agora 6x6 (a antiga foi +1,+1). Mapas novos: campos (fazenda do dono), riacho (ruínas com rio do dono), trigais (encruzilhada do dono),
+  cume (cânion do dono), lago, cervos, charco, praia, mata, geleira, caldeira (plantas geradas). Ligações em `ferramentas/plantas/novos_mapas.py` (LIGA);
+  saídas novas dos mapas antigos em `worldgen.EXTRA_OPS` (refaz com `python3 estradas.py 1`).
+- Pipeline: `plantas/classes.py` (planta do dono -> grade de classes por cor) ou `plantas/gerar.py` (planta gerada) -> `plantas/planta.py` (pixel art:
+  lavouras em talhões, água com margem, ponte onde a trilha cruza água, penhascos com face e sombra, copas na camada de cima, casas pelos telhados da planta;
+  nada fica em cima da trilha) -> `novos_mapas.py` grava no world.json -> `plantas/agua_mask.py` (água dos mapas antigos pela cor) -> `city/roadgrid.py` -> `tiles.py` -> `lights.py`.
+- No jogo: `R.water` (células de 16, kind agua/gelo/lava) anima ondinhas, brilhos, bolhas de lava e sombras de peixe que fogem do herói (`drawWater`, `updFish`);
+  bichinhos por região (`BICHOS`, `bichosDaRegiao`): coelho, esquilo, sapo, pato (na água), cervo, galinha (vila), raposa, lagartixa — andam, pulam e fogem.

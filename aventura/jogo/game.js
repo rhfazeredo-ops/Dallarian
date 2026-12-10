@@ -898,8 +898,8 @@ function openBigMap() {
 function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
 function openMap() {
   const C = CONT();
-  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio`, '', 'wide');
-  const stars = questRegions(); let h = `<div class="mapg" style="grid-template-columns:repeat(${C.cols},1fr)">`;
+  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio`, '', C.cols >= 6 ? 'wide mapw' : 'wide');
+  const stars = questRegions(); let h = `<div class="mapg${C.cols >= 6 ? ' c6' : ''}" style="grid-template-columns:repeat(${C.cols},1fr)">`;
   for (let gy = 0; gy < C.rows; gy++) for (let gx = 0; gx < C.cols; gx++) {
     const id = C.grid[gx + ',' + gy]; if (!id) { h += '<div></div>'; continue; }
     const r = WORLD.regions[id], here = id === R.id;
@@ -1194,7 +1194,7 @@ function update(dt) {
     if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
-  updNpcs(dt); updBirds(dt);
+  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt);
   nearby = findNearby();
   for (const m of mobs) {
     const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
@@ -1307,6 +1307,126 @@ function drawBirds(cx, cy) {
     else { ctx.fillRect(x - 5, y + 1, 4, 1); ctx.fillRect(x + 2, y + 1, 4, 1); }
     if (!b.dark) { ctx.fillStyle = '#3a3444'; ctx.fillRect(x, y, 1, 1); }
   }
+}
+
+// ---------------------------------------------------------------- água viva: brilhos, ondinhas e sombras de peixe (R.water em células de 16)
+function waterAt(r, x, y) { const M = r.water; if (!M) return false; if (!r._w) { const bin = atob(M.data), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); r._w = b; }
+  const cx = Math.floor(x / M.cell), cy = Math.floor(y / M.cell); if (cx < 0 || cy < 0 || cx >= M.w || cy >= M.h) return false; const i = cy * M.w + cx; return (r._w[i >> 3] >> (7 - (i & 7))) & 1; }
+let fishes = [], fishReg = null;
+function drawWater(cx, cy) {
+  const M = R.water; if (!M) return; const C = M.cell, kind = M.kind || 'agua';
+  const x0 = Math.floor(cx / C), y0 = Math.floor(cy / C), x1 = Math.ceil((cx + VW) / C), y1 = Math.ceil((cy + VH) / C), tk = Math.floor(gt * 3);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (!waterAt(R, x * C + 1, y * C + 1)) continue;
+    const h = ((x * 73856093) ^ (y * 19349663)) >>> 0, ph = (h % 97) / 97;
+    const sx = x * C - cx, sy = y * C - cy;
+    if (kind === 'lava') {   // bolhas de lava
+      const k = (gt * .7 + ph) % 1; if (h % 5 === 0) { ctx.globalAlpha = Math.sin(k * Math.PI) * .9; ctx.fillStyle = k < .5 ? '#ffd040' : '#ff7a1a'; const r = 1 + Math.round(k * 3); ctx.fillRect(sx + (h % 11), sy + (h >> 4) % 11, r, r); }
+      if ((h + tk) % 41 === 0) { ctx.globalAlpha = .8; ctx.fillStyle = '#fff4c0'; ctx.fillRect(sx + 6, sy + 7, 2, 2); }
+      continue;
+    }
+    // ondinhas que deslizam devagar
+    const k = (gt * .35 + ph) % 1;
+    if (h % 7 === 0) { ctx.globalAlpha = Math.sin(k * Math.PI) * (kind === 'gelo' ? .25 : .45); ctx.fillStyle = '#dff6ff'; ctx.fillRect(Math.round(sx + 2 + k * 8), sy + (h >> 3) % 12 + 2, 5, 1); ctx.fillRect(Math.round(sx + 4 + k * 8), sy + (h >> 3) % 12 + 3, 3, 1); }
+    if ((h + tk) % 53 === 0) { ctx.globalAlpha = .9; ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + (h % 12), sy + (h >> 5) % 12, 2, 1); ctx.fillRect(sx + (h % 12) + 1, sy + (h >> 5) % 12 - 1, 1, 3); }
+  }
+  ctx.globalAlpha = 1;
+  // peixes (sombras escuras que nadam) — só em água de verdade
+  if (kind !== 'agua') return;
+  if (fishReg !== R.id) { fishReg = R.id; fishes = []; }
+  for (const f of fishes) {
+    const x = Math.round(f.x - cx), y = Math.round(f.y - cy); if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
+    const a = Math.atan2(f.vy, f.vx), w = Math.sin(gt * 9 + f.ph) * .35;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = f.dive ? .12 : .32; ctx.fillStyle = '#0c2430';
+    ctx.beginPath(); ctx.ellipse(0, 0, f.s, f.s * .38, 0, 0, 7); ctx.fill();
+    ctx.rotate(w); ctx.beginPath(); ctx.moveTo(-f.s * .8, 0); ctx.lineTo(-f.s * 1.5, -f.s * .4); ctx.lineTo(-f.s * 1.5, f.s * .4); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function updFish(dt) {
+  if (!R || !R.water || (R.water.kind || 'agua') !== 'agua') return;
+  if (fishReg !== R.id) { fishReg = R.id; fishes = []; }
+  // mantém uns 10 peixes perto da câmera
+  fishes = fishes.filter(f => Math.abs(f.x - P.x) < 900 && Math.abs(f.y - P.y) < 600);
+  for (let k = 0; k < 6 && fishes.length < 10; k++) {
+    const x = P.x + rnd(-800, 800), y = P.y + rnd(-520, 520);
+    if (waterAt(R, x, y) && waterAt(R, x + 20, y) && waterAt(R, x - 20, y)) { const a = Math.random() * 6.283; fishes.push({ x, y, vx: Math.cos(a) * 18, vy: Math.sin(a) * 18, s: 5 + Math.random() * 6, ph: Math.random() * 6, t: 0, dive: false }); }
+  }
+  for (const f of fishes) {
+    f.t += dt; if (Math.random() < dt * .4) { const a = Math.atan2(f.vy, f.vx) + rnd(-1, 1), sp = 10 + Math.random() * 26; f.vx = Math.cos(a) * sp; f.vy = Math.sin(a) * sp; }
+    if (Math.random() < dt * .05) f.dive = !f.dive;
+    const near = Math.hypot(P.x - f.x, P.y - f.y) < 70; if (near) { const a = Math.atan2(f.y - P.y, f.x - P.x); f.vx = Math.cos(a) * 70; f.vy = Math.sin(a) * 70; }
+    const nx = f.x + f.vx * dt, ny = f.y + f.vy * dt;
+    if (waterAt(R, nx + Math.sign(f.vx) * 10, ny + Math.sign(f.vy) * 10)) { f.x = nx; f.y = ny; } else { f.vx = -f.vx; f.vy = -f.vy; }
+  }
+}
+// ---------------------------------------------------------------- bichinhos: coelhos, esquilos, sapos, patos, cervos, galinhas (andam, pulam e fogem)
+const BICHOS = {
+  coelho:  { c: ['#8a6a50', '#b89878', '#f2ece0'], s: 1, run: 150, hop: true },
+  coelho_b:{ c: ['#c8ccd6', '#eef0f6', '#ffffff'], s: 1, run: 150, hop: true },
+  esquilo: { c: ['#8a3c18', '#c86a30', '#f0c890'], s: .85, run: 170, hop: true },
+  sapo:    { c: ['#2e5a24', '#5a9a3a', '#c8e070'], s: .8, run: 110, hop: true, agua: true },
+  pato:    { c: ['#6a5030', '#3a7a3a', '#f2d040'], s: 1, run: 70, nada: true },
+  cervo:   { c: ['#6a4426', '#a8703e', '#e8d0a8'], s: 1.7, run: 190 },
+  galinha: { c: ['#f0ece0', '#ffffff', '#e04030'], s: .9, run: 90 },
+  raposa:  { c: ['#a04018', '#e07a30', '#fff0e0'], s: 1.2, run: 180 },
+  lagartixa:{ c: ['#4a3a30', '#7a6048', '#ff9040'], s: .8, run: 160 },
+};
+function bichosDaRegiao() {
+  if (!R) return []; const id = R.id, n = R.name || '';
+  if (id === 'aldeia') return ['galinha', 'galinha', 'galinha', 'pato', 'coelho'];
+  if (R.safe) return [];
+  const B = { picos: ['coelho_b', 'raposa'], geleira: ['coelho_b', 'raposa'], cume: ['coelho', 'esquilo'], cinzas: ['lagartixa'], caldeira: ['lagartixa'],
+    desfiladeiro: ['lagartixa', 'coelho'], savana: ['lagartixa', 'coelho'], costa: ['pato', 'sapo'], praia: ['pato', 'lagartixa'], pantano: ['sapo', 'sapo', 'pato'], charco: ['sapo', 'sapo', 'pato'],
+    bosque: ['esquilo', 'raposa'], mata: ['esquilo', 'raposa'], floresta: ['coelho', 'esquilo', 'cervo'], cervos: ['cervo', 'cervo', 'esquilo', 'coelho'],
+    pradaria: ['coelho', 'coelho', 'raposa'], campos: ['coelho', 'coelho', 'galinha'], trigais: ['coelho', 'coelho', 'raposa'], riacho: ['coelho', 'esquilo', 'sapo', 'cervo'], lago: ['pato', 'pato', 'sapo', 'coelho'], ruinas: ['lagartixa', 'coelho'] };
+  return B[id] || (R.cont === 'aldren' ? ['coelho', 'esquilo'] : ['lagartixa', 'coelho']);
+}
+let bichos = [], bichoReg = null;
+function updBichos(dt) {
+  if (!R || flight || sail) return;
+  if (bichoReg !== R.id) { bichoReg = R.id; bichos = []; }
+  const tipos = bichosDaRegiao(); if (!tipos.length) { bichos = []; return; }
+  bichos = bichos.filter(b => Math.abs(b.x - P.x) < 1100 && Math.abs(b.y - P.y) < 750 && !(b.foge && Math.hypot(b.x - P.x, b.y - P.y) > 700));
+  for (let k = 0; k < 4 && bichos.length < 9; k++) {
+    const t = tipos[Math.floor(Math.random() * tipos.length)], D = BICHOS[t];
+    const a = Math.random() * 6.283, r = 520 + Math.random() * 380, x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r * .7;
+    if (x < 60 || y < 60 || x > R.w - 60 || y > R.h - 60) continue;
+    const naAgua = waterAt(R, x, y); if (D.nada ? !naAgua : naAgua) continue;
+    if (!D.nada && blockedAt(x, y, 8)) continue;
+    bichos.push({ t, x, y, vx: 0, vy: 0, st: 'idle', tm: Math.random() * 2, ph: Math.random() * 6, dir: Math.random() < .5 ? -1 : 1, foge: false, hop: 0 });
+  }
+  for (const b of bichos) {
+    const D = BICHOS[b.t], dp = Math.hypot(P.x - b.x, P.y - b.y); b.tm -= dt; b.hop = Math.max(0, b.hop - dt);
+    if (dp < (P.mt != null ? 160 : 110) || (b.foge && dp < 420)) {   // foge do herói
+      b.foge = true; const a = Math.atan2(b.y - P.y, b.x - P.x) + Math.sin(gt * 3 + b.ph) * .4; b.vx = Math.cos(a) * D.run; b.vy = Math.sin(a) * D.run; b.st = 'run';
+    } else if (b.tm <= 0) {
+      b.foge = false;
+      if (Math.random() < .55) { b.st = 'idle'; b.vx = b.vy = 0; b.tm = 1 + Math.random() * 3; }
+      else { const a = Math.random() * 6.283, sp = D.run * (.18 + Math.random() * .15); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.st = 'walk'; b.tm = .6 + Math.random() * 1.8; }
+    }
+    if (b.vx) b.dir = b.vx < 0 ? -1 : 1;
+    const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt, agua = waterAt(R, nx, ny);
+    const ok = D.nada ? agua : (!agua && !blockedAt(nx, ny, 6));
+    if (ok && nx > 30 && ny > 30 && nx < R.w - 30 && ny < R.h - 30) { b.x = nx; b.y = ny; if (D.hop && b.st !== 'idle' && b.hop <= 0) b.hop = .28; }
+    else { b.vx = -b.vx * .6; b.vy = -b.vy * .6; b.tm = Math.min(b.tm, .3); }
+  }
+}
+function drawBicho(b, cx, cy) {
+  const D = BICHOS[b.t], s = D.s * 2, [c0, c1, c2] = D.c;
+  const hz = D.hop && b.hop > 0 ? Math.round(Math.sin((1 - b.hop / .28) * Math.PI) * 5) : 0;
+  const x = Math.round(b.x - cx), y = Math.round(b.y - cy), d = b.dir, R_ = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + (d > 0 ? dx : -dx - w) * s / 2, y + dy * s / 2 - hz, w * s / 2, h * s / 2); };
+  ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y + 2, 5 * s / 2 + 2, 2 * s / 2 + 1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  const pisca = Math.sin(gt * 6 + b.ph) > 0;
+  if (b.t === 'coelho' || b.t === 'coelho_b') { R_(-4, -6, 8, 6, c0); R_(-3, -6, 6, 4, c1); R_(2, -10, 4, 5, c0); R_(2, -15, 1, 6, c0); R_(4, -15, 1, 6, c0); R_(-6, -5, 2, 2, c2); R_(4, -9, 1, 1, '#1a1010'); }
+  else if (b.t === 'esquilo') { R_(-2, -6, 5, 5, c0); R_(-1, -6, 3, 3, c1); R_(2, -9, 3, 3, c0); R_(-6, -12, 4, 9, c1); R_(-5, -11, 2, 6, c2); R_(4, -8, 1, 1, '#1a1010'); }
+  else if (b.t === 'sapo') { R_(-4, -4, 8, 4, c0); R_(-3, -5, 6, 3, c1); R_(-3, -7, 2, 2, c1); R_(1, -7, 2, 2, c1); R_(-3, -7, 1, 1, '#101010'); R_(2, -7, 1, 1, '#101010'); R_(-5, -1, 2, 1, c0); R_(3, -1, 2, 1, c0); }
+  else if (b.t === 'pato') { const bob = Math.round(Math.sin(gt * 2 + b.ph)); ctx.globalAlpha = .5; ctx.fillStyle = '#dff6ff'; ctx.fillRect(x - 7, y + 1, 14, 1); ctx.globalAlpha = 1; R_(-5, -4 + bob, 9, 4, c0); R_(-4, -5 + bob, 7, 2, '#8a7050'); R_(2, -8 + bob, 4, 4, c1); R_(6, -6 + bob, 2, 1, c2); R_(4, -7 + bob, 1, 1, '#101010'); }
+  else if (b.t === 'cervo') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-6, -10, 12, 6, c1); R_(-5, -10, 10, 2, c0); R_(-5, -4, 2, 4 + p, c0); R_(3, -4, 2, 4 - p, c0); R_(5, -15, 3, 6, c1); R_(6, -17, 4, 3, c1); R_(5, -21, 1, 4, c2); R_(8, -21, 1, 4, c2); R_(4, -22, 2, 1, c2); R_(8, -22, 2, 1, c2); R_(-7, -10, 2, 2, c2); R_(8, -16, 1, 1, '#1a1010'); }
+  else if (b.t === 'galinha') { const bica = b.st === 'idle' && pisca ? 2 : 0; R_(-4, -7, 7, 6, c0); R_(-3, -7, 5, 3, c1); R_(2, -10 + bica, 3, 4, c1); R_(4, -12 + bica, 2, 2, c2); R_(5, -8 + bica, 2, 1, '#f0b030'); R_(-6, -8, 2, 3, c0); R_(-1, -1, 1, 2, '#f0b030'); R_(1, -1, 1, 2, '#f0b030'); }
+  else if (b.t === 'raposa') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-5, -7, 10, 5, c1); R_(4, -9, 4, 4, c1); R_(7, -7, 2, 2, c2); R_(4, -11, 1, 2, c0); R_(6, -11, 1, 2, c0); R_(-10, -8, 5, 3, c1); R_(-11, -8, 2, 2, c2); R_(-4, -2, 2, 2 + p, c0); R_(2, -2, 2, 2 - p, c0); }
+  else if (b.t === 'lagartixa') { R_(-4, -3, 8, 3, c1); R_(3, -4, 3, 3, c1); R_(-9, -2, 5, 1, c0); R_(-3, -1, 1, 2, c0); R_(2, -1, 1, 2, c0); R_(5, -4, 1, 1, c2); }
 }
 function drawTopLayer(cx, cy) {
   if (!R.top) return; const id = R.id + '_top';
@@ -1515,7 +1635,7 @@ function render() {
   if (!WORLD || loadedN < toLoad || !R) { hudFrame(); txt('Carregando Aldren… ' + loadedN + '/' + toLoad, VW / 2, VH / 2, '#fbe4a0', 'center', 12); return; }
   if (flight || sail) { hudFrame(); return flight ? renderFlight() : renderSail(); }
   const cx = Math.round(Math.max(0, Math.min(R.w - VW, P.x - VW / 2))), cy = Math.round(Math.max(0, Math.min(R.h - VH, P.y - VH / 2)));
-  drawRegionView(R.id, cx, cy, VW, VH, 0, 0); if (Math.floor(gt * 2) !== Math.floor((gt - .016) * 2)) prefetchAround(R.id, P.x, P.y);
+  drawRegionView(R.id, cx, cy, VW, VH, 0, 0); drawWater(cx, cy); if (Math.floor(gt * 2) !== Math.floor((gt - .016) * 2)) prefetchAround(R.id, P.x, P.y);
   if (R.statue && !R.plan) ctx.drawImage(IM.flame, (Math.floor(gt * 8) % 4) * 24, 0, 24, 32, R.statue[0] - cx - 12, R.statue[1] - cy + 6, 24, 32);
   for (const l of R.labels || []) txt(l.t, l.x - cx, l.y - cy, '#fbe4a0', 'center', 8);
   const gs = grSize();
@@ -1539,6 +1659,7 @@ function render() {
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;
   for (const n of npcs) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
+  for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
   ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
