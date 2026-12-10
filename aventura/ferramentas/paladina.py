@@ -15,11 +15,11 @@ lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); m = np
 ys, xs = np.nonzero(m); sub = RGBA[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(); sub[~m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
 X0, Y0 = xs.min(), ys.min()   # canto do recorte na imagem original
 # v2 (10/12): tira as placas das pernas (ficavam paradas, pareciam pés) — os pés animados de pes.py fazem a passada
-for (x0, y0, x1, y1) in [(620, 575, 715, 700), (795, 575, 882, 700)]: sub[max(0, y0 - Y0):y1 - Y0, max(0, x0 - X0):x1 - X0, 3] = 0
+for (x0, y0, x1, y1) in []: sub[max(0, y0 - Y0):y1 - Y0, max(0, x0 - X0):x1 - X0, 3] = 0
 # braço da espada em camada própria (balança no passo): tudo à esquerda de x 585 e abaixo de y 415 na imagem original
-yy, xx = np.mgrid[0:sub.shape[0], 0:sub.shape[1]]; braco_m = ((xx + X0) < 585) & ((yy + Y0) > 415) & (sub[..., 3] > 0)
+yy, xx = np.mgrid[0:sub.shape[0], 0:sub.shape[1]]; braco_m = ((xx + X0) < 500) & ((yy + Y0) > 425) & (sub[..., 3] > 0)
 braco = sub.copy(); braco[~braco_m, 3] = 0; sub = sub.copy(); sub[braco_m, 3] = 0
-PIV = (545 - X0, 430 - Y0)
+PIV = (465 - X0, 440 - Y0)
 def centro_corpo(sub):
     mm = sub[..., 3] > 0; d = ndimage.distance_transform_edt(mm); y, x = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 8)), d.shape); return x, y
 cx, cy = centro_corpo(np.maximum(sub, braco)); h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h - cy) * 2 + 20)
