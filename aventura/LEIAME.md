@@ -141,3 +141,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   audio.js: chave 'reg:<mapa>' dá música própria a um mapa selvagem (SND.temTrack). Folháurea agora é zona segura (safe) como a Ribeira.
 - Paladino novo do dono (`ref/herois/paladino_cima.png`, 4 vistas): `gpt/pal_novo.py 0.088` gera idle/walk/attack (martelada com estrela de impacto).
 - Músicas por mapa: salteadores=bandit_camp_ostinato; geleira e picos=frozen_peak; charco e pantano=swamp_loop; mata e bosque (Sombrio)=whispers_in_the_pines.
+- Fanfarra de vitória (SND 'vitoria', sintetizada, melodia própria, abaixa a música 2 s) ao matar chefe, chefe de mundo ou raro.

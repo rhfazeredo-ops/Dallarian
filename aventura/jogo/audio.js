@@ -151,6 +151,13 @@ const SND = (() => {
     horn: t => [50, 50, 57].forEach((m, i) => tone('sawtooth', mf(m), t + i * .35, i === 2 ? 1.1 : .3, .12, { lp: 1100, a: .05, r: .2, vib: 2, dest: sfx })),
     wings: t => { for (let i = 0; i < 3; i++) noise(t + i * .25, .2, .2, { type: 'lowpass', f: 600, f2: 200, dest: sfx }); },
     eat: t => noise(t, .08, .1, { type: 'bandpass', f: 1200, dest: sfx }),
+    vitoria: t => {   // fanfarra curta de vitória (chefe/raro/elite forte), melodia própria
+      const N = [[72, 0, .09], [76, .09, .09], [79, .18, .09], [84, .27, .22], [81, .52, .11], [83, .64, .11], [84, .76, .9]];
+      N.forEach(([m, d, l]) => { tone('square', mf(m), t + d, l, .1, { r: .08, lp: 3800, dest: sfx }); tone('triangle', mf(m - 12), t + d, l, .07, { dest: sfx }); });
+      [[48, 0, .5], [43, .52, .24], [48, .76, 1.0]].forEach(([m, d, l]) => tone('triangle', mf(m), t + d, l, .14, { r: .15, dest: sfx }));
+      [76, 79].forEach(m => tone('square', mf(m), t + .76, .9, .05, { r: .3, vib: 5, lp: 3000, dest: sfx }));
+      if (tGain && musOn && !tEl.paused) { tFade(.08, .15); setTimeout(() => { if (musOn) tFade(TVOL, 1.2); }, 2100); }   // abaixa a música enquanto toca
+    },
     zzz: t => [79, 76].forEach((m, i) => tone('sine', mf(m), t + i * .2, .4, .06, { r: .3, dest: sfx })),
   };
   function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) {} }
