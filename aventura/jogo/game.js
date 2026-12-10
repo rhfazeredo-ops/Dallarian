@@ -1284,7 +1284,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
@@ -1295,9 +1295,11 @@ function update(dt) {
     if (!P.hitDone && P.t * PA.attack.fps >= 4) {
       P.hitDone = true; const [fx, fy] = FWDV[P.dir], hx = P.x + fx * 36, hy = P.y + fy * 36;
       if (SAC) { const m = fireTarget(ALCANCE_LUZ);   // luz dourada que surge em cima do inimigo (sem projétil)
+        const x1 = m ? m.x : P.x + fx * ALCANCE_LUZ * .6, y1 = m ? m.y - 12 : P.y + fy * ALCANCE_LUZ * .6 - 12, [ox, oy] = { down: [6, 4], up: [-6, -26], left: [-18, -10], right: [18, -10] }[P.dir];
+        fxs.push({ kind: 'raioluz', t: 0, x0: P.x + ox, y0: P.y + oy, x1, y1 });   // raio de luz sai do cajado na direção em que ela olha
         if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
           if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 34, c: '#ffd84a' }); } }
-        else fxs.push({ kind: 'luzinha', t: 0, x: P.x + fx * 60, y: P.y + fy * 60 }); }
+        else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
       else if (MAGA) shootFire('bolt'); else if (ARQ) shootFire('arrow');
       else for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;   // golpe pega tudo à frente num leque largo (e quem está colado)
         if (!(dd < 26 + MOBS[m.k].r || (dd < 64 + MOBS[m.k].r && fr > .2))) continue;
@@ -2063,9 +2065,14 @@ function render() {
     if (f.kind === 'bub') { let fr; if (f.end) fr = 12 + Math.min(3, Math.floor(f.end * 12)); else if (f.t < 4 / 14) fr = Math.floor(f.t * 14); else fr = 4 + Math.floor(f.t * 10) % 8; ctx.drawImage(IM.bub, fr * 128, 0, 128, 128, Math.round(P.x - cx - 64), Math.round(P.y - cy - 64), 128, 128); }
     if (f.kind === 'lvl') { ctx.globalAlpha = 1 - f.t / 1.4; ctx.fillStyle = '#fff4c0'; ctx.fillRect(Math.round(P.x - cx - 14), 0, 28, Math.round(P.y - cy)); ctx.globalAlpha = 1; txt('NÍVEL ' + SV.lvl + '!', Math.round(P.x - cx), Math.round(P.y - cy - 56 - f.t * 10), '#ffd23a', 'center', 12); }
     if (f.kind === 'loot') { ctx.globalAlpha = Math.max(0, 1 - f.t / 1.2); ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x - cx - 6), Math.round(f.y - cy - 60), 12, 60); ctx.globalAlpha = 1; }
+    if (f.kind === 'raioluz') {   // feixe dourado do cajado até o alvo: cresce rápido e some
+      const k = Math.min(1, f.t / .08), a = Math.max(0, 1 - Math.max(0, f.t - .08) / .22), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = x0 + (f.x1 - f.x0) * k, y1 = y0 + (f.y1 - f.y0) * k;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      ctx.globalAlpha = .5 * a; ctx.strokeStyle = '#ffb820'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.globalAlpha = a; ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x0, y0, 4 * a, 0, 7); ctx.fill(); ctx.restore(); }
     if (f.kind === 'luzinha') {   // luz dourada sobre o alvo: coluna fina que desce + estrela que abre e some
       const k = f.t / .5, x = Math.round(f.x - cx), y = Math.round(f.y - cy - 12), s = f.big ? 1.4 : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      if (k < .35) { ctx.globalAlpha = 1 - k / .35; ctx.fillStyle = '#ffe9a0'; ctx.fillRect(x - 2, y - 60 + k * 100, 4, 46); }
       ctx.globalAlpha = Math.max(0, 1 - k); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(x, y, (6 + 10 * k) * s, 0, 7); ctx.fill();
       ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x, y, (4 - 3 * k) * s, 0, 7); ctx.fill();
       ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2; const L = (10 + 18 * k) * s; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + k; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * L * .3, y + Math.sin(a) * L * .3); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
