@@ -398,7 +398,7 @@ const R_PL = 10;
 const grSize = () => 1 + .15 * T('ampla');
 function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
-  if (!MAGA && !ARQ) { let best = null, bd = 90; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
+  if (!MAGA && !ARQ) { let best = null, bd = 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
     if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play('swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
@@ -748,7 +748,7 @@ const ARTL = ['anel_safira', 'amuleto_safira', 'talisma_safira', 'tomo_safira', 
 const ARTMAP = { amuleto_old: 'amuleto_safira', anel_old: 'anel_rubi', talisma_old: 'talisma_esmeralda' };
 const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
 // [folha, índice] do ícone novo de 32px, ou null para a folha antiga
-const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana', 'flecha', 'rede_magica', 'disparo_dourado', 'aljava', 'olho_aguia', 'folha_elfica'];   // folha img/ico2.png (Pixelwright: icones_itens)
+const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana', 'flecha', 'rede_magica', 'disparo_dourado', 'aljava', 'olho_aguia', 'folha_elfica', 'mn_elmo', 'mn_picareta', 'mn_amuleto', 'mn_manoplas', 'mn_anel', 'coroa_serpe'];   // folha img/ico2.png (Pixelwright: icones_itens)
 function newIc(ic) { let i = habIdx(ic); if (i >= 0) return ['hab', i, 16]; i = ARTL.indexOf(ARTMAP[ic] || ic); if (i >= 0) return ['art', i, ARTL.length]; i = ICO2.indexOf(ic); return i >= 0 ? ['ico2', i, ICO2.length] : null; }
 function icCss(ic, s = 48) { const n = newIc(ic); if (n) return `background-image:url(img/${n[0]}.png);background-size:${n[2] * s}px ${s}px;background-position:-${n[1] * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
 function arcIc(ic, d) { return habDiv(ic, d).replace('class="hb" style="', 'class="hb" style="filter:hue-rotate(255deg) saturate(1.3);'); }   // ícones do mago arcano: os da maga em roxo
@@ -1217,8 +1217,8 @@ function update(dt) {
   if (P.eat) { P.eat.t -= dt; P.hp = Math.min(maxHp(), P.hp + P.eat.hp * dt); P.mp = Math.min(maxMp(), P.mp + P.eat.mp * dt); if (P.eat.t <= 0) P.eat = null; }
   if (P.cast) { P.cast.t += dt; if (P.cast.t >= P.cast.dur) { const c = P.cast; P.cast = null; if (c.mount) { P.mtId = c.mount; P.mt = ITEMS[c.mount].mt; SND.play('coin'); } else hearthHome(); } }
   if (P.escudo) { P.escudo.t += dt; P.dir = P.escudo.dir; if (P.escudo.t >= P.escudo.dur || P.dead) P.escudo = null; }
-  for (const f of fxs) if (f.kind === 'corteluz' && f.t >= .12) {   // a lâmina avança ~150 e acerta quem estiver na faixa
-    const L = Math.min(150, (f.t - .12) * 700);
+  for (const f of fxs) if (f.kind === 'corteluz' && f.t >= .12 && f.t < .3) {   // a linha de luz acerta quem estiver nela
+    const L = 230;   // a linha inteira aparece de uma vez
     for (const m of alive()) { if (f.hit.has(m)) continue; const dx = m.x - f.x, dy = m.y - 10 - f.y, along = dx * f.fx + dy * f.fy, side = Math.abs(dx * f.fy - dy * f.fx);
       if (along > -10 && along < L + 10 && side < 30 + MOBS[m.k].r) { f.hit.add(m); const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#fff2b0'); } } }
   for (let i = shots.length - 1; i >= 0; i--) {   // projéteis de fogo
@@ -1266,7 +1266,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .5) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
@@ -1277,7 +1277,8 @@ function update(dt) {
     if (!P.hitDone && P.t * PA.attack.fps >= 4) {
       P.hitDone = true; const [fx, fy] = FWDV[P.dir], hx = P.x + fx * 36, hy = P.y + fy * 36;
       if (MAGA) shootFire('bolt'); else if (ARQ) shootFire('arrow');
-      else for (const m of alive()) if (Math.hypot(m.x - hx, m.y - hy) < 28 + MOBS[m.k].r) {
+      else for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;   // golpe pega tudo à frente num leque largo (e quem está colado)
+        if (!(dd < 26 + MOBS[m.k].r || (dd < 64 + MOBS[m.k].r && fr > .2))) continue;
         const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c);
         if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: m.x, y: m.y }); }
         if (!MOBS[m.k].boss && !m.dead) { const kx = m.x - P.x, ky = m.y - P.y, kk = Math.hypot(kx, ky) || 1; m.x += kx / kk * 6; m.y += ky / kk * 6; }
@@ -1919,13 +1920,19 @@ function render() {
   for (const s of shots) drawShot(s, cx, cy);
   for (const m of mobs) if (m.root > 0 && !m.dead) drawNetOn(m, cx, cy);
   for (const f of fxs) {
-    if (f.kind === 'corteluz') {   // lâmina vertical de luz: nasce em cima (espada erguida), desce e corre para a frente
-      const k = f.t < .12 ? f.t / .12 : 1, L = f.t < .12 ? 0 : Math.min(150, (f.t - .12) * 700), a = Math.max(0, 1 - Math.max(0, f.t - .3) / .2);
-      const x0 = f.x - cx, y0 = f.y - cy; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter';
-      if (f.t < .14) { ctx.fillStyle = '#fff6c8'; ctx.fillRect(Math.round(x0 - 3), Math.round(y0 - 70 * k), 6, Math.round(70 * k)); }
-      for (let i = 0; i < 6; i++) { const d = L * (1 - i * .12); if (d <= 0) continue; const x = x0 + f.fx * d, y = y0 + f.fy * d, w = 6 - i * .8, h = 34 - i * 3;
-        ctx.fillStyle = i ? `rgba(255,220,120,${.5 - i * .07})` : '#ffffff';
-        if (f.fx) ctx.fillRect(Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); else ctx.fillRect(Math.round(x - h / 2), Math.round(y - w / 2), Math.round(h), Math.round(w)); }
+    if (f.kind === 'corteluz') {   // corte no chão: uma linha reta e longa de luz sagrada à frente, com brilho em volta, que vai sumindo
+      const x0 = f.x - cx, y0 = f.y - cy + 8, L = 230, a = f.t < .12 ? 0 : Math.max(0, 1 - Math.max(0, f.t - .35) / .55);
+      ctx.save();
+      if (f.t < .14) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#fff6c8'; ctx.fillRect(Math.round(x0 - 3), Math.round(y0 - 8 - 60 * f.t / .12), 6, Math.round(60 * f.t / .12)); }   // espada erguendo
+      if (a > 0) {
+        const x1 = x0 + f.fx * L, y1 = y0 + f.fy * L;
+        ctx.globalAlpha = a * .55; ctx.strokeStyle = '#2a1a08'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0 + f.fx * 14, y0 + f.fy * 14); ctx.lineTo(x1, y1); ctx.stroke();   // risco no chão
+        ctx.globalCompositeOperation = 'lighter';
+        for (const [w, c, al] of [[34, '#ffb84a', .18], [20, '#ffd76a', .3], [10, '#fff0b0', .6], [3, '#ffffff', 1]]) {
+          ctx.globalAlpha = a * al; ctx.strokeStyle = c; ctx.lineWidth = w * (1 + .15 * Math.sin(gt * 30)); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0 + f.fx * 14, y0 + f.fy * 14); ctx.lineTo(x1, y1); ctx.stroke(); }
+        ctx.globalAlpha = a; ctx.fillStyle = '#fffbe0';   // faíscas subindo ao longo da linha
+        for (let i = 0; i < 14; i++) { const k = (i * 37 % 100) / 100, px_ = x0 + f.fx * (20 + k * (L - 20)) + (f.fy ? (i % 2 ? 1 : -1) * (6 + i % 5) : 0), py_ = y0 + f.fy * (20 + k * (L - 20)) + (f.fx ? (i % 2 ? 1 : -1) * (6 + i % 5) : 0) - (f.t * 60 * (1 + i % 3)) % 30; ctx.fillRect(Math.round(px_), Math.round(py_), 2, 2); }
+      }
       ctx.restore();
     }
     if (f.kind === 'ham') { const fr = Math.min(7, Math.floor(f.t * 14)); ctx.drawImage(IM.ham, fr * 192, 0, 192, 192, Math.round(f.x - cx - 96), Math.round(f.y - cy - 96), 192, 192); }

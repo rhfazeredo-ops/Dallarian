@@ -161,3 +161,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   B = Corte de Luz (fx 'corteluz': ergue a espada, lâmina vertical corre ~150 à frente, acerta a faixa de 30 de largura, dano do martelo);
   X = Escudo de Luz frontal (P.escudo 2,5 s +0,5/ponto de muralha): bloqueia golpes e flechas que vêm da frente, não anda enquanto ergue.
   Sprites: `gpt/paladina.py 0.05` (1 vista girada), salão: `gpt/paladina_hub.py`. Lista de heróis do salão agora rola.
+- Arte do dono aplicada: kobolds + Capataz Grosk (`gpt/mobs_cima.py kobolds`), enguia/faísca/Serpe Anciã (`gpt/mobs_cima.py bosque`; pedaços que cruzam a grade
+  ficam com o dono mais perto). Ícones novos no fim de img/ico2.png (mn_elmo, mn_picareta, mn_amuleto, mn_manoplas, mn_anel, coroa_serpe) + lista ICO2.
+- Ataque corpo a corpo: pega tudo num leque à frente (até 64+raio, cos>.2) ou colado (26+raio); vira para o inimigo mais perto até 130.
+- Corte de Luz da paladina: linha reta de 230 no chão, inteira de uma vez, brilho dourado e faíscas; acerta entre 0,12 e 0,3 s. Paladina F=0.06.

@@ -1,0 +1,75 @@
+"""Folhas de monstro a partir das vistas de cima do dono (fundo verde, cabeça para BAIXO), por grade.
+Cada monstro: (nome, tipo de ataque, tamanho alvo em px, célula, pernas?). Direções por rotação (câmera 90°).
+tipo: corte | pancada | estocada | tiro | bote (avanço sem efeito) | magia (pulsa, sem avanço).
+Uso: python3 gpt/mobs_cima.py kobolds | bosque"""
+import sys, math, numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+sys.path.insert(0, 'gpt'); import build, pes
+FOLHAS = {
+  'kobolds': ('ref_ui/kobolds_cima.png', 3, 2, [('dg_kobold', 'pancada', 50, 112, True), ('dg_kobold_cavador', 'pancada', 52, 112, True), ('dg_kobold_furtivo', 'corte', 46, 112, True),
+              ('dg_kobold_xama', 'tiro', 52, 112, True), ('dg_besouro', 'bote', 54, 112, False), ('dgb_minas', 'pancada', 104, 176, True)]),
+  'bosque': ('ref_ui/bosque_cima.png', 2, 2, [('enguia', 'bote', 62, 112, False), ('elemental', 'magia', 36, 112, False), ('serpe_ancia', 'bote', 130, 160, False), None]),
+}
+FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
+def cortar(src, cols, rows):
+    a = np.array(Image.open(src).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
+    lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); t = ndimage.sum(verde, lab, range(1, n + 1))
+    fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > 4000)[0])); fig = ~fundo
+    borda = ndimage.binary_dilation(fundo, iterations=2) & fig; gfix = np.where(borda, np.minimum(g, np.maximum(r, b)), g)
+    RGBA = np.dstack([r, gfix, b, fig * 255]).astype(np.uint8); H, W = fig.shape; out = []
+    lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); cm = ndimage.center_of_mass(fig, lf, range(1, nf + 1))
+    grandes = [i for i in range(nf) if tf[i] > 1500]
+    dono = {}   # cada pedaço vai para a célula do pedaço grande mais perto (o rabo que passa da linha da grade fica com o dono)
+    for i in range(nf):
+        if tf[i] < 20: continue
+        j = min(grandes, key=lambda g_: (cm[g_][0] - cm[i][0]) ** 2 + (cm[g_][1] - cm[i][1]) ** 2) if i not in grandes else i
+        cel = int(cm[j][0] // (H / rows)) * cols + int(cm[j][1] // (W / cols)); dono.setdefault(cel, []).append(i + 1)
+    for k in range(cols * rows):
+        if k not in dono: out.append(None); continue
+        f = np.isin(lf, dono[k]); ys, xs = np.nonzero(f); sub = RGBA.copy(); sub[~f, 3] = 0; sub = sub[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        m = sub[..., 3] > 0; d = ndimage.distance_transform_edt(m); cy, cx = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 6)), d.shape)
+        h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h - cy) * 2 + 16); sq = np.zeros((S, S, 4), np.uint8); oy, ox = S // 2 - cy, S // 2 - cx; sq[oy:oy + h, ox:ox + w] = sub
+        out.append((sq, max(h, w)))
+    return out
+def folha(sq, tam, tipo, C, pernas):
+    F = tam / tam_src[0]; dirs = [build.shrink(Image.fromarray(np.rot90(sq, k).copy()), F) for k in (0, 3, 1, 2)]
+    def cel(sp, dx=0, dy=0, ang=0, esc=1.0):
+        c = Image.new('RGBA', (C, C))
+        if esc != 1: sp = sp.resize((max(1, round(sp.width * esc)), max(1, round(sp.height * esc))), Image.NEAREST)
+        if ang: sp = sp.rotate(ang, resample=Image.NEAREST, expand=True)
+        c.alpha_composite(sp, (C // 2 - sp.width // 2 + int(dx), C // 2 - sp.height // 2 + int(dy))); return c
+    corpos = [cel(s) for s in dirs]
+    legs = pes.fazer(corpos, C, lat=5, frente=-3, tras=-3, so_tras=False, cal=(70, 50, 36), bot=(90, 60, 36)) if pernas else None
+    sh = Image.new('RGBA', (C * 8, C * 12))
+    for ri in range(4):
+        fx, fy = FW[ri]
+        for f in range(4): sh.alpha_composite(cel(dirs[ri], 0, -1 if f in (1, 2) else 0, 0, 1 + (.06 * math.sin(f * 1.57) if tipo == 'magia' else 0)), (f * C, ri * C))
+        for f in range(8):
+            c = Image.new('RGBA', (C, C))
+            if legs: c.alpha_composite(legs(ri, f))
+            ang = (math.sin(f / 8 * 6.283) * 8) if not pernas and tipo != 'magia' else 0   # bichos sem pernas: corpo serpenteia
+            c.alpha_composite(cel(dirs[ri], -fy * math.sin(f / 8 * 6.283) * (2 if not pernas else 0), (-1 if f % 4 in (1, 2) else 0) if pernas else 0, ang)); sh.alpha_composite(c, (f * C, (4 + ri) * C))
+        av, gi = {'tiro': ([0, -1, -3, -2, -1, 0], [0] * 6), 'estocada': ([0, -3, 6, 8, 4, 1], [0] * 6), 'bote': ([0, -4, 8, 11, 5, 1], [0] * 6),
+                  'magia': ([0] * 6, [0] * 6)}.get(tipo, ([0, -2, 5, 7, 3, 0], [0, -14, 10, 18, 8, 0]))
+        for f in range(6):
+            c = cel(dirs[ri], fx * av[f], fy * av[f], gi[f] * (1 if ri in (0, 1) else -1), 1 + ([0, .08, .16, .1, .04, 0][f] if tipo == 'magia' else 0))
+            d = ImageDraw.Draw(c); cx_, cy_ = C // 2 + fx * C * .22, C // 2 + fy * C * .22
+            if tipo == 'corte' and f in (2, 3):
+                base = math.atan2(fy, fx)
+                for k in range(14):
+                    an = base - 1.1 + 2.2 * k / 13; R0 = C * .16; x, y = C // 2 + math.cos(an) * R0 + fx * 4, C // 2 + math.sin(an) * R0 + fy * 4
+                    d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=(255, 255, 255, 230) if k > 6 else (200, 214, 236, 170))
+            if tipo == 'pancada' and f == 3:
+                for k in range(8):
+                    an = k * math.pi / 4; L = C * (.07 if k % 2 == 0 else .04); d.line([(cx_, cy_), (cx_ + math.cos(an) * L, cy_ + math.sin(an) * L)], fill=(255, 236, 150, 255), width=2)
+            if tipo == 'magia' and f in (2, 3):
+                d.ellipse([C // 2 - 16, C // 2 - 16, C // 2 + 16, C // 2 + 16], outline=(170, 255, 255, 200), width=2)
+            sh.alpha_composite(c, (f * C, (8 + ri) * C))
+    return sh
+qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]
+for item, spec in zip(cortar(src, cols, rows), specs):
+    if spec is None or item is None: continue
+    nome, tipo, tam, C, pernas = spec; sq, tsrc = item; tam_src = [tsrc]
+    folha(sq, tam, tipo, C, pernas).save(f'dist/img/mob_{nome}.png', optimize=True); print(nome, C)

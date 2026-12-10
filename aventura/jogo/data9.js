@@ -11,7 +11,7 @@
     po_mana:       { n: 'Pó de Mana',            ic: 'cristal',  type: 'junk', stack: 20, sell: 10,  q: 'p' },
     nucleo_mana:   { n: 'Núcleo de Mana',        ic: 'fragmento', type: 'junk', stack: 20, sell: 30, q: 'c' },
     chifre_serpe:  { n: 'Chifre da Serpe Anciã', ic: 'presa',    type: 'junk', stack: 1,  sell: 500, q: 'u' },
-    coroa_serpe:   { n: 'Coroa da Serpe Anciã',  ic: 'coroa_esmeralda', type: 'art', ilvl: 10, req: 4, hp: 26, dmg: 5, mp: 20, sell: 420, q: 'r' },
+    coroa_serpe:   { n: 'Coroa da Serpe Anciã',  ic: 'coroa_serpe', type: 'art', ilvl: 10, req: 4, hp: 26, dmg: 5, mp: 20, sell: 420, q: 'r' },
     perg_humano:   { n: 'Cartilha da Língua Comum', ic: 'bilhete', type: 'scroll', lang: 'humano', amt: 3, stack: 20, sell: 0, q: 'u', desc: 'Use para aprender palavras da língua dos humanos (+3% de fluência).' },
   });
   // ---- a língua dos humanos: os elfos já falam Sanvarês e precisam aprender a Língua Comum
