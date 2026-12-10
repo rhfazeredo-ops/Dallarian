@@ -156,11 +156,10 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
     ponte = agua0 & np.isin(N, [TRILHA, AREIA])
     N[agua0 & ~ponte & (N != ARVORE) & (N != ROCHA)] = AGUA
     # ---------- chão
-    img = px.grama(NH, NW, B['grama'], seed)
+    img = px.grama2(NH, NW, B['grama'], seed)
     def put(m, tex): img[m] = tex[m]
     tri = (N == TRILHA) | ponte
-    trc = px.trilha(NH, NW, seed + 3)
-    if 'trilha' in B: trc = np.clip(trc.astype(int) - np.array((230, 168, 106)) + np.array(B['trilha']), 0, 255).astype(np.uint8)
+    trc = px.trilha2(NH, NW, seed + 3, B.get('trilha', (206, 156, 98)))
     put(N == AREIA, trc if bioma == 'neve' else cinza_chao(NH, NW, seed) if bioma == 'cinza' else px.areia(NH, NW, seed + 4))
     lab, nl = ndimage.label(N == LAVOURA); texs = [px.horta(NH, NW), arado(NH, NW, 1), px.trigo(NH, NW), arado(NH, NW, 2), canteiro_flor(NH, NW)]
     for j in range(1, nl + 1):
@@ -362,15 +361,15 @@ def chao_caprichado(img, N, tri, ag, ponte, B, bioma, rng):
     grama invadindo a beira da trilha, espuma na margem e água mais funda no meio."""
     h, w = N.shape; gr = (N == GRAMA)
     big = px.smooth_noise(h, w, 90, 41) - .5; mid = px.smooth_noise(h, w, 30, 42) - .5
-    v = (big * 34 + mid * 16).astype(int)[..., None]
+    v = (big * 22).astype(int)[..., None]   # só variação larga de luz (a grama2 já tem as manchas)
     img[gr] = np.clip(img[gr].astype(int) + v[gr], 0, 255)
     r = rng.random((h, w))
     G = [np.array(c) for c in B['grama']]
     # tufos em "v" (2 tons) e trevos
-    t = gr & (r < .0035)
+    t = gr & (r < .0)
     for dy, dx, c in ((0, 0, G[0]), (-1, -1, G[1]), (-1, 1, G[1]), (-2, -1, G[3]), (-2, 1, G[3])):
         img[np.roll(np.roll(t, dy, 0), dx, 1) & gr] = c
-    tr_ = gr & (r > .9975)
+    tr_ = gr & (r > 1.0)
     for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1)): img[np.roll(np.roll(tr_, dy, 0), dx, 1) & gr] = G[4] if dy == dx else G[2]
     # folhas caídas perto das matas
     if bioma in ('floresta', 'sombrio', 'campo', 'charco'):

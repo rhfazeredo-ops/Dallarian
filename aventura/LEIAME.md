@@ -108,3 +108,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Missões especiais dos chefes (`jogo/data10.js`): NPC escondido no mapa de cada chefe (`ESCONDIDOS`, posto no chão livre mais perto ao entrar no mapa,
   `freeSpot`): Bartô (Lobo Rei), Faelwen (Serpe Anciã), Ilse (Golem Ancião), Durn (Kragmor), Zahir (Sahrûn), Silas (Rei Vorath), Morwen (Nyxalra), Nema (Tyrvax).
   Missões com `esp: true` mostram ! e ? em vermelho (`npcEsp`). Chefes de mundo e pergaminhos de língua também usam `freeSpot` (mapas redesenhados).
+- Chão de tileset caprichado: `pixelart.grama2` (manchas em 3 tons com borda pontilhada, tufos em V, moitinhas, trevos) e `pixelart.trilha2` (terra em 3 tons, pedrinhas com luz e sombra) em todos os mapas do `planta.py`.

@@ -366,3 +366,51 @@ def palha(mask, seed=0):
     e1 = mask & ~ndimage.binary_erosion(mask, iterations=1); out[e1, :3] = (54, 34, 14)
     fr = ndimage.binary_dilation(mask, iterations=1) & ~mask & (rng.random((h, w)) < .3); out[fr, :3] = (90, 60, 24); out[fr, 3] = 255
     return out
+
+def grama2(h, w, pal=None, seed=1):
+    """Grama de tileset caprichado: manchas grandes em 3 tons com borda pontilhada (dither), tufos desenhados
+    (folhinhas em V com luz e sombra), trevos e brilhos raros — sem chuvisco de pixel solto."""
+    pal = pal or [C(52, 104, 44), C(66, 126, 52), C(84, 148, 62), C(104, 168, 74), C(134, 192, 90)]
+    P = np.stack(pal); rng = np.random.default_rng(seed)
+    n = smooth_noise(h, w, 46, seed) * .62 + smooth_noise(h, w, 14, seed + 1) * .38
+    r_ = np.argsort(np.argsort(n.ravel())).reshape(h, w) / (h * w)   # equaliza: as 3 cores aparecem por igual
+    y, x = np.mgrid[0:h, 0:w]; chk = ((x + y) % 2 == 0)
+    lim = np.array([.2, .62])                            # pouco tom escuro, muito tom médio, manchas claras
+    idx = 1 + (r_ > lim[0]).astype(int) + (r_ > lim[1]).astype(int)
+    perto = (np.abs(r_ - lim[0]) < .018) | (np.abs(r_ - lim[1]) < .018)
+    idx = np.where(perto & chk, idx - (r_ > lim[0]) * 0, idx)
+    idx = np.where(perto & chk & (np.abs(r_ - lim[0]) < .018), 1, idx)
+    idx = np.where(perto & chk & (np.abs(r_ - lim[1]) < .018), 3, idx)   # borda das manchas em xadrez (dither)
+    out = P[idx]
+    # tufos: folhinhas em V (3 px de altura) com ponta clara e base escura
+    t = rng.random((h, w))
+    tuf = (t < .007) & (idx >= 2)
+    moita = (t > .4) & (t < .4012)                       # moitinhas: 3 tufos juntos
+    tuf |= moita | np.roll(moita, 3, 1) | np.roll(np.roll(moita, 2, 0), 1, 1)
+    for dy, dx, k in ((0, 0, 0), (-1, -1, 1), (-1, 1, 1), (-2, -1, 3), (-2, 1, 3), (-1, 0, 1), (-3, 0, 4)):
+        m = np.roll(np.roll(tuf, dy, 0), dx, 1); out[m] = P[k]
+    tuf2 = (t > .9955) & (idx <= 2)                      # tufos escuros nas partes mais fundas
+    for dy, dx, k in ((0, 0, 0), (-1, -1, 0), (-1, 1, 0), (-2, 0, 2)):
+        m = np.roll(np.roll(tuf2, dy, 0), dx, 1); out[m] = P[k]
+    # trevinhos e brilho
+    tr = (t > .9935) & (t < .9942)
+    for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1)): out[np.roll(np.roll(tr, dy, 0), dx, 1)] = P[3]
+    out[(t > .9990)] = P[4]
+    return out
+
+def trilha2(h, w, seed=23, base=(206, 156, 98)):
+    """Terra batida de tileset: 3 tons em manchas com borda pontilhada, pedrinhas com luz e sombra, rachadinhas."""
+    b = np.array(base); P = np.stack([b - 26, b - 12, b, b + 14]).clip(0, 255).astype(np.uint8)
+    n = smooth_noise(h, w, 22, seed) * .7 + smooth_noise(h, w, 7, seed + 1) * .3
+    r_ = np.argsort(np.argsort(n.ravel())).reshape(h, w) / (h * w)
+    y, x = np.mgrid[0:h, 0:w]; chk = (x + y) % 2 == 0
+    idx = 1 + (r_ > .3).astype(int) + (r_ > .8).astype(int)
+    idx = np.where(chk & (np.abs(r_ - .3) < .02), 1, idx); idx = np.where(chk & (np.abs(r_ - .8) < .02), 3, idx)
+    out = P[idx]
+    t = np.random.default_rng(seed).random((h, w))
+    pd = t < .004                                         # pedrinha 2x2: luz em cima-esquerda, sombra embaixo
+    for dy, dx, c in ((0, 0, (236, 220, 196)), (0, 1, (190, 172, 150)), (1, 0, (170, 150, 128)), (1, 1, (130, 110, 90)), (2, 1, tuple(P[0]))):
+        out[np.roll(np.roll(pd, dy, 0), dx, 1)] = c
+    rach = (t > .9975)                                    # rachadinha
+    for dx in range(3): out[np.roll(rach, dx, 1) & (np.roll(rach, dx, 1))] = P[0]
+    return out
