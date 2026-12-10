@@ -170,7 +170,7 @@ def render(rid, L, bioma, exits, extras=None, aldeia=False, seed=1):
             Y, X = int(cy - m.shape[0] / 2), int(cx - m.shape[1] / 2)
             if Y < 40 or X < 40 or Y + m.shape[0] > NH - 40 or X + m.shape[1] > NW - 40: continue
             if usado[Y:Y + m.shape[0], X:X + m.shape[1]][m].any(): continue
-            spr = px.telhado(m, [telpal[0], telpal[1], telpal[2], telpal[3]], [C(196, 150, 70), C(236, 200, 120)], (10, 24, 30), seed=j)
+            spr = px.palha(m, seed=j)   # vila de interior: telhado de palha
             px.sombra(img, X, Y, spr[..., 3] > 0, .38, 6, 9); px.paste(img, spr, X, Y); px.paste(top, spr, X, Y)
             core = np.zeros((NH, NW), bool); core[Y:Y + m.shape[0], X:X + m.shape[1]] = ndimage.binary_erosion(m, iterations=5); bloq |= core
             usado[max(0, Y - 6):Y + m.shape[0] + 6, max(0, X - 6):X + m.shape[1] + 6] = True

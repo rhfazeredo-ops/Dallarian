@@ -340,3 +340,29 @@ def espinho(n=7, cor=(236, 226, 196)):
         w = max(0, (n - k) // 3); out[k, n // 2 - w:n // 2 + w + 1, :3] = cor; out[k, n // 2 - w:n // 2 + w + 1, 3] = 255
         out[k, n // 2 + w, :3] = (150, 136, 110)
     return out
+
+def palha(mask, seed=0):
+    """Telhado de palha (sapê): volume arredondado com luz de cima-esquerda, fios de palha descendo pela água,
+    cumeeira de palha amarrada e beiral grosso e desfiado. Formato livre (retângulo, L...)."""
+    h, w = mask.shape; rng = np.random.default_rng(seed + 9)
+    pal = np.array([(84, 56, 24), (126, 88, 38), (166, 122, 54), (204, 160, 78), (234, 198, 110)])
+    d = ndimage.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+    gy, gx = np.gradient(ndimage.gaussian_filter(d, 1.2)); nrm = np.hypot(gx, gy) + 1e-6; nx, ny = -gx / nrm, -gy / nrm
+    lit = nx * LX + ny * LY
+    alt = np.minimum(d / 6, 1)                                           # beirada mais baixa = mais escura
+    v = lit * .8 + alt * .5
+    r = rng.random((h, w)).astype(np.float32); vert = np.abs(ny) >= np.abs(nx)
+    f = np.where(vert, ndimage.gaussian_filter(r, (3.5, .5)), ndimage.gaussian_filter(r, (.5, 3.5))); f = (f - f.mean()) / (f.std() + 1e-6)
+    v = v + f * .3
+    tone = np.clip(np.digitize(v, [-.35, .05, .4, .75]), 0, 4)
+    out = np.zeros((h, w, 4), np.uint8); out[..., :3] = pal[tone]; out[..., 3] = mask * 255
+    # cumeeira/espigões: onde as águas se encontram, palha mais escura amarrada
+    face = np.where(np.abs(nx) > np.abs(ny), np.where(nx > 0, 1, 2), np.where(ny > 0, 3, 4)); face[~mask] = 0
+    med = np.zeros_like(mask); med[:, 1:] |= (face[:, 1:] != face[:, :-1]); med[1:] |= (face[1:] != face[:-1]); med &= mask & (d >= 3)
+    med = ndimage.binary_dilation(med, iterations=1) & mask & (d >= 2)
+    out[med, :3] = (112, 78, 32); y, x = np.mgrid[0:h, 0:w]; out[med & ((x + y) % 4 == 0), :3] = (70, 46, 20)
+    # beiral grosso e desfiado + contorno
+    e = mask & ~ndimage.binary_erosion(mask, iterations=2); out[e, :3] = np.where((r[e] > .5)[:, None], (140, 98, 42), (118, 80, 34))
+    e1 = mask & ~ndimage.binary_erosion(mask, iterations=1); out[e1, :3] = (54, 34, 14)
+    fr = ndimage.binary_dilation(mask, iterations=1) & ~mask & (rng.random((h, w)) < .3); out[fr, :3] = (90, 60, 24); out[fr, 3] = 255
+    return out

@@ -84,3 +84,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   nada fica em cima da trilha) -> `novos_mapas.py` grava no world.json -> `plantas/agua_mask.py` (água dos mapas antigos pela cor) -> `city/roadgrid.py` -> `tiles.py` -> `lights.py`.
 - No jogo: `R.water` (células de 16, kind agua/gelo/lava) anima ondinhas, brilhos, bolhas de lava e sombras de peixe que fogem do herói (`drawWater`, `updFish`);
   bichinhos por região (`BICHOS`, `bichosDaRegiao`): coelho, esquilo, sapo, pato (na água), cervo, galinha (vila), raposa, lagartixa — andam, pulam e fogem.
+- Vila de Ribeira com telhado de palha: `pixelart.palha(mask)` (volume com luz de cima-esquerda, fios descendo pela água, cumeeira amarrada, beiral desfiado).
