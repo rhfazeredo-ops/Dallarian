@@ -90,7 +90,9 @@ const SND = (() => {
   // ---------------------------------------------------------------- real music tracks (one reusable <audio>, routed through Web Audio)
   const TRACKS = { 'town:rakkgor': 'music/ironwood_keep.mp3', 'town:valsanthar': 'music/crimson_and_gold.mp3',
     'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3',
-    'town:aldeia': 'music/morning_in_the_village.mp3', 'town:folhaurea': 'music/golden_elven_forest.mp3', 'reg:bosque_dourado': 'music/sunlit_woodland_path.mp3' };   // 'reg:<mapa>' = música própria de um mapa
+    'town:aldeia': 'music/morning_in_the_village.mp3', 'town:folhaurea': 'music/golden_elven_forest.mp3', 'reg:bosque_dourado': 'music/sunlit_woodland_path.mp3',
+    'reg:salteadores': 'music/bandit_camp_ostinato.mp3', 'reg:geleira': 'music/frozen_peak.mp3', 'reg:picos': 'music/frozen_peak.mp3',
+    'reg:charco': 'music/swamp_loop.mp3', 'reg:pantano': 'music/swamp_loop.mp3', 'reg:mata': 'music/whispers_in_the_pines.mp3', 'reg:bosque': 'music/whispers_in_the_pines.mp3' };   // 'reg:<mapa>' = música própria de um mapa
   const TVOL = .45;   // música mais baixa
   let tEl = null, tGain = null, trackSrc = '', swapTimer = 0;
   function ensureTrack() {
