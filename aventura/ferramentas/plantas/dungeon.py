@@ -31,7 +31,7 @@ def ruido(h, w, esc, seed):
     r = np.random.default_rng(seed).random((h // esc + 3, w // esc + 3)); return ndimage.zoom(r, esc, order=3)[:h, :w]
 
 def planta_dg(D):
-    gh, gw = 360, 600; yy, xx = np.mgrid[0:gh, 0:gw]; rng = np.random.default_rng(D['seed'])
+    gh, gw = NH // 4, NW // 4; yy, xx = np.mgrid[0:gh, 0:gw]; rng = np.random.default_rng(D['seed'])
     chao = np.zeros((gh, gw), bool); n1 = ruido(gh, gw, 14, D['seed']) - .5
     S = D['saloes']
     for (x, y, rx, ry, t) in S:
@@ -175,7 +175,8 @@ def render(rid, D):
     return reg, livre_c, saloes, luzes
 
 def construir(dg):
-    D = DG[dg]; rid = 'dg_' + dg; reg, livre, saloes, luzes = render(rid, D); rnd = random.Random(D['seed'])
+    global W, H, NW, NH
+    D = DG[dg]; W, H = D.get('tam', (4800, 2880)); NW, NH = W // 2, H // 2; rid = 'dg_' + dg; reg, livre, saloes, luzes = render(rid, D); rnd = random.Random(D['seed'])
     ex, ey, erx, ery, _ = saloes[0]; saida = (ex * 2 - erx, ey * 2)
     # nada nasce no salão de entrada
     ys, xs = np.nonzero(livre); ok = [(x, y) for x, y in zip(xs, ys) if math.hypot(x * 16 - ex * 2, y * 16 - ey * 2) > erx * 2 + 120]
@@ -188,6 +189,8 @@ def construir(dg):
             if all(math.hypot(X - a, Y - b) > 90 for a, b in usados): usados.append((X, Y)); spawns.append({'k': kk, 'x': X, 'y': Y}); n += 1
     for i, sp in enumerate(spawns):
         if i % 6 == 3: sp['elite'] = True
+    for si, mk in D.get('minis', []):   # mini-chefes da raid no meio dos salões
+        sx_, sy_ = saloes[si][0], saloes[si][1]; spawns = [s for s in spawns if math.hypot(s['x'] - sx_ * 2, s['y'] - sy_ * 2) > 140]; spawns.append({'k': mk, 'x': sx_ * 2, 'y': sy_ * 2, 'boss': True})
     bx, by, brx, bry, _ = saloes[-1]; spawns.append({'k': D['chefe'], 'x': bx * 2, 'y': by * 2 - bry, 'boss': True})
     R = {'labels': [], 'id': rid, 'name': D['nome'], 'lvl': D['lvl'], 'img': f'img/world/{rid}.png', 'w': W, 'h': H, 'grid': None, 'exits': [],
          'spawns': spawns, 'npcs': [], 'nodes': [], 'props': [], 'safe': False, 'statue': None, 'cont': D['cont'], 'dg': dg,

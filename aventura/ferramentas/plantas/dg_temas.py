@@ -69,7 +69,7 @@ def piso(D, img, chao, NH, NW):
     if t == 'inverno':   # placas de gelo brilhante
         n = px.smooth_noise(NH, NW, 30, D['seed']) ; m = chao & (n > .58); img[m] = np.clip(img[m].astype(int) + (-20, 0, 20), 0, 255).astype(np.uint8)
         m2 = chao & (np.abs(n - .58) < .006); img[m2] = (240, 250, 255)
-    if t == 'forja':   # rachaduras de lava
+    if t in ('forja', 'covil'):   # rachaduras de lava
         n = px.smooth_noise(NH, NW, 22, D['seed']); m = chao & (np.abs(n - .5) < .012); img[m] = (255, 120, 30)
         m2 = chao & (np.abs(n - .5) < .024) & ~m; img[m2] = (150, 50, 20)
     if t == 'templo' or t == 'coral':   # poças rasas
@@ -228,8 +228,25 @@ def decorar(D, g):
         elif t == 'necropole':
             espalhar(tumulo, 6, x, y, rx, ry, .4, .95); espalhar(lambda: ossos(sd()), 10, x, y, rx, ry, colide=False)
             espalhar(lambda: caixao((70, 60, 56)), 2, x, y, rx, ry, .5, .8); espalhar(lambda: blob(6, 6, (120, 255, 140)), 4, x, y, rx, ry, .6, .9, colide=False, luzr=80)
+        elif t == 'covil':   # covil do dragão: ossos enormes, ouro amontoado, braseiros do culto, cristais roxos
+            espalhar(lambda: ossos(sd()), 14 if big else 8, x, y, rx, ry, colide=False)
+            espalhar(lambda: blob(int(rng.integers(10, 18)), int(rng.integers(8, 12)), (230, 180, 60)), 6 if big else 2, x, y, rx, ry, .5, .95, luzr=70, luzc=[255, 200, 80])
+            espalhar(lambda: braseiro(7), 6 if big else 3, x, y, rx, ry, .5, .9, luzr=150, luzc=[255, 90, 140])
+            espalhar(lambda: cristal(int(rng.integers(12, 20)), (190, 80, 255), sd()), 5, x, y, rx, ry, .7, .97, luzr=90)
+            espalhar(lambda: pilar(9, (70, 56, 70), rng.random() < .5, sd()), 4 if big else 2, x, y, rx, ry, .35, .7)
         elif t == 'cidadela':
             espalhar(poste_raio, 4 if not big else 6, x, y, rx, ry, .6, .9, luzr=130, luzc=[255, 240, 140])
             espalhar(lambda: pilar(9, (100, 110, 140), rng.random() < .3, sd()), 3, x, y, rx, ry, .3, .6)
         # luz ambiente no meio do salão
         luzes.append([x * 2, y * 2, 200 if big else 150, luz, 0])
+
+
+# ------------------------------------------------------------------ RAID: Covil de Nyxaros (mapa maior: 7200 x 4320, grade 900 x 540)
+_cov_S = [(80, 450, 50, 38, 'entrada'), (200, 400, 56, 40, 'sala'), (170, 250, 52, 40, 'acamp'), (300, 140, 62, 46, 'sala'),
+          (440, 110, 52, 40, 'sala'), (470, 280, 58, 44, 'acamp'), (380, 430, 64, 46, 'sala'), (540, 460, 52, 40, 'sala'),
+          (650, 380, 56, 42, 'acamp'), (620, 210, 64, 48, 'sala'), (720, 90, 48, 36, 'sala'), (800, 300, 78, 115, 'chefe')]
+DUNGEONS_NOVAS['covil'] = dict(nome='Covil de Nyxaros', lvl='30-32', cont='aldren', seed=91, tema='covil', tam=(7200, 4320),
+    saloes=_cov_S, caminho=list(range(12)), extras=[(1, 6), (5, 9)], becos=[(2, 60, 170), (4, 560, 40), (8, 760, 500)],
+    chao=(70, 50, 54), rocha=[C(30, 20, 26), C(52, 36, 44), C(76, 54, 62), C(104, 76, 86)], breu=(10, 4, 8),
+    mobs=[('rd_cultista', 40), ('rd_sacerdote', 26), ('rd_draconato', 30), ('rd_filhote', 26), ('rd_guardiao', 18)],
+    minis=[(3, 'rdb_maelor'), (6, 'rdb_vorgun'), (9, 'rdb_kragmor')], chefe='rdb_nyxaros', luz=(255, 90, 140))

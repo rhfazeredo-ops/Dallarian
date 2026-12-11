@@ -139,7 +139,7 @@ function qProg(q) {
   return 0;
 }
 function qReady(q) { if (qst(q.id) !== 'a') return false; if (q.obj.type === 'talk') return true; return qProg(q) >= q.obj.n; }
-function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : q.giver; }
+function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : (q.vai || q.giver); }
 const npcRace = N => N && (N.race || (ARQ_SV ? 'humano' : undefined));   // para o elfo, quem não é Sanvari/Gor fala a Língua Comum
 const qRace = q => npcRace(NPCS[q.giver]);
 function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && SV.lvl >= q.lv - 2; }
@@ -217,7 +217,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
   anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
-  portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
+  portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([id, D]) => D.region === R.id && (!D.raid || dgPode(id))).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
@@ -581,7 +581,10 @@ function kill(m) {
   else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
   if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
     if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
-    const lista = SV.dgDifAtual === 'dificil' && G.artefatosH ? G.artefatosH : G.artefatos;
+    if (G.raid) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: G.n + ' concluída' }; SND.play('done'); tremor = 1.2;
+      const falta = G.reliquias.filter(a => !hasItem(a)), prim = !SV.raidRel; SV.raidRel = (SV.raidRel || 0) + 1;
+      if (prim || Math.random() < .08) { const pool = falta.length ? falta : G.reliquias, a = pool[Math.floor(Math.random() * pool.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.l }); } } }
+    const lista = G.raid ? null : SV.dgDifAtual === 'dificil' && G.artefatosH ? G.artefatosH : G.artefatos;
     if (lista && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = lista[Math.floor(Math.random() * lista.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
     portais.push({ id: '__sair', x: m.x, y: m.y + 110 }); save(); }
   if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
@@ -696,7 +699,7 @@ for (const ev of ['touchstart', 'mousedown', 'keydown']) addEventListener(ev, un
 function cycleAudio() { const a = SV.audio; SV.audio = a[0] && a[1] ? [0, 1] : !a[0] && a[1] ? [0, 0] : [1, 1]; applyAudio(); msg(SV.audio[0] ? 'Música e sons ligados.' : SV.audio[1] ? 'Música desligada.' : 'Som desligado.', '#fbe4a0'); save(); }
 function musicMode() {
   if (flight) return 'flight'; if (sail) return 'sea'; if (!R) return null; if (R.safe || R.id === 'folhaurea') return 'town:' + R.id;
-  if (mobs.some(m => m.agg && !m.dead && MOBS[m.k].world)) return 'world';
+  if (mobs.some(m => m.agg && !m.dead && (MOBS[m.k].world || MOBS[m.k].epico))) return 'world';
   if (mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare) && Math.hypot(m.x - P.x, m.y - P.y) < 700)) return 'boss';   // luta contra chefe/raro
   if (SND.temTrack && SND.temTrack('reg:' + R.id)) return 'reg:' + R.id;   // mapa com música própria
   return R.cont === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;
@@ -802,8 +805,8 @@ function openNpc(id) {
   let h = `<p>${speak(N.hi, rc)}</p>`;
   if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
-  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm"${q.esp ? ` style="color:${q.esp === 'dg' ? '#3d7bff' : '#ff3b3b'}"` : ''}>?</span>${speak(q.t, rc)}</button>`);
-  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm"${q.esp ? ` style="color:${q.esp === 'dg' ? '#3d7bff' : '#ff3b3b'}"` : ''}>!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
+  QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm" style="color:${qCor(q)}">?</span>${speak(q.t, rc)}</button>`);
+  QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm" style="color:${qCor(q)}">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
   QUESTS.filter(q => q.giver === id && qOpen(q) && !qFluent(q)).forEach(q => h += `<button class="btn dis" disabled><span class="qm qg">!</span>${speak(q.t, rc)} <span class="red">— você não entende (precisa de ${q.fl}% de ${esc(FACTIONS[rc].lang)})</span></button>`);
   QUESTS.filter(q => qTurnIn(q) === id && qst(q.id) === 'a' && !qReady(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="p"><span class="qm qg">?</span>${speak(q.t, rc)}</button>`);
   const shut = rc && repTier(rc) < 1;
@@ -830,7 +833,7 @@ function questDialog(npc, q, mode) {
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3>${ST.map(p => `<p>${speak(p, rc)}</p>`).join('')}<p>${speak(q.txt, rc)}</p>
       <h4>Objetivos</h4><p>${esc(objText(q, true))}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div>
       <div class="qbtns"><button class="btn gold" id="acc">Aceitar</button><button class="btn" id="back">Recusar</button></div>`;
-    body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0, at: Date.now() }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); };
+    body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0, at: Date.now() }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); if (q.sombra) setTimeout(() => { if (!dragao) soltarDragao(); }, 3500); };
   } else if (mode === 'r') {
     const E = q.escolha;
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3><h4>${E ? 'Sua escolha' : 'Conclusão'}</h4><p>${speak(q.end, rc)}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div>${E ? E.map((e, i) => `<button class="btn gold" data-esc="${i}">${esc(e[0])}</button>`).join('') : '<button class="btn gold" id="fin">Concluir missão</button>'}<button class="btn" id="back">Voltar</button>`;
@@ -1401,7 +1404,7 @@ function update(dt) {
     }
     const grey = m.lv - SV.lvl <= -4;
     if (!m.agg && !P.dead && !P.fantasma && !grey && dist < D.aggro) m.agg = true;
-    if (m.agg && (home > (D.world ? 560 : 380) || P.dead || P.fantasma)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
+    if (m.agg && (home > (D.world || D.epico ? 900 : D.boss && R.dg ? 600 : 380) || P.dead || P.fantasma)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
     let vx = 0, vy = 0;
     if (m.agg) {
       m.dir = dirTo(ddx, ddy);
@@ -1452,6 +1455,9 @@ Object.assign(BOSS_SK, window.BOSS_SK_EXTRA || {});
 const SK_COR = { leque: '#ff7a3a' };
 function dgBossAbilities(m, D, dt) {
   m.sk = (m.sk ?? (D.rare ? 4 : 3)) - dt; if (m.sk > 0 || m.st === 'attack') return false;
+  if (D.invoca) { const fr = m.hp / m.mhp; m.fase = m.fase || 0; if ((m.fase === 0 && fr < .66) || (m.fase === 1 && fr < .33)) { m.fase++; const [k, n] = D.invoca;
+      msg(`${D.n.split(',')[0]} chama reforços!`, '#ff8a6a'); SND.play('roar'); tremor = Math.max(tremor, .5);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.28, [px, py] = portalSpot(m.x + Math.cos(a) * (D.r + 110), m.y + Math.sin(a) * (D.r + 90)); const s = mkMob({ k, x: px, y: py }); s.agg = true; s.onda = 1; mobs.push(s); } } }
   const L = BOSS_SK[m.k], low = m.hp < m.mhp * .4; m.sk = (D.rare ? 7 : 5.5) * (low ? .75 : 1); m.ski = ((m.ski ?? -1) + 1) % L.length;
   const [k, n] = L[m.ski], nome = D.n.split(',')[0], a = Math.atan2((P.y - m.y) / .8, P.x - m.x), r = D.r, base = { k, n, t: 0, ang: a };
   if (k === 'pulo') m.cast = { ...base, dur: 1.9, r: 110 + r * 1.5, dmg: m.dmg * 2.1 };
@@ -1754,13 +1760,15 @@ const dgPode = id => { const D = DUNGEONS[id]; return D.pronta && (dgFeita(id) |
 function dgConjunto(D, lista = D.artefatos) { return (lista || []).map(a => `<span style="color:${hasItem(a) ? QCOL[ITEMS[a].q] : '#5a5466'}">${hasItem(a) ? '◆' : '◇'} ${esc(ITEMS[a].n)}</span>`).join('<br>'); }
 function openDungeon(id) {
   const D = DUNGEONS[id], col = dgCor(D);
-  const body = openPanel(D.n, `Dungeon · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
+  const body = openPanel(D.n, `${D.raid ? 'RAID' : 'Dungeon'} · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
   let h = `<div style="display:flex;gap:10px;align-items:flex-start">${D.pronta ? `<div style="width:42%;min-width:120px;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${col};border-radius:6px"></div>` : ''}
     <div><div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>`;
   if (!D.pronta) h += `<div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada.</div>`;
+  else if (D.raid && !dgPode(id)) h += `<div style="margin-top:6px;color:#ffd23a">O caminho para o covil ainda está escondido. Siga a história principal (! dourada).</div>`;
+  else if (D.raid) h += `<div style="margin-top:6px">Mini-chefes: ${D.minis.map(k => esc(MOBS[k].n)).join(' · ')}</div><div style="margin-top:8px"><button class="btn gold" id="dgIn">Entrar na Raid</button></div><div style="margin-top:8px"><b style="color:${QCOL.l}">Relíquias do Eclipse: ${D.reliquias.filter(hasItem).length}/6</b><br>${dgConjunto(D, D.reliquias)}</div>${textoConjunto('nyxaros')}<div class="qg">A primeira vitória sempre dá uma relíquia; depois, 8% por vitória.</div>`;
   else if (!dgPode(id)) h += `<div style="margin-top:6px;color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</div>`;
   else h += `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" id="dgIn">Entrar · Normal</button>${dgFeita(id) ? '<button class="btn" id="dgHard" style="border-color:#ff6a4a;color:#ff9a7a">Difícil</button>' : '<span class="qg">Difícil: complete o Normal uma vez</span>'}</div><div class="qg" style="margin-top:3px">Difícil: inimigos com +60% de vida e +35% de dano · +50% de XP · 60% de chance de artefato${SV.dgHard[id] ? ' · ✔ já completada' : ''}</div>`;
-  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}${D.artefatosH ? `<div style="margin-top:8px"><b style="color:${QCOL.l}">Lendários (Difícil): ${D.artefatosH.filter(hasItem).length}/5</b><br>${dgConjunto(D, D.artefatosH)}</div>${textoConjunto(ITEMS[D.artefatosH[0]].set)}` : ''}`;
+  if (D.artefatos && !D.raid) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}${D.artefatosH ? `<div style="margin-top:8px"><b style="color:${QCOL.l}">Lendários (Difícil): ${D.artefatosH.filter(hasItem).length}/5</b><br>${dgConjunto(D, D.artefatosH)}</div>${textoConjunto(ITEMS[D.artefatosH[0]].set)}` : ''}`;
   body.innerHTML = h + '</div></div>';
   const b = body.querySelector('#dgIn'); if (b) b.onclick = () => { closePanel(); entrarDG(id); };
   const bh = body.querySelector('#dgHard'); if (bh) bh.onclick = () => { closePanel(); entrarDG(id, 'dificil'); };
@@ -1775,13 +1783,14 @@ function sairDG() {
   enterRegion(v.region, v.x, v.y); save();
 }
 function openDungeons() {
-  const body = openPanel('Dungeons', 'Complete uma dungeon uma vez para poder voltar por aqui', '', 'wide');
+  const body = openPanel('Dungeons e Raids', 'Complete uma dungeon uma vez para poder voltar por aqui', '', 'wide');
   let h = '<div style="display:flex;flex-direction:column;gap:6px">';
   for (const id in DUNGEONS) { const D = DUNGEONS[id], ok = dgFeita(id);
-    h += `<button class="btn ${ok ? '' : 'dis'}" data-dg="${id}" style="text-align:left"><span style="color:${dgCor(D)}">${ok ? '◉' : '🔒'} ${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}${D.artefatos ? ' · conjunto ' + D.artefatos.filter(hasItem).length + '/5' : ''}</span></button>`; }
+    h += `<button class="btn ${ok ? '' : 'dis'}" data-dg="${id}" style="text-align:left"><span style="color:${D.raid ? '#ff8000' : dgCor(D)}">${ok ? '◉' : '🔒'} ${D.raid ? '⚔ RAID · ' : ''}${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}${D.artefatos ? ' · conjunto ' + D.artefatos.filter(hasItem).length + '/5' : ''}</span></button>`; }
   body.innerHTML = h + '</div><div id="dgFicha" style="margin-top:8px"></div>';
   body.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const id = b.dataset.dg, D = DUNGEONS[id];
-    if (!dgFeita(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. Faça a primeira vez pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.</div>`; return; }
+    if (D.raid && dgPode(id)) { closePanel(); openDungeon(id); return; }
+    if (!dgFeita(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. ${D.raid ? 'Siga a história principal (! dourada) até o fim.' : `Faça a primeira vez pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.`}</div>`; return; }
     body.querySelector('#dgFicha').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="width:45%;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${dgCor(D)};border-radius:6px"></div>
       <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Normal</button> <button class="btn" id="dgGoH" style="margin-top:6px;border-color:#ff6a4a;color:#ff9a7a">Difícil${SV.dgHard[id] ? ' ✔' : ''}</button></div></div>`;
     body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; body.querySelector('#dgGoH').onclick = () => { closePanel(); entrarDG(id, 'dificil'); }; });
@@ -1958,12 +1967,12 @@ function drawMob(m, cx, cy) {
   let f = Math.floor(m.t * A.fps); f = m.st === 'attack' ? Math.min(f, A.n - 1) : f % A.n;
   const c = m.cast, jk = c && c.pulou ? Math.min(1, c.jt / .42) : 0, jy = jk ? Math.sin(jk * Math.PI) * 70 : c && c.k === 'pulo' ? Math.min(1, c.t / c.dur) * 6 : 0;   // agacha na carga e salta no fim
   const tre = c && !c.pulou && !c.dash && c.t > c.dur * .6 ? rnd(-1.5, 1.5) : 0;
-  const sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - C / 2 + tre, y = sy - C / 2 - (jk ? jy : -jy);
+  const ES = D.esc || 1, CS = Math.round(C * ES), sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - CS / 2 + tre, y = sy - CS / 2 - (jk ? jy : -jy);
   ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4 * (1 - jk * .35), D.r * (1 - jk * .35), 0, 0, Math.PI * 2); ctx.fill();
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
-  ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, C, C);
-  if (!m.dead) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
-  if (m.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, C, C); }
+  ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, CS, CS);
+  if (!m.dead && ES === 1) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
+  if (m.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, CS, CS); }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   if (!m.dead && (m.show > 0 || m.agg || D.boss || m.rare || m.elite)) {
     const w = D.world ? 80 : D.boss || m.rare ? 48 : 30, bx = sx - w / 2, by = sy - D.r - (D.world ? 40 : 16);
@@ -2416,7 +2425,7 @@ const CONQ = [
   { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
 ];
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
-for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: () => qst(c.q) === 'd' });
+for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: c.reliq ? () => DUNGEONS.covil.reliquias.every(hasItem) : () => qst(c.q) === 'd' });
 const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
 function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
 function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjuntos(); for (const s in c) { const S = SETS[s]; if (!S) continue; for (const k in S.b) if (c[s] >= +k) for (const st in S.b[k]) o[st] += S.b[k][st]; } return o; }

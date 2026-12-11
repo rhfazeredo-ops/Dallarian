@@ -242,3 +242,15 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   obj: mata / coleta / pistas / nota / onda / fala / chefe (ver topo do data15.js). Recompensa final = artefato épico `av_<reg>` + conquista com título.
 - Motor no game.js (`avUpd`, `avPt`, `avAchar`, companheiro `comp`, ondas `onda`). Arte provisória dos chefes: `ferramentas/av_chefes.py` (recolore + 1.35x).
 - Fio condutor: o Mestre Encapuzado aparece em várias regiões (campos, trigais, cinzas, caldeira) — gancho para a história principal (marca dourada).
+
+## História principal "A Asa do Eclipse" e a primeira RAID (data16.js, dez/2026)
+- 34 missões douradas (`hs_1`..`hs_34`, `esp: 'main'`) do nível 1 ao 30 por Aldren inteira: Ribeira → Campos → Vila (Aldric e o Conselheiro Maelor)
+  → Floresta → Trigais → Desfiladeiro → Valsanthar → Savana → Porto → Pântano → Costa → Vila → Bosque → Ruínas → Picos → Geleira → Cinzas → Caldeira → RAID.
+  Mesmo motor das aventuras (passo com `av` = região). `sombra: 1` faz a sombra do dragão passar ao aceitar. `vai` = quem recebe a missão (qTurnIn).
+- Heróis da história (não jogáveis): Comandante Aldric Valmont, Lyssa Pena-Rubra, a Arquimaga Seraphine, Thorgar Barbaferro. Vilão: Conselheiro Maelor (Mestre Encapuzado).
+  As aventuras regionais já soltam pistas dele (pó de sombra, vento engarrafado, coroa de Velmor, jaula de dragão).
+- RAID `covil` (Covil de Nyxaros, `DUNGEONS.covil.raid`, região dg_covil 7200x4320, 12 salões): portal no norte dos Cumes de Cinza que só aparece com a missão hs_33;
+  menu "Dungeons e Raids". 141 inimigos (rd_*), mini-chefes Maelor, Vorgun e Kragmor e o dragão Nyxaros (`esc` = escala de desenho, `invoca` = reforços a 66% e 33%, `epico` = música de chefe de mundo).
+  Relíquias do Eclipse (`rel_nyx_0..5`, 6 = espaços de artefato, conjunto `nyxaros`): primeira vitória dá uma com certeza (`SV.raidRel`), depois 8% por vitória.
+- Mapa: `plantas/dungeon.py covil` (aceita `tam` e `minis` no DG; tema `covil` em dg_temas.py) → city/roadgrid.py → audit/passagens.py → tiles só do dg_covil.
+- Arte provisória: `ferramentas/raid_provisorio.py` recolore folhas inteiras (mantém as animações).
