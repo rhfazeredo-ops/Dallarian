@@ -1,6 +1,6 @@
 {
 'use strict';
-if (window.NPC_SHEET && window.NPC_IDS_EXTRA) Object.assign(NPC_SHEET.ids, NPC_IDS_EXTRA);
+if (window.NPC_SHEET && window.NPC_IDS_EXTRA) for (const k in NPC_IDS_EXTRA) { const v = NPC_IDS_EXTRA[k]; NPC_SHEET.ids[k] = typeof v === 'string' ? (NPC_SHEET.ids[v] ?? 0) : v; }
 // =====================================================================  DALLARIAN — engine
 const CELL = 128, ROWS = ['down', 'left', 'right', 'up'];
 const PA_WALK2 = { n: 12, fps: 10, loop: 1 };   // maga/arqueiro: passo mais calmo
@@ -135,6 +135,7 @@ function qProg(q) {
   if (q.obj.type === 'kill') return s.c || 0;
   if (q.obj.type === 'loot' || q.obj.type === 'collect') return Math.min(q.obj.n, countItem(q.obj.item));
   if (q.obj.type === 'lang') return Math.min(q.obj.n, Math.floor(SV.lang[q.obj.lang] || 0));
+  if (q.obj.type === 'inspect' || q.obj.type === 'wave') return s.c || 0;
   return 0;
 }
 function qReady(q) { if (qst(q.id) !== 'a') return false; if (q.obj.type === 'talk') return true; return qProg(q) >= q.obj.n; }
@@ -153,6 +154,8 @@ function npcMark(id) {
 function objText(q, fresh) {
   const o = q.obj, p = fresh ? 0 : qProg(q);
   if (o.type === 'kill') return `${MOBS[o.mob].n}: ${p}/${o.n}`;
+  if (o.type === 'inspect') return `Pistas encontradas: ${p}/${o.n}`;
+  if (o.type === 'wave') return p ? 'Local defendido' : 'Defenda o local';
   if (o.type === 'loot' || o.type === 'collect') return `${ITEMS[o.item].n}: ${p}/${o.n}`;
   if (o.type === 'lang') return `Fluência em ${FACTIONS[o.lang].lang}: ${p}/${o.n}%`;
   return `Fale com ${NPCS[o.npc].n}`;
@@ -213,7 +216,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
   anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
-  const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
+  const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
@@ -355,7 +358,7 @@ function updNpcs(dt) {
     }
   }
 }
-function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } const e = (window.ESCONDIDOS || []).find(e => e.id === npcId); return e ? { region: e.region, x: e.x, y: e.y, gryph: e.gryph } : null; }
+function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } const e = (window.ESCONDIDOS || []).find(e => e.id === npcId); return e ? { region: e.region, x: e.x ?? e.fx * WORLD.regions[e.region].w, y: e.y ?? e.fy * WORLD.regions[e.region].h, gryph: e.gryph } : null; }
 function prepRegion(r) {
   if (r._b) return; r._b = new Map(); const B = 256;
   for (const c of r.cols) { let x0, y0, x1, y1; if (c[0] === 'r') { x0 = c[1] - 16; y0 = c[2] - 28; x1 = c[1] + c[3] + 16; y1 = c[2] + c[4] + 4; } else { x0 = c[0] - c[2]; y0 = c[1] - c[2]; x1 = c[0] + c[2]; y1 = c[1] + c[2]; }
@@ -474,6 +477,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
+  if (I.type === 'nota') { openPanel('📜 ' + I.n, 'Um texto achado na aventura', `<div class="qbook"><p style="font-style:italic;line-height:1.5">${esc(I.txt)}</p></div>`); return; }
   if (I.req && SV.lvl < I.req) return msg(`Requer nível ${I.req}.`, '#ff8a7a');
   if (I.type === 'cons') {
     if (P.potCd > 0) return msg('As poções ainda não estão prontas.');
@@ -571,6 +575,7 @@ function kill(m) {
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
   if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
+  if (m.avq && (m.onda || qst(m.avq) !== 'a' || MOBS[m.k].boss)) m.resp = 1e9;   // bando da aventura só volta enquanto a missão está ativa
   else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
   if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
     if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
@@ -732,12 +737,15 @@ function findNearby() {
     if (anjo && Math.hypot(anjo.x - P.x, anjo.y - P.y) - 30 < bd) best = { kind: 'anjo' };
     if (SV.corpo && SV.corpo.region === R.id && Math.hypot(SV.corpo.x - P.x, SV.corpo.y - P.y) < 80) best = { kind: 'corpo' }; return best; }
   for (const p of portais) { const d = Math.hypot(p.x - P.x, p.y - P.y) - 40; if (d < bd) { bd = d; best = { kind: 'dg', ref: p }; } }
+  for (const pi of avPistas()) { const d = Math.hypot(pi.x - P.x, pi.y - P.y) - 14; if (d < bd) { bd = d; best = { kind: 'pista', ref: pi }; } }
+  if (comp && Math.hypot(comp.x - P.x, comp.y - P.y) < bd) best = { kind: 'npc', ref: comp };
   return best;
 }
 function interact() {
   if (!nearby || P.dead) return;
   if (nearby.kind === 'anjo') { reviver(true); return; }
   if (nearby.kind === 'corpo') { reviver(false); return; }
+  if (nearby.kind === 'pista') { avAchar(nearby.ref); return; }
   if (nearby.kind === 'dg') { if (nearby.ref.id === '__sair') sairDG(); else openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
@@ -820,12 +828,12 @@ function questDialog(npc, q, mode) {
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3>${ST.map(p => `<p>${speak(p, rc)}</p>`).join('')}<p>${speak(q.txt, rc)}</p>
       <h4>Objetivos</h4><p>${esc(objText(q, true))}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div>
       <div class="qbtns"><button class="btn gold" id="acc">Aceitar</button><button class="btn" id="back">Recusar</button></div>`;
-    body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0 }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); };
+    body.querySelector('#acc').onclick = () => { SV.quests[q.id] = { st: 'a', c: 0, n: (SV.quests[q.id] || {}).n || 0, at: Date.now() }; msg('Missão aceita: ' + q.t, '#f4b840'); SND.play('quest'); save(); openNpc(npc); };
   } else if (mode === 'r') {
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3><h4>Conclusão</h4><p>${speak(q.end, rc)}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div><button class="btn gold" id="fin">Concluir missão</button><button class="btn" id="back">Voltar</button>`;
     body.querySelector('#fin').onclick = () => {
       const need = (q.art ? 1 : 0) + (q.give || []).length; if (freeSlots() < need) return msg('Libere espaço na bolsa para as recompensas.', '#ff8a7a');
-      if (q.obj.type === 'loot' || q.obj.type === 'collect') removeItem(q.obj.item, q.obj.n);
+      if ((q.obj.type === 'loot' || q.obj.type === 'collect') && ITEMS[q.obj.item].type !== 'nota') removeItem(q.obj.item, q.obj.n);
       SV.quests[q.id] = { st: 'd', at: Date.now(), n: ((SV.quests[q.id] || {}).n || 0) + 1 }; SND.play('done'); gainXP(q.rpt && (SV.quests[q.id].n > 1) ? Math.round(qXP(q) * .4) : qXP(q)); earn(q.rpt ? Math.round(qMoney(q) * .5) : qMoney(q));
       if (q.rep) addRep(q.rep[0], q.rep[1]); if (q.lng) addLang(q.lng[0], q.lng[1]);
       if (q.art) { addItem(q.art); lootMsg(q.art); } (q.give || []).forEach(([id, n]) => addItem(id, n));
@@ -907,7 +915,7 @@ function openBags(sel) {   // inventário: detalhe do item à esquerda, artefato
   body.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
     const i = +el.dataset.i, s = SV.inv[i]; marca(s && el); if (!s) return inicio();
     const I = ITEMS[s.id], acts = [];
-    if (['cons', 'food', 'drink', 'hearth', 'scroll', 'mount'].includes(I.type)) acts.push(['use', I.type === 'scroll' ? 'Estudar' : I.type === 'mount' ? (P.mtId === s.id ? 'Desmontar' : 'Montar') : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
+    if (['cons', 'food', 'drink', 'hearth', 'scroll', 'mount', 'nota'].includes(I.type)) acts.push(['use', I.type === 'nota' ? 'Ler' : I.type === 'scroll' ? 'Estudar' : I.type === 'mount' ? (P.mtId === s.id ? 'Desmontar' : 'Montar') : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
     if (I.type !== 'quest' && !I.soul) acts.push(['drop', 'Destruir']);
     detalhe(s.id, acts).querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
@@ -1405,7 +1413,7 @@ function update(dt) {
     for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
     m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
   }
-  updateTeles(dt); updEvent(dt); tremor = Math.max(0, tremor - dt);
+  updateTeles(dt); updEvent(dt); avUpd(dt); tremor = Math.max(0, tremor - dt);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
 }
 let tremor = 0;
@@ -2081,6 +2089,8 @@ function render() {
   if (SV.corpo && SV.corpo.region === R.id) ents.push({ y: SV.corpo.y - 30, d: () => drawCorpo(cx, cy) });
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
+  if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
+  for (const pi of avPistas()) ents.push({ y: pi.y, d: () => avDesenhaPista(pi, cx, cy) });
   ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   if (P.fsh) drawFireShield(P.x - cx, P.y - cy);
@@ -2290,7 +2300,7 @@ function hudFrame() {
   hset($h('sk-pot').querySelector('.cd'), 'background', pcd); hset($h('sk-mpot').querySelector('.cd'), 'background', pcd);
   { const bm = P.mtId || bestMount(); hset($h('sk-mnt'), 'display', bm ? 'flex' : 'none'); if (bm) hset($h('imnt'), 'cssText', icCss(ITEMS[bm].ic)); hset($h('sk-mnt'), 'filter', P.mt != null ? 'brightness(1.35)' : 'none'); }
   hset($h('sk-pot'), 'opacity', hp ? '1' : '.5'); hset($h('sk-mpot'), 'opacity', mpp ? '1' : '.5');
-  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'anjo' ? 'Reviver aqui' : nearby.kind === 'corpo' ? 'Reviver' : nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'dg' ? (nearby.ref.id === '__sair' ? 'Sair' : 'Entrar') : 'Pegar');
+  hset($h('sk-act'), 'display', nearby ? 'flex' : 'none'); if (nearby) hset($h('actl'), 'text', nearby.kind === 'anjo' ? 'Reviver aqui' : nearby.kind === 'corpo' ? 'Reviver' : nearby.kind === 'npc' ? 'Falar' : nearby.kind === 'pista' ? 'Investigar' : nearby.kind === 'dg' ? (nearby.ref.id === '__sair' ? 'Sair' : 'Entrar') : 'Pegar');
   // xp
   if (SV.lvl < LEVEL_CAP) {
     const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
@@ -2394,6 +2404,7 @@ const CONQ = [
   { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
 ];
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
+for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: () => qst(c.q) === 'd' });
 const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
 function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
 function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjuntos(); for (const s in c) { const S = SETS[s]; if (!S) continue; for (const k in S.b) if (c[s] >= +k) for (const st in S.b[k]) o[st] += S.b[k][st]; } return o; }
@@ -2410,7 +2421,7 @@ function registrarAbate(m, D) {
 }
 const skinFiltro = () => (SKINS.find(s => s.id === SV.skin) || SKINS[0]).f;
 const skinLivre = s => !s.conq || !!SV.conq[s.conq];
-function lugarDe(k) { for (const id in WORLD.regions) { const r = WORLD.regions[id]; if ((r.spawns || []).some(s => s.k === k)) return r.name; } const D = MOBS[k]; return D.dgBoss && DUNGEONS[D.dgBoss] ? DUNGEONS[D.dgBoss].n : '???'; }
+function lugarDe(k) { if (MOBS[k].lugar) return MOBS[k].lugar; for (const id in WORLD.regions) { const r = WORLD.regions[id]; if ((r.spawns || []).some(s => s.k === k)) return r.name; } const D = MOBS[k]; return D.dgBoss && DUNGEONS[D.dgBoss] ? DUNGEONS[D.dgBoss].n : '???'; }
 function retratoMob(cv, k, sombra) { const D = MOBS[k], im = IM[D.img], g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); if (!im || !im.complete) return;
   const cs = D.cell || 112; if (sombra) g.filter = 'brightness(0) opacity(.55)'; g.drawImage(im, 0, 0, cs, cs, 0, 0, cv.width, cv.height); g.filter = 'none'; }
 function openDiario() {
@@ -2461,6 +2472,58 @@ function openColecao(aba = 'conq') {
 }
 for (const s of SV.inv) if (s && ITEMS[s.id] && ITEMS[s.id].type === 'mount') SV.colM[s.id] = 1;
 checarConq(true); window.__conjOk = 1;
+
+// ===================================================================== AVENTURAS (motor): pistas, ondas, bandos, chefe e acompanhante
+const AVQ = QUESTS.filter(q => q.av);
+let comp = null, onda = null;
+function avPt(f) { R._avp = R._avp || {}; const k = f[0] + ',' + f[1]; if (!R._avp[k]) R._avp[k] = portalSpot(f[0] * R.w, f[1] * R.h); return R._avp[k]; }
+function avPistas() { const L = []; for (const q of AVQ) { if (q.av !== R.id || q.obj.type !== 'inspect' || qst(q.id) !== 'a') continue; const s = SV.quests[q.id]; s.f = s.f || [];
+  q.obj.pts.forEach((p, i) => { if (!s.f.includes(i)) { const [x, y] = avPt(p); L.push({ q, i, x, y, t: p[2] }); } }); } return L; }
+function avAchar(pi) { const s = SV.quests[pi.q.id]; s.f = s.f || []; if (s.f.includes(pi.i)) return; s.f.push(pi.i); s.c = s.f.length; SND.play('epic');
+  openPanel('🔍 Pista', `${s.c}/${pi.q.obj.n} · ${pi.q.t}`, `<div class="qbook"><p style="line-height:1.5">${esc(pi.t)}</p></div>`);
+  if (s.c >= pi.q.obj.n) msg(`${pi.q.t} — completa! Volte a falar com ${NPCS[qTurnIn(pi.q)].n}.`, '#f4b840'); save(); }
+function avDesenhaPista(pi, cx, cy) { const x = Math.round(pi.x - cx), y = Math.round(pi.y - cy), p = .5 + .5 * Math.sin(gt * 5 + pi.i);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .3 * p; ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.ellipse(x, y, 18 + 4 * p, 12 + 3 * p, 0, 0, 7); ctx.fill(); ctx.restore();
+  txt('✦', x, y - 14 - 3 * p, '#ffe58a', 'center', 14); }
+function avOculto(id) { if (comp && comp.id === id) return true; for (const A of (window.AVENTURAS || [])) if (A.sai && A.sai[0] === id && SV.quests[`av_${A.reg}_${A.sai[1]}`]) return true; return false; }   // o NPC que está acompanhando some do lugar dele
+function avAtual() {   // aventura com acompanhante: a que tem missão ativa (ou a próxima liberada) mais recente
+  let best = null, bt = -1;
+  for (const A of (window.AVENTURAS || [])) { if (!A.comp) continue; const ult = `av_${A.reg}_${A.passos.length}`; if (qst(ult) === 'd' || !SV.quests[`av_${A.reg}_1`] || (A.compAte && SV.quests[`av_${A.reg}_${A.compAte + 1}`])) continue;
+    const t = Math.max(...A.passos.map((_, i) => (SV.quests[`av_${A.reg}_${i + 1}`] || {}).at || 0)); if (t >= bt) { bt = t; best = A; } }
+  return best;
+}
+let avT = 0;
+function avUpd(dt) {
+  avT -= dt;
+  if (avT <= 0) { avT = 1;
+    const A = avAtual(); if (!A) comp = null;
+    else if (!comp || comp.id !== A.comp) { comp = { id: A.comp, x: P.x - 30, y: P.y + 20, hx: 0, hy: 0, dir: 'down', st: 'idle', t: 0, an: 0, region: R.id, fala: 12, A };
+      npcs = npcs.filter(n => n.id !== A.comp); }
+    // bandos e chefes das missões ativas nesta região
+    for (const q of AVQ) { if (q.av !== R.id || !q.spawns || qst(q.id) !== 'a' || qReady(q)) continue; R._avs = R._avs || {};
+      for (const [k, n, f] of q.spawns) { const key = q.id + k; if (R._avs[key]) continue; R._avs[key] = 1; const [x, y] = avPt(f);
+        for (let i = 0; i < n; i++) { const a = i / n * 6.28, d = n > 1 ? rnd(40, 150) : 0, [px, py] = portalSpot(x + Math.cos(a) * d, y + Math.sin(a) * d * .8); const m = mkMob({ k, x: px, y: py }); m.avq = q.id; mobs.push(m); } } }
+    // ondas: começa quando o herói chega perto do ponto
+    for (const q of AVQ) { if (q.av !== R.id || q.obj.type !== 'wave' || qst(q.id) !== 'a' || qReady(q) || onda) continue; const [x, y] = avPt(q.obj.pt);
+      if (Math.hypot(P.x - x, P.y - y) < 260) { onda = { q, i: -1, ms: [], x, y }; msg('Eles estão vindo! Defenda o local!', '#ff8a6a'); SND.play('carga'); } }
+  }
+  if (comp) {   // o acompanhante segue o herói, fala de vez em quando
+    if (comp.region !== R.id) { comp.region = R.id; comp.x = P.x - 30; comp.y = P.y + 30; }
+    const dx = P.x - comp.x, dy = P.y - comp.y, d = Math.hypot(dx, dy);
+    if (d > 300) { comp.x = P.x - 30; comp.y = P.y + 30; }
+    if (d > 70) { const sp = Math.min(d - 60, 160 * dt * (d > 160 ? 1.6 : 1)); comp.x += dx / d * sp; comp.y += dy / d * sp; comp.st = 'walk'; comp.dir = dirTo(dx, dy); } else comp.st = 'idle';
+    comp.t += dt; comp.an += dt; if (comp.say) { comp.say.t -= dt; if (comp.say.t <= 0) comp.say = null; }
+    comp.fala -= dt; if (comp.fala <= 0) { comp.fala = rnd(22, 38); const q = comp.A.passos.map((_, i) => QBY[`av_${comp.A.reg}_${i + 1}`]).find(q => qst(q.id) === 'a' || qAvail(q));
+      const L = (q && q.diz && q.diz.length ? q.diz : comp.A.falas) || []; if (L.length) comp.say = { text: L[Math.floor(Math.random() * L.length)], t: 5 }; }
+  }
+  if (onda) { const { q } = onda;
+    if (qst(q.id) !== 'a' || P.dead) { onda = null; return; }
+    if (onda.ms.every(m => m.dead)) { onda.i++;
+      if (onda.i >= q.obj.ondas.length) { SV.quests[q.id].c = 1; msg(q.obj.fim || 'Local defendido!', '#f4b840'); msg(`${q.t} — completa!`, '#f4b840'); SND.play('done'); onda = null; save(); return; }
+      const [k, n] = q.obj.ondas[onda.i]; onda.ms = []; msg(`Onda ${onda.i + 1}/${q.obj.ondas.length}!`, '#ff8a6a');
+      for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), [px, py] = portalSpot(onda.x + Math.cos(a) * 230, onda.y + Math.sin(a) * 180); const m = mkMob({ k, x: px, y: py }); m.agg = true; m.onda = 1; m.avq = q.id; mobs.push(m); onda.ms.push(m); } }
+  }
+}
 let last = performance.now(), saveT = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; gt += dt;

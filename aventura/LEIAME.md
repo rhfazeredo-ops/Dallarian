@@ -233,3 +233,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - 12 postos de grifo novos em mapas selvagens (Trigais, Desfiladeiro, Pântano, Bosque Sombrio, Caldeira, Savana, Recife, Fungos, Deserto de Vidro, Floresta de Cristal,
   Vale dos Ossos, Trono da Tempestade): `FLIGHTS.p_<mapa>`, mestre em `ESCONDIDOS` com `gryph` (posição livre calculada pela máscara/colisões do mapa, longe do portal
   e da estátua), sprite do Garrik via `NPC_IDS_EXTRA` (o game.js junta em NPC_SHEET.ids).
+
+## Aventuras das regiões (data15.js, dez/2026)
+- Cada região de Aldren (23) tem uma cadeia de 8 missões de história `av_<regiao>_<n>` (marca dourada), com NPC companheiro que segue e comenta,
+  pistas para investigar (botão Investigar), notas/pergaminhos legíveis (Ler na mochila), ondas de defesa, resgate e chefe de história (`avb_*`, com skills).
+- Formato: `AV(reg, {nome, lv, comp, compAte?, sai?, conq, premio, npcs, inimigos, notas, chefe, falas, passos})`; passos = `[giver, título, texto, obj, fim, {diz}]`,
+  obj: mata / coleta / pistas / nota / onda / fala / chefe (ver topo do data15.js). Recompensa final = artefato épico `av_<reg>` + conquista com título.
+- Motor no game.js (`avUpd`, `avPt`, `avAchar`, companheiro `comp`, ondas `onda`). Arte provisória dos chefes: `ferramentas/av_chefes.py` (recolore + 1.35x).
+- Fio condutor: o Mestre Encapuzado aparece em várias regiões (campos, trigais, cinzas, caldeira) — gancho para a história principal (marca dourada).
