@@ -23,7 +23,7 @@ const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const SAC = !!(window.HERO && window.HERO.cls === 'sacerdotisa');   // Sacerdotisa (humana do Sol): luz dourada no alvo, clarão em cone, clarão que cura
 const HSPR = SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
-  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', art: 'art', ico2: 'ico2', montarias: 'montarias' };
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
@@ -766,7 +766,7 @@ const ARTMAP = { amuleto_old: 'amuleto_safira', anel_old: 'anel_rubi', talisma_o
 const habIdx = ic => HAB.indexOf(HABMAP[ic] || ic);
 // [folha, índice] do ícone novo de 32px, ou null para a folha antiga
 const ICO2 = ['redea_castanho', 'redea_alazao', 'redea_negro', 'redea_branco', 'pao', 'queijo', 'peixe', 'carne', 'torta', 'agua', 'leite', 'suco', 'cha', 'bilhete', 'pele', 'presa', 'escama', 'teia', 'cristal', 'lodo', 'carapaca', 'ferrao', 'erva', 'fragmento', 'pedra', 'gelo', 'coracao', 'juba', 'cogumelo', 'rede', 'punho_brasa', 'glandula_duna', 'olho_vazio_wb', 'brasa', 'presa_duna', 'tinta', 'seta_fogo', 'bola_fogo', 'escudo_fogo', 'fenix', 'combustao', 'mente_arcana', 'flecha', 'rede_magica', 'disparo_dourado', 'aljava', 'olho_aguia', 'folha_elfica', 'mn_elmo', 'mn_picareta', 'mn_amuleto', 'mn_manoplas', 'mn_anel', 'coroa_serpe'];   // folha img/ico2.png (Pixelwright: icones_itens)
-const HAB2 = ['sac_luz', 'sac_clarao', 'sac_cura', 'pld_golpe', 'pld_corte', 'pld_escudo', 'arc_tiro', 'arc_misseis', 'arc_teleporte', 'pal_golpe', 'pal_martelo', 'pal_escudo', 'mag_seta', 'mag_bola', 'mag_escudo', 'arq_flecha', 'arq_rede', 'arq_dourado'];   // ícones grandes dos botões (img/hab2.png, 96 px; lista em hab2.json)
+const HAB2 = ['sac_luz', 'sac_clarao', 'sac_cura', 'pld_golpe', 'pld_corte', 'pld_escudo', 'arc_tiro', 'arc_misseis', 'arc_teleporte', 'pal_golpe', 'pal_martelo', 'pal_escudo', 'mag_seta', 'mag_bola', 'mag_escudo', 'arq_flecha', 'arq_rede', 'arq_dourado', 'pocao_vida1', 'pocao_vida2', 'pocao_vida3', 'pocao_mana1', 'pocao_mana2', 'pocao_mana3'];   // ícones grandes dos botões (img/hab2.png, 96 px; lista em hab2.json)
 function newIc(ic) { let i = HAB2.indexOf(ic); if (i >= 0) return ['hab2', i, HAB2.length]; i = habIdx(ic); if (i >= 0) return ['hab', i, 16]; i = ARTL.indexOf(ARTMAP[ic] || ic); if (i >= 0) return ['art', i, ARTL.length]; i = ICO2.indexOf(ic); return i >= 0 ? ['ico2', i, ICO2.length] : null; }
 function icCss(ic, s = 48) { const n = newIc(ic); if (n) return `background-image:url(img/${n[0]}.png);background-size:${n[2] * s}px ${s}px;background-position:-${n[1] * s}px 0`; return `background-position:-${Math.max(0, ICONS.indexOf(ic)) * 48}px 0`; }
 function arcIc(ic, d) { return habDiv(ic, d).replace('class="hb" style="', 'class="hb" style="filter:hue-rotate(255deg) saturate(1.3);'); }   // ícones do mago arcano: os da maga em roxo
@@ -1522,7 +1522,7 @@ function flushText() {   // desenha todo o texto do quadro na tela nítida
 function circle(x, y, r, fill, stroke) { ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
 function bar(x, y, w, h, v, c, bg = '#3a1a22') { ctx.fillStyle = '#1a1426'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.fillStyle = bg; ctx.fillRect(x, y, w, h); ctx.fillStyle = c; ctx.fillRect(x, y, Math.round(w * Math.max(0, Math.min(1, v))), h); }
 function frameOf(a, t) { const f = Math.floor(t * a.fps); return a.loop ? f % a.n : Math.min(f, a.n - 1); }
-function icon(id, x, y, s = 24) { const n = newIc(id); if (n) return ctx.drawImage(IM[n[0]], n[1] * 32 + 2, 2, 28, 28, Math.round(x), Math.round(y), s, s); const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
+function icon(id, x, y, s = 24) { const n = newIc(id); if (n) { const im = IM[n[0]], T = im && im.height || 32, o = T / 16; if (!im || !im.complete) return; return ctx.drawImage(im, n[1] * T + o, o, T - 2 * o, T - 2 * o, Math.round(x), Math.round(y), s, s); } const i = Math.max(0, ICONS.indexOf(id)); ctx.drawImage(IM.icons, i * 24, 0, 24, 24, Math.round(x), Math.round(y), s, s); }
 // ---------------------------------------------------------------- top layer of plan cities: roofs and tree crowns drawn over people
 function underTop(x, y) {
   const M = R.top; if (!M) return false;
