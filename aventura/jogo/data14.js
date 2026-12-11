@@ -113,3 +113,6 @@ for (const id of Object.keys(DUNGEONS)) { const D = DUNGEONS[id]; if (D.pronta) 
 // ícones novos de comida/bebida/itens gerais (tira hab4): os que tinham ícone repetido ganham o próprio
 for (const [n, ic] of [['Pão Élfico', 'pao_elfico'], ['Vinho de Sol', 'vinho'], ['Banquete de Sahrim', 'banquete'], ['Tábua de Runas Gor', 'tabua_runas']])
   for (const k in ITEMS) if (ITEMS[k].n === n) ITEMS[k].ic = ic;
+// ícones próprios dos 20 artefatos exclusivos de chefes e raros do mundo (tira hab5, nome ex_<item>)
+for (const k of ['presa_rei', 'coracao_velmor', 'raro_chifre', 'raro_musgo', 'raro_areia', 'raro_hidra', 'raro_olho', 'raro_yeti', 'coroa_vorath', 'coracao_tempestade',
+  'raro_rainha', 'raro_escaravelho', 'raro_pantera', 'raro_colosso', 'raro_lorde', 'raro_senhor', 'punho_kragmor', 'glandula_sahrun', 'olho_nyxalra', 'coroa_serpe']) if (ITEMS[k]) ITEMS[k].ic = 'ex_' + k;
