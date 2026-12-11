@@ -194,3 +194,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 ## Sons das habilidades (11/12)
 - audio.js FX novos (sintetizados): heróis luz/clarao/cura (sacerdotisa), espada/corteluz/escudoluz (paladina), arcano/misseis/teleporte (Vaelor), fogo/bolafogo/escudofogo (maga),
   flecha/rede/dourado (arqueiro), martelo (paladino B); chefes carga/investida/chuva/leque. Erro dentro de um som vai para `window.__fxErr`.
+
+## Coleção, conquistas, dificuldade, conjuntos e diário (11/12)
+- Bloco novo no fim do game.js (antes de `let last`): `CONQ` (15 conquistas, cada uma dá título; algumas dão skin), `SKINS` (filtros de cor no herói, `skinFiltro()`),
+  `SETS` (bônus de conjunto por peças equipadas; entra em `bonus()` quando `window.__conjOk`), `registrarAbate` (chamado no `kill`), `openColecao(aba)` e `openDiario()`.
+- Save: `SV.conq`, `SV.titulo` (desenhado em cima do herói), `SV.skin`, `SV.st {kills, mortes}`, `SV.diario {mob: vezes}`, `SV.colM`, `SV.dgHard`, `SV.dgDifAtual`, `SV.dgMorreu`.
+- Dungeon Difícil (libera após o Normal): mobs +60% vida e +35% dano (`mkMob`), +50% XP, artefato 60% (Normal 35%).
+- Menu ganhou 🏆 Coleção (Conquistas, Títulos, Skins, Montarias) e 📖 Diário (chefes e raros; não mortos aparecem como sombra).

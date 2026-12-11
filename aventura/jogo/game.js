@@ -88,7 +88,7 @@ const qMoney = q => Math.round(30 * Math.pow(q.lv, 1.35));
 const T = id => SV.tal[id] || 0;
 function talentPoints() { return Math.max(0, SV.lvl - 9); }
 function spentPoints() { return Object.values(SV.tal).reduce((a, b) => a + b, 0); }
-function bonus() { let hp = 0, dmg = 0, mp = 0; for (const id of SV.eq) if (id && ITEMS[id]) { hp += ITEMS[id].hp || 0; dmg += ITEMS[id].dmg || 0; mp += ITEMS[id].mp || 0; } return { hp, dmg, mp }; }
+function bonus() { let hp = 0, dmg = 0, mp = 0; for (const id of SV.eq) if (id && ITEMS[id]) { hp += ITEMS[id].hp || 0; dmg += ITEMS[id].dmg || 0; mp += ITEMS[id].mp || 0; } if (window.__conjOk) { const c = bonusConjuntos(); hp += c.hp; dmg += c.dmg; mp += c.mp; } return { hp, dmg, mp }; }
 const fraco = () => SV.fraco && SV.fraco > Date.now();   // enfraquecido por reviver na estátua (5 min)
 const maxHp = () => Math.round((100 + 24 * (SV.lvl - 1) + bonus().hp) * (1 + .04 * T('pele')) * (fraco() ? .75 : 1));
 const maxMp = () => Math.round((80 + 14 * (SV.lvl - 1) + bonus().mp) * (1 + .05 * T('devocao')));
@@ -115,7 +115,7 @@ function slotCount() { return 16 + SV.bags.reduce((a, b) => a + ITEMS[b].slots, 
 function fixInv() { const n = slotCount(); while (SV.inv.length < n) SV.inv.push(null); }
 function countItem(id) { return SV.inv.reduce((a, s) => a + (s && s.id === id ? s.q : 0), 0); }
 function addItem(id, q = 1) {
-  if (!ITEMS[id]) return false;
+  if (!ITEMS[id]) return false; if (ITEMS[id].type === 'mount' && SV.colM) SV.colM[id] = 1;
   const st = ITEMS[id].stack || 1; fixInv();
   for (const s of SV.inv) if (s && s.id === id && s.q < st) { const t = Math.min(q, st - s.q); s.q += t; q -= t; if (!q) return true; }
   for (let i = 0; i < SV.inv.length && q > 0; i++) if (!SV.inv[i]) { const t = Math.min(q, st); SV.inv[i] = { id, q: t }; q -= t; }
@@ -179,6 +179,7 @@ function mkMob(sp) {
   if (D.rare) lv = b + 1;
   const elite = !!sp.elite && !D.boss && !D.rare; if (elite) lv += 1;
   const st = mobStats(sp.k, lv, elite);
+  if (R && R.dg && SV.dgDifAtual === 'dificil') { st.hp = Math.round(st.hp * 1.6); st.dmg = Math.round(st.dmg * 1.35); }   // dungeon no Difícil: +60% vida, +35% dano
   return { k: sp.k, x: sp.x, y: sp.y, sx: sp.x, sy: sp.y, lv, elite, rare: !!D.rare, mhp: st.hp, hp: st.hp, dmg: st.dmg, sp,
     dir: 'down', st: 'idle', t: Math.random(), flash: 0, cd: 0, dead: 0, resp: 0, wx: sp.x, wy: sp.y, wt: Math.random() * 3, hitDone: false, show: 0, agg: false, evade: false };
 }
@@ -564,19 +565,19 @@ function dropArtifact(m) {
   for (const id of got) if (addItem(id)) { lootMsg(id); if ('rel'.includes(ITEMS[id].q)) { SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL[ITEMS[id].q] }); } }
 }
 function kill(m) {
-  m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN;
+  m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN; registrarAbate(m, D);
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
   if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
   else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
   if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
     if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
-    if (G.artefatos && Math.random() < .35) { const a = G.artefatos[Math.floor(Math.random() * 5)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
+    if (G.artefatos && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = G.artefatos[Math.floor(Math.random() * 5)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
     portais.push({ id: '__sair', x: m.x, y: m.y + 110 }); save(); }
   if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
   if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
   const diff = m.lv - SV.lvl; let mult = Math.max(0, Math.min(1.5, 1 + .15 * diff)); if (diff <= -5) mult = 0;
-  const xp = Math.round((25 + 12 * m.lv) * .72 * mult * (D.world ? 20 : D.boss ? 8 : D.rare ? 5 : m.elite ? 2.5 : 1)); if (xp) { const rb = Math.min(Math.floor(SV.rest), xp); SV.rest -= rb; gainXP(xp, rb); }
+  const xp = Math.round((25 + 12 * m.lv) * .72 * mult * (D.world ? 20 : D.boss ? 8 : D.rare ? 5 : m.elite ? 2.5 : 1) * (R.dg && SV.dgDifAtual === 'dificil' ? 1.5 : 1)); if (xp) { const rb = Math.min(Math.floor(SV.rest), xp); SV.rest -= rb; gainXP(xp, rb); }
   for (const q of QUESTS) if (qst(q.id) === 'a' && q.obj.type === 'kill' && q.obj.mob === m.k) {
     const s = SV.quests[q.id]; if ((s.c || 0) < q.obj.n) { s.c = (s.c || 0) + 1; msg(`${D.n} morto: ${s.c}/${q.obj.n}`); if (s.c >= q.obj.n) msg(`${q.t} — completa!`, '#f4b840'); }
   }
@@ -604,7 +605,7 @@ function playerHit(m, dmg) {
   P.hp -= total; P.lastHurt = 0; dismount(true); SND.play('hurt'); num(P.x, P.y - 40, '-' + total, el ? ELEM[el].c : '#ff7a5c');
   if (P.hp <= 0) die();
 }
-function die() { dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Seu espírito vai até a estátua do anjo mais próxima...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
+function die() { SV.st.mortes++; if (R.dg) SV.dgMorreu = 1; dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Seu espírito vai até a estátua do anjo mais próxima...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
 function respawnAtStatue() {
   const towns = Object.values(WORLD.regions).filter(r => r.statue && r.cont === R.cont);
   const [gx, gy] = R.grid; towns.sort((a, b) => (Math.abs(a.grid[0] - gx) + Math.abs(a.grid[1] - gy)) - (Math.abs(b.grid[0] - gx) + Math.abs(b.grid[1] - gy)));
@@ -862,7 +863,7 @@ function openShop(npc, tab) {
 function tipHtml(id, actions) {
   const I = ITEMS[id]; let t = `<div class="tip"><div class="t" style="color:${QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]}">${esc(I.n)}</div>`;
   const qn = { p: 'Pobre', c: 'Comum', u: 'Incomum', r: 'Raro', e: 'Épico', l: 'Lendário' }[I.q];
-  if (I.type === 'art') t += `<div style="color:#ffd100">Nível do item ${I.ilvl}</div><div class="qg">Artefato ${qn ? '· ' + qn : ''}</div>${I.hp ? `<div class="green">+${I.hp} vida</div>` : ''}${I.dmg ? `<div class="green">+${I.dmg} dano</div>` : ''}${I.mp ? `<div class="green">+${I.mp} mana</div>` : ''}`;
+  if (I.type === 'art') t += `<div style="color:#ffd100">Nível do item ${I.ilvl}</div><div class="qg">Artefato ${qn ? '· ' + qn : ''}</div>${I.hp ? `<div class="green">+${I.hp} vida</div>` : ''}${I.dmg ? `<div class="green">+${I.dmg} dano</div>` : ''}${I.mp ? `<div class="green">+${I.mp} mana</div>` : ''}${I.set ? textoConjunto(I.set) : ''}`;
   if (I.req > 1) t += `<div class="${SV.lvl < I.req ? 'red' : ''}">Requer nível ${I.req}</div>`;
   if (I.type === 'quest') t += `<div class="qg">Item de missão</div>`;
   if (I.type === 'junk' && I.sell) t += `<div class="qg">Venda para um mercador</div>`;
@@ -1707,15 +1708,16 @@ function openDungeon(id) {
     <div><div style="color:${col};font-weight:bold">${esc(D.tema)} — chefe: ${esc(D.chefe)}</div>`;
   if (!D.pronta) h += `<div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada.</div>`;
   else if (!dgPode(id)) h += `<div style="margin-top:6px;color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</div>`;
-  else h += `<button class="btn gold" id="dgIn" style="margin-top:8px">Entrar</button>`;
-  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>`;
+  else h += `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" id="dgIn">Entrar · Normal</button>${dgFeita(id) ? '<button class="btn" id="dgHard" style="border-color:#ff6a4a;color:#ff9a7a">Difícil</button>' : '<span class="qg">Difícil: complete o Normal uma vez</span>'}</div><div class="qg" style="margin-top:3px">Difícil: inimigos com +60% de vida e +35% de dano · +50% de XP · 60% de chance de artefato${SV.dgHard[id] ? ' · ✔ já completada' : ''}</div>`;
+  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}`;
   body.innerHTML = h + '</div></div>';
   const b = body.querySelector('#dgIn'); if (b) b.onclick = () => { closePanel(); entrarDG(id); };
+  const bh = body.querySelector('#dgHard'); if (bh) bh.onclick = () => { closePanel(); entrarDG(id, 'dificil'); };
 }
-function entrarDG(id) {
-  const D = DUNGEONS[id], rg = WORLD.regions['dg_' + id]; if (!rg) return msg('Esta dungeon ainda não está pronta.', '#ff8080');
+function entrarDG(id, dif = 'normal') {
+  const D = DUNGEONS[id], rg = WORLD.regions['dg_' + id]; if (!rg) return msg('Esta dungeon ainda não está pronta.', '#ff8080'); SV.dgDifAtual = dif; SV.dgMorreu = 0;
   if (!R.dg) SV.dgVolta = { region: R.id, x: P.x, y: P.y + 80 };
-  enterRegion('dg_' + id, rg.saida[0], rg.saida[1]); msg(`Você entrou em ${D.n}. ${D.chefe} espera no fundo.`, dgCor(D)); save();
+  enterRegion('dg_' + id, rg.saida[0], rg.saida[1]); msg(`Você entrou em ${D.n}${dif === 'dificil' ? ' (DIFÍCIL)' : ''}. ${D.chefe} espera no fundo.`, dif === 'dificil' ? '#ff6a4a' : dgCor(D)); save();
 }
 function sairDG() {
   const v = SV.dgVolta || { region: DUNGEONS[R.dg].region, x: DUNGEONS[R.dg].x, y: DUNGEONS[R.dg].y + 120 };
@@ -1730,8 +1732,8 @@ function openDungeons() {
   body.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const id = b.dataset.dg, D = DUNGEONS[id];
     if (!dgFeita(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. Faça a primeira vez pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.</div>`; return; }
     body.querySelector('#dgFicha').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="width:45%;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${dgCor(D)};border-radius:6px"></div>
-      <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Entrar</button></div></div>`;
-    body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; });
+      <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Normal</button> <button class="btn" id="dgGoH" style="margin-top:6px;border-color:#ff6a4a;color:#ff9a7a">Difícil${SV.dgHard[id] ? ' ✔' : ''}</button></div></div>`;
+    body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; body.querySelector('#dgGoH').onclick = () => { closePanel(); entrarDG(id, 'dificil'); }; });
 }
 function drawMshots(cx, cy) {
   for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
@@ -1860,8 +1862,10 @@ function drawPlayer(x, y) {
     const mf = P.st === 'walk' ? 1 + Math.floor(P.t * 7) % 2 : 0; hy = P.st === 'walk' ? (Math.floor(P.t * 7) % 2) : 0;
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
+  if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
   ctx.drawImage(IM[st], f * CELL, r * CELL, CELL, CELL, Math.round(x - CELL / 2), Math.round(y - CELL / 2 - (mt ? 2 : 0) - hy), CELL, CELL);
   ctx.globalAlpha = 1; ctx.filter = 'none';
+  if (SV.titulo && !P.dead) txt('<' + SV.titulo + '>', Math.round(x), Math.round(y - 50 - (mt ? 14 : 0)), '#ffd84a', 'center', 8);
   if (P.escudo) {   // escudo de energia na frente da paladina
     const [fx, fy] = FWDV[P.escudo.dir], ex = x + fx * 30, ey = y - 8 + fy * 26, a0 = Math.atan2(fy, fx), pul = .55 + .2 * Math.sin(gt * 10);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = pul;
@@ -2155,12 +2159,12 @@ function openMenu() {
   const body = openPanel('Menu', '', '');
   body.innerHTML = `<div class="menu">
     <button class="btn" data-k="map">🗺️ Mapa</button><button class="btn" data-k="bag">🎒 Bolsa</button>
-    <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="dgs">◉ Dungeons</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
+    <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="dgs">◉ Dungeons</button><button class="btn" data-k="col">🏆 Coleção</button><button class="btn" data-k="dia">📖 Diário</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
     <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button>
     <button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
   body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k; SND.play('click');
-    if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents(); else if (k === 'dgs') openDungeons();
+    if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents(); else if (k === 'dgs') openDungeons(); else if (k === 'col') openColecao(); else if (k === 'dia') openDiario();
     else if (k === 'snd') { cycleAudio(); openMenu(); } else if (k === 'cols') { window.SHOW_COLS = !window.SHOW_COLS; closePanel(); } else if (k === 'full') { tryFull(); closePanel(); } else if (k === 'hero') { save(); location.reload(); }
   });
 }
@@ -2320,6 +2324,104 @@ function boot() {
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
   if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
 }
+// ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
+SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
+SV.skin = SV.skin || 'padrao'; SV.titulo = SV.titulo || ''; SV.dgDifAtual = SV.dgDifAtual || 'normal';
+const SKINS = [
+  { id: 'padrao', n: 'Padrão', f: '' },
+  { id: 'dourada', n: 'Dourada', f: 'sepia(.55) saturate(1.7) brightness(1.12)', conq: 'chefe5' },
+  { id: 'sombria', n: 'Sombria', f: 'brightness(.72) contrast(1.25) saturate(.55)', conq: 'minas_dif' },
+  { id: 'gelida', n: 'Gélida', f: 'hue-rotate(185deg) saturate(.85) brightness(1.12)', conq: 'yeti' },
+  { id: 'espectral', n: 'Espectral', f: 'hue-rotate(230deg) saturate(1.4) brightness(1.15)', conq: 'raros_todos' },
+  { id: 'carmesim', n: 'Carmesim', f: 'hue-rotate(-25deg) saturate(1.6) contrast(1.1)', conq: 'cacador1000' },
+];
+const ehChefe = (k, D = MOBS[k]) => D && (D.boss || D.rare || D.world) && !(D.dgBoss && !DUNGEONS[D.dgBoss]);
+const RAROS = () => Object.keys(MOBS).filter(k => MOBS[k].rare);
+const CONQ = [
+  { id: 'primeiro', n: 'Primeiro Sangue', d: 'Derrote seu primeiro monstro.', tit: 'Aventureiro', ok: () => SV.st.kills >= 1 },
+  { id: 'cacador100', n: 'Caçador', d: 'Derrote 100 monstros.', tit: 'Caçador', ok: () => SV.st.kills >= 100, prog: () => [SV.st.kills, 100] },
+  { id: 'cacador1000', n: 'Flagelo dos Monstros', d: 'Derrote 1000 monstros.', tit: 'Flagelo dos Monstros', skin: 'carmesim', ok: () => SV.st.kills >= 1000, prog: () => [SV.st.kills, 1000] },
+  { id: 'raro1', n: 'Olho Atento', d: 'Derrote um monstro raro.', tit: 'Caçador de Raros', ok: () => RAROS().some(k => SV.diario[k]) },
+  { id: 'chefe5', n: 'Matador de Chefes', d: 'Derrote 5 chefes ou raros diferentes.', tit: 'Matador de Chefes', skin: 'dourada', ok: () => Object.keys(SV.diario).filter(k => ehChefe(k)).length >= 5, prog: () => [Object.keys(SV.diario).filter(k => ehChefe(k)).length, 5] },
+  { id: 'raros_todos', n: 'Lenda de Aldren', d: 'Derrote todos os monstros raros do mundo.', tit: 'Lenda de Aldren', skin: 'espectral', ok: () => RAROS().every(k => SV.diario[k]), prog: () => [RAROS().filter(k => SV.diario[k]).length, RAROS().length] },
+  { id: 'yeti', n: 'Domador do Gelo', d: 'Derrote o Yeti Ancestral.', tit: 'Domador do Gelo', skin: 'gelida', ok: () => !!SV.diario.yeti },
+  { id: 'minas', n: 'Fundo da Mina', d: 'Complete as Minas Esquecidas.', tit: 'Explorador das Minas', ok: () => !!(SV.dgDone || {}).minas },
+  { id: 'minas_dif', n: 'Terror dos Kobolds', d: 'Complete as Minas Esquecidas no Difícil.', tit: 'Terror dos Kobolds', skin: 'sombria', ok: () => !!SV.dgHard.minas },
+  { id: 'intocavel', n: 'Intocável', d: 'Derrote o chefe de uma dungeon sem morrer lá dentro.', tit: 'Intocável', ok: () => !!SV.conqIntocavel },
+  { id: 'conjunto', n: 'Colecionador', d: 'Equipe as 5 peças de um conjunto de artefatos.', tit: 'Colecionador', ok: () => Object.values(contaConjuntos()).some(n => n >= 5) },
+  { id: 'nivel20', n: 'Veterano', d: 'Alcance o nível 20.', tit: 'Veterano', ok: () => SV.lvl >= 20, prog: () => [SV.lvl, 20] },
+  { id: 'nivel40', n: 'Campeão', d: 'Alcance o nível 40.', tit: 'Campeão de Dallarian', ok: () => SV.lvl >= 40, prog: () => [SV.lvl, 40] },
+  { id: 'montaria', n: 'Cavaleiro', d: 'Consiga uma montaria.', tit: 'Cavaleiro', ok: () => Object.keys(SV.colM).length > 0 },
+  { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
+];
+// Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
+const SETS = { minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } };
+function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
+function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjuntos(); for (const s in c) { const S = SETS[s]; if (!S) continue; for (const k in S.b) if (c[s] >= +k) for (const st in S.b[k]) o[st] += S.b[k][st]; } return o; }
+function textoConjunto(set) { const S = SETS[set]; if (!S) return ''; const n = contaConjuntos()[set] || 0;
+  return `<div style="margin-top:4px"><b style="color:#ffd100">${esc(S.n)} (${n}/5)</b>${Object.keys(S.b).map(k => `<div style="color:${n >= +k ? '#7fe07f' : '#8a8a8a'}">(${k}) ${statsLine(S.b[k])}</div>`).join('')}</div>`; }
+function checarConq(silencio) {
+  for (const C of CONQ) if (!SV.conq[C.id] && C.ok()) { SV.conq[C.id] = Date.now(); if (silencio) continue;
+    banner = { t: 0, text: 'Conquista: ' + C.n, sub: 'Título: ' + C.tit + (C.skin ? ' · Skin ' + SKINS.find(s => s.id === C.skin).n : '') }; msg(`Conquista: ${C.n}! Novo título: ${C.tit}.`, '#ffd84a'); SND.play('epic'); }
+}
+function registrarAbate(m, D) {
+  SV.st.kills++; if (ehChefe(m.k)) { const novo = !SV.diario[m.k]; SV.diario[m.k] = (SV.diario[m.k] || 0) + 1; if (novo) msg(`Diário de caçador: ${D.n} registrado.`, '#c9a0ff'); }
+  if (D.dgBoss) { if (SV.dgDifAtual === 'dificil') SV.dgHard[D.dgBoss] = true; if (!SV.dgMorreu) SV.conqIntocavel = 1; }
+  checarConq();
+}
+const skinFiltro = () => (SKINS.find(s => s.id === SV.skin) || SKINS[0]).f;
+const skinLivre = s => !s.conq || !!SV.conq[s.conq];
+function lugarDe(k) { for (const id in WORLD.regions) { const r = WORLD.regions[id]; if ((r.spawns || []).some(s => s.k === k)) return r.name; } const D = MOBS[k]; return D.dgBoss && DUNGEONS[D.dgBoss] ? DUNGEONS[D.dgBoss].n : '???'; }
+function retratoMob(cv, k, sombra) { const D = MOBS[k], im = IM[D.img], g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); if (!im || !im.complete) return;
+  const cs = D.cell || 112; if (sombra) g.filter = 'brightness(0) opacity(.55)'; g.drawImage(im, 0, 0, cs, cs, 0, 0, cv.width, cv.height); g.filter = 'none'; }
+function openDiario() {
+  const ks = Object.keys(MOBS).filter(k => ehChefe(k)).sort((a, b) => (MOBS[a].world ? 2 : MOBS[a].boss ? 1 : 0) - (MOBS[b].world ? 2 : MOBS[b].boss ? 1 : 0) || (MOBS[a].lv || 0) - (MOBS[b].lv || 0));
+  const feitos = ks.filter(k => SV.diario[k]).length;
+  const body = openPanel('📖 Diário de Caçador', `${feitos}/${ks.length} registrados · derrote para revelar`, '', 'wide');
+  let h = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px">';
+  for (const k of ks) { const D = MOBS[k], v = SV.diario[k], tipo = D.world ? 'Chefe de mundo' : D.boss ? 'Chefe' : 'Raro';
+    h += `<div style="background:#16121e;border:1px solid ${v ? (D.world ? '#ff9a3a' : D.boss ? '#ffd84a' : '#9fb6ff') : '#3a3344'};border-radius:6px;padding:4px;text-align:center">
+      <canvas data-dk="${k}" data-s="${v ? 0 : 1}" width="72" height="72" style="width:72px;height:72px;image-rendering:pixelated"></canvas>
+      <div style="font-size:11px;color:${v ? '#fbe4a0' : '#7a7088'};line-height:1.15">${v ? esc(D.n.split(',')[0]) : '???'}</div>
+      <div class="qg" style="font-size:10px">${tipo}${v ? ' · nv ' + (D.lv || '') : ''}</div><div class="qg" style="font-size:10px">${v ? esc(lugarDe(k)) + ' · ' + v + '×' : esc(lugarDe(k))}</div></div>`; }
+  body.innerHTML = h + '</div>';
+  body.querySelectorAll('canvas[data-dk]').forEach(c => retratoMob(c, c.dataset.dk, c.dataset.s === '1'));
+}
+function openColecao(aba = 'conq') {
+  const nC = CONQ.filter(C => SV.conq[C.id]).length;
+  const body = openPanel('🏆 Coleção', `${nC}/${CONQ.length} conquistas`, '', 'wide');
+  const abas = [['conq', 'Conquistas'], ['tit', 'Títulos'], ['skin', 'Skins'], ['mont', 'Montarias']];
+  let h = `<div style="display:flex;gap:4px;margin-bottom:6px">${abas.map(([k, n]) => `<button class="btn ${k === aba ? 'gold' : ''}" data-ab="${k}" style="flex:1">${n}</button>`).join('')}</div>`;
+  if (aba === 'conq') for (const C of CONQ) { const ok = SV.conq[C.id], p = C.prog && !ok ? C.prog() : null;
+    h += `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 6px;margin-bottom:3px;background:${ok ? '#1f2a1a' : '#16121e'};border-radius:5px;border:1px solid ${ok ? '#5a8a3a' : '#2e2838'}">
+      <div><b style="color:${ok ? '#ffd84a' : '#bdb3c8'}">${ok ? '★' : '☆'} ${esc(C.n)}</b><div class="qg">${esc(C.d)}</div></div>
+      <div class="qg" style="text-align:right;white-space:nowrap">título: ${esc(C.tit)}${C.skin ? '<br>skin ' + esc(SKINS.find(s => s.id === C.skin).n) : ''}${p ? '<br>' + Math.min(p[0], p[1]) + '/' + p[1] : ''}</div></div>`; }
+  if (aba === 'tit') { h += `<button class="btn ${!SV.titulo ? 'gold' : ''}" data-tit="" style="margin:2px">Sem título</button>`;
+    for (const C of CONQ) h += SV.conq[C.id] ? `<button class="btn ${SV.titulo === C.tit ? 'gold' : ''}" data-tit="${esc(C.tit)}" style="margin:2px">&lt;${esc(C.tit)}&gt;</button>` : `<button class="btn dis" style="margin:2px" title="${esc(C.d)}">🔒 ${esc(C.tit)}</button>`;
+    h += '<div class="qg" style="margin-top:6px">O título aparece em cima do seu herói. Ganhe mais completando conquistas.</div>'; }
+  if (aba === 'skin') { h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px">';
+    for (const s of SKINS) { const ok = skinLivre(s), C = s.conq && CONQ.find(c => c.id === s.conq);
+      h += `<div style="background:#16121e;border:1px solid ${SV.skin === s.id ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center">
+        <canvas data-sk="${s.id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:brightness(0) opacity(.5)'}"></canvas>
+        <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${esc(s.n)}</div>${ok ? `<button class="btn ${SV.skin === s.id ? 'gold' : ''}" data-usk="${s.id}" style="margin-top:3px">${SV.skin === s.id ? 'Usando' : 'Usar'}</button>` : `<div class="qg" style="font-size:10px">🔒 ${esc(C ? C.n : '')}</div>`}</div>`; }
+    h += '</div>'; }
+  if (aba === 'mont') { const ms = Object.keys(ITEMS).filter(id => ITEMS[id].type === 'mount');
+    for (const id of ms) { const I = ITEMS[id], tem = countItem(id) > 0, viu = SV.colM[id] || tem; let onde = '';
+      for (const npc in SHOPS) if (SHOPS[npc].some(([x]) => x === id)) onde = 'Vendido por ' + (NPCS[npc] ? NPCS[npc].n : npc);
+      h += `<div style="display:flex;gap:8px;align-items:center;padding:5px;margin-bottom:3px;background:#16121e;border-radius:5px;border:1px solid ${tem ? '#5a8a3a' : '#2e2838'}">
+        <div style="width:40px;height:40px;${icCss(I.ic, 40)};${viu ? '' : 'filter:brightness(0) opacity(.5)'}"></div>
+        <div style="flex:1"><b style="color:${viu ? QCOL[I.q] : '#7a7088'}">${esc(I.n)}</b><div class="qg">Velocidade +${Math.round(I.spd * 100)}% · nível ${I.req || 1}${!tem && onde ? ' · ' + esc(onde) : ''}</div></div>
+        ${tem ? `<button class="btn ${P.mtId === id ? 'gold' : ''}" data-mt="${id}">${P.mtId === id ? 'Desmontar' : 'Montar'}</button>` : '<span class="qg">🔒</span>'}</div>`; }
+    h += '<div class="qg">Mais montarias virão de chefes, conquistas e eventos.</div>'; }
+  body.innerHTML = h;
+  body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { SND.play('click'); openColecao(b.dataset.ab); });
+  body.querySelectorAll('[data-tit]').forEach(b => b.onclick = () => { SV.titulo = b.dataset.tit; save(); openColecao('tit'); });
+  body.querySelectorAll('[data-usk]').forEach(b => b.onclick = () => { SV.skin = b.dataset.usk; save(); openColecao('skin'); });
+  body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt; closePanel(); if (P.mtId === id) dismount(); else useItem(id); });
+  body.querySelectorAll('canvas[data-sk]').forEach(c => { const g = c.getContext('2d'), s = SKINS.find(x => x.id === c.dataset.sk); g.imageSmoothingEnabled = false; if (!IM.idle.complete) return; g.filter = s.f || 'none'; g.drawImage(IM.idle, 24, 24, 80, 80, 0, 0, 80, 80); });
+}
+for (const s of SV.inv) if (s && ITEMS[s.id] && ITEMS[s.id].type === 'mount') SV.colM[s.id] = 1;
+checarConq(true); window.__conjOk = 1;
 let last = performance.now(), saveT = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; gt += dt;
