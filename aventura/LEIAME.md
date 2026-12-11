@@ -190,3 +190,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Paladina v3: arte nova vista de cima do dono (sem pernas, capa e cabelo ao vento) em `ref_ui/paladina_cima.png` → `gpt/paladina.py 0.044` (braço: x < 500, y > 425; ombro 465,440). A v1 ficou em `paladina_cima_v1.png`.
 - Ícones grandes dos botões (arte do dono): `gpt/icones_hab.py <folha> nome1,nome2,...` recorta os quadros do fundo verde → `img/hab2.png` (96 px) + `hab2.json`;
   a lista `HAB2` no game.js tem de seguir a mesma ordem. Já tem sac_*, pld_*, arc_*, pal_*, mag_*, arq_* (A, B, X) — todos os 6 heróis; e as 6 poções (pocao_vida1-3, pocao_mana1-3), que valem em botões, mochila, loja e no chão (`icon()` lê o tamanho da tira).
+
+## Sons das habilidades (11/12)
+- audio.js FX novos (sintetizados): heróis luz/clarao/cura (sacerdotisa), espada/corteluz/escudoluz (paladina), arcano/misseis/teleporte (Vaelor), fogo/bolafogo/escudofogo (maga),
+  flecha/rede/dourado (arqueiro), martelo (paladino B); chefes carga/investida/chuva/leque. Erro dentro de um som vai para `window.__fxErr`.

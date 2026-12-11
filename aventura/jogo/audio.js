@@ -159,6 +159,28 @@ const SND = (() => {
       [76, 79].forEach(m => tone('square', mf(m), t + .76, .9, .05, { r: .3, vib: 5, lp: 3000, dest: sfx }));
       if (tGain && musOn && !tEl.paused) { tFade(.08, .15); setTimeout(() => { if (musOn) tFade(TVOL, 1.2); }, 2100); }   // abaixa a música enquanto toca
     },
+    // ---- habilidades dos heróis (sons próprios)
+    luz: t => { tone('sine', mf(88), t, .18, .09, { slide: mf(93), r: .12, dest: sfx }); tone('triangle', mf(81), t + .02, .22, .06, { r: .15, dest: sfx }); noise(t, .2, .08, { type: 'bandpass', f: 7000, q: 3, dest: sfx }); },
+    clarao: t => { noise(t, .45, .22, { type: 'bandpass', f: 1500, f2: 9000, q: 1.5, dest: sfx }); [76, 81, 84, 88].forEach((m, i) => tone('triangle', mf(m), t + .03 + i * .03, .45, .06, { vib: 6, r: .3, dest: sfx })); },
+    cura: t => { [72, 76, 79, 84, 88].forEach((m, i) => tone('sine', mf(m), t + i * .07, .55, .08, { vib: 5, r: .35, dest: sfx })); noise(t + .1, .6, .06, { type: 'bandpass', f: 6000, q: 4, dest: sfx }); },
+    espada: t => { noise(t, .14, .28, { type: 'bandpass', f: 1400, f2: 5200, q: 1.6, dest: sfx }); tone('sine', 2600, t + .05, .18, .04, { slide: 2300, dest: sfx }); },
+    corteluz: t => { noise(t, .2, .3, { type: 'bandpass', f: 900, f2: 6000, q: 1.3, dest: sfx }); tone('sawtooth', 180, t, .25, .12, { slide: 60, lp: 1200, dest: sfx }); [84, 88, 91].forEach((m, i) => tone('triangle', mf(m), t + .08 + i * .04, .5, .05, { r: .35, dest: sfx })); },
+    escudoluz: t => { tone('sine', 110, t, .6, .18, { lp: 600, r: .3, dest: sfx }); tone('sine', mf(84), t + .02, .5, .07, { vib: 4, r: .35, dest: sfx }); tone('sine', mf(91), t + .06, .45, .05, { r: .3, dest: sfx }); },
+    arcano: t => { tone('sine', 900, t, .2, .1, { slide: 300, detune: 15, dest: sfx }); tone('square', 450, t, .15, .04, { slide: 160, lp: 2000, dest: sfx }); },
+    misseis: t => [0, .09, .18].forEach((d, i) => { tone('sine', 1200 - i * 120, t + d, .16, .08, { slide: 420, dest: sfx }); noise(t + d, .08, .06, { type: 'bandpass', f: 4000, q: 3, dest: sfx }); }),
+    teleporte: t => { tone('sine', 1400, t, .18, .1, { slide: 200, dest: sfx }); tone('sine', 250, t + .2, .16, .1, { slide: 1600, dest: sfx }); noise(t + .18, .12, .08, { type: 'bandpass', f: 3000, q: 2, dest: sfx }); },
+    fogo: t => { noise(t, .22, .22, { type: 'bandpass', f: 600, f2: 2400, q: .8, dest: sfx }); tone('sawtooth', 200, t, .14, .05, { slide: 120, lp: 900, dest: sfx }); },
+    bolafogo: t => { noise(t, .5, .3, { type: 'lowpass', f: 1800, f2: 300, dest: sfx }); tone('sawtooth', 110, t, .45, .12, { slide: 70, lp: 700, r: .25, dest: sfx }); },
+    escudofogo: t => { noise(t, .9, .22, { type: 'bandpass', f: 500, f2: 1600, q: .7, dest: sfx }); tone('sawtooth', 90, t, .8, .08, { lp: 500, vib: 8, r: .4, dest: sfx }); },
+    flecha: t => { tone('triangle', 330, t, .12, .14, { slide: 180, dest: sfx }); noise(t + .02, .12, .12, { type: 'bandpass', f: 2500, f2: 5000, q: 2, dest: sfx }); },
+    rede: t => { noise(t, .3, .18, { type: 'lowpass', f: 2500, f2: 600, dest: sfx }); [79, 83].forEach((m, i) => tone('sine', mf(m), t + .1 + i * .06, .25, .05, { dest: sfx })); },
+    dourado: t => { tone('triangle', 330, t, .12, .14, { slide: 160, dest: sfx }); tone('sine', mf(96), t + .02, .35, .07, { slide: mf(84), r: .2, dest: sfx }); noise(t + .02, .25, .1, { type: 'bandpass', f: 7000, q: 2, dest: sfx }); },
+    martelo: t => { noise(t, .3, .2, { type: 'bandpass', f: 600, f2: 3000, q: 1, dest: sfx }); [79, 84, 88].forEach((m, i) => tone('triangle', mf(m), t + i * .05, .4, .06, { r: .3, dest: sfx })); },
+    // ---- chefes
+    carga: t => { tone('sawtooth', 70, t, 1.2, .14, { slide: 140, lp: 500, a: .2, r: .2, dest: sfx }); noise(t, 1.1, .08, { type: 'lowpass', f: 300, f2: 900, dest: sfx }); },
+    investida: t => { for (let i = 0; i < 5; i++) { tone('sine', 70, t + i * .08, .1, .3, { slide: 40, dest: sfx }); noise(t + i * .08, .08, .12, { type: 'lowpass', f: 400, dest: sfx }); } },
+    chuva: t => [0, .07, .15, .22, .3].forEach(d => { tone('sine', 1600, t + d, .25, .04, { slide: 300, dest: sfx }); noise(t + d + .2, .2, .15, { type: 'lowpass', f: 900, dest: sfx }); }),
+    leque: t => [0, .04, .08].forEach(d => { noise(t + d, .12, .18, { type: 'bandpass', f: 1200, f2: 400, q: 1.2, dest: sfx }); tone('square', 300, t + d, .08, .05, { slide: 150, lp: 1500, dest: sfx }); }),
     zzz: t => [79, 76].forEach((m, i) => tone('sine', mf(m), t + i * .2, .4, .06, { r: .3, dest: sfx })),
   };
   let oEl = null;
@@ -169,7 +191,7 @@ const SND = (() => {
     if (tEl && !tEl.paused) { tFade(.06, .6); oEl.onended = () => { if (musOn) tFade(TVOL, 1.5); }; }
     return true;
   }
-  function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) {} }
+  function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) { window.__fxErr = name + ': ' + e.message; } }
   function setPrefs(m, s) {
     musOn = m; sfxOn = s; if (tEl) { if (musOn) { tryPlay(); tFade(TVOL, .4); } else { tFade(0, .3); tEl.pause(); } } if (!ac) return; const t = ac.currentTime;
     mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(musOn ? .32 : 0, t); sfx.gain.value = sfxOn ? .55 : 0;
