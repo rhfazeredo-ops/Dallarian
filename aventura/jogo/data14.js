@@ -110,3 +110,6 @@ for (const id of Object.keys(DUNGEONS)) { const D = DUNGEONS[id]; if (D.pronta) 
   window.ESCONDIDOS = window.ESCONDIDOS.filter(e => e.id !== D.npc);
   for (let i = QUESTS.length - 1; i >= 0; i--) if (QUESTS[i].id === D.quest) QUESTS.splice(i, 1);
   delete DUNGEONS[id]; }
+// ícones novos de comida/bebida/itens gerais (tira hab4): os que tinham ícone repetido ganham o próprio
+for (const [n, ic] of [['Pão Élfico', 'pao_elfico'], ['Vinho de Sol', 'vinho'], ['Banquete de Sahrim', 'banquete'], ['Tábua de Runas Gor', 'tabua_runas']])
+  for (const k in ITEMS) if (ITEMS[k].n === n) ITEMS[k].ic = ic;

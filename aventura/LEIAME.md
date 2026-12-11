@@ -212,3 +212,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Arte provisória: `gpt/dg_provisorio.py` recolore monstros existentes (chefes 1,5x, célula 168). Ícones dos artefatos provisórios: anel/amuleto/coroa/garra/totem
   (_ametista no Normal, _topazio no Difícil). Monstro com `shoot: 'orbe'` atira bolinha na cor `cor`.
 - Templo Afundado: chefe renomeado para Naj'tess, a Afogada (a Hidra do Lodo é raro do mundo).
+
+## Ícones novos de itens (11/12)
+- Tiras de ícones 96 px: hab2 (habilidades e poções), hab3 (70 artefatos: 14 formatos do dono × 5 gemas, `gpt/artefatos_gemas.py` recolore a gema branca),
+  hab4 (comidas, bebidas, bolsa, pergaminho, tábua de runas, pedra de regresso). `gpt/icones_hab.py <folha> nomes [tira]` corta e grava `dist/hab_listas.js`
+  (window.HAB_TIRAS), que o `newIc` do game.js usa antes dos ícones antigos. habx = tira de trabalho (formatos brancos), fica fora do jogo.
