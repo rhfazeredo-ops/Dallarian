@@ -876,44 +876,65 @@ function tipHtml(id, actions) {
   if (I.sell) t += `<div>Preço de venda: ${fmtMoney(I.sell)}</div>`;
   return t + actions.map(([k, l]) => `<button class="btn ${['use', 'equip', 'bag'].includes(k) ? 'gold' : ''}" data-act="${k}">${l}</button>`).join('') + '</div>';
 }
-function openBags() {
+function openBags(sel) {   // inventário: detalhe do item à esquerda, artefatos + itens no meio (dinheiro embaixo), bolsas à direita
   fixInv();
   const eqI = SV.eq.filter(Boolean), avgIl = eqI.length ? Math.floor(eqI.reduce((a, id) => a + (ITEMS[id].ilvl || 0), 0) / 6) : 0;
-  const body = openPanel('Bolsas e Artefatos', `Nível ${SV.lvl} · <span style="color:#ffd100">iLvl ${avgIl}</span> · Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Crítico ${Math.round(critCh() * 100)}%`, '');
-  let h = `<div class="qg">Artefatos equipados (6)</div><div class="grid" style="margin:6px 0 10px">`;
-  SV.eq.forEach((id, i) => h += `<div class="slot ${id ? 'q-' + ITEMS[id].q : ''}" data-eq="${i}">${id ? iconHtml(id) + `<i class="il">${ITEMS[id].ilvl}</i>` : '<span class="qg">+</span>'}</div>`);
-  h += `</div><div class="purse"><span class="qg" style="margin-right:auto;font-size:15px">Itens da bolsa: ${SV.inv.filter(Boolean).length}/${slotCount()}</span>${fmtMoney(SV.money)}</div><div class="grid" style="margin-top:6px">`;
-  SV.inv.forEach((s, i) => { const I = s && ITEMS[s.id]; h += `<div class="slot ${I ? 'q-' + (I.q || (I.type === 'quest' ? 'q' : 'p')) : ''}" data-i="${i}">${s ? iconHtml(s.id) + (I.type === 'art' ? `<i class="il">${I.ilvl}</i>` : '') + (s.q > 1 ? `<b>${s.q}</b>` : '') : ''}</div>`; });
-  h += `</div><div id="tip"></div><div class="qg" style="margin-top:10px">Bolsas: Mochila (16)${SV.bags.map(b => ' · ' + ITEMS[b].n + ' (' + ITEMS[b].slots + ')').join('')} — máx. 4 extras</div>
-    <button class="btn gold" id="swap" style="margin-top:14px">Trocar de herói / tela inicial</button><button class="btn" id="reset" style="margin-top:14px">Recomeçar jogo do zero</button>`;
+  const body = openPanel('Bolsas e Artefatos', `Nível ${SV.lvl} · <span style="color:#ffd100">iLvl ${avgIl}</span> · Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Crítico ${Math.round(critCh() * 100)}%`, '', 'invw');
+  const slot = (cls, attr, id, extra = '') => { const I = id && ITEMS[id]; return `<div class="slot ${I ? 'q-' + (I.q || (I.type === 'quest' ? 'q' : 'p')) : ''} ${cls}" ${attr}>${I ? iconHtml(id) + extra : ''}</div>`; };
+  let h = `<div class="inv3"><div class="invdet" id="det"></div><div class="invmeio"><div class="qg">Artefatos equipados</div><div class="invart">`;
+  SV.eq.forEach((id, i) => h += id ? slot('', `data-eq="${i}"`, id, `<i class="il">${ITEMS[id].ilvl}</i>`) : `<div class="slot" data-eq="${i}"><span class="qg">+</span></div>`);
+  h += `</div><div class="qg" style="margin-top:6px">Itens</div><div class="invgrid">`;
+  SV.inv.forEach((s, i) => { const I = s && ITEMS[s.id]; h += s ? slot('', `data-i="${i}"`, s.id, (I.type === 'art' ? `<i class="il">${I.ilvl}</i>` : '') + (s.q > 1 ? `<b>${s.q}</b>` : '')) : `<div class="slot" data-i="${i}"></div>`; });
+  h += `</div><div class="invrod"><span class="qg">${SV.inv.filter(Boolean).length}/${slotCount()} espaços</span><span class="purse">${fmtMoney(SV.money)}</span></div></div><div class="invbags"><div class="qg" style="text-align:center">Bolsas</div>
+    <div class="slot bagfix" data-bagfix="1"><div class="ic" style="${icCss('bolsa')}"></div><b>16</b></div>`;
+  for (let b = 0; b < 4; b++) { const id = SV.bags[b]; h += id ? slot('', `data-bag="${b}"`, id, `<b>${ITEMS[id].slots}</b>`) : `<div class="slot vazio" data-bag="${b}"><span class="qg">+</span></div>`; }
+  h += `</div></div>`;
   body.innerHTML = h;
-  const tip = body.querySelector('#tip');
+  const det = body.querySelector('#det');
+  const detalhe = (id, acts, extra = '') => { const I = ITEMS[id];
+    det.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><div style="flex:none;width:56px;height:56px;${icCss(I.ic, 56)}"></div><b style="color:${QCOL[I.q] || '#fff'};line-height:1.15">${esc(I.n)}</b></div>${tipHtml(id, acts).replace('<div class="tip">', '<div class="tip" style="margin-top:6px">').replace(/<div class="t"[^>]*>[^<]*<\/div>/, '')}${extra}`;
+    return det; };
+  const inicio = () => { det.innerHTML = `<div class="qg">Toque num item para ver o que ele faz.</div><div class="qg" style="margin-top:8px">As bolsas ficam à direita: toque numa vaga para equipar uma bolsa da sua mochila, ou numa bolsa para tirar.</div>
+    <button class="btn gold" id="swap" style="margin-top:12px">Trocar de herói</button><button class="btn" id="reset" style="margin-top:6px">Recomeçar do zero</button>`;
+    det.querySelector('#swap').onclick = () => { save(); location.reload(); };
+    det.querySelector('#reset').onclick = () => {
+      det.querySelector('#reset').outerHTML = `<div class="tip">Apagar todo o progresso? <button class="btn gold" id="yes">Sim, recomeçar</button><button class="btn" id="no">Cancelar</button></div>`;
+      det.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start; enterRegion(s.region, s.x, s.y); };
+      det.querySelector('#no').onclick = () => openBags(); }; };
+  const marca = el => { body.querySelectorAll('.slot.sel').forEach(e => e.classList.remove('sel')); if (el) el.classList.add('sel'); };
   body.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
-    const i = +el.dataset.i, s = SV.inv[i]; if (!s) { tip.innerHTML = ''; return; }
+    const i = +el.dataset.i, s = SV.inv[i]; marca(s && el); if (!s) return inicio();
     const I = ITEMS[s.id], acts = [];
     if (['cons', 'food', 'drink', 'hearth', 'scroll', 'mount'].includes(I.type)) acts.push(['use', I.type === 'scroll' ? 'Estudar' : I.type === 'mount' ? (P.mtId === s.id ? 'Desmontar' : 'Montar') : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
     if (I.type !== 'quest' && !I.soul) acts.push(['drop', 'Destruir']);
-    tip.innerHTML = tipHtml(s.id, acts);
-    tip.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    detalhe(s.id, acts).querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
       if (a === 'use') { closePanel(); useItem(s.id); return; }
-      if (a === 'equip') { if (SV.lvl < (I.req || 1)) return msg(`Requer nível ${I.req}.`, '#ff8a7a'); const slot = SV.eq.indexOf(null); if (slot < 0) return msg('Os 6 espaços de artefato estão ocupados. Remova um.', '#ff8a7a'); SV.eq[slot] = s.id; SV.inv[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); }
-      if (a === 'bag') { if (SV.bags.length >= 4) return msg('Máximo de 4 bolsas extras.', '#ff8a7a'); SV.bags.push(s.id); SV.inv[i] = null; fixInv(); msg('Bolsa equipada: +' + I.slots + ' espaços'); }
+      if (a === 'equip') { if (SV.lvl < (I.req || 1)) return msg(`Requer nível ${I.req}.`, '#ff8a7a'); const sl = SV.eq.indexOf(null); if (sl < 0) return msg('Os 6 espaços de artefato estão ocupados. Remova um.', '#ff8a7a'); SV.eq[sl] = s.id; SV.inv[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); }
+      if (a === 'bag') { if (SV.bags.length >= 4) return msg('As 4 vagas de bolsa estão ocupadas. Tire uma à direita.', '#ff8a7a'); SV.bags.push(s.id); SV.inv[i] = null; fixInv(); msg('Bolsa equipada: +' + I.slots + ' espaços'); }
       if (a === 'drop') SV.inv[i] = null;
       save(); openBags();
     });
   });
   body.querySelectorAll('[data-eq]').forEach(el => el.onclick = () => {
-    const i = +el.dataset.eq, id = SV.eq[i]; if (!id) { tip.innerHTML = '<div class="tip qg">Toque num artefato da bolsa e escolha Equipar.</div>'; return; }
-    tip.innerHTML = tipHtml(id, [['un', 'Remover']]);
-    tip.querySelector('[data-act]').onclick = () => { if (freeSlots() < 1) return msg('Bolsa cheia.', '#ff8a7a'); addItem(id); SV.eq[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); save(); openBags(); };
+    const i = +el.dataset.eq, id = SV.eq[i]; marca(id && el); if (!id) { det.innerHTML = '<div class="qg">Vaga de artefato livre. Toque num artefato dos itens e escolha Equipar.</div>'; return; }
+    detalhe(id, [['un', 'Remover']]).querySelector('[data-act]').onclick = () => { if (freeSlots() < 1) return msg('Bolsa cheia.', '#ff8a7a'); addItem(id); SV.eq[i] = null; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); save(); openBags(); };
   });
-  body.querySelector('#swap').onclick = () => { save(); location.reload(); };
-  body.querySelector('#reset').onclick = () => {
-    body.querySelector('#reset').outerHTML = `<div class="tip">Apagar todo o progresso? <button class="btn gold" id="yes">Sim, recomeçar</button><button class="btn" id="no">Cancelar</button></div>`;
-    body.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start; enterRegion(s.region, s.x, s.y); };
-    body.querySelector('#no').onclick = () => openBags();
-  };
+  body.querySelector('[data-bagfix]').onclick = e => { marca(e.currentTarget); det.innerHTML = '<b style="color:#fbe4a0">Mochila</b><div class="qg" style="margin-top:4px">A mochila do herói: 16 espaços que nunca saem. As 4 vagas abaixo dela recebem bolsas para aumentar o inventário.</div>'; };
+  body.querySelectorAll('[data-bag]').forEach(el => el.onclick = () => {
+    const b = +el.dataset.bag, id = SV.bags[b]; marca(el);
+    if (!id) { const tem = SV.inv.map((s, i) => s && ITEMS[s.id].type === 'bag' ? i : -1).filter(i => i >= 0);
+      det.innerHTML = '<b style="color:#fbe4a0">Vaga de bolsa livre</b>' + (tem.length ? '<div class="qg" style="margin:4px 0">Escolha uma bolsa da mochila:</div>' + tem.map(i => `<button class="btn" data-eb="${i}" style="display:flex;align-items:center;gap:6px;width:100%;margin-top:4px"><span style="width:28px;height:28px;${icCss('bolsa', 28)}"></span>${esc(ITEMS[SV.inv[i].id].n)} (${ITEMS[SV.inv[i].id].slots})</button>`).join('')
+        : '<div class="qg" style="margin-top:4px">Você não tem bolsas na mochila. Compre com mercadores: Linho (6) e Couro (8) são de nível baixo, Lã (10) e Seda Negra (12) de nível médio, Seda Élfica (14) e a do Mercador de Sahrim (16) de nível alto.</div>');
+      det.querySelectorAll('[data-eb]').forEach(x => x.onclick = () => { const i = +x.dataset.eb; SV.bags.push(SV.inv[i].id); SV.inv[i] = null; fixInv(); save(); openBags(); });
+      return; }
+    detalhe(id, [['tira', 'Tirar bolsa']]).querySelector('[data-act]').onclick = () => {
+      const itens = SV.inv.filter(Boolean), cap = slotCount() - ITEMS[id].slots;
+      if (itens.length + 1 > cap) return msg(`Libere ${itens.length + 1 - cap} espaço(s) antes de tirar essa bolsa.`, '#ff8a7a');
+      SV.bags.splice(b, 1); SV.inv = itens.concat([{ id, q: 1 }]); fixInv(); save(); openBags();
+    };
+  });
+  inicio();
 }
 function openLog(tab = 'a', sel) {
   const act = QUESTS.filter(q => qst(q.id) === 'a'), done = QUESTS.filter(q => qst(q.id) === 'd').sort((a, b) => (SV.quests[b.id].at || 0) - (SV.quests[a.id].at || 0));

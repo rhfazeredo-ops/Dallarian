@@ -217,3 +217,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Tiras de ícones 96 px: hab2 (habilidades e poções), hab3 (70 artefatos: 14 formatos do dono × 5 gemas, `gpt/artefatos_gemas.py` recolore a gema branca),
   hab4 (comidas, bebidas, bolsa, pergaminho, tábua de runas, pedra de regresso), hab5 (20 exclusivos de chefes e raros do mundo, ic ex_<item>, trocado no fim do data14). `gpt/icones_hab.py <folha> nomes [tira]` corta e grava `dist/hab_listas.js`
   (window.HAB_TIRAS), que o `newIc` do game.js usa antes dos ícones antigos. habx = tira de trabalho (formatos brancos), fica fora do jogo.
+- Inventário novo (`openBags`, painel `invw`): à esquerda a janela do item (ícone grande, nome, atributos, descrição e botões), no meio os 6 artefatos e a grade de itens
+  com a contagem e o dinheiro (ouro, prata, cobre) embaixo, à direita a Mochila (16 fixos) e 4 vagas de bolsa: tocar numa vaga livre lista as bolsas da mochila para equipar;
+  tocar numa bolsa mostra "Tirar bolsa" (só se os itens couberem; a grade é compactada). CSS .inv3/.invdet/.invmeio/.invgrid/.invbags no index.html.
