@@ -273,3 +273,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Arte de verdade da raid (dez/2026): `ferramentas/mobs_cima.py raid` (8 monstros da ninhada) e `mobs_cima.py chefes_raid` (Maelor, Syrith, Ignarok, Nyxaros em célula 288 + esc 1.7).
   `LIMIAR` = buracos verdes pequenos dentro do desenho (o rabo do Oráculo) também viram fundo. NÃO rodar mais o raid_provisorio.py.
 - Ícones da Druida: `icones_hab.py ref/druida_icones.png dru_magia,dru_brotar,dru_cura hab2`.
+- Druida v2 (dez/2026): braço do cajado e mão livre em camadas (balançam no passo; no ataque ela ergue e empurra o cajado com brilho verde na ponta).
+  Sons próprios em audio.js: `folha` (magia), `brotar` (plantas), `curaverde`, `espinho` (ataque das plantas).
+
+## Línguas desligadas (dez/2026)
+- `const LINGUAS = false` no game.js: todo mundo entende todo mundo (sem texto embaralhado, sem % de fluência, sem `q.fl`, sem pergaminhos de língua;
+  as missões de aprender língua somem e quem dependia delas passa a depender da missão anterior). `true` volta tudo como era.

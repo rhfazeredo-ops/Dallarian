@@ -1,5 +1,6 @@
-"""Druida (elfa noturna de cajado de raízes; base: sacerdotisa.py): vista de cima do dono (fundo verde) -> dru_idle/walk/attack. Brilho verde no cajado.
-Mesmo tamanho dos outros heróis, mesma passada curta (pes.py so_tras), ataque = martelada (corpo gira e avança, estrela de impacto)."""
+"""Druida (elfa noturna de cajado de raízes; base: paladina.py). Vista de cima do dono (fundo verde, cabeça para baixo) -> dru_idle/walk/attack.
+Braço do cajado e mão livre em camadas próprias: no passo o cajado balança; no ataque ela ergue o cajado e empurra para a frente
+com um brilho verde na ponta (desenhado na ponta girada); a mão livre abre com folhinhas brilhando. Pés animados de pes.py."""
 import sys, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
@@ -13,34 +14,47 @@ fig = ~fundo; borda = ndimage.binary_dilation(fundo, iterations=2) & fig
 gfix = np.where(borda, np.minimum(g, np.maximum(r, b)), g); RGBA = np.dstack([r, gfix, b, fig * 255]).astype(np.uint8)
 lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); m = np.isin(lf, 1 + np.nonzero(tf > 2000)[0])
 ys, xs = np.nonzero(m); sub = RGBA[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(); sub[~m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
-def centro_corpo(sub):
-    mm = sub[..., 3] > 0; d = ndimage.distance_transform_edt(mm); y, x = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 8)), d.shape); return x, y
-cx, cy = centro_corpo(sub); h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h - cy) * 2 + 20)
-sq = np.zeros((S, S, 4), np.uint8); oy, ox = S // 2 - cy, S // 2 - cx; sq[oy:oy + h, ox:ox + w] = sub
-from PIL import ImageEnhance
-_rgb = ImageEnhance.Contrast(ImageEnhance.Color(Image.fromarray(sq[..., :3])).enhance(1.2)).enhance(1.06); sq = np.dstack([np.array(_rgb), sq[..., 3]])   # cores mais vivas (no tamanho pequeno o manto ficava desbotado)
-SP = [build.shrink(Image.fromarray(np.rot90(sq, k).copy()), F) for k in (0, 3, 1, 2)]   # baixo, esquerda, direita, cima
-FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
-def cel(sp, dx=0, dy=0, ang=0):
-    c = Image.new('RGBA', (C, C))
-    if ang: sp = sp.rotate(ang, resample=Image.NEAREST, expand=True)
-    c.alpha_composite(sp, (C // 2 - sp.width // 2 + int(dx), C // 2 - sp.height // 2 + int(dy))); return c
+X0, Y0 = xs.min(), ys.min()
+yy, xx = np.mgrid[0:sub.shape[0], 0:sub.shape[1]]; ox_, oy_ = xx + X0, yy + Y0
+braco_m = (ox_ < 470) & (oy_ > 440) & (sub[..., 3] > 0)          # braço do cajado (esquerda da imagem)
+mao_m = (ox_ > 1010) & (oy_ > 470) & (sub[..., 3] > 0)           # mão livre com as folhinhas (direita)
+braco = sub.copy(); braco[~braco_m, 3] = 0; mao = sub.copy(); mao[~mao_m, 3] = 0; sub = sub.copy(); sub[braco_m | mao_m, 3] = 0
+def centro_corpo(s):
+    mm = s[..., 3] > 0; d = ndimage.distance_transform_edt(mm); y, x = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 8)), d.shape); return x, y
+cx, cy = centro_corpo(sub); h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h - cy) * 2 + 60)
+oy, ox = S // 2 - cy, S // 2 - cx
+def pad(arr): q = np.zeros((S, S, 4), np.uint8); q[oy:oy + h, ox:ox + w] = arr; return Image.fromarray(q)
+CORPO, BRACO, MAO = pad(sub), pad(braco), pad(mao)
+PV = (470 - X0 + ox, 470 - Y0 + oy); PM = (1010 - X0 + ox, 520 - Y0 + oy); PONTA = (232 - X0 + ox, 800 - Y0 + oy); PALMA = (1150 - X0 + ox, 640 - Y0 + oy)
+def gira_pt(p, c, ang):   # PIL.rotate gira no sentido anti-horário (y para baixo)
+    a_ = math.radians(ang); dx, dy = p[0] - c[0], p[1] - c[1]; return (c[0] + dx * math.cos(a_) + dy * math.sin(a_), c[1] - dx * math.sin(a_) + dy * math.cos(a_))
+def brilho(im, p, R, forca):
+    if forca <= 0: return
+    d = ImageDraw.Draw(im); x, y = p
+    for k, (cor, f) in enumerate([((60, 220, 60, 90), 1.0), ((120, 255, 110, 150), .65), ((220, 255, 200, 230), .32)]):
+        rr = R * f * forca; d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cor)
+_cache = {}
+def pose(k, ang, ang_mao=0, ponta=0, palma=0):
+    key = (k, round(ang, 1), round(ang_mao, 1), round(ponta, 2), round(palma, 2))
+    if key not in _cache:
+        im = CORPO.copy(); im.alpha_composite(MAO.rotate(ang_mao, resample=Image.BICUBIC, center=PM)); im.alpha_composite(BRACO.rotate(ang, resample=Image.BICUBIC, center=PV))
+        brilho(im, gira_pt(PONTA, PV, ang), 70, ponta); brilho(im, gira_pt(PALMA, PM, ang_mao), 45, palma)
+        _cache[key] = build.shrink(Image.fromarray(np.rot90(np.array(im), k).copy()), F)
+    return _cache[key]
+KS = (0, 3, 1, 2); SP = [pose(k, 0) for k in KS]; FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
+def cel(sp, dx=0, dy=0):
+    c = Image.new('RGBA', (C, C)); c.alpha_composite(sp, (C // 2 - sp.width // 2 + int(dx), C // 2 - sp.height // 2 + int(dy))); return c
 corpos = [cel(s) for s in SP]
-legs = pes.fazer(corpos, C, lat=5, frente=-4, tras=-4, so_tras=True, cal=(90, 60, 40), bot=(110, 70, 40))
+legs = pes.fazer(corpos, C, lat=5, frente=-2, tras=-4, so_tras=False, cal=(70, 46, 30), bot=(120, 76, 42))
 idle = Image.new('RGBA', (C * 6, C * 4)); walk = Image.new('RGBA', (C * 12, C * 4)); atk = Image.new('RGBA', (C * 8, C * 4))
 for ri in range(4):
-    fx, fy = FW[ri]
-    for f in range(6): idle.alpha_composite(cel(SP[ri], 0, -1 if f in (2, 3) else 0), (f * C, ri * C))
+    fx, fy = FW[ri]; k = KS[ri]
+    for f in range(6):   # respira, o cajado balança de leve e a mão livre pulsa verde
+        s_ = math.sin(f / 6 * 6.283); idle.alpha_composite(cel(pose(k, 2.5 * s_, -2 * s_, 0, .45 + .25 * s_), 0, -1 if f in (2, 3) else 0), (f * C, ri * C))
     for f in range(12):
-        c = Image.new('RGBA', (C, C)); c.alpha_composite(legs(ri, f)); c.alpha_composite(cel(SP[ri], 0, -1 if f % 4 in (1, 2) else 0)); walk.alpha_composite(c, (f * C, ri * C))
-    gi = [0, -6, -10, 4, 8, 5, 2, 0]; av = [0, -1, -2, 2, 3, 2, 1, 0]   # ergue o cajado e lança a luz à frente
-    for f in range(8):
-        c = cel(SP[ri], fx * av[f], fy * av[f], gi[f] * (1 if ri in (0, 1) else -1))
-        if f in (2, 3, 4):   # brilho dourado na ponta do cajado / à frente
-            d = ImageDraw.Draw(c); x0, y0 = C // 2 + fx * 30, C // 2 + fy * 30; R0 = {2: 3, 3: 7, 4: 5}[f]
-            d.ellipse([x0 - R0, y0 - R0, x0 + R0, y0 + R0], fill=(120, 255, 110, 200)); d.ellipse([x0 - R0 // 2, y0 - R0 // 2, x0 + R0 // 2, y0 + R0 // 2], fill=(230, 255, 220, 255))
-            for k in range(4):
-                an = k * math.pi / 2 + (f * .4); L = R0 + 5; d.line([(x0, y0), (x0 + math.cos(an) * L, y0 + math.sin(an) * L)], fill=(170, 255, 150, 230), width=1)
-        atk.alpha_composite(c, (f * C, ri * C))
+        s_ = math.sin(f * math.pi / 3); c = Image.new('RGBA', (C, C)); c.alpha_composite(legs(ri, f))
+        c.alpha_composite(cel(pose(k, 6 * s_, 4 * s_, 0, .3), 0, -1 if f % 3 == 1 else 0)); walk.alpha_composite(c, (f * C, ri * C))
+    braco_a = [0, -10, -20, -6, 12, 14, 8, 0]; mao_a = [0, 6, 12, 14, 8, 4, 2, 0]; luz = [0, .3, .6, 1, 1.2, .7, .3, 0]; av = [0, -1, -2, 1, 3, 2, 1, 0]
+    for f in range(8): atk.alpha_composite(cel(pose(k, braco_a[f], mao_a[f], luz[f], .5 + luz[f] * .4), fx * av[f], fy * av[f]), (f * C, ri * C))
 idle.save('dist/img/dru_idle.png', optimize=True); walk.save('dist/img/dru_walk.png', optimize=True); atk.save('dist/img/dru_attack.png', optimize=True)
-m = np.array(walk)[:C, :C, 3] > 0; ys, xs = np.nonzero(m); print('ok', ys.max() - ys.min() + 1, xs.max() - xs.min() + 1, int(m.sum()), [s.size for s in SP])
+print('ok', [s.size for s in SP])

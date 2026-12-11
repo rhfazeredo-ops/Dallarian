@@ -8,7 +8,7 @@
     arqueiro: { n: 'Arqueiro Élfico', art: 'arqueiro', desc: 'Flechas de longe, a Rede Mágica que prende o inimigo para você fugir e o Disparo Dourado que atravessa todos em linha.', ok: true },
     paladina: { n: 'Paladina', art: 'paladina', desc: 'Elfa de espada e escudo. Golpe de espada, Corte de Luz vertical que corre à frente e Escudo de Luz que bloqueia tudo o que vem pela frente (parada enquanto ergue).', ok: true },
     sacerdotisa: { n: 'Sacerdotisa', art: 'sacerdotisa', desc: 'Humana do Sol. Luz Dourada que surge em cima do inimigo, Clarão Sagrado em cone à frente e Clarão Restaurador que cura a si mesma.', ok: true },
-    druida: { n: 'Druida', art: 'druida', desc: 'Elfa noturna. Magia verde de longe com o cajado, Brotar (duas plantas nascem ao lado dela e atacam por alguns segundos) e Clarão Verde que cura a si mesma. Fala Sanvarês, ainda não entende a Língua Comum.', ok: true },
+    druida: { n: 'Druida', art: 'druida', desc: 'Elfa noturna. Magia verde de longe com o cajado, Brotar (duas plantas nascem ao lado dela e atacam por alguns segundos) e Clarão Verde que cura a si mesma.', ok: true },
     arcano: { n: 'Mago Arcano', art: 'arcano', desc: 'Elfo sangrento. Tiro Arcano de longe, 3 Mísseis Arcanos que juntos valem uma Bola de Fogo e o Teleporte Arcano para escapar.', ok: true },
   };
   const clsOf = h => CLASSES[h.cls] || CLASSES.paladino;

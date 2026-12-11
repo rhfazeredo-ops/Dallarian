@@ -129,6 +129,14 @@ function freeSlots() { fixInv(); return SV.inv.filter(s => !s).length; }
 function lootMsg(id) { const I = ITEMS[id]; msg('Saque: [' + I.n + ']', QCOL[I.q || (I.type === 'quest' ? 'q' : 'p')]); }
 
 // ---------------------------------------------------------------- quests
+// LÍNGUAS DESLIGADAS (pedido do dono, dez/2026): todo mundo entende todo mundo. Com LINGUAS = true volta tudo:
+// texto embaralhado, % de fluência, missões que pedem q.fl, pergaminhos de língua e as missões de aprender língua.
+const LINGUAS = false;
+if (!LINGUAS) {
+  const L = QUESTS.filter(q => q.obj.type === 'lang'), ids = new Set(L.map(q => q.id)), antes = id => { while (ids.has(id)) id = L.find(q => q.id === id).req; return id; };
+  for (const q of QUESTS) if (ids.has(q.req)) q.req = antes(q.req);
+  for (let i = QUESTS.length - 1; i >= 0; i--) if (ids.has(QUESTS[i].id)) QUESTS.splice(i, 1);
+}
 const QBY = Object.fromEntries(QUESTS.map(q => [q.id, q]));
 const qst = id => SV.quests[id] && SV.quests[id].st;
 function qProg(q) {
@@ -144,7 +152,7 @@ function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : (q.vai || q.giv
 const npcRace = N => N && (N.race || (ARQ_SV ? 'humano' : undefined));   // para o elfo, quem não é Sanvari/Gor fala a Língua Comum
 const qRace = q => npcRace(NPCS[q.giver]);
 function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && SV.lvl >= q.lv - 2; }
-function qFluent(q) { return !q.fl || (SV.lang[qRace(q)] || 0) >= q.fl; }
+function qFluent(q) { return !LINGUAS || !q.fl || (SV.lang[qRace(q)] || 0) >= q.fl; }
 function qAvail(q) { return qOpen(q) && qFluent(q); }
 function npcMark(id) {
   if (QUESTS.some(q => qTurnIn(q) === id && qReady(q))) return 'ready';
@@ -216,7 +224,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   teles.length = 0;
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
-  for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
+  if (LINGUAS) for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
   anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([id, D]) => D.region === R.id && (!D.raid || dgPode(id))).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
@@ -410,7 +418,7 @@ function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
   else if (!MAGA && !ARQ) { let best = null, bd = 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
-    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'arcano' : SAC ? 'luz' : PLD ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
@@ -420,7 +428,7 @@ function castShield() {
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.32 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('cura'); return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('curaverde'); return;
   }
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
@@ -471,7 +479,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     for (const lado of [-1, 1]) { let x = P.x - fy * 46 * lado, y = P.y + fx * 40 * lado; if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
       plantas.push({ x, y, t: 0, dur: 8 + 1.5 * T('muralha'), cd: .5 + (lado > 0 ? .35 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
-    SND.play('rede'); return;
+    SND.play('brotar'); return;
   }
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
@@ -538,7 +546,7 @@ function restTick(sec, town) { if (SV.lvl >= LEVEL_CAP) { SV.rest = 0; return 0;
 function hashS(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
 function speak(text, race) {
   if (!race || !FACTIONS[race]) return esc(text);
-  const F = FACTIONS[race], fl = SV.lang[race] || 0; if (fl >= 100) return esc(text);
+  const F = FACTIONS[race], fl = SV.lang[race] || 0; if (fl >= 100 || !LINGUAS) return esc(text);
   let start = true;
   return String(text).split(/(\s+)/).map(tok => {
     if (!tok || /^\s+$/.test(tok)) return tok;
@@ -614,7 +622,7 @@ function kill(m) {
   dropArtifact(m);
   for (const f in FACTIONS) { const F = FACTIONS[f];
     if (F.killRegions.includes(R.id) && qst(f === 'sanvari' ? 'f_s1' : 'f_g1') === 'd' && SV.rep[f] < F.killCap && m.lv >= SV.lvl - 5) { addRep(f, F.killRep, true); num(m.x, m.y - 54, '+' + F.killRep + ' ' + F.race, '#7fe07f'); }
-    if (F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : f === 'humano' ? 1 : 8) && Math.random() < (D.lang === f ? (m.elite ? .55 : .3) : D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
+    if (LINGUAS && F.cont === R.cont && (SV.lang[f] || 0) < 100 && m.lv >= (f === 'gor' ? 40 : f === 'humano' ? 1 : 8) && Math.random() < (D.lang === f ? (m.elite ? .55 : .3) : D.boss || D.rare ? .3 : m.elite ? .035 : .012)) { if (addItem(F.scroll)) lootMsg(F.scroll); }
   }
   if (P.target === m) P.target = null;
   save();
@@ -816,7 +824,7 @@ function openNpc(id) {
   const rc = npcRace(N), body = openPanel(N.n, N.t, '');
   let h = `<p>${speak(N.hi, rc)}</p>`;
   if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
-    h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
+    h += `<p class="qg">${LINGUAS && fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
   QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm" style="color:${qCor(q)}">?</span>${speak(q.t, rc)}</button>`);
   QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm" style="color:${qCor(q)}">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
   // missão de quem fala outra língua: sem entender o bastante (q.fl %), ela nem aparece
@@ -976,8 +984,8 @@ function openLog(tab = 'a', sel) {
     for (const f in FACTIONS) { const F = FACTIONS[f], L = repLine(f), fl = Math.floor(SV.lang[f] || 0), sc = SV.scrolls.filter(id => LANG_NODES.find(n => n.id === id && n.lang === f)).length, tot = LANG_NODES.filter(n => n.lang === f).length;
       h += `<div class="tip"><div class="t">${esc(F.n)}</div><div class="qg">${esc(F.desc)}</div>
         <div style="margin-top:6px">Reputação: <b style="color:${L.c}">${L.n}</b> ${L.need ? `<span class="qg">${L.cur}/${L.need}</span>` : '<span class="qg">máximo</span>'}</div>${pbar(L.need ? L.cur / L.need * 100 : 100, L.c)}
-        <div>Língua ${esc(F.lang)}: <b style="color:#8cc8ff">${fl}%</b> <span class="qg">· pergaminhos achados no mapa: ${sc}/${tot}</span></div>${pbar(fl, '#3a7ff0')}</div>`; }
-    h += `<p class="qg">Estude pergaminhos (bolsa → Estudar), faça missões das facções e cace nas terras próximas a elas para ganhar reputação. Artefatos únicos são vendidos pelos intendentes de cada facção.</p>`;
+        ${LINGUAS ? `<div>Língua ${esc(F.lang)}: <b style="color:#8cc8ff">${fl}%</b> <span class="qg">· pergaminhos achados no mapa: ${sc}/${tot}</span></div>${pbar(fl, '#3a7ff0')}` : ''}</div>`; }
+    h += `<p class="qg">${LINGUAS ? 'Estude pergaminhos (bolsa → Estudar), f' : 'F'}aça missões das facções e cace nas terras próximas a elas para ganhar reputação. Artefatos únicos são vendidos pelos intendentes de cada facção.</p>`;
   } else if (tab === 'a') {
     if (!act.length) h += '<p class="qg">Nenhuma missão ativa. Procure NPCs com <span class="qm">!</span> sobre a cabeça.</p>';
     act.forEach(q => h += `<div class="tip"><div class="t">${qReady(q) ? '<span class="qm">✔</span>' : ''}${esc(q.t)} <span class="qg">(nv ${q.lv})</span></div>
@@ -2651,7 +2659,7 @@ function plantUpd(dt) {
     let alvo = null, bd = 230; for (const m of alive()) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; alvo = m; } }
     if (alvo) p.dir = dirTo(alvo.x - p.x, alvo.y - p.y);
     if (alvo && p.cd <= 0) { p.cd = 1; p.at = .4;   // espinho verde: dano um pouco menor que o ataque básico
-      const [v, c] = rollCrit(atkDmg() * .7 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90');
+      const [v, c] = rollCrit(atkDmg() * .7 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90'); SND.play('espinho');
       fxs.push({ kind: 'raioluz', t: 0, x0: p.x, y0: p.y - 18, x1: alvo.x, y1: alvo.y - 10, verde: 1 }); fxs.push({ kind: 'blast', t: .2, x: alvo.x, y: alvo.y, r: 14, c: '#5fd04a' }); } }
 }
 function drawPlanta(p, cx, cy) {
