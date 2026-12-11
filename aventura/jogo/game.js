@@ -22,7 +22,8 @@ const PLD = !!(window.HERO && window.HERO.cls === 'paladina');   // Paladina (el
 const MAGA = !!(window.HERO && (window.HERO.cls === 'maga' || ARC));   // classe do herói: Paladino (padrão), Maga de Fogo ou Arqueiro Élfico
 const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const SAC = !!(window.HERO && window.HERO.cls === 'sacerdotisa');   // Sacerdotisa (humana do Sol): luz dourada no alvo, clarão em cone, clarão que cura
-const HSPR = SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const DRU = !!(window.HERO && window.HERO.cls === 'druida');   // Druida (elfa noturna): magia verde, plantas que atacam, clarão verde que cura
+const HSPR = DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
@@ -67,7 +68,7 @@ function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = inn
 // ---------------------------------------------------------------- save / state
 const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
 const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
-const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina'));   // elfo (o ARQ de verdade é declarado mais abaixo)
+const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
     eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: [ARQ_SV ? 'folhaurea' : 'aldeia'], home: ARQ_SV ? 'folhaurea' : 'aldeia', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
@@ -399,7 +400,7 @@ function collideCircle(o, r) {
 
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
-const TAL = SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
+const TAL = DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
@@ -407,14 +408,19 @@ const R_PL = 10;
 const grSize = () => 1 + .15 * T('ampla');
 function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
-  if (SAC) { const m = fireTarget(ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
+  if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
   else if (!MAGA && !ARQ) { let best = null, bd = 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
-    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(SAC ? 'luz' : PLD ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'arcano' : SAC ? 'luz' : PLD ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
   if (PLD) {   // Escudo de Luz frontal: ergue um escudo de energia na direção em que olha; bloqueia tudo que vem da frente; não anda enquanto ergue
     SK.shield.left = SK.shield.cd * .8 * cdMul(); P.escudo = { t: 0, dur: 2.5 + .5 * T('muralha'), dir: P.dir }; SND.play('escudoluz'); return;
+  }
+  if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    const h = Math.round(maxHp() * (.32 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('cura'); return;
   }
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
@@ -461,6 +467,12 @@ function shootFire(kind, abre = 0, lado = 0, espera = 0) {
   shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05 + (kind === 'amis' ? .4 + espera : 0), tgt: kind === 'gold' ? null : m, hit: new Set(), lado, espera, px: tx, py: ty2, ox: bx, oy: by });
 }
 function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
+  if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
+    for (const lado of [-1, 1]) { let x = P.x - fy * 46 * lado, y = P.y + fx * 40 * lado; if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
+      plantas.push({ x, y, t: 0, dur: 8 + 1.5 * T('muralha'), cd: .5 + (lado > 0 ? .35 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
+    SND.play('rede'); return;
+  }
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const m0 = fireTarget(200); if (m0) { const ax = m0.x - P.x, ay = m0.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
@@ -985,7 +997,7 @@ function openLog(tab = 'a', sel) {
 }
 function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
-  const body = openPanel(SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const body = openPanel(DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
   let h = `<div class="tcols">`;
   for (const b in TAL) {
@@ -1308,9 +1320,9 @@ function update(dt) {
         if (hit) { const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')) / 3); hurt(hit, v, c, '#d9a6ff'); }
         fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 6, r: 18, c: '#a64dff' });
       } else if (s.kind === 'bolt') {
-        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, ARC ? '#d9a6ff' : '#ffb070');
-          if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: ARC ? '#a64dff' : '#ff8a2a' }); } }
-        fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: ARC ? '#a64dff' : '#ff8a2a' });
+        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, DRU ? '#a8ff90' : ARC ? '#d9a6ff' : '#ffb070');
+          if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: DRU ? '#5fd04a' : ARC ? '#a64dff' : '#ff8a2a' }); } }
+        fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: DRU ? '#5fd04a' : ARC ? '#a64dff' : '#ff8a2a' });
       } else {
         const R = 70 * grSize(); SND.play('boom'); fxs.push({ kind: 'blast', t: 0, x: s.x, y: s.y + 10, r: R, c: '#ff6a1a' });
         for (const m of alive()) if (Math.hypot(m.x - s.x, m.y - s.y - 10) < R + MOBS[m.k].r * .5) { const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff9a4a'); m.burn = { t: 3, tick: 0 }; }
@@ -1342,7 +1354,7 @@ function update(dt) {
         if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
           if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 34, c: '#ffd84a' }); } }
         else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
-      else if (MAGA) shootFire('bolt'); else if (ARQ) shootFire('arrow');
+      else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) shootFire('arrow');
       else for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;   // golpe pega tudo à frente num leque largo (e quem está colado)
         if (!(dd < 26 + MOBS[m.k].r || (dd < 64 + MOBS[m.k].r && fr > .2))) continue;
         const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c);
@@ -1426,7 +1438,7 @@ function update(dt) {
     for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
     m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
   }
-  updateTeles(dt); updEvent(dt); avUpd(dt); aliUpd(dt); tremor = Math.max(0, tremor - dt);
+  updateTeles(dt); updEvent(dt); avUpd(dt); aliUpd(dt); plantUpd(dt); tremor = Math.max(0, tremor - dt);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
 }
 let tremor = 0;
@@ -1911,7 +1923,7 @@ function drawShot(s, cx, cy) {
     return;
   }
   const x = s.x - cx, y = s.y - cy, big = s.kind === 'fball', n = big ? 6 : 4, vl = Math.hypot(s.vx, s.vy) || 1;
-  const PAL = ARC ? ['#4a1a8a', '#9a4dff', '#d0a0ff', '#f6ecff'] : ['#c4283a', '#ff7a1a', '#ffd040', '#fff4c0'];
+  const PAL = DRU ? ['#1a6a22', '#4fd040', '#b8ff90', '#f0ffe8'] : ARC ? ['#4a1a8a', '#9a4dff', '#d0a0ff', '#f6ecff'] : ['#c4283a', '#ff7a1a', '#ffd040', '#fff4c0'];
   for (let i = n; i >= 1; i--) { const k = i / n; ctx.globalAlpha = .5 * (1 - k * .7); ctx.fillStyle = i > n / 2 ? PAL[0] : PAL[1];
     const q = Math.round((big ? 7 : 4) * (1 - k * .6)); ctx.fillRect(Math.round(x - s.vx / vl * i * (big ? 7 : 6) - q), Math.round(y - s.vy / vl * i * (big ? 7 : 6) - q), q * 2, q * 2); }
   ctx.globalAlpha = 1; const r = big ? 10 : ARC ? 7 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
@@ -2030,7 +2042,7 @@ function nightLights(cx, cy) {
   push(P.x, P.y, 84, null, .6, 0);
   if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
   if (P.fsh) push(P.x, P.y, 130, [255, 140, 60], 1, 1);
-  for (const s of shots) if (s.kind !== 'arrow') push(s.x, s.y, s.kind === 'fball' ? 120 : 70, s.kind === 'gold' ? [255, 220, 90] : s.kind === 'net' ? [140, 240, 120] : ARC ? [190, 110, 255] : [255, 150, 70], 1, 1);
+  for (const s of shots) if (s.kind !== 'arrow') push(s.x, s.y, s.kind === 'fball' ? 120 : 70, s.kind === 'gold' ? [255, 220, 90] : s.kind === 'net' || DRU ? [140, 240, 120] : ARC ? [190, 110, 255] : [255, 150, 70], 1, 1);
   for (const g of grounds) push(g.x, g.y, 130, [255, 214, 110], 1, 1);
   for (const f of fxs) {
     if (f.kind === 'ham' && f.landed) push(f.x, f.y, 170, [255, 236, 160], Math.max(0, 1 - f.t * 1.5), 0);
@@ -2109,6 +2121,7 @@ function render() {
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
   if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
+  for (const p of plantas) ents.push({ y: p.y, d: () => drawPlanta(p, cx, cy) });
   for (const A of ALI) ents.push({ y: A.y, d: () => { if (A.morto) ctx.globalAlpha = .45; drawNpc(A, cx, cy, gt); ctx.globalAlpha = 1; const x = Math.round(A.x - cx), y = Math.round(A.y - cy) - 58;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 21, y - 1, 42, 6); ctx.fillStyle = A.papel === 'tanque' ? '#5fa0ff' : '#5fd05f'; ctx.fillRect(x - 20, y, Math.round(40 * Math.max(0, A.hp) / A.mhp), 4);
     if (A.morto) txt('caído', x, y - 4, '#ff8a7a', 'center', 8); } });
@@ -2147,8 +2160,8 @@ function render() {
     if (f.kind === 'raioluz') {   // feixe dourado do cajado até o alvo: cresce rápido e some
       const k = Math.min(1, f.t / .08), a = Math.max(0, 1 - Math.max(0, f.t - .08) / .22), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = x0 + (f.x1 - f.x0) * k, y1 = y0 + (f.y1 - f.y0) * k;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      ctx.globalAlpha = .5 * a; ctx.strokeStyle = '#ffb820'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.globalAlpha = a; ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.globalAlpha = .5 * a; ctx.strokeStyle = f.verde ? '#3fd030' : '#ffb820'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.globalAlpha = a; ctx.strokeStyle = f.verde ? '#d8ffc8' : '#fff4c0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
       ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x0, y0, 4 * a, 0, 7); ctx.fill(); ctx.restore(); }
     if (f.kind === 'luzinha') {   // luz dourada sobre o alvo: coluna fina que desce + estrela que abre e some
       const k = f.t / .5, x = Math.round(f.x - cx), y = Math.round(f.y - cy - 12), s = f.big ? 1.4 : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2157,7 +2170,7 @@ function render() {
       ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2; const L = (10 + 18 * k) * s; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + k; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * L * .3, y + Math.sin(a) * L * .3); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
       ctx.restore(); }
     if (f.kind === 'clarao') {   // clarão de cura: anel de luz que se abre em volta dela + raios subindo
-      const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy); ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (f.verde) ctx.filter = 'hue-rotate(70deg) saturate(1.4)';
       ctx.globalAlpha = .55 * (1 - k); ctx.fillStyle = '#fff0b0'; ctx.beginPath(); ctx.ellipse(x, y, 20 + 70 * k, (20 + 70 * k) * .8, 0, 0, 7); ctx.fill();
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * .8, 0, 0, 7); ctx.stroke();
       ctx.fillStyle = '#fff8d8'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = 14 + 20 * k; ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + Math.sin(a) * rr * .8 - 40 * k) - 4, 2, 8); }
@@ -2224,9 +2237,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${DRU ? `<div style="filter:hue-rotate(190deg) saturate(1.3)">${habDiv('arc_tiro', B.atk.r * 2)}</div>` : SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${DRU ? habDiv('arq_rede', B.hm.r * 2) : SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${DRU ? `<div style="filter:hue-rotate(70deg) saturate(1.3)">${habDiv('sac_cura', B.sh.r * 2)}</div>` : SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
@@ -2399,7 +2412,7 @@ function boot() {
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
 }
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
@@ -2629,6 +2642,25 @@ function aliUpd(dt) {
     if (d > 500) { A.x = P.x; A.y = P.y + 30; }
     if (d > 14) { const sp = Math.min(d, (inim.length ? 150 : 160) * dt * (d > 160 ? 1.6 : 1)); A.x += dx / d * sp; A.y += dy / d * sp; collideCircle(A, 10); A.st = 'walk'; A.dir = dirTo(dx, dy); } else A.st = 'idle';
   }
+}
+// ---------------------------------------------------------------- plantas da druida (habilidade B)
+const plantas = [];
+function plantUpd(dt) {
+  for (let i = plantas.length - 1; i >= 0; i--) { const p = plantas[i]; p.t += dt; p.cd -= dt; p.at = Math.max(0, p.at - dt);
+    if (p.t >= p.dur || R.dg !== undefined && false) { fxs.push({ kind: 'blast', t: .2, x: p.x, y: p.y, r: 18, c: '#6fe060' }); plantas.splice(i, 1); continue; }
+    let alvo = null, bd = 230; for (const m of alive()) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; alvo = m; } }
+    if (alvo) p.dir = dirTo(alvo.x - p.x, alvo.y - p.y);
+    if (alvo && p.cd <= 0) { p.cd = 1; p.at = .4;   // espinho verde: dano um pouco menor que o ataque básico
+      const [v, c] = rollCrit(atkDmg() * .7 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90');
+      fxs.push({ kind: 'raioluz', t: 0, x0: p.x, y0: p.y - 18, x1: alvo.x, y1: alvo.y - 10, verde: 1 }); fxs.push({ kind: 'blast', t: .2, x: alvo.x, y: alvo.y, r: 14, c: '#5fd04a' }); } }
+}
+function drawPlanta(p, cx, cy) {
+  const img = IM.mob_planta, C = 112, x = Math.round(p.x - cx), y = Math.round(p.y - cy), cres = Math.min(1, p.t / .35), some = Math.min(1, (p.dur - p.t) / .4);
+  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 14, 10, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = Math.max(0, some); const S = Math.round(C * .8 * cres), A = MA[p.at > 0 ? 'attack' : 'idle'], ri = ROWS.indexOf(p.dir), f = p.at > 0 ? Math.min(A.n - 1, Math.floor((.4 - p.at) * A.fps)) : Math.floor(p.t * A.fps) % A.n;
+  if (img && img.complete && img.width) ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x - S / 2, y - S / 2 - 6, S, S);
+  else { ctx.fillStyle = '#4fd040'; ctx.beginPath(); ctx.arc(x, y - 10, 10 * cres, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; bar(x - 12, y - 34, 24, 2, 1 - p.t / p.dur, '#6fe060');
 }
 let last = performance.now(), saveT = 0;
 function loop(now) {

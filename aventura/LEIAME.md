@@ -263,3 +263,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 ## Missões dos Sanvari pelo continente (data17.js)
 - 8 elfos do sol (race 'sanvari') em Bosque Dourado, Savana, Salteadores, Costa, Pradaria, Cinzas e Bosque Sombrio, 18 missões com `fl: 80`.
 - Regra: sem entender a língua no `fl` pedido, a missão NEM APARECE (o botão cinza "você não entende" foi tirado). Elfo jogável já fala Sanvarês (100%).
+
+## Heroína Druida (Lunara, elfa noturna, dez/2026)
+- Classe `druida` (front.js; game.js `DRU`, `HSPR 'dru'`): começa com os elfos (ARQ_SV: Folháurea, fala Sanvarês 100%, Língua Comum 0%).
+- A = magia verde (tiro `bolt` com paleta verde). B = Brotar: 2 plantas (sprite mob_planta) nascem à esquerda e à direita dela e atacam o inimigo mais perto
+  por 8 s (`plantas`, `plantUpd`, `drawPlanta`; dano = 70% do ataque básico por segundo). X = Clarão Verde: cura 32% da vida (fx `clarao` com `verde`).
+- Arte: `ferramentas/druida.py` (vista de cima → dru_idle/walk/attack) e `druida_hub.py` (corpo e busto da tela de heróis). Talentos `TALENTS_DRU` (data17.js).
+- Ícones das habilidades ainda provisórios (ícones de outras classes com filtro de cor).

@@ -84,3 +84,31 @@
   // a cadeia do Caelor começa quando a da Ilyana termina
   QUESTS.find(q => q.id === 'sv_caelor_1').req = 'sv_ilyana_3';
 }
+
+// ------------------------------------------------------------------ talentos da Druida (mesmas chaves dos outros: muralha, egide, pesado, julgamento, ampla...)
+window.TALENTS_DRU = {
+  natureza: { n: 'Natureza', c: '#6fe060', list: [
+    { id: 'braco',    n: 'Seiva Forte',          t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'poder' },
+    { id: 'certeiro', n: 'Olhos da Lua',         t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'critico' },
+    { id: 'impeto',   n: 'Passo do Cervo',       t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Espinhos Afiados',     t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'poder' },
+    { id: 'pesado',   n: 'Raízes Profundas',     t: 2, max: 3, d: r => `+${10 * r}% de dano das plantas`, ic: 'martelo_luz' },
+    { id: 'julgamento', n: 'Fúria da Floresta',  t: 3, max: 1, d: r => `A magia verde tem 15% de chance de explodir (+60% de dano)`, ic: 'martelo_luz' },
+  ] },
+  lua: { n: 'Lua', c: '#9ab8ff', list: [
+    { id: 'devocao',  n: 'Luar',                 t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'sabedoria' },
+    { id: 'luz',      n: 'Bênção de Elune',      t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade (dano e cura)`, ic: 'bencao' },
+    { id: 'meditacao',n: 'Sonho Esmeralda',      t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Jardim Selvagem',      t: 1, max: 2, d: r => `As plantas ficam um pouco mais (e acertam mais longe)`, ic: 'martelo_luz' },
+    { id: 'rapida',   n: 'Crescimento Rápido',   t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'velocidade' },
+    { id: 'graca',    n: 'Fonte da Lua',         t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'sabedoria' },
+  ] },
+  raiz: { n: 'Raiz', c: '#c8a070', list: [
+    { id: 'pele',     n: 'Casca de Carvalho',    t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Pele de Casca',        t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Rejuvenescer',         t: 1, max: 2, d: r => `O Clarão Verde cura +${8 * r}% da vida e as plantas duram mais`, ic: 'bencao' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Repouso da Floresta',  t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'vigor' },
+    { id: 'egide',    n: 'Florescer',            t: 3, max: 1, d: r => `O Clarão Verde cura +20% da vida`, ic: 'bencao' },
+  ] },
+};
