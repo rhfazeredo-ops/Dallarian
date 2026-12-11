@@ -25,16 +25,16 @@
     rd_dragonete: B('draco_tempestade', 'mob_rd_dragonete', { n: 'Dragonete do Eclipse', spd: 100, hpM: .7, cell: 112 }),
     rd_cuspidor:  B('draco_tempestade', 'mob_rd_cuspidor', { n: 'Cuspidor de Brasa', range: 200, aggro: 230, shoot: 'orbe', cor: '#ff8a2a', hpM: .8 }),
     rd_draconato: B('lagarto', 'mob_rd_draconato', { n: 'Draconato da Ninhada', hpM: 1.3, cell: 112 }),
-    rd_guardiao:  B('draco_abissal', 'mob_rd_guardiao', { n: 'Guardião de Escamas', hpM: 2.4, dmgM: 1.4, esc: 1.5, r: 22, spd: 45 }),
+    rd_guardiao:  B('draco_abissal', 'mob_rd_guardiao', { n: 'Guardião de Escamas', hpM: 2.4, dmgM: 1.4, cell: 144, esc: 1.15, r: 22, spd: 45 }),
     rd_ovo:       B('cogumelo', 'mob_rd_ovo', { n: 'Ovo do Eclipse', hpM: 1.6, spd: 0, range: 30, aggro: 260, choca: ['rd_dragonete', 6] }),
     rd_oraculo:   B('dg_naga_feiticeira', 'mob_rd_oraculo', { n: 'Oráculo Escamado', range: 190, aggro: 220, shoot: 'orbe', cor: '#ff7a3a' }),
     rd_serpe:     B('dg_naga', 'mob_rd_serpe', { n: 'Serpe da Ninhada', hpM: 1.2 }),
   });
   Object.assign(MOBS, {
-    rdb_maelor:  B('dgb_abadia', 'mob_rdb_maelor', { n: 'Maelor, o Escamado', lv: 31, boss: 1, hpM: 12, dmgM: 1.7, esc: 1.25, r: 22, aggro: 260, lugar: 'Covil de Nyxaros', invoca: ['rd_cultista', 4] }),
-    rdb_syrith:  B('serpe_ancia', 'mob_rdb_syrith', { n: 'Syrith, a Mãe da Ninhada', lv: 31, boss: 1, hpM: 13, dmgM: 1.7, esc: 1.4, r: 28, aggro: 260, lugar: 'Covil de Nyxaros', invoca: ['rd_dragonete', 5] }),
-    rdb_ignarok: B('dgb_necropole', 'mob_rdb_ignarok', { n: 'Ignarok, o Campeão Escamado', lv: 32, boss: 1, hpM: 15, dmgM: 1.9, esc: 1.35, r: 30, aggro: 260, spd: 48, lugar: 'Covil de Nyxaros', invoca: ['rd_draconato', 3] }),
-    rdb_nyxaros: B('tyrvax', 'mob_rdb_nyxaros', { n: 'Nyxaros, o Eclipse Alado', lv: 33, boss: 1, hpM: 28, dmgM: 2.3, esc: 2.0, r: 70, range: 120, aggro: 420, spd: 52, dgBoss: 'covil', epico: 1, lugar: 'Covil de Nyxaros', invoca: ['rd_dragonete', 6] }),
+    rdb_maelor:  B('dgb_abadia', 'mob_rdb_maelor', { n: 'Maelor, o Escamado', lv: 31, boss: 1, hpM: 12, dmgM: 1.7, cell: 192, esc: 1.1, r: 22, aggro: 260, lugar: 'Covil de Nyxaros', invoca: ['rd_cultista', 4] }),
+    rdb_syrith:  B('serpe_ancia', 'mob_rdb_syrith', { n: 'Syrith, a Mãe da Ninhada', lv: 31, boss: 1, hpM: 13, dmgM: 1.7, cell: 208, esc: 1.15, r: 28, aggro: 260, lugar: 'Covil de Nyxaros', invoca: ['rd_dragonete', 5] }),
+    rdb_ignarok: B('dgb_necropole', 'mob_rdb_ignarok', { n: 'Ignarok, o Campeão Escamado', lv: 32, boss: 1, hpM: 15, dmgM: 1.9, cell: 208, esc: 1.15, r: 30, aggro: 260, spd: 48, lugar: 'Covil de Nyxaros', invoca: ['rd_draconato', 3] }),
+    rdb_nyxaros: B('tyrvax', 'mob_rdb_nyxaros', { n: 'Nyxaros, o Eclipse Alado', lv: 33, boss: 1, hpM: 28, dmgM: 2.3, cell: 288, esc: 1.7, r: 70, range: 120, aggro: 420, spd: 52, dgBoss: 'covil', epico: 1, lugar: 'Covil de Nyxaros', invoca: ['rd_dragonete', 6] }),
   });
   Object.assign(BOSS_SK_EXTRA, {
     hs_arauto: [['leque', 'Estilhaços do Eclipse'], ['chuva', 'Chuva de Cinzas'], ['cone', 'Grito do Arauto']],

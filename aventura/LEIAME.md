@@ -270,3 +270,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   por 8 s (`plantas`, `plantUpd`, `drawPlanta`; dano = 70% do ataque básico por segundo). X = Clarão Verde: cura 32% da vida (fx `clarao` com `verde`).
 - Arte: `ferramentas/druida.py` (vista de cima → dru_idle/walk/attack) e `druida_hub.py` (corpo e busto da tela de heróis). Talentos `TALENTS_DRU` (data17.js).
 - Ícones das habilidades ainda provisórios (ícones de outras classes com filtro de cor).
+- Arte de verdade da raid (dez/2026): `ferramentas/mobs_cima.py raid` (8 monstros da ninhada) e `mobs_cima.py chefes_raid` (Maelor, Syrith, Ignarok, Nyxaros em célula 288 + esc 1.7).
+  `LIMIAR` = buracos verdes pequenos dentro do desenho (o rabo do Oráculo) também viram fundo. NÃO rodar mais o raid_provisorio.py.
+- Ícones da Druida: `icones_hab.py ref/druida_icones.png dru_magia,dru_brotar,dru_cura hab2`.

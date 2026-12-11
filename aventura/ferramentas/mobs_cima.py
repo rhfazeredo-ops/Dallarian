@@ -15,6 +15,10 @@ FOLHAS = {
               ('rare_yeti', 'pancada', 110, 192, True), ('rare_rainha_carnivora', 'bote', 110, 160, False), ('rare_escaravelho_rei', 'estocada', 100, 192, False)]),
   'chefes3': ('ref_ui/chefes3_cima.png', 2, 2, [('rare_rei_pantera', 'bote', 104, 160, False), ('rare_colosso_cristal', 'pancada', 114, 192, True), ('rare_lorde_espectral', 'corte', 112, 192, False),
               ('rare_senhor_tempestade', 'magia', 114, 160, False)]),
+  'chefes_raid': ('ref_ui/raid_chefes_cima.png', 2, 2, [('rdb_maelor', 'magia', 130, 192, True), ('rdb_syrith', 'bote', 150, 208, False), ('rdb_ignarok', 'pancada', 140, 208, True),
+              ('rdb_nyxaros', 'bote', 260, 288, False)]),
+  'raid': ('ref_ui/raid_mobs_cima.png', 4, 2, [('rd_dragonete', 'bote', 62, 112, False), ('rd_cuspidor', 'tiro', 64, 112, False), ('rd_draconato', 'corte', 58, 112, True), ('rd_guardiao', 'pancada', 86, 144, True),
+              ('rd_ovo', 'magia', 54, 112, False), ('rd_oraculo', 'magia', 62, 112, False), ('rd_serpe', 'bote', 70, 112, False), ('rd_cultista', 'pancada', 54, 112, True)]),
   'bosque': ('ref_ui/bosque_cima.png', 2, 2, [('enguia', 'bote', 62, 112, False), ('elemental', 'magia', 36, 112, False), ('serpe_ancia', 'bote', 130, 160, False), None]),
 }
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
@@ -22,7 +26,7 @@ def cortar(src, cols, rows):
     a = np.array(Image.open(src).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
     lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])); t = ndimage.sum(verde, lab, range(1, n + 1))
-    fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > 4000)[0])); fig = ~fundo
+    fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > LIMIAR)[0])); fig = ~fundo
     borda = ndimage.binary_dilation(fundo, iterations=2) & fig; gfix = np.where(borda, np.minimum(g, np.maximum(r, b)), g)
     RGBA = np.dstack([r, gfix, b, fig * 255]).astype(np.uint8); H, W = fig.shape; out = []
     lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); cm = ndimage.center_of_mass(fig, lf, range(1, nf + 1))
@@ -85,9 +89,9 @@ def folha(sq, tam, tipo, C, pernas):
                 d.ellipse([C // 2 - 16, C // 2 - 16, C // 2 + 16, C // 2 + 16], outline=(170, 255, 255, 200), width=2)
             sh.alpha_composite(c, (f * C, (8 + ri) * C))
     return sh
-CENTRO_CAIXA = False; tam_src = [1]
+CENTRO_CAIXA = False; tam_src = [1]; LIMIAR = 4000   # buracos verdes maiores que isto (px) viram fundo
 if __name__ == '__main__':
-    qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]; CENTRO_CAIXA = qual.startswith('chefes')
+    qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]; CENTRO_CAIXA = qual.startswith('chefes'); LIMIAR = 150 if 'raid' in qual else 4000
     for item, spec in zip(cortar(src, cols, rows), specs):
         if spec is None or item is None: continue
         nome, tipo, tam, C, pernas = spec; sq, tsrc = item; tam_src = [tsrc]

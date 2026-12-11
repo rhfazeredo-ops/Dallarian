@@ -1,4 +1,5 @@
 """Arte provisória da raid Covil de Nyxaros e dos inimigos da história principal (data16.js):
+# ATENÇÃO (dez/2026): a arte de verdade da raid chegou (mobs_cima.py raid / chefes_raid). NÃO rode isto de novo, senão apaga a arte do dono.
 recolore a folha inteira de um mob que já existe (mantém as animações). Uso: python3 gpt/raid_provisorio.py"""
 import numpy as np
 from PIL import Image
