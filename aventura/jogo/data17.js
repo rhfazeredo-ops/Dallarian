@@ -106,7 +106,7 @@ window.TALENTS_DRU = {
   raiz: { n: 'Raiz', c: '#c8a070', list: [
     { id: 'pele',     n: 'Casca de Carvalho',    t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
     { id: 'bastiao',  n: 'Pele de Casca',        t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
-    { id: 'muralha',  n: 'Rejuvenescer',         t: 1, max: 2, d: r => `O Clarão Verde cura +${8 * r}% da vida e as plantas duram mais`, ic: 'bencao' },
+    { id: 'muralha',  n: 'Rejuvenescer',         t: 1, max: 2, d: r => `O Clarão Verde cura +${8 * r}% da vida e as plantas duram +${r} s`, ic: 'bencao' },
     { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
     { id: 'folego',   n: 'Repouso da Floresta',  t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'vigor' },
     { id: 'egide',    n: 'Florescer',            t: 3, max: 1, d: r => `O Clarão Verde cura +20% da vida`, ic: 'bencao' },

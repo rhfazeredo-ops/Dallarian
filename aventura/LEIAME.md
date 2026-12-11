@@ -267,7 +267,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 ## Heroína Druida (Lunara, elfa noturna, dez/2026)
 - Classe `druida` (front.js; game.js `DRU`, `HSPR 'dru'`): começa com os elfos (ARQ_SV: Folháurea, fala Sanvarês 100%, Língua Comum 0%).
 - A = magia verde (tiro `bolt` com paleta verde). B = Brotar: 2 plantas (sprite mob_planta) nascem à esquerda e à direita dela e atacam o inimigo mais perto
-  por 8 s (`plantas`, `plantUpd`, `drawPlanta`; dano = 70% do ataque básico por segundo). X = Clarão Verde: cura 32% da vida (fx `clarao` com `verde`).
+  por 5 s (`plantas`, `plantUpd`, `drawPlanta`; metade do tamanho do monstro planta; atacam a cada 0,5 s com 60% do ataque básico). X = Clarão Verde: cura 32% da vida (fx `clarao` com `verde`).
 - Arte: `ferramentas/druida.py` (vista de cima → dru_idle/walk/attack) e `druida_hub.py` (corpo e busto da tela de heróis). Talentos `TALENTS_DRU` (data17.js).
 - Ícones das habilidades ainda provisórios (ícones de outras classes com filtro de cor).
 - Arte de verdade da raid (dez/2026): `ferramentas/mobs_cima.py raid` (8 monstros da ninhada) e `mobs_cima.py chefes_raid` (Maelor, Syrith, Ignarok, Nyxaros em célula 288 + esc 1.7).
@@ -279,3 +279,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 ## Línguas desligadas (dez/2026)
 - `const LINGUAS = false` no game.js: todo mundo entende todo mundo (sem texto embaralhado, sem % de fluência, sem `q.fl`, sem pergaminhos de língua;
   as missões de aprender língua somem e quem dependia delas passa a depender da missão anterior). `true` volta tudo como era.
+- Druida no tamanho dos NPCs: druida.py F 0.054 (antes 0.075).

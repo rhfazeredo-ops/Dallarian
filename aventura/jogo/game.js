@@ -478,7 +478,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     for (const lado of [-1, 1]) { let x = P.x - fy * 46 * lado, y = P.y + fx * 40 * lado; if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
-      plantas.push({ x, y, t: 0, dur: 8 + 1.5 * T('muralha'), cd: .5 + (lado > 0 ? .35 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
+      plantas.push({ x, y, t: 0, dur: 5 + T('muralha'), cd: .3 + (lado > 0 ? .2 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
     SND.play('brotar'); return;
   }
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
@@ -2658,17 +2658,17 @@ function plantUpd(dt) {
     if (p.t >= p.dur || R.dg !== undefined && false) { fxs.push({ kind: 'blast', t: .2, x: p.x, y: p.y, r: 18, c: '#6fe060' }); plantas.splice(i, 1); continue; }
     let alvo = null, bd = 230; for (const m of alive()) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; alvo = m; } }
     if (alvo) p.dir = dirTo(alvo.x - p.x, alvo.y - p.y);
-    if (alvo && p.cd <= 0) { p.cd = 1; p.at = .4;   // espinho verde: dano um pouco menor que o ataque básico
-      const [v, c] = rollCrit(atkDmg() * .7 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90'); SND.play('espinho');
-      fxs.push({ kind: 'raioluz', t: 0, x0: p.x, y0: p.y - 18, x1: alvo.x, y1: alvo.y - 10, verde: 1 }); fxs.push({ kind: 'blast', t: .2, x: alvo.x, y: alvo.y, r: 14, c: '#5fd04a' }); } }
+    if (alvo && p.cd <= 0) { p.cd = .5; p.at = .3;   // espinho verde: dano um pouco menor que o ataque básico
+      const [v, c] = rollCrit(atkDmg() * .6 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90'); SND.play('espinho');
+      fxs.push({ kind: 'raioluz', t: 0, x0: p.x, y0: p.y - 10, x1: alvo.x, y1: alvo.y - 10, verde: 1 }); fxs.push({ kind: 'blast', t: .2, x: alvo.x, y: alvo.y, r: 14, c: '#5fd04a' }); } }
 }
 function drawPlanta(p, cx, cy) {
   const img = IM.mob_planta, C = 112, x = Math.round(p.x - cx), y = Math.round(p.y - cy), cres = Math.min(1, p.t / .35), some = Math.min(1, (p.dur - p.t) / .4);
-  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 14, 10, 0, 0, 7); ctx.fill();
-  ctx.globalAlpha = Math.max(0, some); const S = Math.round(C * .8 * cres), A = MA[p.at > 0 ? 'attack' : 'idle'], ri = ROWS.indexOf(p.dir), f = p.at > 0 ? Math.min(A.n - 1, Math.floor((.4 - p.at) * A.fps)) : Math.floor(p.t * A.fps) % A.n;
-  if (img && img.complete && img.width) ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x - S / 2, y - S / 2 - 6, S, S);
-  else { ctx.fillStyle = '#4fd040'; ctx.beginPath(); ctx.arc(x, y - 10, 10 * cres, 0, 7); ctx.fill(); }
-  ctx.globalAlpha = 1; bar(x - 12, y - 34, 24, 2, 1 - p.t / p.dur, '#6fe060');
+  ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 1, y + 2, 8, 6, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = Math.max(0, some); const S = Math.round(C * .4 * cres), A = MA[p.at > 0 ? 'attack' : 'idle'], ri = ROWS.indexOf(p.dir), f = p.at > 0 ? Math.min(A.n - 1, Math.floor((.3 - p.at) * A.fps * 1.33)) : Math.floor(p.t * A.fps) % A.n;
+  if (img && img.complete && img.width) ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x - S / 2, y - S / 2 - 3, S, S);
+  else { ctx.fillStyle = '#4fd040'; ctx.beginPath(); ctx.arc(x, y - 6, 6 * cres, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; bar(x - 9, y - 22, 18, 2, 1 - p.t / p.dur, '#6fe060');
 }
 let last = performance.now(), saveT = 0;
 function loop(now) {

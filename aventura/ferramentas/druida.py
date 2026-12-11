@@ -5,7 +5,7 @@ import sys, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
-C = 128; F = float(sys.argv[1]) if len(sys.argv) > 1 else 0.075
+C = 128; F = float(sys.argv[1]) if len(sys.argv) > 1 else 0.054   # 0.054 = tamanho dos NPCs
 a = np.array(Image.open('ref_ui/druida_cima.png').convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
