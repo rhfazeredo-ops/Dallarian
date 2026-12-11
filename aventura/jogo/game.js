@@ -2177,7 +2177,11 @@ function render() {
       ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x, y, (4 - 3 * k) * s, 0, 7); ctx.fill();
       ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2; const L = (10 + 18 * k) * s; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + k; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * L * .3, y + Math.sin(a) * L * .3); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
       ctx.restore(); }
-    if (f.kind === 'clarao') {   // clarão de cura: anel de luz que se abre em volta dela + raios subindo
+    if (f.kind === 'clarao' && f.verde) {   // Clarão Verde da druida: só um círculo de luz verde que se abre em volta dela
+      const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy) - 6, rr = 18 + 46 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = .45 * (1 - k); ctx.fillStyle = '#8cff7a'; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#4fe040'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, rr + 6, 0, 7); ctx.stroke(); ctx.restore(); }
+    else if (f.kind === 'clarao') {   // clarão de cura: anel de luz que se abre em volta dela + raios subindo
       const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy); ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (f.verde) ctx.filter = 'hue-rotate(70deg) saturate(1.4)';
       ctx.globalAlpha = .55 * (1 - k); ctx.fillStyle = '#fff0b0'; ctx.beginPath(); ctx.ellipse(x, y, 20 + 70 * k, (20 + 70 * k) * .8, 0, 0, 7); ctx.fill();
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * .8, 0, 0, 7); ctx.stroke();
