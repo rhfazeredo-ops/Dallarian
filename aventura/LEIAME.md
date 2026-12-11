@@ -235,8 +235,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   e da estátua), sprite do Garrik via `NPC_IDS_EXTRA` (o game.js junta em NPC_SHEET.ids).
 
 ## Aventuras das regiões (data15.js, dez/2026)
-- Cada região de Aldren (23) tem uma cadeia de 8 missões de história `av_<regiao>_<n>` (marca dourada), com NPC companheiro que segue e comenta,
-  pistas para investigar (botão Investigar), notas/pergaminhos legíveis (Ler na mochila), ondas de defesa, resgate e chefe de história (`avb_*`, com skills).
+- Cada região de Aldren (23) tem uma cadeia de 11–12 missões `av_<regiao>_<n>` (marca azul), com chefe de história (`avb_*`, com skills).
+  Mecânicas: pistas, rastro (só a próxima pegada aparece), usar (acender/queimar/tocar... nos pontos), escolta (NPC anda até o destino, emboscadas, pode morrer),
+  vigília (ficar no círculo X segundos com inimigos chegando), ondas, notas legíveis e ESCOLHA no fim (`SV.escolhas`). Companheiro que segue só em 5 (riacho, ruínas, picos, geleira, caldeira).
 - Formato: `AV(reg, {nome, lv, comp, compAte?, sai?, conq, premio, npcs, inimigos, notas, chefe, falas, passos})`; passos = `[giver, título, texto, obj, fim, {diz}]`,
   obj: mata / coleta / pistas / nota / onda / fala / chefe (ver topo do data15.js). Recompensa final = artefato épico `av_<reg>` + conquista com título.
 - Motor no game.js (`avUpd`, `avPt`, `avAchar`, companheiro `comp`, ondas `onda`). Arte provisória dos chefes: `ferramentas/av_chefes.py` (recolore + 1.35x).
