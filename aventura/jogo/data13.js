@@ -20,12 +20,5 @@ Object.assign(ITEMS, {
 });
 DUNGEONS.minas.artefatos = ['mn_elmo', 'mn_picareta', 'mn_amuleto', 'mn_manoplas', 'mn_anel'];
 DUNGEONS.minas.boss = 'dgb_minas'; DUNGEONS.minas.pronta = true;
-// Por enquanto só a dungeon pronta fica aberta: as outras saem do mapa, do menu, dos NPCs e das missões até ganharem arte e interior.
-{
-  for (const id of Object.keys(DUNGEONS)) { const D = DUNGEONS[id]; if (D.pronta) continue;
-    window.ESCONDIDOS = window.ESCONDIDOS.filter(e => e.id !== D.npc);
-    for (let i = QUESTS.length - 1; i >= 0; i--) if (QUESTS[i].id === D.quest) QUESTS.splice(i, 1);
-    delete DUNGEONS[id]; }
-}
 // Arte nova dos chefes e raros (vista de cima do dono): células maiores para o corpo inteiro caber no golpe.
 for (const [k, c] of [['golem_anciao', 208], ['rei_vorath', 208], ['tyrvax', 240], ['hidra_lodo', 192], ['mae_musgo', 192], ['yeti', 192], ['escaravelho_rei', 192], ['colosso_cristal', 192], ['lorde_espectral', 192]]) if (MOBS[k]) MOBS[k].cell = c;

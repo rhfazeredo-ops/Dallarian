@@ -572,7 +572,8 @@ function kill(m) {
   else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
   if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
     if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
-    if (G.artefatos && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = G.artefatos[Math.floor(Math.random() * 5)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
+    const lista = SV.dgDifAtual === 'dificil' && G.artefatosH ? G.artefatosH : G.artefatos;
+    if (lista && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = lista[Math.floor(Math.random() * lista.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
     portais.push({ id: '__sair', x: m.x, y: m.y + 110 }); save(); }
   if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
   if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
@@ -1355,7 +1356,7 @@ function update(dt) {
     if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
-        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; mshots.push({ k: D.shoot, x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
+        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; mshots.push({ k: D.shoot, cor: D.cor || (ELEM[MOB_ELEM[m.k]] || {}).c || '#c070ff', x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
         else if (dist < D.range + 14) playerHit(m, m.dmg); }
       if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
       continue;
@@ -1409,6 +1410,7 @@ const BOSS_SK = {
   lorde_espectral: [['chuva', 'Almas Perdidas'], ['cone', 'Lâmina Espectral']],
   senhor_tempestade: [['chuva', 'Tempestade'], ['leque', 'Relâmpagos']],
 };
+Object.assign(BOSS_SK, window.BOSS_SK_EXTRA || {});
 const SK_COR = { leque: '#ff7a3a' };
 function dgBossAbilities(m, D, dt) {
   m.sk = (m.sk ?? (D.rare ? 4 : 3)) - dt; if (m.sk > 0 || m.st === 'attack') return false;
@@ -1700,7 +1702,7 @@ function drawPortal(p, cx, cy) {   // arco de pedras com redemoinho na cor da di
 const hasItem = id => countItem(id) > 0 || SV.eq.includes(id);
 const dgFeita = id => !!(SV.dgDone && SV.dgDone[id]);
 const dgPode = id => { const D = DUNGEONS[id]; return D.pronta && (dgFeita(id) || !!SV.quests[D.quest]); };
-function dgConjunto(D) { return (D.artefatos || []).map(a => `<span style="color:${hasItem(a) ? QCOL.e : '#5a5466'}">${hasItem(a) ? '◆' : '◇'} ${esc(ITEMS[a].n)}</span>`).join('<br>'); }
+function dgConjunto(D, lista = D.artefatos) { return (lista || []).map(a => `<span style="color:${hasItem(a) ? QCOL[ITEMS[a].q] : '#5a5466'}">${hasItem(a) ? '◆' : '◇'} ${esc(ITEMS[a].n)}</span>`).join('<br>'); }
 function openDungeon(id) {
   const D = DUNGEONS[id], col = dgCor(D);
   const body = openPanel(D.n, `Dungeon · níveis ${D.lv[0]}–${D.lv[1]}`, '', '');
@@ -1709,7 +1711,7 @@ function openDungeon(id) {
   if (!D.pronta) h += `<div class="qg" style="margin-top:6px">O redemoinho está instável… esta dungeon ainda está sendo preparada.</div>`;
   else if (!dgPode(id)) h += `<div style="margin-top:6px;color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</div>`;
   else h += `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" id="dgIn">Entrar · Normal</button>${dgFeita(id) ? '<button class="btn" id="dgHard" style="border-color:#ff6a4a;color:#ff9a7a">Difícil</button>' : '<span class="qg">Difícil: complete o Normal uma vez</span>'}</div><div class="qg" style="margin-top:3px">Difícil: inimigos com +60% de vida e +35% de dano · +50% de XP · 60% de chance de artefato${SV.dgHard[id] ? ' · ✔ já completada' : ''}</div>`;
-  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}`;
+  if (D.artefatos) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}${D.artefatosH ? `<div style="margin-top:8px"><b style="color:${QCOL.l}">Lendários (Difícil): ${D.artefatosH.filter(hasItem).length}/5</b><br>${dgConjunto(D, D.artefatosH)}</div>${textoConjunto(ITEMS[D.artefatosH[0]].set)}` : ''}`;
   body.innerHTML = h + '</div></div>';
   const b = body.querySelector('#dgIn'); if (b) b.onclick = () => { closePanel(); entrarDG(id); };
   const bh = body.querySelector('#dgHard'); if (bh) bh.onclick = () => { closePanel(); entrarDG(id, 'dificil'); };
@@ -2355,7 +2357,7 @@ const CONQ = [
   { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
 ];
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
-const SETS = { minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } };
+const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
 function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
 function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjuntos(); for (const s in c) { const S = SETS[s]; if (!S) continue; for (const k in S.b) if (c[s] >= +k) for (const st in S.b[k]) o[st] += S.b[k][st]; } return o; }
 function textoConjunto(set) { const S = SETS[set]; if (!S) return ''; const n = contaConjuntos()[set] || 0;

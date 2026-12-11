@@ -4,7 +4,7 @@
 window.DUNGEONS = {
   minas:     { n: 'Minas Esquecidas',       lv: [6, 9],   region: 'trigais',     x: 4300, y: 600,  chefe: 'Capataz Grosk',            tema: 'Kobolds mineiros' },
   tecela:    { n: 'Ninho da Tecelã',        lv: [11, 14], region: 'desfiladeiro', x: 700, y: 2300, chefe: 'Rainha Aracna',             tema: 'Aranhas gigantes' },
-  templo:    { n: 'Templo Afundado',        lv: [16, 19], region: 'pantano',     x: 4200, y: 2300, chefe: 'Hidra do Lodo',             tema: 'Homens-lodo e serpentes' },
+  templo:    { n: 'Templo Afundado',        lv: [16, 19], region: 'pantano',     x: 4200, y: 2300, chefe: "Naj'tess, a Afogada",          tema: 'Homens-lodo e serpentes' },
   abadia:    { n: 'Abadia Profanada',       lv: [21, 24], region: 'bosque',      x: 2400, y: 500,  chefe: 'Abade Morvane',             tema: 'Cultistas e mortos-vivos' },
   inverno:   { n: 'Salões do Inverno',      lv: [26, 29], region: 'picos',       x: 4200, y: 500,  chefe: 'Rei do Inverno',            tema: 'Elementais de gelo' },
   forja:     { n: 'Forja de Brasa',         lv: [28, 31], region: 'caldeira',    x: 2400, y: 2400, chefe: 'Senhor da Forja Ignaroth',  tema: 'Ferreiros de fogo' },

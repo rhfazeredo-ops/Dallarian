@@ -24,6 +24,9 @@ DG = {
     chefe='dgb_minas'),
 }
 
+import dg_temas
+for _k, _v in dg_temas.DUNGEONS_NOVAS.items(): DG[_k] = _v
+
 def ruido(h, w, esc, seed):
     r = np.random.default_rng(seed).random((h // esc + 3, w // esc + 3)); return ndimage.zoom(r, esc, order=3)[:h, :w]
 
@@ -55,11 +58,13 @@ def render(rid, D):
     chao = np.kron(chao_c, np.ones((4, 4), bool)).astype(bool)
     chao = ndimage.binary_closing(ndimage.gaussian_filter(chao.astype(float), 2.2) > .5, iterations=2)
     # breu com um granulado bem escuro
-    img = np.zeros((NH, NW, 3), np.uint8); img[:] = (13, 11, 17)
+    img = np.zeros((NH, NW, 3), np.uint8); img[:] = D.get('breu', (13, 11, 17))
     gr = np.random.default_rng(3).random((NH, NW)); img[gr < .03] = (20, 18, 25)
     # chão: terra batida com manchas e pedregulhos
     t = px.trilha2(NH, NW, D['seed'], D['chao']); img[chao] = t[chao]
     man = chao & (px.smooth_noise(NH, NW, 40, D['seed'] + 1) > .62); img[man] = (img[man] * .86).astype(np.uint8)
+    if D.get('tema', 'minas') != 'minas':
+        import dg_temas; dg_temas.piso(D, img, chao, NH, NW)
     # parede: faixa de rocha em volta do chão, com topo de pedras, borda clara virada para o chão e contorno
     borda = ndimage.binary_dilation(chao, iterations=14) & ~chao
     rp = D['rocha']; tex = px.pedras2(borda, [rp[1], rp[2], rp[1]], tuple(int(v) for v in rp[0]), tuple(int(v) for v in rp[3]), sp=7, seed=D['seed'] + 2)
@@ -73,8 +78,8 @@ def render(rid, D):
     img[som] = (img[som] * .62).astype(np.uint8)
     top = np.zeros((NH, NW, 4), np.uint8); bloq = ~chao.copy(); cols = []; luzes = []; occ = np.zeros((NH, NW), bool)
     longe_parede = ndimage.distance_transform_edt(chao)
-    # trilhos pelo caminho principal (dormentes de madeira + 2 trilhos de ferro)
-    tp = [(x * 4, y * 4) for x, y in trilho]
+    # trilhos pelo caminho principal (dormentes de madeira + 2 trilhos de ferro) — só nas minas
+    tp = [(x * 4, y * 4) for x, y in trilho] if D.get('tema', 'minas') == 'minas' else []
     for k in range(0, len(tp) - 1):
         (x0, y0), (x1, y1) = tp[k], tp[k + 1]; dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy) or 1; ux, uy = dx / L, dy / L; nx_, ny_ = -uy, ux
         for s in np.arange(0, L, 1):
@@ -98,7 +103,7 @@ def render(rid, D):
         occ[y:y + h_, x:x + w_] |= spr[..., 3] > 0
         if colide: bloq[y:y + h_, x:x + w_] |= ndimage.binary_erosion(spr[..., 3] > 0, iterations=1)
     # escoras de madeira nos túneis (dois postes nas paredes + viga por cima) com lanterna
-    for k in range(20, len(trilho) - 10, 34):
+    for k in (range(20, len(trilho) - 10, 34) if D.get('tema', 'minas') == 'minas' else []):
         x, y = trilho[k][0] * 4, trilho[k][1] * 4; x2, y2 = trilho[k + 3][0] * 4, trilho[k + 3][1] * 4
         ux, uy = x2 - x, y2 - y; L = math.hypot(ux, uy) or 1; nx_, ny_ = -uy / L, ux / L
         ends = []
@@ -130,7 +135,9 @@ def render(rid, D):
                     if abs(xx_ - bx) + abs(yy_ - by) * .6 < 2.6 and yy_ < by + 2: o[yy_, xx_] = (*cor, 255)
         m = o[..., 3] > 0; e = m & ~ndimage.binary_erosion(m); o[e, :3] = (30, 22, 20); hi = m & ~e & (np.roll(m, 1, 0) & ~np.roll(m, 2, 0)); o[hi, :3] = (255, 250, 200); return o
     saloes = [(x * 4, y * 4, rx * 4, ry * 4, t) for (x, y, rx, ry, t) in D['saloes']]
-    for (x, y, rx, ry, t) in saloes:
+    if D.get('tema', 'minas') != 'minas':
+        import dg_temas; dg_temas.decorar(D, dict(img=img, top=top, chao=chao, occ=occ, bloq=bloq, cols=cols, luzes=luzes, livre=livre, poe=poe, rng=rng, saloes=saloes, longe=longe_parede, NW=NW, NH=NH))
+    for (x, y, rx, ry, t) in (saloes if D.get('tema', 'minas') == 'minas' else []):
         if t in ('acamp', 'chefe'):   # fogueira e barraquinhas kobold
             Rf = 12 if t == 'acamp' else 18; fo = px.fogueira(Rf); X, Y = x - Rf, y - Rf
             if t == 'chefe': Y += ry // 3

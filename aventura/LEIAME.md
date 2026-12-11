@@ -201,3 +201,14 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Save: `SV.conq`, `SV.titulo` (desenhado em cima do herói), `SV.skin`, `SV.st {kills, mortes}`, `SV.diario {mob: vezes}`, `SV.colM`, `SV.dgHard`, `SV.dgDifAtual`, `SV.dgMorreu`.
 - Dungeon Difícil (libera após o Normal): mobs +60% vida e +35% dano (`mkMob`), +50% XP, artefato 60% (Normal 35%).
 - Menu ganhou 🏆 Coleção (Conquistas, Títulos, Skins, Montarias) e 📖 Diário (chefes e raros; não mortos aparecem como sombra).
+
+## As 11 dungeons restantes (11/12)
+- Interiores: `plantas/dungeon.py <ids>` com os temas de `plantas/dg_temas.py` (cada um: cor do chão/rocha/breu, desenho no piso — lajotas, lava, gelo, poças, teias, musgo, veios —
+  e enfeites próprios com luz: teias e casulos, pilares e poças, bancos/túmulos/velas, cristais de gelo, bigornas e braseiros, corais, cogumelos gigantes, sarcófagos e ouro,
+  cristais, ossos e lápides, para-raios). Salões gerados pela semente (`gerar_saloes`), chefe no salão da direita. Depois: city/roadgrid.py, audit/passagens.py e tiles só dos dg_.
+- Conteúdo: `data14.js` (carrega depois do data13): 4 monstros + chefe exclusivo por dungeon (MOBS dg_*/dgb_*), saque próprio, elemento, 5 artefatos épicos (Normal, `artefatos`)
+  e 5 lendários (Difícil, `artefatosH`, +50%) por dungeon — a Minas ganhou os lendários também —, conjuntos em `DG_SETS` (game.js junta em SETS) e habilidades dos chefes em
+  `BOSS_SK_EXTRA` (junta em BOSS_SK). O bloco que esconde dungeon sem `pronta` saiu do data13 e foi para o fim do data14.
+- Arte provisória: `gpt/dg_provisorio.py` recolore monstros existentes (chefes 1,5x, célula 168). Ícones dos artefatos provisórios: anel/amuleto/coroa/garra/totem
+  (_ametista no Normal, _topazio no Difícil). Monstro com `shoot: 'orbe'` atira bolinha na cor `cor`.
+- Templo Afundado: chefe renomeado para Naj'tess, a Afogada (a Hidra do Lodo é raro do mundo).
