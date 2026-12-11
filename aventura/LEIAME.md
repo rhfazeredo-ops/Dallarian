@@ -220,3 +220,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Inventário novo (`openBags`, painel `invw`): à esquerda a janela do item (ícone grande, nome, atributos, descrição e botões), no meio os 6 artefatos e a grade de itens
   com a contagem e o dinheiro (ouro, prata, cobre) embaixo, à direita a Mochila (16 fixos) e 4 vagas de bolsa: tocar numa vaga livre lista as bolsas da mochila para equipar;
   tocar numa bolsa mostra "Tirar bolsa" (só se os itens couberem; a grade é compactada). CSS .inv3/.invdet/.invmeio/.invgrid/.invbags no index.html.
+- Animações das dungeons: `gpt/dg_anim.py` (depois do dg_provisorio.py) refaz as 55 folhas provisórias com `mobs_cima.folha` (andar, ataque por tipo — corte, pancada,
+  estocada, tiro, bote, magia — e pés nos humanoides). mobs_cima.py agora só roda o principal com `__main__` (pode ser importado).
+- Habilidades dos chefes com efeito: aura pulsando na cor do elemento durante a carga (`corEl`), bolinha crescendo na boca no leque, coisas caindo do céu nos círculos da chuva,
+  rastro colorido na investida (fx `risco`), cone na cor do elemento. Mob que atira solta um clarão na cor do tiro.

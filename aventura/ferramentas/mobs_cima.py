@@ -85,8 +85,10 @@ def folha(sq, tam, tipo, C, pernas):
                 d.ellipse([C // 2 - 16, C // 2 - 16, C // 2 + 16, C // 2 + 16], outline=(170, 255, 255, 200), width=2)
             sh.alpha_composite(c, (f * C, (8 + ri) * C))
     return sh
-qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]; CENTRO_CAIXA = qual.startswith('chefes')
-for item, spec in zip(cortar(src, cols, rows), specs):
-    if spec is None or item is None: continue
-    nome, tipo, tam, C, pernas = spec; sq, tsrc = item; tam_src = [tsrc]
-    folha(sq, tam, tipo, C, pernas).save(f'dist/img/{nome if nome.startswith(("rare_", "boss_")) else "mob_" + nome}.png', optimize=True); print(nome, C)
+CENTRO_CAIXA = False; tam_src = [1]
+if __name__ == '__main__':
+    qual = sys.argv[1]; src, cols, rows, specs = FOLHAS[qual]; CENTRO_CAIXA = qual.startswith('chefes')
+    for item, spec in zip(cortar(src, cols, rows), specs):
+        if spec is None or item is None: continue
+        nome, tipo, tam, C, pernas = spec; sq, tsrc = item; tam_src = [tsrc]
+        folha(sq, tam, tipo, C, pernas).save(f'dist/img/{nome if nome.startswith(("rare_", "boss_")) else "mob_" + nome}.png', optimize=True); print(nome, C)

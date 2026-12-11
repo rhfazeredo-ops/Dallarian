@@ -1307,7 +1307,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
@@ -1377,7 +1377,8 @@ function update(dt) {
     if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
-        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; mshots.push({ k: D.shoot, cor: D.cor || (ELEM[MOB_ELEM[m.k]] || {}).c || '#c070ff', x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
+        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; fxs.push({ kind: 'blast', t: .25, x: m.x + ddx / (dist || 1) * 14, y: m.y - 10 + ddy / (dist || 1) * 14, r: 12, c: D.cor || corEl(m) });
+          mshots.push({ k: D.shoot, cor: D.cor || (ELEM[MOB_ELEM[m.k]] || {}).c || '#c070ff', x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
         else if (dist < D.range + 14) playerHit(m, m.dmg); }
       if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
       continue;
@@ -1446,6 +1447,7 @@ function dgBossAbilities(m, D, dt) {
   msg(nome + ': ' + n + '! ' + { pulo: 'Saia da área vermelha!', cone: 'Saia da frente dele!', investida: 'Saia do caminho!', chuva: 'Saia dos círculos!', leque: 'Desvie dos tiros!' }[k], '#ff8a6a');
   m.st = 'idle'; m.t = 0; SND.play('carga'); return true;
 }
+const corEl = m => (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff5a3a';
 function dentroCast(m, c) {
   const dx = P.x - m.x, dy = (P.y - m.y) / .8, d = Math.hypot(dx, dy);
   if (c.k === 'pulo') return d <= c.r;
@@ -1467,6 +1469,7 @@ function updCast(m, D, dt) {
     const nx = m.x + ux * sp, ny = m.y + uy * sp; if (!blockedAt(nx, ny, D.r * .6)) { m.x = Math.max(20, Math.min(R.w - 20, nx)); m.y = Math.max(20, Math.min(R.h - 20, ny)); } else c.feito = c.L;
     if (!c.acertou && !P.dead && Math.hypot(P.x - m.x, P.y - m.y) < D.r + 18) { c.acertou = 1; playerHit(m, c.dmg); }
     if (Math.random() < .5) fxs.push({ kind: 'blast', t: .3, x: m.x + rnd(-8, 8), y: m.y + 8, r: 10, c: '#b89a70' });
+    fxs.push({ kind: 'risco', t: 0, x: m.x, y: m.y - 6, ang: c.ang, L: 50, c: corEl(m) });   // rastro da investida
     if (c.feito < c.L) return;
     m.cast = null; m.st = 'idle'; tremor = .15; return;
   }
@@ -1479,13 +1482,22 @@ function updCast(m, D, dt) {
   }
   SND.play(c.k === 'chuva' ? 'chuva' : 'boom'); tremor = c.k === 'pulo' ? .45 : c.k === 'chuva' ? .15 : .3;
   if (c.k === 'pulo') fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' });
-  else if (c.k === 'cone') fxs.push({ kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half });
+  else if (c.k === 'cone') fxs.push({ kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half, cor: corEl(m) });
   else if (c.k === 'chuva') { const cor = (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff7a3a'; for (const [x, y] of c.zs) fxs.push({ kind: 'blast', t: 0, x, y, r: c.zr, c: cor }); }
   if (!P.dead && dentroCast(m, c)) playerHit(m, c.dmg);
 }
 function drawCasts(cx, cy) {   // áreas vermelhas no chão, crescendo até o limite
   for (const m of mobs) { const c = m.cast; if (!c || m.dead || c.dash) continue;
     const k = Math.min(1, c.t / c.dur), pulse = .5 + .5 * Math.sin(gt * 16);
+    const cor = corEl(m), D_ = MOBS[m.k];
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .25 + .25 * pulse * k; ctx.fillStyle = cor;   // aura do chefe carregando a habilidade
+    ctx.beginPath(); ctx.ellipse(Math.round(m.x - cx), Math.round(m.y - cy), D_.r * (1.5 + .5 * k), D_.r * (1.2 + .4 * k), 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 6; i++) { const a = gt * 3 + i * 1.047, rr = D_.r * (2.2 - 1.2 * ((gt * 1.5 + i / 6) % 1)); ctx.fillRect(Math.round(m.x - cx + Math.cos(a) * rr) - 1, Math.round(m.y - cy + Math.sin(a) * rr * .8) - 1, 3, 3); }
+    if (c.k === 'leque') { const fx_ = Math.cos(c.ang), fy_ = Math.sin(c.ang) * .8, R_ = 4 + 8 * k; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(Math.round(m.x - cx + fx_ * D_.r), Math.round(m.y - cy - 10 + fy_ * D_.r), R_, 0, 7); ctx.fill(); }
+    ctx.restore();
+    if (c.k === 'chuva' && k > .62) { const q = (k - .62) / .38;   // as coisas caindo do céu em cada círculo
+      for (const [x, y] of c.zs) { const X = Math.round(x - cx), Y = Math.round(y - cy - (1 - q) * 260); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .9;
+        ctx.strokeStyle = cor; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, Y - 26); ctx.lineTo(X, Y); ctx.stroke(); ctx.fillStyle = '#fff6e0'; ctx.beginPath(); ctx.arc(X, Y, 5, 0, 7); ctx.fill(); ctx.restore(); } }
     const camada = (x, y, forma, L) => { ctx.save(); ctx.translate(Math.round(x - cx), Math.round(y - cy)); ctx.scale(1, .8);
       ctx.globalAlpha = .16 + .08 * pulse; ctx.fillStyle = '#ff2a1a'; forma(L); ctx.fill();
       ctx.globalAlpha = .42; ctx.fillStyle = '#ff3a22'; forma(L * k); ctx.fill();
@@ -2110,8 +2122,10 @@ function render() {
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * .8, 0, 0, 7); ctx.stroke();
       ctx.fillStyle = '#fff8d8'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = 14 + 20 * k; ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + Math.sin(a) * rr * .8 - 40 * k) - 4, 2, 8); }
       ctx.restore(); }
-    if (f.kind === 'conefx') { const k = f.t / .45; ctx.save(); if (f.sac) ctx.globalCompositeOperation = 'lighter'; ctx.translate(f.x - cx, f.y - cy); ctx.scale(1, .8); ctx.globalAlpha = .8 * (1 - k); ctx.fillStyle = '#ffd9a0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.R * (.75 + .25 * k), f.ang - f.half, f.ang + f.half); ctx.closePath(); ctx.fill();
+    if (f.kind === 'conefx') { const k = f.t / .45; ctx.save(); if (f.sac) ctx.globalCompositeOperation = 'lighter'; ctx.translate(f.x - cx, f.y - cy); ctx.scale(1, .8); ctx.globalAlpha = .8 * (1 - k); ctx.fillStyle = f.cor || '#ffd9a0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.R * (.75 + .25 * k), f.ang - f.half, f.ang + f.half); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = f.ang - f.half + f.half * 2 * (i + .5) / 5, r0 = f.R * (.3 + .6 * k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 26), Math.sin(a) * (r0 + 26)); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
+    if (f.kind === 'risco') { const k = f.t / .35, ux = Math.cos(f.ang), uy = Math.sin(f.ang) * .8; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * (1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 6 * (1 - k) + 1; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(f.x - cx, f.y - cy); ctx.lineTo(f.x - cx - ux * f.L, f.y - cy - uy * f.L); ctx.stroke(); ctx.restore(); }
     if (f.kind === 'blast') { const k = f.t / .5; ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * (.6 + .5 * k), f.r * .8 * (.6 + .5 * k), 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * .5 * (1 - k), f.r * .4 * (1 - k), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }
