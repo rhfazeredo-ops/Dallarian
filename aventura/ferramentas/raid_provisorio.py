@@ -2,16 +2,19 @@
 recolore a folha inteira de um mob que já existe (mantém as animações). Uso: python3 gpt/raid_provisorio.py"""
 import numpy as np
 from PIL import Image
-L = [  # nova imagem, base, matiz (graus), saturação, brilho
-    ('mob_rd_cultista', 'mob_dg_cultista', 80, 1.1, .75),
-    ('mob_rd_sacerdote', 'mob_dg_conjurador', 100, 1.3, .85),
-    ('mob_rd_draconato', 'mob_dg_draco_raio', 110, 1.3, .95),
-    ('mob_rd_filhote', 'mob_dg_draco_ossos', 140, 1.4, .7),
-    ('mob_rd_guardiao', 'mob_dg_golem_brasa', 0, .35, .5),
-    ('mob_rdb_maelor', 'mob_dgb_abadia', 0, .8, .7),
-    ('mob_rdb_vorgun', 'mob_bd_capitao', 300, 1.2, .8),
-    ('mob_rdb_kragmor', 'mob_dgb_forja', 0, .45, .5),
-    ('mob_rdb_nyxaros', 'boss_tyrvax', 70, 1.2, .7),
+L = [  # nova imagem, base, matiz (graus), saturação, brilho — crias e seguidores de Nyxaros
+    ('mob_rd_cultista', 'mob_dg_cultista', 80, 1.1, .75),          # Seguidor da Asa (humano do culto)
+    ('mob_rd_dragonete', 'mob_draco', 300, 1.1, .7),               # Dragonete do Eclipse (filhote voador)
+    ('mob_rd_cuspidor', 'mob_draco_tempestade', 170, 1.4, 1.0),    # Cuspidor de Brasa (filhote que cospe fogo)
+    ('mob_rd_draconato', 'mob_lagarto_vela', 300, 1.3, .7),        # Draconato (homem-lagarto da ninhada)
+    ('mob_rd_guardiao', 'mob_draco_abissal', 90, 1.0, .55),        # Guardião de Escamas (draco grande)
+    ('mob_rd_ovo', 'mob_cogumelo', 290, 1.2, .55),                 # Ovo do Eclipse (choca dragonetes)
+    ('mob_rd_oraculo', 'mob_dg_naga_feiticeira', 230, 1.3, .9),    # Oráculo Escamado (serpente que lança fogo)
+    ('mob_rd_serpe', 'mob_dg_naga', 260, 1.2, .8),                 # Serpe da Ninhada
+    ('mob_rdb_maelor', 'mob_dgb_abadia', 0, .8, .7),               # Maelor, o Escamado
+    ('mob_rdb_syrith', 'mob_serpe_ancia', 330, 1.3, .75),            # Syrith, a Mãe da Ninhada
+    ('mob_rdb_ignarok', 'mob_dgb_necropole', 330, 1.3, .75),       # Ignarok, o Campeão Escamado
+    ('mob_rdb_nyxaros', 'boss_tyrvax', 70, 1.2, .7),               # Nyxaros
 ]
 for novo, base, hue, sat, val in L:
     im = Image.open(f'dist/img/{base}.png').convert('RGBA'); a = np.array(im)

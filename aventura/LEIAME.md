@@ -244,13 +244,22 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Fio condutor: o Mestre Encapuzado aparece em várias regiões (campos, trigais, cinzas, caldeira) — gancho para a história principal (marca dourada).
 
 ## História principal "A Asa do Eclipse" e a primeira RAID (data16.js, dez/2026)
-- 34 missões douradas (`hs_1`..`hs_34`, `esp: 'main'`) do nível 1 ao 30 por Aldren inteira: Ribeira → Campos → Vila (Aldric e o Conselheiro Maelor)
+- 37 missões douradas (`hs_1`..`hs_37`, `esp: 'main'`) do nível 1 ao 30 por Aldren inteira: Ribeira → Campos → Vila (Aldric e o Conselheiro Maelor)
   → Floresta → Trigais → Desfiladeiro → Valsanthar → Savana → Porto → Pântano → Costa → Vila → Bosque → Ruínas → Picos → Geleira → Cinzas → Caldeira → RAID.
   Mesmo motor das aventuras (passo com `av` = região). `sombra: 1` faz a sombra do dragão passar ao aceitar. `vai` = quem recebe a missão (qTurnIn).
 - Heróis da história (não jogáveis): Comandante Aldric Valmont, Lyssa Pena-Rubra, a Arquimaga Seraphine, Thorgar Barbaferro. Vilão: Conselheiro Maelor (Mestre Encapuzado).
   As aventuras regionais já soltam pistas dele (pó de sombra, vento engarrafado, coroa de Velmor, jaula de dragão).
 - RAID `covil` (Covil de Nyxaros, `DUNGEONS.covil.raid`, região dg_covil 7200x4320, 12 salões): portal no norte dos Cumes de Cinza que só aparece com a missão hs_33;
-  menu "Dungeons e Raids". 141 inimigos (rd_*), mini-chefes Maelor, Vorgun e Kragmor e o dragão Nyxaros (`esc` = escala de desenho, `invoca` = reforços a 66% e 33%, `epico` = música de chefe de mundo).
+  menu "Dungeons e Raids". ~147 inimigos da ninhada (rd_*: dragonete, cuspidor, draconato, guardião de escamas, ovo que choca dragonetes `choca`, oráculo, serpe, fanático), mini-chefes Maelor, Syrith e Ignarok e o dragão Nyxaros (`esc` = escala de desenho, `invoca` = reforços a 66% e 33%, `epico` = música de chefe de mundo).
   Relíquias do Eclipse (`rel_nyx_0..5`, 6 = espaços de artefato, conjunto `nyxaros`): primeira vitória dá uma com certeza (`SV.raidRel`), depois 8% por vitória.
 - Mapa: `plantas/dungeon.py covil` (aceita `tam` e `minis` no DG; tema `covil` em dg_temas.py) → city/roadgrid.py → audit/passagens.py → tiles só do dg_covil.
 - Arte provisória: `ferramentas/raid_provisorio.py` recolore folhas inteiras (mantém as animações).
+
+## Heróis aliados (game.js `ALI`, dez/2026)
+- Aldric (cruzado, tanque: provoca os inimigos perto dele a cada 1 s → `m.alvo`, recebe 50% do dano) e Seraphine (druida, cura você e o Aldric, raio de luz no seu alvo).
+  Lutam do seu lado nas missões da história com `aliados: [...]` (só na região da missão) e sempre dentro da raid (missão da raid ativa ou raid já feita).
+  Caem com 0 de vida e levantam quando a luta acaba. Habilidades dos chefes continuam mirando você. Missões de laço: "Fogueira no Acampamento", "Sob as Estrelas", "Antes da Batalha".
+
+## Missões dos Sanvari pelo continente (data17.js)
+- 8 elfos do sol (race 'sanvari') em Bosque Dourado, Savana, Salteadores, Costa, Pradaria, Cinzas e Bosque Sombrio, 18 missões com `fl: 80`.
+- Regra: sem entender a língua no `fl` pedido, a missão NEM APARECE (o botão cinza "você não entende" foi tirado). Elfo jogável já fala Sanvarês (100%).

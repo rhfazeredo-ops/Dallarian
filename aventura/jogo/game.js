@@ -807,7 +807,7 @@ function openNpc(id) {
     h += `<p class="qg">${fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
   QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm" style="color:${qCor(q)}">?</span>${speak(q.t, rc)}</button>`);
   QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm" style="color:${qCor(q)}">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
-  QUESTS.filter(q => q.giver === id && qOpen(q) && !qFluent(q)).forEach(q => h += `<button class="btn dis" disabled><span class="qm qg">!</span>${speak(q.t, rc)} <span class="red">— você não entende (precisa de ${q.fl}% de ${esc(FACTIONS[rc].lang)})</span></button>`);
+  // missão de quem fala outra língua: sem entender o bastante (q.fl %), ela nem aparece
   QUESTS.filter(q => qTurnIn(q) === id && qst(q.id) === 'a' && !qReady(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="p"><span class="qm qg">?</span>${speak(q.t, rc)}</button>`);
   const shut = rc && repTier(rc) < 1;
   if (shut && (N.shop || N.inn)) h += `<p class="red">${speak('Não fazemos negócio com estrangeiros.', rc)}</p><p class="qg">(Precisa ser Neutro com ${esc(FACTIONS[rc].n)}.)</p>`;
@@ -1392,11 +1392,14 @@ function update(dt) {
       if (hd < 8) { m.evade = false; m.agg = false; m.hp = m.mhp; } else { m.x += hx / hd * D.spd * 1.4 * dt; m.y += hy / hd * D.spd * 1.4 * dt; m.dir = dirTo(hx, hy); if (m.st !== 'walk') { m.st = 'walk'; m.t = 0; } }
       continue;
     }
+    const T = m.alvo && !m.alvo.morto && ALI.includes(m.alvo) ? m.alvo : P; if (T === P) m.alvo = null;
+    const tdx = T.x - m.x, tdy = T.y - m.y, tdist = Math.hypot(tdx, tdy);
     if (m.cast) { if (m.evade || P.dead || P.fantasma) m.cast = null; else { updCast(m, D, dt); continue; } }   // chefe carregando habilidade: parado
     if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
-        if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; fxs.push({ kind: 'blast', t: .25, x: m.x + ddx / (dist || 1) * 14, y: m.y - 10 + ddy / (dist || 1) * 14, r: 12, c: D.cor || corEl(m) });
+        if (T !== P) { if (D.shoot || tdist < D.range + 14) { aliHit(T, m.dmg, m); if (D.shoot) fxs.push({ kind: 'blast', t: .25, x: T.x, y: T.y - 14, r: 12, c: D.cor || corEl(m) }); } }
+        else if (D.shoot) { const sp = D.shoot === 'virote' ? 470 : 400, d0 = dist || 1; fxs.push({ kind: 'blast', t: .25, x: m.x + ddx / (dist || 1) * 14, y: m.y - 10 + ddy / (dist || 1) * 14, r: 12, c: D.cor || corEl(m) });
           mshots.push({ k: D.shoot, cor: D.cor || (ELEM[MOB_ELEM[m.k]] || {}).c || '#c070ff', x: m.x, y: m.y - 10, vx: ddx / d0 * sp, vy: (ddy + 6) / d0 * sp, t: 0, life: ALCANCE_FLECHA / sp, m, dmg: m.dmg }); }   // flecha/virote de verdade, que pode errar
         else if (dist < D.range + 14) playerHit(m, m.dmg); }
       if (m.t * MA.attack.fps >= MA.attack.n) { m.st = 'idle'; m.t = 0; m.cd = D.boss || D.rare ? 1.4 : 1.2; }
@@ -1405,13 +1408,14 @@ function update(dt) {
     const grey = m.lv - SV.lvl <= -4;
     if (!m.agg && !P.dead && !P.fantasma && !grey && dist < D.aggro) m.agg = true;
     if (m.agg && (home > (D.world || D.epico ? 900 : D.boss && R.dg ? 600 : 380) || P.dead || P.fantasma)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
+    if (D.choca && m.agg) { m.ct = (m.ct ?? 3) - dt; if (m.ct <= 0) { m.ct = 7; const n = mobs.filter(o => o.mae === m && !o.dead).length; if (n < D.choca[1] / 2) { const [px, py] = portalSpot(m.x + rnd(-50, 50), m.y + rnd(30, 60)); const f = mkMob({ k: D.choca[0], x: px, y: py }); f.agg = true; f.onda = 1; f.mae = m; mobs.push(f); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 20, c: '#c060ff' }); SND.play('roar'); } } }
     let vx = 0, vy = 0;
     if (m.agg) {
-      m.dir = dirTo(ddx, ddy);
+      m.dir = dirTo(tdx, tdy);
       if (D.world) wbAbilities(m, D, dt);
       if (BOSS_SK[m.k] && !D.world && dgBossAbilities(m, D, dt)) continue;
-      if (dist < D.range && m.cd <= 0) { m.st = 'attack'; m.t = 0; m.hitDone = false; continue; }
-      if (dist > D.range - 8) { vx = ddx / dist; vy = ddy / dist; }
+      if (tdist < D.range && m.cd <= 0) { m.st = 'attack'; m.t = 0; m.hitDone = false; continue; }
+      if (tdist > D.range - 8) { vx = tdx / tdist; vy = tdy / tdist; }
       if (!P.target) P.target = m;
     } else {
       m.wt -= dt; if (m.wt <= 0) { m.wt = 2 + Math.random() * 4; const a = Math.random() * 6.28; m.wx = m.sx + Math.cos(a) * 60; m.wy = m.sy + Math.sin(a) * 45; }
@@ -1422,7 +1426,7 @@ function update(dt) {
     for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
     m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
   }
-  updateTeles(dt); updEvent(dt); avUpd(dt); tremor = Math.max(0, tremor - dt);
+  updateTeles(dt); updEvent(dt); avUpd(dt); aliUpd(dt); tremor = Math.max(0, tremor - dt);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
 }
 let tremor = 0;
@@ -2105,6 +2109,9 @@ function render() {
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
   evEnts(ents, cx, cy);
   if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
+  for (const A of ALI) ents.push({ y: A.y, d: () => { if (A.morto) ctx.globalAlpha = .45; drawNpc(A, cx, cy, gt); ctx.globalAlpha = 1; const x = Math.round(A.x - cx), y = Math.round(A.y - cy) - 58;
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 21, y - 1, 42, 6); ctx.fillStyle = A.papel === 'tanque' ? '#5fa0ff' : '#5fd05f'; ctx.fillRect(x - 20, y, Math.round(40 * Math.max(0, A.hp) / A.mhp), 4);
+    if (A.morto) txt('caído', x, y - 4, '#ff8a7a', 'center', 8); } });
   if (escN && escN.region === R.id) ents.push({ y: escN.y, d: () => { drawNpc(escN, cx, cy, gt); const x = Math.round(escN.x - cx), y = Math.round(escN.y - cy) - 58;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 21, y - 1, 42, 6); ctx.fillStyle = escN.hp / escN.mhp > .35 ? '#5fd05f' : '#ff5a4a'; ctx.fillRect(x - 20, y, Math.round(40 * Math.max(0, escN.hp) / escN.mhp), 4); } });
   if (vig && vig.region === R.id) ents.push({ y: vig.y - 999, d: () => { const x = Math.round(vig.x - cx), y = Math.round(vig.y - cy), o = vig.q.obj, t = (SV.quests[vig.q.id] || {}).t || 0;
@@ -2575,6 +2582,52 @@ function avUpd(dt) {
       if (onda.i >= q.obj.ondas.length) { SV.quests[q.id].c = 1; msg(q.obj.fim || 'Local defendido!', '#f4b840'); msg(`${q.t} — completa!`, '#f4b840'); SND.play('done'); onda = null; save(); return; }
       const [k, n] = q.obj.ondas[onda.i]; onda.ms = []; msg(`Onda ${onda.i + 1}/${q.obj.ondas.length}!`, '#ff8a6a');
       for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), [px, py] = portalSpot(onda.x + Math.cos(a) * 230, onda.y + Math.sin(a) * 180); const m = mkMob({ k, x: px, y: py }); m.agg = true; m.onda = 1; m.avq = q.id; mobs.push(m); onda.ms.push(m); } }
+  }
+}
+// ---------------------------------------------------------------- heróis aliados da história (tanque e curandeira)
+// Aldric (cruzado, segura os inimigos) e Seraphine (druida, cura você e ele) lutam do seu lado em algumas missões da
+// história e entram com você na raid. Os inimigos perto do tanque passam a bater nele (m.alvo); habilidades dos chefes continuam em você.
+const ALI = [];
+const ALI_DEF = { aldric: { id: 'ali_aldric', papel: 'tanque', falas: ['Atrás do meu escudo!', 'Minha filha tem a sua idade. Ela quer ser guarda... eu rezo para que não precise.', 'Vinte anos de guarda e nunca vi nada assim.', 'Eu seguro, você bate!', 'Se eu cair, não pare.'] },
+  seraphine: { id: 'ali_seraphine', papel: 'cura', falas: ['Eu cuido das feridas. Você cuida do resto.', 'Trezentos anos de vida e nunca tive tanto medo.', 'A floresta empresta a força dela pra gente.', 'Respire. Eu estou aqui.', 'Não morra. Eu não aprendi a trazer ninguém de volta.'] } };
+function aliQuem() {
+  if (R.id === 'dg_covil' && (qst(DUNGEONS.covil.quest) === 'a' || dgFeita('covil'))) return ['aldric', 'seraphine'];
+  const s = new Set(); for (const q of QUESTS) if (q.aliados && q.av === R.id && qst(q.id) === 'a') q.aliados.forEach(a => s.add(a)); return [...s];
+}
+let aliT = 0;
+function aliHit(A, v, m) { if (A.morto) return; v = Math.max(1, Math.round(v * (A.papel === 'tanque' ? .5 : 1))); A.hp -= v; num(A.x, A.y - 46, v, '#ff8a7a');
+  if (A.hp <= 0) { A.hp = 0; A.morto = 8; A.st = 'idle'; A.say = { text: A.papel === 'tanque' ? 'Não... aguenta você!' : 'Eu... não consigo...', t: 3 }; msg(`${NPCS[A.id].n} caiu! Ele se levanta quando a luta acabar.`, '#ff8a7a'); for (const o of mobs) if (o.alvo === A) o.alvo = null; } }
+function aliBate(A, m, v, cor) { if (m.dead || m.evade) return; m.hp -= v; m.flash = .12; m.show = 4; m.agg = true; num(m.x + rnd(-5, 5), m.y - 26, v, cor); if (m.hp <= 0) kill(m); }
+function aliUpd(dt) {
+  aliT -= dt;
+  if (aliT <= 0) { aliT = .5; const quem = aliQuem();
+    for (let i = ALI.length - 1; i >= 0; i--) if (!quem.includes(ALI[i].k) || ALI[i].region !== R.id) { for (const o of mobs) if (o.alvo === ALI[i]) o.alvo = null; ALI.splice(i, 1); }
+    for (const k of quem) if (!ALI.some(a => a.k === k)) { const d = ALI_DEF[k], mhp = d.papel === 'tanque' ? 400 + SV.lvl * 125 : 250 + SV.lvl * 60;
+      ALI.push({ k, id: d.id, papel: d.papel, x: P.x + (d.papel === 'tanque' ? 40 : -40), y: P.y + 30, hx: 0, hy: 0, dir: 'down', st: 'idle', t: 0, an: 0, region: R.id, hp: mhp, mhp, cd: 0, cd2: 0, tau: 0, morto: 0, fala: rnd(8, 20), falas: d.falas }); } }
+  const inim = mobs.filter(m => !m.dead && m.agg && !m.evade && Math.hypot(m.x - P.x, m.y - P.y) < 520);
+  for (const A of ALI) {
+    A.t += dt; A.an += dt; A.cd -= dt; A.cd2 -= dt; A.tau -= dt; if (A.say) { A.say.t -= dt; if (A.say.t <= 0) A.say = null; }
+    A.fala -= dt; if (A.fala <= 0) { A.fala = rnd(25, 45); A.say = { text: A.falas[Math.floor(Math.random() * A.falas.length)], t: 5 }; }
+    if (A.morto) { if (!inim.length) { A.morto -= dt; if (A.morto <= 0) { A.morto = 0; A.hp = A.mhp * .5; A.say = { text: 'Ainda estou de pé.', t: 3 }; } } continue; }
+    if (!inim.length) A.hp = Math.min(A.mhp, A.hp + A.mhp * .05 * dt);
+    let gx, gy, alvo = null;
+    if (A.papel === 'tanque' && inim.length) {
+      alvo = P.target && !P.target.dead && inim.includes(P.target) ? P.target : inim.reduce((b, m) => Math.hypot(m.x - A.x, m.y - A.y) < Math.hypot(b.x - A.x, b.y - A.y) ? m : b);
+      const d = Math.hypot(alvo.x - A.x, alvo.y - A.y) || 1, r = MOBS[alvo.k].r + 26; gx = alvo.x - (alvo.x - A.x) / d * r; gy = alvo.y - (alvo.y - A.y) / d * r;
+      if (A.tau <= 0) { A.tau = 1; for (const m of inim) if (Math.hypot(m.x - A.x, m.y - A.y) < 340 && m.alvo !== A) { m.alvo = A; } }   // Provocar
+      if (d < r + 20 && A.cd <= 0) { A.cd = 1.1; aliBate(A, alvo, Math.round((10 + SV.lvl * 5) * rnd(.9, 1.1)), '#9ac8ff'); fxs.push({ kind: 'risco', t: 0, x: alvo.x, y: alvo.y - 8, ang: Math.atan2(alvo.y - A.y, alvo.x - A.x), L: 40, c: '#cfe4ff' }); SND.play('espada'); A.dir = dirTo(alvo.x - A.x, alvo.y - A.y); }
+    } else if (A.papel === 'cura') {
+      gx = P.x - 70; gy = P.y + 40;
+      if (A.cd <= 0) { const tq = ALI.find(a => a.papel === 'tanque' && !a.morto), op = [[P, P.hp / maxHp()], ...(tq ? [[tq, tq.hp / tq.mhp]] : [])].filter(([, f]) => f < .9).sort((a, b) => a[1] - b[1]);
+        if (op.length && !P.dead) { const [o] = op[0], v = Math.round(o === P ? maxHp() * .16 : o.mhp * .12); if (o === P) P.hp = Math.min(maxHp(), P.hp + v); else o.hp = Math.min(o.mhp, o.hp + v);
+          num(o.x, o.y - 50, '+' + v, '#7fe07f'); fxs.push({ kind: 'clarao', t: 0, x: o.x, y: o.y }); SND.play('cura'); A.cd = 2.2; A.say = A.say || (Math.random() < .15 ? { text: o === P ? 'Segura firme!' : 'Aldric, aguenta!', t: 2 } : null); } }
+      const m = P.target && !P.target.dead && Math.hypot(P.target.x - A.x, P.target.y - A.y) < 320 ? P.target : null;
+      if (m && A.cd2 <= 0) { A.cd2 = 1.8; fxs.push({ kind: 'raioluz', t: 0, x0: A.x, y0: A.y - 20, x1: m.x, y1: m.y - 10 }); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y }); aliBate(A, m, Math.round((6 + SV.lvl * 2.5) * rnd(.9, 1.1)), '#b8ff9a'); }
+    }
+    if (gx === undefined) { gx = P.x + 45; gy = P.y + 25; }
+    const dx = gx - A.x, dy = gy - A.y, d = Math.hypot(dx, dy);
+    if (d > 500) { A.x = P.x; A.y = P.y + 30; }
+    if (d > 14) { const sp = Math.min(d, (inim.length ? 150 : 160) * dt * (d > 160 ? 1.6 : 1)); A.x += dx / d * sp; A.y += dy / d * sp; collideCircle(A, 10); A.st = 'walk'; A.dir = dirTo(dx, dy); } else A.st = 'idle';
   }
 }
 let last = performance.now(), saveT = 0;

@@ -248,5 +248,5 @@ _cov_S = [(80, 450, 50, 38, 'entrada'), (200, 400, 56, 40, 'sala'), (170, 250, 5
 DUNGEONS_NOVAS['covil'] = dict(nome='Covil de Nyxaros', lvl='30-32', cont='aldren', seed=91, tema='covil', tam=(7200, 4320),
     saloes=_cov_S, caminho=list(range(12)), extras=[(1, 6), (5, 9)], becos=[(2, 60, 170), (4, 560, 40), (8, 760, 500)],
     chao=(70, 50, 54), rocha=[C(30, 20, 26), C(52, 36, 44), C(76, 54, 62), C(104, 76, 86)], breu=(10, 4, 8),
-    mobs=[('rd_cultista', 40), ('rd_sacerdote', 26), ('rd_draconato', 30), ('rd_filhote', 26), ('rd_guardiao', 18)],
-    minis=[(3, 'rdb_maelor'), (6, 'rdb_vorgun'), (9, 'rdb_kragmor')], chefe='rdb_nyxaros', luz=(255, 90, 140))
+    mobs=[('rd_cultista', 22), ('rd_dragonete', 30), ('rd_cuspidor', 18), ('rd_draconato', 24), ('rd_guardiao', 10), ('rd_ovo', 10), ('rd_oraculo', 16), ('rd_serpe', 16)],
+    minis=[(3, 'rdb_maelor'), (6, 'rdb_syrith'), (9, 'rdb_ignarok')], chefe='rdb_nyxaros', luz=(255, 90, 140))
