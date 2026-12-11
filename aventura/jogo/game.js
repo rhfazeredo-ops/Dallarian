@@ -1,5 +1,6 @@
 {
 'use strict';
+if (window.NPC_SHEET && window.NPC_IDS_EXTRA) Object.assign(NPC_SHEET.ids, NPC_IDS_EXTRA);
 // =====================================================================  DALLARIAN — engine
 const CELL = 128, ROWS = ['down', 'left', 'right', 'up'];
 const PA_WALK2 = { n: 12, fps: 10, loop: 1 };   // maga/arqueiro: passo mais calmo
@@ -198,7 +199,8 @@ function freeSpot(x, y, r = 16) {
   return [x, y];
 }
 // missão especial (chefe): ! e ? vermelhos
-function npcEsp(id) { const q = QUESTS.find(q => q.esp && ((q.giver === id && qAvail(q)) || (qTurnIn(q) === id && qReady(q)))); return q ? (q.esp === 'dg' ? '#3d7bff' : '#ff3b3b') : ''; }   // vermelho = chefe; azul-marinho = dungeon
+const qCor = q => q.esp === 'main' ? '#ffd23a' : q.esp === 'dg' ? '#4ade5a' : q.esp ? '#ff3b3b' : '#4aa8ff';   // principal dourada, dungeon verde, chefe do mundo vermelha, secundária azul
+function npcEsp(id) { const q = QUESTS.find(q => qTurnIn(q) === id && qReady(q)) || QUESTS.find(q => q.giver === id && qAvail(q)); return q ? qCor(q) : ''; }
 function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
   R = WORLD.regions[id];
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
@@ -211,7 +213,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
   anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([, D]) => D.region === R.id).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
-  const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
+  const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
@@ -353,7 +355,7 @@ function updNpcs(dt) {
     }
   }
 }
-function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } const e = (window.ESCONDIDOS || []).find(e => e.id === npcId); return e ? { region: e.region, x: e.x, y: e.y } : null; }
+function npcSpot(npcId) { for (const id in WORLD.regions) { const n = WORLD.regions[id].npcs.find(n => n.id === npcId); if (n) return { region: id, x: n.x, y: n.y, gryph: n.gryph }; } const e = (window.ESCONDIDOS || []).find(e => e.id === npcId); return e ? { region: e.region, x: e.x, y: e.y, gryph: e.gryph } : null; }
 function prepRegion(r) {
   if (r._b) return; r._b = new Map(); const B = 256;
   for (const c of r.cols) { let x0, y0, x1, y1; if (c[0] === 'r') { x0 = c[1] - 16; y0 = c[2] - 28; x1 = c[1] + c[3] + 16; y1 = c[2] + c[4] + 4; } else { x0 = c[0] - c[2]; y0 = c[1] - c[2]; x1 = c[0] + c[2]; y1 = c[1] + c[2]; }
@@ -614,7 +616,7 @@ function respawnAtStatue() {
 }
 // ---------------------------------------------------------------- espírito: ao morrer vira fantasma na estátua mais perto; volta ao corpo ou revive na estátua (enfraquecido 5 min)
 let anjo = null;
-const temAnjo = r => !!r.dg || (!r.statue && !r.safe && Array.isArray(r.grid) && (r.grid[0] + r.grid[1]) % 2 === 0);
+const temAnjo = r => !!r.dg || (!r.statue && !r.safe && Array.isArray(r.grid));   // toda área selvagem tem a sua estátua (cidade usa a da praça)
 function lugarAnjo() {   // estátua do mapa atual (cidade = estátua da praça; dungeon = logo depois da entrada; mapas selvagens alternados)
   if (R.statue) return { x: R.statue[0], y: R.statue[1] + 46, cidade: true };
   if (!temAnjo(R)) return null;

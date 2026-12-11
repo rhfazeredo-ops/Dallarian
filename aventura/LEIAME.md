@@ -224,3 +224,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   estocada, tiro, bote, magia — e pés nos humanoides). mobs_cima.py agora só roda o principal com `__main__` (pode ser importado).
 - Habilidades dos chefes com efeito: aura pulsando na cor do elemento durante a carga (`corEl`), bolinha crescendo na boca no leque, coisas caindo do céu nos círculos da chuva,
   rastro colorido na investida (fx `risco`), cone na cor do elemento. Mob que atira solta um clarão na cor do tiro.
+
+## Sequências de missões, cores do ! e ?, estátuas e postos de grifo (11/12)
+- Fim do data14: missões comuns do mesmo NPC com níveis próximos (até 8) viram corrente (`req` = a anterior, título "(parte/total)", `q.seq`).
+  Ficam fora: chefes (`esp`), dungeons, facções (f_*), repetíveis. 167 missões → 28 sequências com 100 missões.
+- Cores (`qCor`/`npcEsp` no game.js): secundária azul #4aa8ff, dungeon verde #4ade5a, chefe do mundo vermelha #ff3b3b, principal dourada #ffd23a (`esp: 'main'`, para as futuras).
+- Estátua de reviver em TODO mapa selvagem (`temAnjo`), não só nos alternados; cidades usam a da praça.
+- 12 postos de grifo novos em mapas selvagens (Trigais, Desfiladeiro, Pântano, Bosque Sombrio, Caldeira, Savana, Recife, Fungos, Deserto de Vidro, Floresta de Cristal,
+  Vale dos Ossos, Trono da Tempestade): `FLIGHTS.p_<mapa>`, mestre em `ESCONDIDOS` com `gryph` (posição livre calculada pela máscara/colisões do mapa, longe do portal
+  e da estátua), sprite do Garrik via `NPC_IDS_EXTRA` (o game.js junta em NPC_SHEET.ids).
