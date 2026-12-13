@@ -290,3 +290,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Herói elfo (ARQ_SV: arqueiro, arcano, paladina, druida) nasce em Folháurea e a história principal começa lá: `HS_ELFO` (data16.js) troca hs_1..hs_4
   (Aerin em Folháurea → Lyssa no Bosque Dourado: bosque queimado, cultistas, a Ordem Selada) e a hs_5 passa a ser dada pela `lyssa_dourado`.
   Do hs_5 em diante (Vila de Aldren, Aldric) a história é a mesma para todos. Humano continua começando em Ribeira com a Elisa.
+- Tarel Crina-de-Sol (Valsanthar) vende os mesmos cavalos do Rolan (`SHOPS.tarel`, data17.js) até chegarem montarias élficas.

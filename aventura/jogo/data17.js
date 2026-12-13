@@ -112,3 +112,8 @@ window.TALENTS_DRU = {
     { id: 'egide',    n: 'Florescer',            t: 3, max: 1, d: r => `O Clarão Verde cura +20% da vida`, ic: 'bencao' },
   ] },
 };
+
+// ------------------------------------------------------------------ Tarel (Valsanthar) também vende os cavalos (por enquanto os mesmos do Rolan)
+NPCS.tarel.shop = 'tarel';
+NPCS.tarel.hi = 'Os falcões-de-sela ainda não estão prontos, mas os cavalos de Aldren servem bem. Escolha o seu.';
+SHOPS.tarel = SHOPS.rolan.slice();
