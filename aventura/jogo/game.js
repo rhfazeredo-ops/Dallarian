@@ -132,6 +132,8 @@ function lootMsg(id) { const I = ITEMS[id]; msg('Saque: [' + I.n + ']', QCOL[I.q
 // LÍNGUAS DESLIGADAS (pedido do dono, dez/2026): todo mundo entende todo mundo. Com LINGUAS = true volta tudo:
 // texto embaralhado, % de fluência, missões que pedem q.fl, pergaminhos de língua e as missões de aprender língua.
 const LINGUAS = false;
+// história principal: quem nasce entre os elfos (Folháurea) começa por lá — as 4 primeiras missões trocam (data16.js, HS_ELFO)
+if (ARQ_SV && window.HS_ELFO) { for (const q of HS_ELFO) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_dourado'; }
 if (!LINGUAS) {
   const L = QUESTS.filter(q => q.obj.type === 'lang'), ids = new Set(L.map(q => q.id)), antes = id => { while (ids.has(id)) id = L.find(q => q.id === id).req; return id; };
   for (const q of QUESTS) if (ids.has(q.req)) q.req = antes(q.req);

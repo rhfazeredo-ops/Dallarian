@@ -285,3 +285,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - `arrumarNpcs()` (ao entrar na região): grifo, mestre de grifos e NPCs parados que caíram embaixo de telhado/copa (`underTop`), dentro de parede ou na água
   vão para o chão livre mais perto (`chaoLimpo`, `lugarLivre`, `grifoOk`). O pouso do voo usa a posição corrigida do grifo.
 - Colisão do herói com NPC agora é uma elipse: 26 de lado, 40 quando o herói está ACIMA do NPC (os pés do NPC não passam mais por cima dele), 22 abaixo.
+
+## Começo da história pelos elfos (dez/2026)
+- Herói elfo (ARQ_SV: arqueiro, arcano, paladina, druida) nasce em Folháurea e a história principal começa lá: `HS_ELFO` (data16.js) troca hs_1..hs_4
+  (Aerin em Folháurea → Lyssa no Bosque Dourado: bosque queimado, cultistas, a Ordem Selada) e a hs_5 passa a ser dada pela `lyssa_dourado`.
+  Do hs_5 em diante (Vila de Aldren, Aldric) a história é a mesma para todos. Humano continua começando em Ribeira com a Elisa.
