@@ -231,7 +231,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
-  settleOnRoads(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
+  settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
@@ -270,6 +270,17 @@ function roadPath(a, b) {   // BFS on the street grid; returns waypoints, straig
   const out = [pts[0]]; let k = 0;
   while (k < pts.length - 1) { let j = pts.length - 1; while (j > k + 1 && !roadLine(pts[k][0], pts[k][1], pts[j][0], pts[j][1])) j--; out.push(pts[j]); k = j; }
   return out;
+}
+// NPCs e grifos que caíram embaixo de telhado, dentro de casa ou colados em parede vão para o chão livre mais perto
+function chaoLimpo(x, y, rad) { if (x < 60 || y < 60 || x > R.w - 60 || y > R.h - 60 || blockedAt(x, y, rad) || waterAt(R, x, y)) return false;
+  for (const [dx, dy] of [[0, 0], [0, -30], [0, -50], [-rad, -15], [rad, -15], [0, 14]]) if (underTop(x + dx, y + dy)) return false; return true; }
+function lugarLivre(x, y, ok) { if (ok(x, y)) return [x, y]; for (let d = 12; d < 700; d += 12) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, X = Math.round(x + Math.cos(a) * d), Y = Math.round(y + Math.sin(a) * d); if (ok(X, Y)) return [X, Y]; } return [x, y]; }
+const grifoOk = (x, y) => chaoLimpo(x, y, 40) && chaoLimpo(x, y - 30, 30) && chaoLimpo(x - 60, y + 14, 18) && chaoLimpo(x + 4, y + 76, 14);
+function arrumarNpcs() {
+  for (const n of npcs) {
+    if (n.gryph) { const [gx, gy] = lugarLivre(n.gryph[0], n.gryph[1], grifoOk); n.gryph = [gx, gy]; n.x = n.hx = gx - 60; n.y = n.hy = gy + 14; }
+    else if (!n.patrol && !n.cit && !n.soldier && !n.horses) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20)); n.x = n.hx = x; n.y = n.hy = y; }
+  }
 }
 function settleOnRoads() {   // nobody stands on roofs, flower beds or water: vendors, guards and patrols go to the street
   if (!R.road) return; prepRoad(R); const taken = [];
@@ -1145,8 +1156,9 @@ function updFlight(dt) {
   }
 }
 function endFlight() {
-  const B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
+  const flight_dest = flight.dest, B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
   enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + 76); P.dir = 'down';
+  const gN = npcs.find(o => o.id === FLIGHTS[flight_dest].npc); if (gN && gN.gryph) { P.x = gN.gryph[0] + 4; P.y = gN.gryph[1] + 76; }
   msg('Bem-vindo a ' + n + '! O grifo descansa.', '#f4b840');
 }
 
@@ -1379,7 +1391,8 @@ function update(dt) {
   collideCircle(P, R_PL);
   for (const m of alive()) { const ex = P.x - m.x, ey = P.y - m.y, d = Math.hypot(ex, ey), mn = MOBS[m.k].r * .8 + R_PL; if (d < mn && d > 0) { P.x = m.x + ex / d * mn; P.y = m.y + ey / d * mn; } }
   for (const n of npcs) {
-    const rr = n.id.startsWith('mt_') ? 40 : 22, ex = P.x - n.x, ey = P.y - n.y, d = Math.hypot(ex, ey); if (d < rr && d > 0) { P.x = n.x + ex / d * rr; P.y = n.y + ey / d * rr; }
+    const mt = n.id.startsWith('mt_'), rx = mt ? 42 : 26, ry = mt ? 42 : P.y < n.y ? 40 : 22, ex = P.x - n.x, ey = P.y - n.y, dd = Math.hypot(ex / rx, ey / ry);
+    if (dd < 1 && dd > 0) { P.x = n.x + ex / dd; P.y = n.y + ey / dd; }
     if (n.horses) for (const h of n.horses) {   // cavalos amarrados do estábulo: elipse deitada
       const hx = (P.x - h[0] + 10) / 46, hy = (P.y - h[1]) / 18, hd = Math.hypot(hx, hy);
       if (hd < 1 && hd > 0) { P.x = h[0] - 10 + hx / hd * 46; P.y = h[1] + hy / hd * 18; }

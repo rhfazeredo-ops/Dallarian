@@ -280,3 +280,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - `const LINGUAS = false` no game.js: todo mundo entende todo mundo (sem texto embaralhado, sem % de fluência, sem `q.fl`, sem pergaminhos de língua;
   as missões de aprender língua somem e quem dependia delas passa a depender da missão anterior). `true` volta tudo como era.
 - Druida no tamanho dos NPCs: druida.py F 0.054 (antes 0.075).
+
+## NPCs e grifos no lugar certo (dez/2026)
+- `arrumarNpcs()` (ao entrar na região): grifo, mestre de grifos e NPCs parados que caíram embaixo de telhado/copa (`underTop`), dentro de parede ou na água
+  vão para o chão livre mais perto (`chaoLimpo`, `lugarLivre`, `grifoOk`). O pouso do voo usa a posição corrigida do grifo.
+- Colisão do herói com NPC agora é uma elipse: 26 de lado, 40 quando o herói está ACIMA do NPC (os pés do NPC não passam mais por cima dele), 22 abaixo.
