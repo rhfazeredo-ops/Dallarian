@@ -1077,6 +1077,7 @@ function openBigMap() {
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
     marks.push(`<span class="bm-exit" style="${pos(p[0], p[1])}">➜ ${esc((WORLD.regions[ex.to] || {}).name || ex.to)}</span>`); }
   for (const p of portais) { const D = DUNGEONS[p.id]; if (!D) { marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:#7fd0ff">◉<i>Saída</i></span>`); continue; } marks.push(`<span class="bm-npc" style="${pos(p.x, p.y)};color:${dgCor(D)};text-shadow:0 0 4px ${dgCor(D)}">◉<i>${esc(D.n)} (nv ${D.lv[0]}–${D.lv[1]})</i></span>`); }
+  { const A = alvoAgora(); if (A) marks.push(`<span class="bm-npc" style="${pos(A.x, A.y)};color:#ffd23a;font-size:20px;text-shadow:0 0 6px #000,0 0 3px #ffd23a;z-index:5">★<i style="color:#ffd23a">${esc(A.nome)}</i></span>`); }
   if (typeof EV !== 'undefined' && EV && !EV.done) marks.push(`<span class="bm-npc" style="${pos(EV.x, EV.y)}">⭐</span>`);
   marks.push(`<span class="bm-me" style="${pos(P.x, P.y)}"></span>`);
   o.innerHTML = `<div class="bm-top"><b>${esc(r.name || '')}</b><span>${r.lvl ? 'Níveis ' + esc(r.lvl) : ''}</span>
@@ -2210,7 +2211,7 @@ function render() {
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 12 : 9);
-  drawTopLayer(cx, cy);
+  drawTopLayer(cx, cy); drawAlvo(cx, cy);
   drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
   if (P.fantasma || P.dead) {   // mundo dos espíritos: tela azulada (vai azulando já na hora da morte)
@@ -2315,6 +2316,10 @@ function drawMinimap() {
   if (SV.corpo && SV.corpo.region === R.id) dot(SV.corpo.x, SV.corpo.y, '#bfe0ff', 3);
   for (const p of portais) dot(p.x, p.y, p.id === '__sair' ? '#7fd0ff' : dgCor(DUNGEONS[p.id]), 3.4);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
+  { const A = alvoAgora(); if (A) { let X = (A.x - ox) * k, Y = (A.y - oy) * k; const fora = X < 6 || Y < 6 || X > px - 6 || Y > px - 6;
+    if (fora) { const an = Math.atan2(Y - px / 2, X - px / 2), rr = px / 2 - px * .07; X = px / 2 + Math.cos(an) * rr; Y = px / 2 + Math.sin(an) * rr;
+      g.save(); g.translate(X, Y); g.rotate(an); g.fillStyle = A.saida ? '#8cc8ff' : '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .012; g.beginPath(); g.moveTo(px * .06, 0); g.lineTo(-px * .03, -px * .04); g.lineTo(-px * .03, px * .04); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    else { if (A.r) { g.fillStyle = 'rgba(255,210,58,.25)'; g.beginPath(); g.arc(X, Y, A.r * k, 0, 7); g.fill(); } g.font = `bold ${Math.round(px * .16)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3; g.strokeStyle = '#0d0b12'; g.strokeText('★', X, Y); g.fillStyle = '#ffd23a'; g.fillText('★', X, Y); } } }
   const a = { down: Math.PI, up: 0, left: -Math.PI / 2, right: Math.PI / 2 }[P.dir] || 0;
   g.save(); g.translate(px / 2, px / 2); g.rotate(a); g.fillStyle = '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .015;
   g.beginPath(); g.moveTo(0, -px * .06); g.lineTo(px * .042, px * .045); g.lineTo(0, px * .022); g.lineTo(-px * .042, px * .045); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -2352,8 +2357,8 @@ function hudFrame() {
   const free = slotCount() - SV.inv.filter(Boolean).length; hset($h('bagc'), 'text', String(free)); hset($h('bagc'), 'color', free ? '#fbe4a0' : '#ff7a5c');
   const tp = talentPoints() - spentPoints(); hset($h('talc'), 'text', tp > 0 ? String(tp) : ''); hset($h('talc'), 'display', tp > 0 ? 'block' : 'none');
   // quest tracker
-  const qs = QUESTS.filter(q => qst(q.id) === 'a').sort((a, b) => qReady(b) - qReady(a)).slice(0, 2);
-  hset($h('trk'), 'html', qs.map(q => `<div class="tq${qReady(q) ? ' ok' : ''}"><div class="tt">${qReady(q) ? '✔ ' : ''}${speak(q.t, qRace(q))}</div><div class="to">${qReady(q) ? 'Volte para ' + esc(NPCS[qTurnIn(q)].n) : '- ' + esc(objText(q))}</div></div>`).join(''));
+  const fq = focoQ(), qs = QUESTS.filter(q => qst(q.id) === 'a').sort((a, b) => (b === fq) - (a === fq) || qReady(b) - qReady(a)).slice(0, 3);
+  hset($h('trk'), 'html', qs.map(q => `<div class="tq${qReady(q) ? ' ok' : ''}${q === fq ? ' foco' : ''}" data-q="${q.id}"><div class="tt">${q === fq ? '➤ ' : ''}${qReady(q) ? '✔ ' : ''}${speak(q.t, qRace(q))}</div><div class="to">${qReady(q) ? 'Volte para ' + esc(NPCS[qTurnIn(q)].n) : '- ' + esc(objText(q))}</div></div>`).join(''));
   // actions
   const cdv = (s) => s.left > 0 ? `conic-gradient(rgba(8,6,14,.72) ${(100 * s.left / (s.cd * cdMul())).toFixed(1)}%, transparent 0)` : 'none';
   for (const [id, s] of [['hm', SK.hammer], ['sh', SK.shield]]) {
@@ -2689,6 +2694,65 @@ function drawPlanta(p, cx, cy) {
   else { ctx.fillStyle = '#4fd040'; ctx.beginPath(); ctx.arc(x, y - 6, 6 * cres, 0, 7); ctx.fill(); }
   ctx.globalAlpha = 1; bar(x - 9, y - 22, 18, 2, 1 - p.t / p.dur, '#6fe060');
 }
+// ---------------------------------------------------------------- objetivo da missão escolhida (toque na missão do lado direito)
+// SV.foco = missão escolhida (sem escolha = a primeira da lista). alvoQ diz onde ir; se for em outra região, a seta aponta para a saída certa.
+function focoQ() { const ativas = QUESTS.filter(q => qst(q.id) === 'a'); return ativas.find(q => q.id === SV.foco) || ativas.sort((a, b) => qReady(b) - qReady(a))[0] || null; }
+function ptReg(reg, p) { const r = WORLD.regions[reg]; if (!r) return null; if (reg === R.id) return avPt(p); return [p[0] * r.w, p[1] * r.h]; }
+function centroSpawns(reg, k) { const L = (WORLD.regions[reg].spawns || []).filter(s => s.k === k); if (!L.length) return null; let x = 0, y = 0; for (const s of L) { x += s.x; y += s.y; } x /= L.length; y /= L.length;
+  const s0 = L.reduce((b, s) => Math.hypot(s.x - x, s.y - y) < Math.hypot(b.x - x, b.y - y) ? s : b); return [s0.x, s0.y, Math.min(420, 80 + Math.sqrt(L.length) * 60)]; }
+function regiaoDe(lista) { if (lista.includes(R.id)) return R.id; let best = null, bd = 1e9; for (const id of lista) { const d = rotaAte(id, true); if (d < bd) { bd = d; best = id; } } return best || lista[0]; }
+function alvoQ(q) {
+  if (!q) return null; const o = q.obj, nome = q.t;
+  if (qReady(q) || o.type === 'talk') { const id = qReady(q) ? qTurnIn(q) : o.npc, n = R && npcs.find(n => n.id === id); if (n) return { region: R.id, x: n.x, y: n.y, r: 0, nome }; const sp = npcSpot(id); return sp && { region: sp.region, x: sp.x, y: sp.y, r: 0, nome }; }
+  if (o.type === 'inspect') { const st = SV.quests[q.id] || {}, f = st.f || []; const i = o.pts.findIndex((p, k) => !f.includes(k)); if (i < 0) return null; const [x, y] = ptReg(q.av, o.pts[i]); return { region: q.av, x, y, r: 0, nome }; }
+  if (o.type === 'escort') { if (escN && escN.q === q) return { region: R.id, x: escN.x, y: escN.y, r: 0, nome }; const [x, y] = ptReg(q.av, o.de); return { region: q.av, x, y, r: 0, nome }; }
+  if (o.type === 'hold' || o.type === 'wave') { const [x, y] = ptReg(q.av, o.pt); return { region: q.av, x, y, r: 120, nome }; }
+  if (q.spawns && q.av) { const [x, y] = ptReg(q.av, q.spawns[0][2]); return { region: q.av, x, y, r: 160, nome }; }
+  const mob = o.mob; if (mob && MOBS[mob]) {
+    const D = MOBS[mob], dg = D.dgBoss && DUNGEONS[D.dgBoss];
+    if (dg) { if (R.id === 'dg_' + D.dgBoss) { const c = centroSpawns(R.id, mob); if (c) return { region: R.id, x: c[0], y: c[1], r: 0, nome }; } return { region: dg.region, x: dg.x, y: dg.y, r: 0, nome, dg: D.dgBoss }; }
+    const regs = Object.keys(WORLD.regions).filter(id => (WORLD.regions[id].spawns || []).some(s => s.k === mob)); if (regs.length) { const rg = regiaoDe(regs), c = centroSpawns(rg, mob); return { region: rg, x: c[0], y: c[1], r: c[2], nome }; } }
+  if (o.type === 'collect') { const regs = Object.keys(WORLD.regions).filter(id => (WORLD.regions[id].nodes || []).some(n => n.item === o.item)); if (regs.length) { const rg = regiaoDe(regs), L = WORLD.regions[rg].nodes.filter(n => n.item === o.item);
+    const ref = rg === R.id ? P : { x: WORLD.regions[rg].w / 2, y: WORLD.regions[rg].h / 2 }, n = L.reduce((b, n) => Math.hypot(n.x - ref.x, n.y - ref.y) < Math.hypot(b.x - ref.x, b.y - ref.y) ? n : b); return { region: rg, x: n.x, y: n.y, r: 120, nome }; } }
+  return null;
+}
+// caminho de regiões (pelas saídas) até a região do objetivo: devolve o ponto da saída a tomar (ou a distância, com so = true)
+const SAIDA_PT = (r, side) => ({ W: [30, r.h / 2], E: [r.w - 30, r.h / 2], N: [r.w / 2, 30], S: [r.w / 2, r.h - 30] }[side]);
+function rotaAte(dest, so) {
+  if (!R || dest === R.id) return so ? 0 : null; const vem = { [R.id]: null }, fila = [R.id];
+  while (fila.length) { const id = fila.shift(); if (id === dest) break; for (const ex of (WORLD.regions[id].exits || [])) if (WORLD.regions[ex.to] && !(ex.to in vem)) { vem[ex.to] = [id, ex]; fila.push(ex.to); } }
+  if (!(dest in vem)) return so ? 1e9 : null; let id = dest, passos = 0, primeira = null; while (vem[id]) { passos++; if (vem[id][0] === R.id) primeira = vem[id][1]; id = vem[id][0]; }
+  if (so) return passos; return primeira ? { x: SAIDA_PT(R, primeira.side)[0], y: SAIDA_PT(R, primeira.side)[1], para: WORLD.regions[primeira.to].name } : null;
+}
+let alvoT = 0, alvoCache = null;
+function alvoAgora() {   // ponto NESTA região para onde a seta aponta: o objetivo, a saída a tomar, ou o portal da dungeon
+  alvoT -= 1 / 60; if (alvoT > 0 && alvoCache !== undefined) return alvoCache; alvoT = .25;
+  const q = focoQ(), A = alvoQ(q); alvoCache = null; if (!A || !R) return null;
+  if (A.region === R.id) alvoCache = { x: A.x, y: A.y, r: A.r, nome: A.nome, q };
+  else if (R.dg) alvoCache = { x: R.saida[0], y: R.saida[1] - 90, r: 0, nome: 'Saída da dungeon', q };
+  else { const rt = rotaAte(A.region); if (rt) alvoCache = { x: rt.x, y: rt.y, r: 0, nome: 'Vá para ' + rt.para, q, saida: 1 }; }
+  return alvoCache;
+}
+function drawAlvo(cx, cy) {
+  const A = alvoAgora(); if (!A || P.dead) return; const t = performance.now() / 1000;
+  const sx = A.x - cx, sy = A.y - cy, dentro = sx > 20 && sy > 30 && sx < VW - 20 && sy < VH - 20;
+  if (dentro) {   // marcador em cima do objetivo: área (se for área) + seta dourada pulando
+    if (A.r) { ctx.save(); ctx.globalAlpha = .18 + .06 * Math.sin(t * 3); ctx.fillStyle = '#ffd23a'; ctx.beginPath(); ctx.ellipse(sx, sy, A.r, A.r * .75, 0, 0, 7); ctx.fill(); ctx.globalAlpha = .6; ctx.strokeStyle = '#ffd23a'; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+    const by = sy - 64 - 6 * Math.abs(Math.sin(t * 4)); ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(sx, by + 14); ctx.lineTo(sx - 9, by); ctx.lineTo(sx - 4, by); ctx.lineTo(sx - 4, by - 10); ctx.lineTo(sx + 4, by - 10); ctx.lineTo(sx + 4, by); ctx.lineTo(sx + 9, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  const d = Math.hypot(A.x - P.x, A.y - P.y); if (d < 90) return;
+  const ang = Math.atan2(A.y - P.y, A.x - P.x), R0 = 54 + 4 * Math.sin(t * 5), px = P.x - cx + Math.cos(ang) * R0, py = P.y - cy - 16 + Math.sin(ang) * R0 * .8;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(ang); ctx.scale(1.4, 1.4); ctx.globalAlpha = .92; ctx.fillStyle = A.saida ? '#8cc8ff' : '#ffd23a'; ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(-6, -9); ctx.lineTo(-2, 0); ctx.lineTo(-6, 9); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  if (A.saida) txt(A.nome, Math.round(P.x - cx), Math.round(P.y - cy) + 22, '#8cc8ff', 'center', 8);
+}
+function tocarTracker(x, y) {   // toque na missão do lado direito: escolhe/rastreia
+  for (const el of document.querySelectorAll('#trk .tq')) { const b = el.getBoundingClientRect(); if (x >= b.left - 6 && x <= b.right + 6 && y >= b.top - 4 && y <= b.bottom + 4) {
+    SV.foco = el.dataset.q; alvoT = 0; const q = QBY[SV.foco], A = alvoQ(q); msg(A ? `Rastreando: ${q.t}${A.region !== R.id ? ' — em ' + WORLD.regions[A.region].name : ''}` : `Rastreando: ${q.t}`, '#ffd23a'); SND.play('quest'); save(); return true; } }
+  return false;
+}
+document.addEventListener('pointerdown', e => { const el = e.target && e.target.closest && e.target.closest('#trk .tq'); if (!el || !R) return; e.preventDefault(); e.stopPropagation(); const b = el.getBoundingClientRect(); tocarTracker(b.left + 2, b.top + 2); }, true);
 let last = performance.now(), saveT = 0;
 function loop(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now; gt += dt;

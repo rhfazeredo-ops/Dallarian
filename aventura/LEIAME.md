@@ -291,3 +291,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (Aerin em Folháurea → Lyssa no Bosque Dourado: bosque queimado, cultistas, a Ordem Selada) e a hs_5 passa a ser dada pela `lyssa_dourado`.
   Do hs_5 em diante (Vila de Aldren, Aldric) a história é a mesma para todos. Humano continua começando em Ribeira com a Elisa.
 - Tarel Crina-de-Sol (Valsanthar) vende os mesmos cavalos do Rolan (`SHOPS.tarel`, data17.js) até chegarem montarias élficas.
+
+## Missão rastreada e seta para o objetivo (dez/2026)
+- Tocar numa missão do lado direito (até 3 aparecem) escolhe a missão (`SV.foco`, marcada com ➤). Sem escolha, rastreia a primeira.
+- `alvoQ(q)` acha o objetivo: NPC de entrega/fala, próxima pista, escolta, vigília/onda, ponto de spawn da missão, região onde o monstro nasce
+  (centro dos spawns), nós de coleta, portal da dungeon do chefe. Em outra região, `rotaAte` (busca pelas saídas) aponta a saída certa ("Vá para X", seta azul).
+- `drawAlvo`: seta dourada em volta do herói apontando o objetivo + seta pulando e área tracejada em cima dele; estrela/seta no minimapa; ★ no mapa grande.
