@@ -321,3 +321,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   morador longe do herói (>1300 x 900) não é atualizado e NPC fora da tela não é desenhado nem ilumina.
 - Cachorros e gatos na capital (~220, um em cada 2 de 3 casas): `img/pet_cao1-4` (lobo repintado) e `pet_gato1-4` (pantera repintada) pelo
   `ferramentas/bichos.py`. Cachorro passeia, senta, late e às vezes segue o herói; gato senta muito, mia e foge chiando se o herói chega perto.
+- Paladino ganhou visual inicial (colete de couro, túnica azul, marreta): `ferramentas/pal0.py 0.054` (uma vista de cima girada nas 4 direções,
+  martelada com estrela) → `img/pal0_*`; arte do salão por `ferramentas/heroi_ini_hub.py ref/herois/paladino_ini_arte.png paladino_ini`.
+  `VISUAL_INI.paladino` em data17.js. A armadura dourada vira o visual "Lendário" no nível 30.
