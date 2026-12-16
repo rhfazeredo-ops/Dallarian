@@ -328,7 +328,7 @@ function spawnRoadPatrol() {
 function spawnAventureiros() {
   const A = window.AVENTUREIROS; if (!A || R.dg || /^dg_/.test(R.id)) return;
   const L = TOWN_LIFE[R.id], rc = L && L.race, pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
-  const N = R.vivo ? 22 : L ? 5 : 3;
+  const N = R.vivo ? 12 : L ? 4 : 2;
   for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
     let o = { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };
     if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o = { x: p[0], y: p[1] }; }
@@ -341,7 +341,7 @@ function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
   if (R.vida && R.vida.casas) R.vida.casas.forEach(([x, y], i) => {
-    for (let k = 0; k < 1; k++) { const p = nearestRoad(x + rnd(-220, 220), y + rnd(-80, 200), 16, 0); if (!p) continue;   // 1 morador por casa (dono pediu metade)
+    for (let k = 0; k < 1; k++) { if (i % 3 === 2) continue; const p = nearestRoad(x + rnd(-220, 220), y + rnd(-80, 200), 16, 0); if (!p) continue;   // 2 moradores a cada 3 casas (dono pediu menos: jogo travando)
       const still = i % 7 === 3;
       npcs.push({ id: L.ids[(i * 2 + k) % L.ids.length], cit: true, still, viaj: !still && (i + k) % 2 === 0, x: p[0] + rnd(-10, 10), y: p[1] + rnd(-10, 10), hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][(i + k) % 4], st: 'idle', t: rnd(0, 6), an: 0 }); }
   });
@@ -1876,7 +1876,7 @@ let pets = [];
 function spawnPets() {
   pets = []; const C = R.vida && R.vida.casas; if (!C || !window.PETS) return;
   C.forEach(([x, y], i) => {
-    if (i % 3 !== 0) return;   // 1 em cada 3 casas tem um bicho (metade do que era)
+    if (i % 6 !== 0) return;   // 1 em cada 6 casas tem um bicho (dono pediu metade de novo)
     const gato = i % 2 === 0, p = nearestRoad(x + rnd(-40, 40), y + 10, 16, 0); if (!p) return;
     const pal = gato ? ['gato1', 'gato2', 'gato3', 'gato4'] : ['cao1', 'cao2', 'cao3', 'cao4'];
     pets.push({ k: pal[(i * 7 + 3) % 4], gato, x: p[0], y: p[1], hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 3), tm: rnd(1, 6), say: null });
