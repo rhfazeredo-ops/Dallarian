@@ -877,7 +877,7 @@ function musicMode() {
   if (mobs.some(m => m.agg && !m.dead && (MOBS[m.k].world || MOBS[m.k].epico))) return 'world';
   if (mobs.some(m => m.agg && !m.dead && (MOBS[m.k].boss || m.rare) && Math.hypot(m.x - P.x, m.y - P.y) < 700)) return 'boss';   // luta contra chefe/raro
   if (SND.temTrack && SND.temTrack('reg:' + R.id)) return 'reg:' + R.id;   // mapa com música própria
-  return R.cont === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;
+  return (R.zona || R.cont) === 'aldren' ? 'wild:aldren' : 'wild:alem_' + R.id;   // continentes juntos: R.zona guarda de onde o mapa veio
 }
 function onDown(e) {
   if (e.target !== cv) return; e.preventDefault();
@@ -989,7 +989,8 @@ function openNpc(id) {
   if (N.shop && !shut) h += `<button class="btn" data-shop="1">🪙 Ver mercadorias</button>`;
   if (N.inn && !shut) h += SV.home === N.inn ? `<p class="qg">Esta taverna já é o seu lar.</p>` : `<button class="btn gold" data-home="1">🏠 Tornar esta taverna o meu lar</button>`;
   if (N.flight) h += `<button class="btn gold" data-fly="1">🦅 Voar de grifo</button>`;
-  if (N.ship) { const dest = WORLD.regions[N.ship], need = N.ship === 'amanhecer' ? 30 : 1;
+  if (N.ship && !WORLD.regions[N.ship]) h += `<button class="btn dis" disabled>⛵ Ilha Perdida — em breve</button><p class="qg">O Estrela-do-Mar está sendo preparado para procurar uma ilha que não aparece em nenhum mapa.</p>`;
+  else if (N.ship) { const dest = WORLD.regions[N.ship], need = N.ship === 'amanhecer' ? 30 : 1;
     h += SV.lvl >= need ? `<button class="btn gold" data-sail="1">⛵ Zarpar para ${esc(WORLD.continents[dest.cont].n)} (${esc(dest.name)})</button>`
       : `<button class="btn dis" disabled>⛵ Terras de Além-Mar — requer nível ${need}</button><p class="qg">Do outro lado do mar, só lendas sobrevivem.</p>`; }
   if (id === 'elena' && spentPoints()) h += `<button class="btn" data-reset="1">✨ Esquecer talentos (${plainMoney(100 * SV.lvl)})</button>`;
@@ -1237,7 +1238,7 @@ function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.r
 function openMap() {
   const C = CONT();
   const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio · ◉ dungeon (verde = fácil, vermelho = difícil)`, '', C.cols >= 6 ? 'wide mapw' : 'wide');
-  const stars = questRegions(); let h = `<div class="mapg${C.cols >= 6 ? ' c6' : ''}" style="grid-template-columns:repeat(${C.cols},1fr)">`;
+  const stars = questRegions(); let h = `<div class="mapg${C.cols >= 6 ? ' c6' : ''}${C.cols >= 9 ? ' c9' : ''}" style="grid-template-columns:repeat(${C.cols},1fr)${C.cols >= 9 ? `;width:min(100%,calc((88vh - 110px) / ${C.rows} * 1.667 * ${C.cols}));margin:0 auto` : ''}">`;   // continente grande (juntos): cabe inteiro na tela
   for (let gy = 0; gy < C.rows; gy++) for (let gx = 0; gx < C.cols; gx++) {
     const id = C.grid[gx + ',' + gy]; if (!id) { h += '<div></div>'; continue; }
     const r = WORLD.regions[id], here = id === R.id;

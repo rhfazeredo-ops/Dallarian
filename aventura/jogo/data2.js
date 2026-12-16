@@ -105,9 +105,10 @@
     sahrim:    { n: 'Taverna da Palmeira', region: 'sahrim',    npc: 'jamal' },
     lunaria:   { n: 'Salão do Luar',       region: 'lunaria',   npc: 'lirien' },
   });
-  NPCS.ivo.ship = 'amanhecer';
+  NPCS.ivo.ship = 'ilha_perdida';   // continentes juntos (dez/2026): o Estrela-do-Mar vai para uma ilha perdida que ainda vai ser criada
+  NPCS.ivo.hi = 'O Estrela-do-Mar vai procurar uma ilha que nenhum mapa mostra. Ainda estamos preparando o navio.';
   Object.assign(NPCS, {
-    rosa:   { n: 'Capitã Rosa', t: 'Navio Estrela-do-Mar', row: 14, hi: 'Saudades de Aldren? O Estrela-do-Mar faz a volta sempre que você quiser.', ship: 'porto' },
+    rosa:   { n: 'Capitã Rosa', t: 'Navio Estrela-do-Mar', row: 14, hi: 'Saudades do sul? Meu navio te leva a Brumamar pela costa sempre que quiser.', ship: 'porto' },
     kaya:   { n: 'Comandante Kaya', t: 'Guarda do Amanhecer', row: 0, hi: 'Mais um herói de Aldren! Ótimo. Esta terra come os despreparados.' },
     tavi:   { n: 'Tavi', t: 'Mercador do Porto', row: 5, hi: 'Tudo o que chega pelo mar passa por mim. E tudo o que sai também.', shop: 'tavi' },
     maeva:  { n: 'Maeva', t: 'Taverneira', row: 11, hi: 'Bem-vindo à Gaivota! Peixe fresco e cama seca — luxo por aqui.', inn: 'amanhecer', shop: 'inn3' },

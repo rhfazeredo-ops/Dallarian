@@ -9,7 +9,7 @@
       killRegions: ['savana', 'costa', 'bosque', 'ruinas', 'cinzas'], killRep: 5, killCap: 6000, scroll: 'perg_sanvari',
       syl: ['sha', 'lor', 'an', 'thel', 'ra', 'quel', 'dor', 'ei', 'na', 'sil', 'ash', 'vel', 'ae', 'rin', 'dal', 'ith', 'sor', 'el', 'mar', 'nae', 'thas', 'bel'],
       desc: 'Elfos do sol de pele clara e olhos verdes como chama. Hoje vivem em Folháurea, a vila élfica ao norte do Bosque Dourado (a velha Valsanthar virou floresta). Orgulhosos, mas aliados dos humanos — se você falar a língua deles.' },
-    gor: { n: "Clãs Gor de Rakk'Gor", race: 'Gor', lang: 'Gorak', city: 'rakkgor', cont: 'alem', start: 0,
+    gor: { n: "Clãs Gor de Rakk'Gor", race: 'Gor', lang: 'Gorak', city: 'rakkgor', cont: 'aldren', start: 0,
       killRegions: ['outono', 'partidas', 'cristal', 'ossos', 'cemiterio'], killRep: 8, killCap: 6000, scroll: 'tabua_gor',
       syl: ['gor', 'rak', 'zug', 'ka', 'thra', 'mok', 'ur', 'grom', 'dak', 'ash', 'nak', 'tor', 'gul', 'zak', 'ruk', 'ba', 'lok', 'ogg', 'kra', 'tuk', 'mag', 'ar'],
       desc: "Guerreiros de pele rubra, presas e honra de clã. A fortaleza de Rakk'Gor fica a leste do Bosque do Outono Eterno. Não gostam de humanos — mas respeitam quem prova o seu valor." },

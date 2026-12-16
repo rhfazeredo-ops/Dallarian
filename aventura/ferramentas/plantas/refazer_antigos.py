@@ -8,7 +8,8 @@ from novos_mapas import unpack
 from scipy import ndimage
 TIPO = {'picos': ('neve', 'neve'), 'floresta': ('cervos', 'floresta'), 'bosque': ('sombrio', 'sombrio'), 'cinzas': ('cinza', 'cinza'),
         'pantano': ('charco', 'charco'), 'pradaria': ('campo', 'campo'), 'savana': ('savana', 'savana'), 'ruinas': ('ruinas', 'campo'),
-        'desfiladeiro': ('desfiladeiro', 'seco'), 'costa': ('praia', 'praia')}
+        'desfiladeiro': ('desfiladeiro', 'seco'), 'costa': ('praia', 'praia'),
+        'selva': ('cervos', 'floresta'), 'caldeira': ('cinza', 'cinza')}   # selva/caldeira: refeitos ao juntar os continentes (dez/2026)
 w = json.load(open('../px/world/world.json'))
 for rid in (sys.argv[1:] or TIPO):
     R = w['regions'][rid]; tipo, bio = TIPO[rid]; seed = sum(map(ord, rid)) + 7

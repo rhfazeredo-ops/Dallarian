@@ -422,3 +422,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Textos das missões que mandavam ir a Valsanthar apontam para Folháurea; SV.cidv=1 manda quem estava nos mapas antigos para o início.
 - Tiles só dessas regiões (NÃO rodar tiles.py inteiro: apagaria os .webp da capital e do porto). roadgrid.py agora só faz a 'vila'.
 - Pés dos NPCs (pedido do dono): pernas juntas (lat 3); quem segura algo ou está armado tem os pés POR BAIXO do corpo (corpo de mentira pequeno no pes.fazer). A folha foi refeita do zero com todas as folhas na mesma ordem (/tmp/alvo_ids guardou para onde cada id antigo aponta).
+
+## Continentes juntos (dez/2026, decisão do dono)
+- `ferramentas/plantas/juntar_continentes.py`: um continente só (Aldren, níveis 1–60, grade 11x8). Aldren desceu 2 linhas; Além-Mar foi 5 colunas para a direita
+  (fica ao norte-leste). Mapas antigos de Além guardam `zona: 'alem'` (música de Além continua: musicMode usa R.zona || R.cont).
+- Ponte por terra: Caldeira de Brasa (28-30) → N **Passo das Brasas** (29-31, desfiladeiro seco, golem de magma/salamandra) → N **Orla Esmeralda** (30-32,
+  floresta, pantera/planta) → L Selva Esmeralda (30-33). Selva e Caldeira foram redesenhadas no planta.py (refazer_antigos.py selva caldeira) para ganhar as saídas novas.
+- Barco: o Estrela-do-Mar do Ivo agora vai para `ilha_perdida` (ainda não existe: botão "Ilha Perdida — em breve"). A Capitã Rosa continua levando de
+  Amanhecer a Brumamar pela costa. Missão q28 manda atravessar por terra e falar com a Rosa. Mapa do continente com 9+ colunas encolhe para caber (.mapg.c9).
