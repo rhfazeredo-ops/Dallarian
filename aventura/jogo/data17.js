@@ -120,4 +120,4 @@ SHOPS.tarel = SHOPS.rolan.slice();
 
 // ------------------------------------------------------------------ visual inicial dos heróis (dez/2026): roupa simples até o nível 30;
 // no nível 30 libera o visual atual (o mais bonito), que vira "skin" na Coleção. spr = prefixo das folhas (img/<spr>_idle/walk/attack), art = img/ui/<art>_corpo/_busto
-window.VISUAL_INI = { druida: { spr: 'dru0', art: 'druida_ini' }, paladino: { spr: 'pal0', art: 'paladino_ini' }, arcano: { spr: 'arc0', art: 'arcano_ini' }, paladina: { spr: 'pla0', art: 'paladina_ini' }, arqueiro: { spr: 'arq0', art: 'arqueiro_ini' } };
+window.VISUAL_INI = { druida: { spr: 'dru0', art: 'druida_ini' }, paladino: { spr: 'pal0', art: 'paladino_ini' }, arcano: { spr: 'arc0', art: 'arcano_ini' }, paladina: { spr: 'pla0', art: 'paladina_ini' }, arqueiro: { spr: 'arq0', art: 'arqueiro_ini' }, maga: { spr: 'mag0', art: 'maga_ini' } };

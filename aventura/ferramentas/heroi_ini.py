@@ -1,4 +1,4 @@
-"""Visual inicial de herói a partir de UMA vista de cima do dono. Uso: python3 gpt/heroi_ini.py <ref> <prefixo> <F> [martelo|arco|magia x y]
+"""Visual inicial de herói a partir de UMA vista de cima do dono. Uso: python3 gpt/heroi_ini.py <ref> <prefixo> <F> [martelo|arco|magia x y|fogo x1 y1 x2 y2]
 (magia: brilho roxo pulsando no ponto x,y da imagem — a mão com o orbe — e o ataque empurra para a frente acendendo o orbe).
 Base: Paladino — VISUAL INICIAL (colete de couro, túnica azul, marreta). Uma vista de cima do dono (fundo verde, de frente para baixo,
 martelo atravessado na frente) -> pal0_idle/walk/attack. Direções por giro da mesma vista (como a druida); ataque = martelada
@@ -8,7 +8,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
 C = 128; REF, PRE, F = sys.argv[1], sys.argv[2], float(sys.argv[3]); MODO = sys.argv[4] if len(sys.argv) > 4 else 'martelo'
-ORB = (int(sys.argv[5]), int(sys.argv[6])) if MODO == 'magia' else None
+ORB = [(int(sys.argv[i]), int(sys.argv[i + 1])) for i in range(5, len(sys.argv) - 1, 2)] if MODO in ('magia', 'fogo') else None
+CORES = [(255, 120, 20, 80), (255, 180, 60, 150), (255, 245, 200, 230)] if MODO == 'fogo' else [(150, 60, 255, 80), (200, 120, 255, 150), (250, 220, 255, 230)]
 a = np.array(Image.open(REF).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
@@ -23,8 +24,10 @@ OX, OY = S // 2 - cx - xs.min(), S // 2 - cy - ys.min()
 def brilho(arr, f):
     im = Image.fromarray(arr.copy())
     if ORB and f > 0:
-        dd = ImageDraw.Draw(im); x, y = ORB[0] + OX, ORB[1] + OY
-        for cor, k in (((150, 60, 255, 80), 1.0), ((200, 120, 255, 150), .62), ((250, 220, 255, 230), .3)): rr = 150 * k * f; dd.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cor)
+        dd = ImageDraw.Draw(im)
+        for (px_, py_) in ORB:
+            x, y = px_ + OX, py_ + OY
+            for cor, k in zip(CORES, (1.0, .62, .3)): rr = 150 * k * f; dd.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cor)
         im = Image.alpha_composite(Image.fromarray(arr), im)
     return np.array(im)
 _c = {}
