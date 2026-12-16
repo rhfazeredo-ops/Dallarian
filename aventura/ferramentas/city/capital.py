@@ -141,7 +141,7 @@ def tinge(a, t):
     hsv[..., 1] = np.where(m, np.clip(hsv[..., 1] * sm, 0, 255), hsv[..., 1]).astype(np.uint8)
     hsv[..., 2] = np.where(m, np.clip(hsv[..., 2] * vm, 0, 255), hsv[..., 2]).astype(np.uint8)
     a = a.copy(); a[..., :3] = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB); return a
-def put(nm, cx, cy, sc=None, k=0, camada=2, bloq='cheio', ero=10, w=None, h=None, reg=True, tint=None):
+def put(nm, cx, cy, sc=None, k=0, camada=2, bloq='cheio', ero=10, w=None, h=None, reg=True, tint=None, casa=False):
     o, w, h = pim(nm, k, w, h, sc); X, Y = int(cx - w / 2), int(cy - h / 2)
     big = w > o.width * 1.4 or h > o.height * 1.4
     p = o.resize((max(1, w), max(1, h)), Image.NEAREST if big else Image.LANCZOS); a = np.array(p); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
@@ -162,13 +162,14 @@ def put(nm, cx, cy, sc=None, k=0, camada=2, bloq='cheio', ero=10, w=None, h=None
     if reg:
         y0, x0 = max(0, Y // S8), max(0, X // S8); y1, x1 = min(gh8, (Y + h) // S8 + 1), min(gw8, (X + w) // S8 + 1)
         occ[y0:y1, x0:x1] |= True
+    if casa: VIDA['casas'].append([int(X + w / 2), int(Y + h + 14)])
     return (X, Y, w, h)
 def fits(nm, cx, cy, sc, k, allow, gap=3):
     o, w, h = pim(nm, k, sc=sc); X, Y = int(cx - w / 2), int(cy - h / 2)
     x0, y0, x1, y1 = (X // S8) - gap, (Y // S8) - gap, (X + w) // S8 + gap, (Y + h) // S8 + gap
     if x0 < 0 or y0 < 0 or x1 >= gw8 or y1 >= gh8: return False
     return allow[y0:y1, x0:x1].all() and not occ[y0:y1, x0:x1].any()
-NPC = []; VIDA = {'vend': [], 'conv': [], 'pontos': []}; LAB = []
+NPC = []; VIDA = {'vend': [], 'conv': [], 'pontos': [], 'casas': []}; LAB = []
 def lab(x, y, t): LAB.append({'k': 'label', 'x': int(x), 'y': int(y), 't': t})
 
 # Praça da Fonte
@@ -256,7 +257,7 @@ lab(3200, 4930, 'Rio Prata')
 
 # ------------------------------------------------------------------ marcos com NPCs
 def marco(nm, x, y, sc, k=0, tint=None):
-    return put(nm, x, y, sc=sc * .58, k=k, camada=2, ero=10, tint=tint)
+    return put(nm, x, y, sc=sc * .58, k=k, camada=2, ero=10, tint=tint, casa=True)
 X, Y, w, h = marco('taverna', 1220, 3960, 1.75, tint='terracota'); lab(1220, Y - 60, 'Taverna do Javali'); NPC.append(['hilda', 1220, Y + h + 50])
 X, Y, w, h = marco('ferraria', 1050, 2720, 1.8, tint='ardosia'); lab(1050, Y - 60, 'Forja Real'); NPC.append(['brann', 1050, Y + h + 50])
 X, Y, w, h = marco('estabulo', 5900, 3720, 1.75); lab(5900, Y - 60, 'Estábulo Real'); STAB = (5900, Y + h + 60)
@@ -312,14 +313,14 @@ for passo in range(3):
           half = abs(nx) * w / 2 + abs(ny) * h / 2
           cx, cy = px + nx * (half + 10), py + ny * (half + 10)
           if fits(nm, cx, cy, sc, k, allow, gap=1):
-              put(nm, cx, cy, sc=sc, k=k, camada=2, ero=8, tint=rnd.choice(CORES[bairro(px, py)])); cnt += 1; break
+              put(nm, cx, cy, sc=sc, k=k, camada=2, ero=8, tint=rnd.choice(CORES[bairro(px, py)]), casa=True); cnt += 1; break
 print('casas', cnt)
 # segunda passada: casas menores no miolo das quadras
 cand = np.argwhere(allow & (d8 >= 4.5)); rnd.shuffle(cand := [tuple(c) for c in cand])
 for (gy, gx) in cand[:40000]:
     if occ[gy, gx]: continue
     nm = rnd.choice(['casa_peq', 'casa_ret', 'casa_2tel', 'casa_quintal', 'casa_4aguas', 'casa_L', 'casa_geminada']); k = rnd.choice([0, 4]); sc = rnd.uniform(.62, .8)
-    if fits(nm, gx * S8, gy * S8, sc, k, allow, gap=2): put(nm, gx * S8, gy * S8, sc=sc, k=k, camada=2, ero=8, tint=rnd.choice(CORES[bairro(gx * S8, gy * S8)])); cnt += 1
+    if fits(nm, gx * S8, gy * S8, sc, k, allow, gap=2): put(nm, gx * S8, gy * S8, sc=sc, k=k, camada=2, ero=8, tint=rnd.choice(CORES[bairro(gx * S8, gy * S8)]), casa=True); cnt += 1
 print('casas+miolo', cnt)
 
 # ------------------------------------------------------------------ árvores, arbustos e jardins nos espaços livres

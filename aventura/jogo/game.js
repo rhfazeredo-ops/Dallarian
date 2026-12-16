@@ -322,7 +322,12 @@ function spawnRoadPatrol() {
 function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
-  const ids = [], REP = R.capital ? 3 : 2; for (let rep = 0; rep < REP; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
+  if (R.vida && R.vida.casas) R.vida.casas.forEach(([x, y], i) => {
+    for (let k = 0; k < 2; k++) { const p = nearestRoad(x + (k ? 26 : -26), y, 16, 0); if (!p) continue;
+      const still = k === 1 && i % 3 === 0;
+      npcs.push({ id: L.ids[(i * 2 + k) % L.ids.length], cit: true, still, viaj: !still && (i + k) % 2 === 0, x: p[0] + rnd(-10, 10), y: p[1] + rnd(-10, 10), hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][(i + k) % 4], st: 'idle', t: rnd(0, 6), an: 0 }); }
+  });
+  const ids = [], REP = R.capital ? 0 : 2; for (let rep = 0; rep < REP; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
   ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
       const o = R.capital ? { x: cx + rnd(-3000, 3000), y: cy + rnd(-3000, 2600) } : R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
@@ -376,6 +381,7 @@ function updNpcs(dt) {
       else { n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; }
       continue;
     }
+    if (n.cit && R.capital && (Math.abs(n.x - P.x) > 1300 || Math.abs(n.y - P.y) > 900)) continue;   // capital: só mexe quem está perto
     if (n.fixo) { vidaFala(n, dt); continue; }
     if (n.stat) continue;
     const dp = Math.hypot(P.x - n.x, P.y - n.y);
@@ -2121,7 +2127,7 @@ function nightLights(cx, cy) {
     else if (el === 'fogo' || el === 'raio') push(m.x, m.y, D.r * 2.4, ELEM_RGB[el], .8, el === 'fogo' ? 1 : 0);
     else if (m.elite || m.rare) push(m.x, m.y, D.r * 2, [190, 110, 255], .55, 0); }
   for (const n of nodes) if (n.gone <= 0 && (n.sid || n.item === 'cristal')) push(n.x, n.y, 46, n.sid ? (n.item === 'tabua' ? [255, 110, 80] : [130, 255, 120]) : [110, 200, 255], .8, 0);
-  for (const n of npcs) push(n.x, n.y, 44, null, .35, 0);
+  for (const n of npcs) if (Math.abs(n.x - P.x) < VW && Math.abs(n.y - P.y) < VH) push(n.x, n.y, 44, null, .35, 0);
   return out;
 }
 function hexRgb(h) { if (!h || h[0] !== '#') return [255, 200, 120]; const v = parseInt(h.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
@@ -2180,7 +2186,7 @@ function render() {
   const ents = [];
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;
-  for (const n of npcs) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
+  for (const n of npcs) if (Math.abs(n.x - P.x) < VW && Math.abs(n.y - P.y) < VH) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
   for (const p of portais) ents.push({ y: p.y - 40, d: () => drawPortal(p, cx, cy) });
   if (anjo && !anjo.cidade) ents.push({ y: anjo.y, d: () => drawAnjo(cx, cy) });
   if (SV.corpo && SV.corpo.region === R.id) ents.push({ y: SV.corpo.y - 30, d: () => drawCorpo(cx, cy) });
