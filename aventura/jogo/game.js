@@ -1861,7 +1861,7 @@ let pets = [];
 function spawnPets() {
   pets = []; const C = R.vida && R.vida.casas; if (!C || !window.PETS) return;
   C.forEach(([x, y], i) => {
-    if (i % 3 === 2) return;   // ~2 em cada 3 casas têm um bicho
+    if (i % 3 !== 0) return;   // 1 em cada 3 casas tem um bicho (metade do que era)
     const gato = i % 2 === 0, p = nearestRoad(x + rnd(-40, 40), y + 10, 16, 0); if (!p) return;
     const pal = gato ? ['gato1', 'gato2', 'gato3', 'gato4'] : ['cao1', 'cao2', 'cao3', 'cao4'];
     pets.push({ k: pal[(i * 7 + 3) % 4], gato, x: p[0], y: p[1], hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 3), tm: rnd(1, 6), say: null });
@@ -1874,14 +1874,14 @@ function updPets(dt) {
     b.t += dt; b.tm -= dt; if (b.say) { b.say.t -= dt; if (b.say.t <= 0) b.say = null; }
     const dp = Math.hypot(P.x - b.x, P.y - b.y);
     if (b.gato && dp < 90 && b.st !== 'foge') {   // gato desconfiado: foge do herói
-      const p = nearestRoad(b.x - (P.x - b.x) * 3, b.y - (P.y - b.y) * 3, 12, 0); if (p) { petVai(b, p[0], p[1]); b.st = 'foge'; b.tm = 4; if (Math.random() < .4) b.say = { text: 'Fsss!', t: 1.4 }; }
+      const p = nearestRoad(b.x - (P.x - b.x) * 3, b.y - (P.y - b.y) * 3, 12, 0); if (p) { petVai(b, p[0], p[1]); b.st = 'foge'; b.tm = 4; if (Math.random() < .4) b.say = { text: 'Miau', t: 1.4 }; }
     }
     if (!b.gato && b.segue && b.tm > 0) { if (dp > 70) petVai(b, P.x + (b.x < P.x ? -40 : 40), P.y + 20); else b.st = 'idle'; }
     if ((b.st === 'idle' || b.st === 'senta') && b.tm <= 0) {
       const r = Math.random();
-      if (!b.gato && dp < 300 && r < .25) { b.segue = true; b.tm = rnd(6, 14); b.say = { text: Math.random() < .5 ? 'Au au!' : 'Au!', t: 1.6 }; continue; }   // cachorro vem atrás do herói um tempo
+      if (!b.gato && dp < 300 && r < .25) { b.segue = true; b.tm = rnd(6, 14); b.say = { text: 'Auau', t: 1.6 }; continue; }   // cachorro vem atrás do herói um tempo
       b.segue = false;
-      if (r < (b.gato ? .45 : .3)) { b.st = 'senta'; b.tm = b.gato ? rnd(8, 20) : rnd(3, 8); if (Math.random() < .25) b.say = { text: b.gato ? (Math.random() < .5 ? 'Miau.' : 'Purrr...') : 'Au!', t: 1.5 }; continue; }
+      if (r < (b.gato ? .45 : .3)) { b.st = 'senta'; b.tm = b.gato ? rnd(8, 20) : rnd(3, 8); if (Math.random() < .25) b.say = { text: b.gato ? 'Miau' : 'Auau', t: 1.5 }; continue; }
       const p = nearestRoad(b.hx + rnd(-260, 260), b.hy + rnd(-200, 200), 10, 0);
       if (p && roadLine(b.x, b.y, p[0], p[1])) petVai(b, p[0], p[1]); else b.tm = rnd(1, 3);
     }
@@ -2138,7 +2138,7 @@ function drawPlayer(x, y) {
   if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead); else if (P.fantasma) { ctx.globalAlpha = .5 + .1 * Math.sin(gt * 4); ctx.filter = 'grayscale(.6) brightness(1.4)'; }
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela
-    const gf = Math.floor(P.t * 13) % 8, mf = P.st === 'walk' ? 1 + gf : 0; hy = P.st === 'walk' ? [0, 1, 1, 0, 0, 1, 1, 0][gf] : 0;   // galope em 8 quadros (cutout: gpt/cavalo_galope.py)
+    const gf = Math.floor(P.t * 10) % 8, mf = P.st === 'walk' ? 1 + gf : 0; hy = P.st === 'walk' ? [0, 1, 1, 0, 0, 1, 1, 0][gf] : 0;   // passada em 8 quadros com as poses inteiras do dono (sem recorte)
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
@@ -2206,7 +2206,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
   if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
   if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
-  if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = Math.floor(t * .7 + h[0]) % 7 === 0 ? 3 : 0;   // cavalo amarrado: de vez em quando abana o rabo
+  if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = 0;   // cavalo amarrado parado
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
     ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
@@ -2600,7 +2600,7 @@ function renderFlight() {
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 160;
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc);
   ctx.drawImage(IM.grifo2, fr * G, 0, G, G, -G / 2, -G / 2, G, G);
-  if (fr === 1) ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 2, -CELL / 2 - 14, CELL, CELL);  // hero on its back while grounded
+  ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 2, -CELL / 2 - 14, CELL, CELL);  // o herói atual vai montado (a folha do grifo não tem mais o paladino desenhado)
   ctx.restore();
   for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;
     ctx.fillStyle = `rgba(255,255,255,${.35 * h})`; ctx.beginPath(); ctx.ellipse(x2, y2, 46, 15, 0, 0, 7); ctx.ellipse(x2 + 26, y2 - 7, 28, 12, 0, 0, 7); ctx.fill(); }

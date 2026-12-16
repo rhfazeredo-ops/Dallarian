@@ -361,7 +361,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Torre da Arcanista (Ysabel 🔮, incomuns de mana), Joalheria da Coroa (Valerian 💍, raros 20–39), Antiquário (Lady Mirabel 💎, raros e épicos 40–57),
   Botica da Irmã Elena (🧪 poções fortes), Botica do Fenwick (🧪 poções do dia a dia), Padaria do Tomé (🍞 comida e bebida),
   Costureira Lina (👜 bolsas até 14 espaços), Estábulo (Rolan 🐴). Os de artefatos trocam o estoque a cada 30 min.
-- Cavalo da montaria com galope em cutout: `ferramentas/cavalo_galope.py` corta cada cavalo em rabo, corpo e cabeça (vista de cima) e monta
+- Cavalo da montaria: o galope em cutout (cavalo_galope.py) ficou feio ("parece um alien") e foi tirado; agora a passada usa só as poses inteiras do dono (parado, passo, passo espelhado) em 8 quadros, com o cavalo avançando 1 px no meio do passo. Para um galope bom precisa de mais poses desenhadas.
   8 quadros de galope (cabeça balança, rabo abana, corpo estica) usando as poses de pata que existiam; `img/montarias.png` agora tem 9 colunas
   (0 parado, 1–8 galope, ~13 qps). Base das 3 poses: `ref/montarias_3q.png`.
 - Ferramentas de cutout achadas (dez/2026): Bone 2D (editor de esqueleto 2D no navegador, MIT, exporta formato Spine — dá para usar no celular),
@@ -370,3 +370,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   animação cutout para o celular — corta peças tocando cantos, pivô, peça presa em peça, movimentos de vai-e-volta (girar, lado, frente, escala)
   e gera a folha de sprites (N quadros x 4 direções girando a vista de cima, ordem baixo/esquerda/direita/cima). "Mandar para o Claude" grava a
   folha como asset e um documento em `envios/` no banco do artefato: ler com db_list (coleção `envios`) e baixar com read_asset.
+- Voo de grifo: a folha `img/grifo2.png` tinha o paladino desenhado nos quadros de voo; o cavaleiro foi apagado (costas do grifo copiadas do
+  quadro parado; original em `ref/grifo2_com_paladino.png`) e o herói atual é desenhado montado em todos os quadros.
+- Bichos da capital: metade (1 em cada 3 casas, ~110). Cachorro fala "Auau", gato fala "Miau".
