@@ -28,3 +28,4 @@ Cidade viva (pedido do dono):
 - Apagar as cidades velhas só junto com a cidade nova pronta (senão some loja, missão e grifo no meio do caminho).
 - O dono vai mandar referências de prédios e ambientação antes de começar.
 - Referências de prédios e ambientação (16/12): ambiente_ref1..9.jpg — telhados azuis e vermelhos com mansardas, ruas de pedra, praças com feira e árvore, cúpula octogonal, praça com mosaico, porto com barcos, cidade com muralha e cidade na floresta à beira do lago.
+- Vilarejos (16/12): o dono vai mandar as plantas dos vilarejos depois, separadas; eu adapto da melhor forma (mesmos prédios inteiros, em escala de vilarejo).
