@@ -11,19 +11,22 @@ SURGE = [0, 1, 2, 1, 0, 1, 2, 1]      # corpo para a frente (px, na direção da
 SWAY = [0, 1, 1, 0, 0, -1, -1, 0]      # ginga de lado
 NOD = [0, 1, 1, 0, 0, 1, 1, 0]         # cabeça acena mais que o corpo
 def anda(a, f):
+    """Sem recorte: o corpo avança (SURGE) e ginga (SWAY) inteiro; o rabo entorta aos poucos (cada linha desloca um pouco mais
+    para o lado contrário, do começo do rabo até a ponta) e a cabeça estica um pouco (NOD) — nada se separa do corpo."""
     al = a[..., 3] > 0
     if not al.any(): return a
     ys = np.nonzero(al.any(1))[0]; y0, y1 = ys.min(), ys.max() + 1; h = y1 - y0
-    rabo = np.zeros_like(al); rabo[y0:y0 + int(h * .24)] = True        # topo = rabo (cabeça embaixo)
-    cab = np.zeros_like(al); cab[y1 - int(h * .26):y1] = True            # fundo = cabeça
     out = np.zeros_like(a)
-    def cola(mask, dx, dy):
-        src = a.copy(); src[~mask] = 0
-        sh = np.roll(np.roll(src, dy, 0), dx, 1); k = sh[..., 3] > 0; out[k] = sh[k]
-    cola(~rabo & ~cab, SWAY[f], SURGE[f] + NOD[f])   # corpo esticado até a cabeça (sem buraco no pescoço)
-    cola(~rabo & ~cab, SWAY[f], SURGE[f])
-    cola(rabo, -SWAY[f] * 2, SURGE[f] - 1)
-    cola(cab, SWAY[f], SURGE[f] + NOD[f])
+    t0 = y0 + int(h * .3)   # começo do rabo (topo = rabo, cabeça embaixo)
+    for y in range(y0, y1):
+        lin = a[y]
+        if not lin[:, 3].any(): continue
+        dx = SWAY[f]
+        if y < t0: dx += int(round(-SWAY[f] * 3 * (t0 - y) / max(1, t0 - y0)))   # rabo entorta para o lado contrário
+        yd = y + SURGE[f] + (NOD[f] if y > y1 - h * .22 else 0)
+        if 0 <= yd < a.shape[0]:
+            sh = np.roll(lin, dx, 0); k = sh[:, 3] > 0; out[yd][k] = sh[k]
+            if NOD[f] and y > y1 - h * .22 - 1 and y <= y1 - h * .22 + 1 and yd - 1 >= 0: out[yd - 1][k] = sh[k]   # sem buraco no pescoço
     return out
 K = {1: -1, 2: 1, 3: 2}   # esquerda, direita, cima = vista de baixo girada
 for mt in range(MTS):

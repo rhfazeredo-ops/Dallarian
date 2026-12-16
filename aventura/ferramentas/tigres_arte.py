@@ -5,7 +5,7 @@ Entra em img/montarias.png como mt 4..7 (linhas 16..31): direção 0 baixo, 1 es
 Uso: python3 gpt/tigres_arte.py gpt/in/tigres.png"""
 import sys, numpy as np, cv2
 from PIL import Image
-D = 'dist/img/'; C = 128; L = 80   # comprimento do tigre na célula (cavalo ~66; o jogo desenha 1,5x)
+D = 'dist/img/'; C = 128; L = 66   # comprimento do tigre na célula (cavalo ~66; o jogo desenha 1,5x)
 src = np.array(Image.open(sys.argv[1]).convert('RGB')).astype(int)
 def recorta(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]

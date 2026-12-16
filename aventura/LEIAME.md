@@ -437,3 +437,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Grifo bate as asas na ordem [1,4,3,2]. Tigre menor (L=80 no tigres_arte.py).
 - `ferramentas/montaria_anim.py`: passada de cavalos e tigres com o corpo avançando, cabeça acenando, ginga e rabo balançando (rodar uma vez só, depois do tigres_arte.py).
 - Coleção > Montarias: prévia da montaria (de lado) no lugar do ícone, nome curto, botão Montar compacto.
+
+## Além-Mar redesenhado (dez/2026)
+- `ferramentas/plantas/refazer_alem.py`: os 11 mapas selvagens da antiga Além-Mar redesenhados no planta.py (refazer_antigos.py com TIPO novo; Recife = lago com prainhas),
+  Amanhecer, Sahrim (com oásis) e Lunária (casas élficas) viram vilarejos (mapa gerado + vilarejo carimbado: praça, anel de rua, 2 anéis de casas).
+  Estradas novas para o continente antigo: Passo das Brasas ↔ Porto do Amanhecer e Caldeira de Brasa ↔ Deserto de Vidro. `python3 refazer_alem.py vilas` refaz só os vilarejos.
+- Vilarejos com poucos civis (no máximo 8, uma passada só); a capital continua com moradores pelas casas.
+- NPCs: `NPC_SHEET.scBase = .86` (todos um pouco menores, no tamanho do herói); Gor ~.96. Elandor (lunar) usa sprite de elfa lunar.
+- Tigre do tamanho do cavalo (L=66). `montaria_anim.py` sem recorte: rabo entorta linha a linha (acabou a falha perto do rabo). Rodar a partir do montarias.png sem passada (ex.: depois do tigres_arte.py).
