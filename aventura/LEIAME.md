@@ -398,3 +398,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   e ícones das rédeas (ico2 54..57, as cabeças).
 - (dez/2026, pedido do dono) Peças pequenas no tamanho natural, sem esticar: lampião .27, arbustos/roseira/pedras ~40–55 px (`PEQ` no porto.py),
   com `bloq='pe'` (disco sólido na base que o herói não atravessa). Cavaleiro montado 1,25x (era 1,45x); soldado a pé (`gd_*`) 1,15x.
+
+## NPCs 90° do dono (dez/2026)
+- Folha de 12 moradores vistos exatamente de cima (ref/npcs/npcs90_1.png): `ferramentas/npc90.py <folha> <ids> [F=.145]` acrescenta os slots
+  `n90_*` no fim de img/npcs.png (braço esticado cortado: fica só a mão na ponta da manga; andando = pés de pes.py + mãos balançando ao contrário + corpo sobe 1 px;
+  4 direções = vista girada). `ferramentas/npc90_ids.py` aponta todos os cid_* para eles (humanos 6, elfos 4, Gor 2). NPCs com nome mantêm o sprite antigo.
+- Para rodar de novo: restaurar npcs.png/npcsheet.js anteriores (o script acrescenta no fim).
