@@ -238,7 +238,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
-  for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
+  for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 95; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
   settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnPets(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
@@ -2205,7 +2205,7 @@ function drawMob(m, cx, cy) {
 function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
   if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
-  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
+  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(IM.grifo2, 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
   if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = 0;   // cavalo amarrado parado
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
     ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
@@ -2591,15 +2591,15 @@ function renderFlight() {
   const cx = VW / 2, cy = VH / 2, h = f.h, rot = f.ang - Math.PI / 2;
   // ground shadow drifts away as the gryphon climbs
   ctx.save(); ctx.translate(cx + 34 * h, cy + 52 * h); ctx.rotate(rot); ctx.fillStyle = `rgba(10,8,20,${.32 - .12 * h})`;
-  ctx.beginPath(); ctx.ellipse(0, 0, (f.phase === 'cruise' ? 46 : 22) * (1 - .25 * h), 30 * (1 - .25 * h), 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.ellipse(0, 0, (f.phase === 'cruise' ? 69 : 33) * (1 - .25 * h), 45 * (1 - .25 * h), 0, 0, 7); ctx.fill(); ctx.restore();
   // gryphon pose: standing on take-off, flapping in the air, standing again on landing
   let fr;
   if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 1;
   else { const cyc = [2, 3, 4, 3], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 3; }   // short glides
-  const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 160;
-  ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = false;   // pixel nítido mesmo girando
-  ctx.drawImage(IM.grifo2, fr * G, 0, G, G, -G / 2, -G / 2, G, G);
+  const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
+  ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
+  ctx.drawImage(IM.grifo2, fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;
   ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 1, -CELL / 2 - 4, CELL, CELL);  // o herói atual vai montado, sentado no meio das costas (cobre o remendo) (a folha do grifo não tem mais o paladino desenhado)
   ctx.restore();
   for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;

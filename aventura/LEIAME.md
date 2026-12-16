@@ -373,3 +373,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Voo de grifo: a folha `img/grifo2.png` tinha o paladino desenhado nos quadros de voo; o cavaleiro foi apagado (costas do grifo copiadas do
   quadro parado; original em `ref/grifo2_com_paladino.png`) e o herói atual é desenhado montado em todos os quadros.
 - Bichos da capital: metade (1 em cada 3 casas, ~110). Cachorro fala "Auau", gato fala "Miau".
+- Grifo maior e limpo: `ferramentas/grifo_hd.py` aumenta `img/grifo2.png` 2x com Scale2x (células de 320) e limpa a franja do recorte;
+  no jogo ele é desenhado a 240 px (antes 160), suavizado ao girar no voo, e o mestre dos grifos fica 95 px ao lado.
+- Referências de mapa guardadas para o futuro em `ref/mapas/`: `acampamento_rio_ponte_ref1.jpg` (clareira com acampamento de mercadores,
+  estrada de terra em laço, riachos que se juntam num rio com ponte de madeira, estrada de pedra, rochedos e arbustos nas bordas). Só inspiração.
