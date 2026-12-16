@@ -27,3 +27,4 @@ Cidade viva (pedido do dono):
   (barracas, quem dá a 1ª missão, um vendedor, pousada/fogueira). A história de cada um começa no seu acampamento.
 - Apagar as cidades velhas só junto com a cidade nova pronta (senão some loja, missão e grifo no meio do caminho).
 - O dono vai mandar referências de prédios e ambientação antes de começar.
+- Referências de prédios e ambientação (16/12): ambiente_ref1..9.jpg — telhados azuis e vermelhos com mansardas, ruas de pedra, praças com feira e árvore, cúpula octogonal, praça com mosaico, porto com barcos, cidade com muralha e cidade na floresta à beira do lago.
