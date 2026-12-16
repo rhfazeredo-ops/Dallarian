@@ -116,3 +116,16 @@ window.TALENTS_ORC = {
     { id: 'graca',    n: 'Honra do Clã',        t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'bencao' },
   ] },
 };
+
+// ------------------------------------------------------------------ tigres-dente-de-sabre élficos (montarias de Folháurea; sprite provisório = pantera repintada)
+Object.assign(ITEMS, {
+  redea_tigre_cinza:   { n: 'Rédeas do Sabre Cinzento', ic: 'redea_tigre_cinza', type: 'mount', mt: 5, spd: .8, stack: 1, sell: 2000, q: 'u', req: 10, soul: 1, desc: 'Invoca um tigre-dente-de-sabre cinzento, criado pelos elfos de Folháurea. Velocidade +80%.' },
+  redea_tigre_dourado: { n: 'Rédeas do Sabre Dourado', ic: 'redea_tigre_dourado', type: 'mount', mt: 7, spd: .8, stack: 1, sell: 2000, q: 'u', req: 10, soul: 1, desc: 'Invoca um tigre-dente-de-sabre de pelo dourado. Velocidade +80%.' },
+  redea_tigre_negro:   { n: 'Rédeas do Sabre da Noite', ic: 'redea_tigre_negro', type: 'mount', mt: 6, spd: .95, stack: 1, sell: 5000, q: 'r', req: 20, soul: 1, desc: 'Invoca um tigre-dente-de-sabre negro, caçador da noite élfica. Velocidade +95%.' },
+  redea_tigre_neve:    { n: 'Rédeas do Sabre das Neves', ic: 'redea_tigre_neve', type: 'mount', mt: 4, spd: 1.3, stack: 1, sell: 15000, q: 'e', req: 30, soul: 1, desc: 'O sabre branco dos guardiões de Folháurea, de sela vinho e folhas de ouro. Velocidade +130%.' },
+});
+SHOPS.sylvara = [['redea_tigre_cinza', 8000], ['redea_tigre_dourado', 8000], ['redea_tigre_negro', 25000], ['redea_tigre_neve', 80000]];
+NPCS.sylvara = { n: 'Sylvara', t: 'Domadora de Sabres', row: 21, hi: 'Os sabres escolhem o cavaleiro, não o contrário. Vamos ver se algum deles gosta de você.', shop: 'sylvara', icone: '🐯' };
+
+// aparência dos vendedores novos (usam sprites de NPCs que já existem)
+Object.assign(window.NPC_IDS_EXTRA = window.NPC_IDS_EXTRA || {}, { valerian: 'nilo', gunnar: 'gd_h1', ysabel: 'nyssa', mirabel: 'cid_d2', fenwick: 'cassiano', tome: 'bento', lina: 'cid_h6', sylvara: 'tarel' });

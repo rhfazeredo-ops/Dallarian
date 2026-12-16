@@ -377,3 +377,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   no jogo ele é desenhado a 240 px (antes 160), suavizado ao girar no voo, e o mestre dos grifos fica 95 px ao lado.
 - Referências de mapa guardadas para o futuro em `ref/mapas/`: `acampamento_rio_ponte_ref1.jpg` (clareira com acampamento de mercadores,
   estrada de terra em laço, riachos que se juntam num rio com ponte de madeira, estrada de pedra, rochedos e arbustos nas bordas). Só inspiração.
+- Montarias élficas: 4 tigres-dente-de-sabre (neve, cinza, noite, dourado) vendidos pela Sylvara, Domadora de Sabres, em Folháurea
+  (`SHOPS.sylvara`, mt 4..7 em `img/montarias.png`, ícones no fim de `img/ico2.png`). Sprite PROVISÓRIO = pantera repintada
+  (`ferramentas/tigres_prov.py`); trocar pela arte do dono quando vier (inspiração em `ref/tigre_montaria_inspiracao.jpg`, só referência).
+- Regra do mundo (dono): só a Cidade Real (capital) e a vila do porto têm várias raças juntas; as outras vilas são de uma raça só.
+- NPCs novos sem sprite próprio usam o de outro via `NPC_IDS_EXTRA` (data18.js); `row` não escolhe sprite.
