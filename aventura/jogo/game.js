@@ -2598,9 +2598,9 @@ function renderFlight() {
   else { const cyc = [2, 3, 4, 3], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 3; }   // short glides
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 160;
-  ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = false;   // pixel nítido mesmo girando
   ctx.drawImage(IM.grifo2, fr * G, 0, G, G, -G / 2, -G / 2, G, G);
-  ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 2, -CELL / 2 - 14, CELL, CELL);  // o herói atual vai montado (a folha do grifo não tem mais o paladino desenhado)
+  ctx.drawImage(IM.idle, 0, 0, CELL, CELL, -CELL / 2 + 1, -CELL / 2 - 4, CELL, CELL);  // o herói atual vai montado, sentado no meio das costas (cobre o remendo) (a folha do grifo não tem mais o paladino desenhado)
   ctx.restore();
   for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;
     ctx.fillStyle = `rgba(255,255,255,${.35 * h})`; ctx.beginPath(); ctx.ellipse(x2, y2, 46, 15, 0, 0, 7); ctx.ellipse(x2 + 26, y2 - 7, 28, 12, 0, 0, 7); ctx.fill(); }
