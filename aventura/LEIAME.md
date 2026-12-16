@@ -447,3 +447,14 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Tigre do tamanho do cavalo (L=66). `montaria_anim.py` sem recorte: rabo entorta linha a linha (acabou a falha perto do rabo). Rodar a partir do montarias.png sem passada (ex.: depois do tigres_arte.py).
 - (dez/2026) Orc (Thrakar): nova referência `ref/herois/orc_cima2.png` = corpo do orc_cima_orig + espadão girado para a frente, preso entre os dois punhos (empunhadura de duas mãos, 70% do tamanho) → `heroi_ini.py ref/herois/orc_cima2.png orc 0.056 martelo`. Arte do salão `img/ui/orc_corpo.png` sem o pedaço de outro herói na borda direita.
 - Escala dos NPCs (`NPC_SHEET.sc`): vendedores e aventureiros .8, moradores .86, Gor .86–.96, ferreiro Gor .78.
+
+## Efeitos pixelfx (dez/2026)
+- Biblioteca **pixelfx** (MIT, github.com/patch-gg/pixelfx — licença e avisos em `ferramentas/pfx/`). `ferramentas/pfx/entrada.js` escolhe os efeitos e o esbuild gera
+  `jogo/pixelfx.js` (IIFE, ~200 KB): `cd pixelfx && npx esbuild <entrada.js> --bundle --format=iife --minify --outfile=jogo/pixelfx.js` (clonar o pixelfx ao lado de `pal/`).
+- `jogo/pfx_jogo.js` = `PFXJ`: roda cada efeito ao vivo no seu quadro de pixels, cor desenhada normal e luz somada ('lighter'), camadas atrás/na frente dos personagens.
+  `PFXJ.add(id, x, y, { pal, flip, ang, sc, max, seg: () => [x, y] (segue alguém), loop: () => cond })`. Limpa ao trocar de mapa.
+- Onde já está: bolha do Escudo de Luz, Pisão Gor (ground-slam), Golpe Sedento (heavy-cleave + heal), teleporte arcano (blink-out/in), Escudo de Fogo (fire-ring),
+  Clarão Verde (healing-bloom), Brotar (summon-rise), Clarão Restaurador (heal), subir de nível (blessing), crítico (crit-hit), golpe comum (hit-spark às vezes),
+  morte (poof; elite/raro soul-rise; chefe big-explosion), chefes: pulo (ground-slam), cone (fire/frost-breath na cor do elemento), chuva (small-explosion), investida (heavy-landing).
+- Grifo: arte nova do dono (`ref/montarias/grifo_voo_dono2.png`), batida [1,2,3,4] na ordem da folha.
+- Tamanhos: `NPC_SHEET.sc` agora é medido — largura dos ombros de cada NPC levada a 41 px (a média dos heróis), Gor ×1.08.

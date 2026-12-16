@@ -225,7 +225,7 @@ function freeSpot(x, y, r = 16) {
 // missão especial (chefe): ! e ? vermelhos
 const qCor = q => q.esp === 'main' ? '#ffd23a' : q.esp === 'dg' ? '#4ade5a' : q.esp ? '#ff3b3b' : '#4aa8ff';   // principal dourada, dungeon verde, chefe do mundo vermelha, secundária azul
 function npcEsp(id) { const q = QUESTS.find(q => qTurnIn(q) === id && qReady(q)) || QUESTS.find(q => q.giver === id && qAvail(q)); return q ? qCor(q) : ''; }
-function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
+function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
   R = WORLD.regions[id];
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
   for (const id in WBOSS) if (WBOSS[id].region === R.id) { const [fx, fy] = freeSpot(WBOSS[id].x, WBOSS[id].y, 30); sps.push({ k: id, x: fx, y: fy, key: 'wb:' + id }); }
@@ -563,18 +563,18 @@ function castShield() {
       const [v, c] = rollCrit(atkDmg() * 1.6 * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff5a4a'); n++; }
     const h = Math.round(maxHp() * Math.min(.3, .15 + .04 * n + .05 * T('muralha') + (T('egide') ? .2 : 0)));
     P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'blast', t: 0, x: P.x + fx * 44, y: P.y + fy * 40, r: 40, c: '#d8263a' }); fxs.push({ kind: 'blast', t: .1, x: P.x, y: P.y, r: 30, c: '#7fe07f' });
+    fxs.push({ kind: 'blast', t: 0, x: P.x + fx * 44, y: P.y + fy * 40, r: 40, c: '#d8263a' }); fxs.push({ kind: 'blast', t: .1, x: P.x, y: P.y, r: 30, c: '#7fe07f' }); PFXJ.add('melee/heavy-cleave', P.x, P.y + 14, { flip: fx < 0, ang: fy ? (fy > 0 ? Math.PI / 2 : -Math.PI / 2) : 0, pal: 'blood', max: 1.2 }); PFXJ.add('holy/heal', P.x, P.y + 18, { pal: 'heal', seg: () => [P.x, P.y + 18] });
     SND.play('espada'); SND.play('cura'); return;
   }
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.32 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('curaverde'); if (T('dru_casca')) P.casca = 6; return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); PFXJ.add('nature/healing-bloom', P.x, P.y + 16, { max: 2 }); SND.play('curaverde'); if (T('dru_casca')) P.casca = 6; return;
   }
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.35 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); PFXJ.add('holy/heal', P.x, P.y + 18, { seg: () => [P.x, P.y + 18] }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
   }
   if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('dourado');
@@ -585,17 +585,17 @@ function castShield() {
     const [fx, fy] = FWDV[P.dir]; let dd = 170 + 15 * T('muralha'), nx = P.x, ny = P.y;
     for (; dd > 20; dd -= 10) { const x = P.x + fx * dd, y = P.y + fy * dd; if (x > 20 && y > 20 && x < R.w - 20 && y < R.h - 20 && !blockedAt(x, y, 12) && !waterAt(R, x, y)) { nx = x; ny = y; break; } }
     if (nx === P.x && ny === P.y) { P.mp += SK.shield.cost(); return msg('Não há espaço para se teleportar.', '#d9a6ff'); }
-    SK.shield.left = SK.shield.cd * .7 * cdMul(); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: T('arc_blink') ? 80 : 30, c: '#a64dff' });
+    SK.shield.left = SK.shield.cd * .7 * cdMul(); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: T('arc_blink') ? 80 : 30, c: '#a64dff' }); PFXJ.add('arcane/blink-out', P.x, P.y + 18, { max: 1 }); PFXJ.add('arcane/blink-in', nx, ny + 18, { max: 1.2 });
     if (T('arc_blink')) for (const m of alive()) if (Math.hypot(m.x - P.x, m.y - P.y) < 95 + MOBS[m.k].r) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow()); hurt(m, v, c, '#d9a6ff'); } P.x = nx; P.y = ny; fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 38, c: '#d9a6ff' }); SND.play('teleporte');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
     return;
   }
   if (MAGA) {   // Escudo de Fogo: absorve dano e queima quem chega perto
-    SK.shield.left = SK.shield.cd * cdMul(); P.fsh = { t: 8 + T('muralha'), abs: Math.round(maxHp() * (.35 + .1 * T('muralha'))), tick: 0 }; SND.play('escudofogo');
+    SK.shield.left = SK.shield.cd * cdMul(); P.fsh = { t: 8 + T('muralha'), abs: Math.round(maxHp() * (.35 + .1 * T('muralha'))), tick: 0 }; PFXJ.add('fire/fire-ring', P.x, P.y + 16, { seg: () => [P.x, P.y + 16], max: 1.6 }); SND.play('escudofogo');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
     return;
   }
-  SK.shield.left = SK.shield.cd * cdMul(); P.invul = 3 + T('muralha'); fxs.push({ kind: 'bub', t: 0 }); SND.play('shield'); if (T('pal_vinganca')) P.vinganca = true;
+  SK.shield.left = SK.shield.cd * cdMul(); P.invul = 3 + T('muralha'); fxs.push({ kind: 'bub', t: 0 }); PFXJ.add('holy/divine-shield', P.x, P.y + 18, { seg: () => [P.x, P.y + 18], loop: () => P.invul > 0 }); SND.play('shield'); if (T('pal_vinganca')) P.vinganca = true;
   if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
 }
 function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nada à frente)
@@ -623,13 +623,13 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     for (const m of alive()) { const d = Math.hypot(m.x - P.x, (m.y - P.y) / .85); if (d > Rp + MOBS[m.k].r) continue;
       const [v, c] = rollCrit((32 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffb050');
       if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, (D.world ? .35 : D.boss ? .6 : 1.3) + (D.world ? .1 : .3) * T('orc_tremor')); } }
-    fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y + 6, r: Rp * .75, c: '#c8782a' }); fxs.push({ kind: 'blast', t: .15, x: P.x, y: P.y + 6, r: Rp * .45, c: '#ffd070' }); fxs.push({ kind: 'pisao', t: 0, x: P.x, y: P.y + 6, R: Rp });
+    fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y + 6, r: Rp * .75, c: '#c8782a' }); fxs.push({ kind: 'blast', t: .15, x: P.x, y: P.y + 6, r: Rp * .45, c: '#ffd070' }); fxs.push({ kind: 'pisao', t: 0, x: P.x, y: P.y + 6, R: Rp }); PFXJ.add('impacts/ground-slam', P.x, P.y + 14, { max: 1.6 });
     SND.play('boom'); return;
   }
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     for (const lado of T('dru_planta') ? [-1, 1, 0] : [-1, 1]) { let x = P.x - fy * 46 * lado + (lado === 0 ? fx * 50 : 0), y = P.y + fx * 40 * lado + (lado === 0 ? fy * 46 : 0); if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
-      plantas.push({ x, y, t: 0, dur: 5 + T('muralha'), cd: .3 + (lado > 0 ? .2 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
+      plantas.push({ x, y, t: 0, dur: 5 + T('muralha'), cd: .3 + (lado > 0 ? .2 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); PFXJ.add('spawn/summon-rise', x, y + 12, { pal: 'leaf', max: 1.6 }); }
     SND.play('brotar'); return;
   }
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
@@ -689,7 +689,7 @@ function gainXP(n, extra = 0) {
   while (SV.lvl < LEVEL_CAP && SV.xp >= xpNext(SV.lvl)) {
     SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp(); if (SV.lvl === 30 && VINI) { SV.visual = 'lv30'; aplicarVisual(); setTimeout(() => msg('Novo visual liberado! Troque quando quiser em Coleção → Skins.', '#ffd84a'), 1500); }
     msg(`Você alcançou o nível ${SV.lvl}!`, '#f4b840'); SND.play('level'); if (SV.lvl >= 10) msg('Você ganhou um ponto de talento (botão T).', '#f4b840');
-    fxs.push({ kind: 'lvl', t: 0 });
+    fxs.push({ kind: 'lvl', t: 0 }); PFXJ.add('holy/blessing', P.x, P.y + 18, { seg: () => [P.x, P.y + 18], max: 2.4 });
   }
 }
 const REST_CAP = () => Math.round(xpNext(SV.lvl) * 1.5);
@@ -731,7 +731,7 @@ function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' :
 function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
 function hurt(m, v, crit, col) {
   if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1) * dmgClasse(m))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
-  num(m.x + rnd(-5, 5), m.y - 26, v + (crit ? '!' : ''), col || (crit ? '#ffd23a' : '#fbe4a0'), crit);
+  num(m.x + rnd(-5, 5), m.y - 26, v + (crit ? '!' : ''), col || (crit ? '#ffd23a' : '#fbe4a0'), crit); if (crit) PFXJ.add('impacts/crit-hit', m.x, m.y - 4, { max: .7 }); else if (Math.random() < .35) PFXJ.add('impacts/hit-spark', m.x + rnd(-6, 6), m.y - 6);
   if (m.hp <= 0) kill(m);
 }
 function rollCrit(v) { const c = Math.random() < critCh(); return [c ? v * critMul() : v, c]; }
@@ -746,6 +746,7 @@ function dropArtifact(m) {
 }
 function kill(m) {
   m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN; registrarAbate(m, D); aoMatar(m);
+  if (D.boss || D.world) PFXJ.add('explosions/big-explosion', m.x, m.y + 10, { max: 3 }); else if (D.rare || m.elite) PFXJ.add('spawn/soul-rise', m.x, m.y + 12, { max: 2.4 }); else PFXJ.add('spawn/poof', m.x, m.y + 10, { max: 1.1 });
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
   if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
@@ -1504,6 +1505,7 @@ function update(dt) {
   if (P.fsh) { P.fsh.t -= dt; P.fsh.tick += dt;
     if (P.fsh.tick >= .5) { P.fsh.tick -= .5; for (const m of alive()) if (Math.hypot(m.x - P.x, m.y - P.y) < 46 + MOBS[m.k].r) hurt(m, (4 + 1.5 * SV.lvl) * spellPow(), false, '#ff9a4a'); }
     if (P.fsh.t <= 0 || P.fsh.abs <= 0) P.fsh = null; }
+  PFXJ.update(dt);
   for (const f of fxs) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0, dur: GRB.dur + T('pal_eco') }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
@@ -1682,7 +1684,7 @@ function updCast(m, D, dt) {
     if (Math.random() < .5) fxs.push({ kind: 'blast', t: .3, x: m.x + rnd(-8, 8), y: m.y + 8, r: 10, c: '#b89a70' });
     fxs.push({ kind: 'risco', t: 0, x: m.x, y: m.y - 6, ang: c.ang, L: 50, c: corEl(m) });   // rastro da investida
     if (c.feito < c.L) return;
-    m.cast = null; m.st = 'idle'; tremor = .15; return;
+    m.cast = null; m.st = 'idle'; tremor = .15; PFXJ.add('impacts/heavy-landing', m.x, m.y + 14, { max: 1.2 }); return;
   }
   else if (c.t < c.dur) return;
   m.cast = null; if (c.k !== 'cone') m.st = 'idle';
@@ -1692,9 +1694,10 @@ function updCast(m, D, dt) {
     m.st = 'attack'; m.t = 0; m.hitDone = true; SND.play('leque'); return;
   }
   SND.play(c.k === 'chuva' ? 'chuva' : 'boom'); tremor = c.k === 'pulo' ? .45 : c.k === 'chuva' ? .15 : .3;
-  if (c.k === 'pulo') fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' });
-  else if (c.k === 'cone') fxs.push({ kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half, cor: corEl(m) });
-  else if (c.k === 'chuva') { const cor = (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff7a3a'; for (const [x, y] of c.zs) fxs.push({ kind: 'blast', t: 0, x, y, r: c.zr, c: cor }); }
+  const PEL = { fogo: 'fire', agua: 'ice', veneno: 'poison', raio: 'volt' }[MOB_ELEM[m.k]];
+  if (c.k === 'pulo') { fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: c.r, c: '#c9a06a' }); PFXJ.add('impacts/ground-slam', m.x, m.y + 14, { max: 1.8, sc: Math.max(1, c.r / 140) }); }
+  else if (c.k === 'cone') { fxs.push({ kind: 'conefx', t: 0, x: m.x, y: m.y, R: c.R, ang: c.ang, half: c.half, cor: corEl(m) }); PFXJ.add(PEL === 'ice' ? 'ice/frost-breath' : 'fire/fire-breath', m.x, m.y, { ang: c.ang, pal: PEL && PEL !== 'ice' ? PEL : undefined, max: .9, sc: Math.max(1, c.R / 170) }); }
+  else if (c.k === 'chuva') { const cor = (ELEM[MOB_ELEM[m.k]] || {}).c || '#ff7a3a'; for (const [x, y] of c.zs) { fxs.push({ kind: 'blast', t: 0, x, y, r: c.zr, c: cor }); PFXJ.add('explosions/small-explosion', x, y + 8, { pal: PEL, max: 1.4, sc: .6 }); } }
   if (!P.dead && dentroCast(m, c)) playerHit(m, c.dmg);
 }
 function drawCasts(cx, cy) {   // áreas vermelhas no chão, crescendo até o limite
@@ -2355,9 +2358,11 @@ function render() {
     txt(`Vigília ${Math.floor(t)}/${o.seg}s`, x, y - VIG_R * .75 - 10, '#ffe58a', 'center', 10); } });
   for (const pi of avPistas()) ents.push({ y: pi.y, d: () => avDesenhaPista(pi, cx, cy) });
   ents.push({ y: P.y, d: () => drawPlayer(P.x - cx, P.y - cy) });
+  PFXJ.draw(ctx, cx, cy, 'back');
   ents.sort((a, b) => a.y - b.y).forEach(e => e.d());
   if (P.fsh) drawFireShield(P.x - cx, P.y - cy);
   for (const s of shots) drawShot(s, cx, cy);
+  PFXJ.draw(ctx, cx, cy, 'front');
   for (const m of mobs) if (m.root > 0 && !m.dead) drawNetOn(m, cx, cy);
   for (const f of fxs) {
     if (f.kind === 'corteluz') {   // corte no chão: uma linha reta e longa de luz sagrada à frente, com brilho em volta, que vai sumindo
@@ -2612,7 +2617,7 @@ function renderFlight() {
   // gryphon pose: standing on take-off, flapping in the air, standing again on landing
   let fr;
   if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 0;   // asas fechadas (arte do dono, gpt/grifo_voo.py)
-  else { const cyc = [1, 4, 3, 2], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
+  else { const cyc = [1, 2, 3, 4], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 5; }   // planando
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
