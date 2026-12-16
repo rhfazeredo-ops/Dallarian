@@ -459,3 +459,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Grifo: arte nova do dono (`ref/montarias/grifo_voo_dono2.png`), batida [1,2,3,4] na ordem da folha.
 - Tamanhos: `NPC_SHEET.sc` agora é medido — largura dos ombros de cada NPC levada a 41 px (a média dos heróis), Gor ×1.08.
 - (dez/2026) Druida: sprite nova do dono para o visual inicial (ref/druida_ini_cima2.png, cajado atravessado na frente) → `druida.py 0.062 ini` (F maior: ombros do tamanho dos outros heróis). O nível 30 continua com druida_cima.png.
+- (dez/2026) Vistas de cima novas do dono → `heroi_ini.py` com F medido para ombros de 41 px (orc 44): orc `ref/herois/orc_cima3.png orc 0.0524 martelo`,
+  maga `maga_ini_cima2.png mag0 0.0568 fogo 492 545 985 850`, arcano `arcano_ini_cima2.png arc0 0.0492 magia 490 530`, arqueiro `arqueiro_ini_cima2.png arq0 0.0569 arco`.
