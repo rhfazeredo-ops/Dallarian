@@ -545,9 +545,10 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
   return best;
 }
 // alcance máximo (RNG): depois disso o tiro se desfaz
+function maisPerto(x, y, R0) { let b = null, bd = R0; for (const m of alive()) { const d = Math.hypot(m.x - x, m.y - y); if (d < bd && !MOBS[m.k].amigo) { bd = d; b = m; } } return b; }   // setas arcanas: o inimigo mais perto
 function shootFire(kind, abre = 0, lado = 0, espera = 0) {
   const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
-  const m = fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
+  const m = kind === 'amis' ? (maisPerto(P.x, P.y, RNG.amis + 40) || fireTarget(RNG[kind])) : fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
   const sp = SPD[kind];
@@ -1390,6 +1391,7 @@ function update(dt) {
     const s = shots[i]; s.t += dt;
     if (s.kind === 'amis') {   // míssil arcano: espera a vez na mão, faz o arco para fora e vai para a frente / alvo, cada um um pouco de lado
       if (s.t < s.espera) { s.x = P.x + s.ox; s.y = P.y + s.oy; continue; }
+      if (!s.tgt || s.tgt.dead) { const n = maisPerto(s.x, s.y, 360); if (n) { s.tgt = n; s.life = Math.max(s.life, s.t + 1.6); } }   // teleguiado: alvo morreu ou não havia — busca o mais perto
       const gx = s.tgt && !s.tgt.dead ? s.tgt.x : s.px, gy = s.tgt && !s.tgt.dead ? s.tgt.y - 10 : s.py, sp = Math.hypot(s.vx, s.vy);
       let dx = gx - s.x, dy = gy - s.y, d = Math.hypot(dx, dy) || 1; const off = s.lado * 16 * Math.min(1, d / 120); dx += -dy / d * off; dy += dx / d * off; d = Math.hypot(dx, dy) || 1;
       const k = Math.min(1, dt * (s.t - s.espera < .18 ? 1.5 : 5.5)); s.vx += (dx / d * sp - s.vx) * k; s.vy += (dy / d * sp - s.vy) * k;

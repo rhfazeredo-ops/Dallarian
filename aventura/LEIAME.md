@@ -331,3 +331,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Script único para visual inicial de herói a partir de UMA vista de cima: `ferramentas/heroi_ini.py <ref> <prefixo> <F> [martelo|magia x y]`
   (magia = orbe/mão no ponto x,y brilha roxo e acende no ataque). Paladino: `heroi_ini.py ref/herois/paladino_ini_cima.png pal0 0.054`;
   Mago Arcano: `heroi_ini.py ref/herois/arcano_ini_cima.png arc0 0.054 magia 412 760` + `heroi_ini_hub.py ref/herois/arcano_ini_arte.png arcano_ini`.
+- Setas/Mísseis Arcanos teleguiados: saem para o inimigo mais perto (qualquer direção, até 360) e, se o alvo morrer no caminho, cada míssil
+  procura sozinho o próximo inimigo mais perto (`maisPerto` em game.js).
