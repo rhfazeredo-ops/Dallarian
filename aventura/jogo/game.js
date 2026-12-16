@@ -28,6 +28,7 @@ const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
+for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
@@ -236,7 +237,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 60; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
-  settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
+  settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnPets(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
@@ -1462,7 +1463,7 @@ function update(dt) {
     if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
-  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updDragao(dt);
+  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updPets(dt); updDragao(dt);
   for (let i = mshots.length - 1; i >= 0; i--) { const s = mshots[i]; s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;   // flechas dos inimigos
     if (!P.dead && Math.hypot(P.x - s.x, P.y - 8 - s.y) < 14) { if (P.escudo) { const [fx, fy] = FWDV[P.escudo.dir]; if (-(s.vx * fx + s.vy * fy) > 0) { num(P.x, P.y - 40, 'BLOQUEIO', '#ffe6a0'); SND.play('block'); mshots.splice(i, 1); continue; } } playerHit(s.m, s.dmg); mshots.splice(i, 1); continue; }
     if (s.t > s.life) mshots.splice(i, 1); }   // voa por cima dos obstáculos e some no alcance máximo
@@ -1771,6 +1772,53 @@ function bichosDaRegiao() {
     bosque: ['esquilo', 'raposa'], mata: ['esquilo', 'raposa'], floresta: ['coelho', 'esquilo', 'cervo'], cervos: ['cervo', 'cervo', 'esquilo', 'coelho'],
     pradaria: ['coelho', 'coelho', 'raposa'], campos: ['coelho', 'coelho', 'galinha'], trigais: ['coelho', 'coelho', 'raposa'], riacho: ['coelho', 'esquilo', 'sapo', 'cervo'], lago: ['pato', 'pato', 'sapo', 'coelho'], ruinas: ['lagartixa', 'coelho'] };
   return B[id] || (R.cont === 'aldren' ? ['coelho', 'esquilo'] : ['lagartixa', 'coelho']);
+}
+// ---------------------------------------------------------------- cachorros e gatos da capital (folhas pet_cao*/pet_gato* = lobo e pantera repintados)
+let pets = [];
+function spawnPets() {
+  pets = []; const C = R.vida && R.vida.casas; if (!C || !window.PETS) return;
+  C.forEach(([x, y], i) => {
+    if (i % 3 === 2) return;   // ~2 em cada 3 casas têm um bicho
+    const gato = i % 2 === 0, p = nearestRoad(x + rnd(-40, 40), y + 10, 16, 0); if (!p) return;
+    const pal = gato ? ['gato1', 'gato2', 'gato3', 'gato4'] : ['cao1', 'cao2', 'cao3', 'cao4'];
+    pets.push({ k: pal[(i * 7 + 3) % 4], gato, x: p[0], y: p[1], hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 3), tm: rnd(1, 6), say: null });
+  });
+}
+function petVai(b, x, y) { b.tx = x; b.ty = y; b.st = 'walk'; }
+function updPets(dt) {
+  for (const b of pets) {
+    if (Math.abs(b.x - P.x) > 1300 || Math.abs(b.y - P.y) > 900) continue;
+    b.t += dt; b.tm -= dt; if (b.say) { b.say.t -= dt; if (b.say.t <= 0) b.say = null; }
+    const dp = Math.hypot(P.x - b.x, P.y - b.y);
+    if (b.gato && dp < 90 && b.st !== 'foge') {   // gato desconfiado: foge do herói
+      const p = nearestRoad(b.x - (P.x - b.x) * 3, b.y - (P.y - b.y) * 3, 12, 0); if (p) { petVai(b, p[0], p[1]); b.st = 'foge'; b.tm = 4; if (Math.random() < .4) b.say = { text: 'Fsss!', t: 1.4 }; }
+    }
+    if (!b.gato && b.segue && b.tm > 0) { if (dp > 70) petVai(b, P.x + (b.x < P.x ? -40 : 40), P.y + 20); else b.st = 'idle'; }
+    if ((b.st === 'idle' || b.st === 'senta') && b.tm <= 0) {
+      const r = Math.random();
+      if (!b.gato && dp < 300 && r < .25) { b.segue = true; b.tm = rnd(6, 14); b.say = { text: Math.random() < .5 ? 'Au au!' : 'Au!', t: 1.6 }; continue; }   // cachorro vem atrás do herói um tempo
+      b.segue = false;
+      if (r < (b.gato ? .45 : .3)) { b.st = 'senta'; b.tm = b.gato ? rnd(8, 20) : rnd(3, 8); if (Math.random() < .25) b.say = { text: b.gato ? (Math.random() < .5 ? 'Miau.' : 'Purrr...') : 'Au!', t: 1.5 }; continue; }
+      const p = nearestRoad(b.hx + rnd(-260, 260), b.hy + rnd(-200, 200), 10, 0);
+      if (p && roadLine(b.x, b.y, p[0], p[1])) petVai(b, p[0], p[1]); else b.tm = rnd(1, 3);
+    }
+    if (b.st === 'walk' || b.st === 'foge') {
+      const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy), sp = (b.st === 'foge' ? 150 : b.segue ? 110 : b.gato ? 34 : 46) * dt;
+      if (d <= sp || b.tm < -6) { b.st = 'idle'; b.tm = rnd(1, 5); continue; }
+      const nx = b.x + dx / d * sp, ny = b.y + dy / d * sp;
+      if (!roadAt(nx, ny) && !b.segue) { b.st = 'idle'; b.tm = rnd(1, 4); continue; }
+      b.x = nx; b.y = ny; b.dir = dirTo(dx, dy);
+      if (b.st === 'foge' && b.tm <= 0) { b.st = 'idle'; b.tm = rnd(3, 8); }
+    }
+  }
+}
+function drawPet(b, cx, cy) {
+  const img = IM['pet_' + b.k]; if (!img) return; const C = 112, ri = ROWS.indexOf(b.dir), anda = b.st === 'walk' || b.st === 'foge';
+  const A = anda ? MA.walk : MA.idle, f = Math.floor(b.t * (anda ? (b.st === 'foge' || b.segue ? 16 : A.fps) : (b.st === 'senta' ? 1.5 : A.fps))) % A.n;
+  const ES = b.gato ? .5 : .62, CS = Math.round(C * ES), sx = Math.round(b.x - cx), sy = Math.round(b.y - cy);
+  ctx.fillStyle = 'rgba(30,18,10,.22)'; ctx.beginPath(); ctx.ellipse(sx + 2, sy + 3, b.gato ? 9 : 12, b.gato ? 6 : 8, 0, 0, 7); ctx.fill();
+  ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, sx - CS / 2, sy - CS / 2, CS, CS);
+  if (b.say) sayList.push({ x: sx, y: sy - 24, s: b.say });
 }
 let bichos = [], bichoReg = null;
 function updBichos(dt) {
@@ -2191,6 +2239,7 @@ function render() {
   if (anjo && !anjo.cidade) ents.push({ y: anjo.y, d: () => drawAnjo(cx, cy) });
   if (SV.corpo && SV.corpo.region === R.id) ents.push({ y: SV.corpo.y - 30, d: () => drawCorpo(cx, cy) });
   for (const b of bichos) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawBicho(b, cx, cy) });
+  for (const b of pets) if (Math.abs(b.x - P.x) < VW && Math.abs(b.y - P.y) < VH) ents.push({ y: b.y, d: () => drawPet(b, cx, cy) });
   evEnts(ents, cx, cy);
   if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
   for (const p of plantas) ents.push({ y: p.y, d: () => drawPlanta(p, cx, cy) });

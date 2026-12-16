@@ -68,3 +68,6 @@ window.VIDA_TALK = {
   voceVend: ['Só olhando? Fique à vontade!', 'Para você, preço de herói!', 'Volte quando tiver mais moedas, aventureiro!', 'Hoje não tenho nada para heróis... só para a barriga!'],
   voceCid: ['Bem-vindo à capital, aventureiro!', 'Já viu o castelo? É lindo de perto.', 'Cuidado com os batedores de carteira no mercado.', 'A Catedral da Luz fica no noroeste.', 'Os melhores equipamentos de Aldren estão aqui na capital.'],
 };
+
+// cachorros e gatos da capital (img/pet_*.png, feitos pelo gpt/bichos.py)
+window.PETS = ['cao1', 'cao2', 'cao3', 'cao4', 'gato1', 'gato2', 'gato3', 'gato4'];

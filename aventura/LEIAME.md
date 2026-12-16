@@ -319,3 +319,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   igual para todos). Brann: 8 incomuns; Valerian: 7 raros e, às vezes, uma peça épica. A janela da loja mostra "Peças novas em X min".
 - Moradores: 2 por casa (`R.vida.casas` = porta de cada casa, ~416 casas → ~700 moradores na rua em frente). Para o celular aguentar,
   morador longe do herói (>1300 x 900) não é atualizado e NPC fora da tela não é desenhado nem ilumina.
+- Cachorros e gatos na capital (~220, um em cada 2 de 3 casas): `img/pet_cao1-4` (lobo repintado) e `pet_gato1-4` (pantera repintada) pelo
+  `ferramentas/bichos.py`. Cachorro passeia, senta, late e às vezes segue o herói; gato senta muito, mia e foge chiando se o herói chega perto.
