@@ -396,3 +396,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   0 asas fechadas (decolagem/pouso e o grifo parado da Lysa), batida [2,3,4,1], 5 planando.
 - Tigres: folha 4x4 (ref/montarias/tigres_dono.png) → `ferramentas/tigres_arte.py` → montarias mt 4..7 (4 direções = a vista de cima girada)
   e ícones das rédeas (ico2 54..57, as cabeças).
+- (dez/2026, pedido do dono) Peças pequenas no tamanho natural, sem esticar: lampião .27, arbustos/roseira/pedras ~40–55 px (`PEQ` no porto.py),
+  com `bloq='pe'` (disco sólido na base que o herói não atravessa). Cavaleiro montado 1,25x (era 1,45x); soldado a pé (`gd_*`) 1,15x.

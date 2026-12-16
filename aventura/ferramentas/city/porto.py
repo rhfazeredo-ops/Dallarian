@@ -97,7 +97,7 @@ for k in range(8):
     cv2.line(rosa, CR, (int(CR[0] + math.cos(a) * L), int(CR[1] + math.sin(a) * L)), 255, 10 if k % 2 == 0 else 6)
 img[rosa > 0] = (232, 214, 170)
 base = Image.fromarray(img).convert('RGBA'); top = Image.new('RGBA', (W, H))
-block = np.zeros((H, W), bool); cena = []
+block = np.zeros((H, W), bool); solid = np.zeros((H, W), bool); cena = []
 block |= (water > 0) & (deck == 0)
 
 # ------------------------------------------------------------------ peças
@@ -131,6 +131,8 @@ def put(nm, cx, cy, sc=None, k=0, camada=2, bloq='cheio', ero=10, w=None, h=None
     cena.append({'p': nm, 'x': X, 'y': Y, 'w': w, 'h': h, 'k': k, 'camada': camada, **({'tint': tint} if tint else {})})
     pm = a[..., 3] > 0
     if bloq == 'cheio': bmk = cv2.erode(pm.astype(np.uint8), np.ones((2 * ero + 1, 2 * ero + 1), np.uint8)) > 0
+    elif bloq == 'pe':   # peça pequena (arbusto, pedra, lampião): um disco sólido na base, que o herói não atravessa
+        bmk = None; cv2.circle(solid.view(np.uint8), (int(cx), int(cy + h * .1)), int(max(8, min(w, h) * .36)), 1, -1)
     elif bloq == 'tronco':
         bmk = np.zeros_like(pm); cv2.circle(bmk.view(np.uint8), (w // 2, int(h * .55)), int(max(12, min(w, h) * .12)), 1, -1)
     else: bmk = None
@@ -154,7 +156,7 @@ for (x, y, ang, sc) in ((3770, 2452, 0, 2.0), (2830, 2452, 180, 2.0), (3468, 306
     put('navio', x, y, sc=sc, camada=1, ero=6, ang=ang)
 lab(3470, 3360, 'Navio Estrela-do-Mar'); lab(*CR[:1], CR[1] - 300, 'Cais Redondo') if False else lab(CR[0], CR[1] - 290, 'Cais Redondo')
 # barris e caixotes nos píeres
-for (x, y) in ((3200, 2500), (3400, 2740), (3960, 2660), (2640, 2580), (1850, 2380), (4760, 2380)): put(rnd.choice(['barris', 'caixotes']), x, y, sc=.28, camada=1, ero=4, reg=False)
+for (x, y) in ((3200, 2500), (3400, 2740), (3960, 2660), (2640, 2580), (1850, 2380), (4760, 2380)): put(rnd.choice(['barris', 'caixotes']), x, y, sc=.28, camada=1, bloq='pe', reg=False)
 # Praça do Mercado: barracas (guarda-sóis) com vendedores que só conversam
 TIPOS = ['peixe', 'especiarias', 'tecidos', 'frutas', 'joias', 'tapetes', 'ervas', 'ceramica', 'queijos', 'peixe']
 cores = ['barraca_vermelha', 'barraca_amarela', 'barraca_vermelha', 'barraca_verde']; ti = 0
@@ -213,6 +215,7 @@ for passo in range(3):
 print('casas', cnt)
 
 # ------------------------------------------------------------------ árvores, arbustos, pedras na costa
+PEQ = {'arbusto_grande': .27, 'arbusto_pequeno': .4, 'roseira': .22, 'pedras': .27}   # escala de cada peça pequena (≈ 40–55 px)
 freeG = ~occ & ~pav8 & ~wat8 & ~dk8 & (dw > 4) & (d8 > 1.5)
 left = freeG.copy(); dt = cv2.distanceTransform(left.astype(np.uint8), cv2.DIST_L2, 5); it = 0; nt = 0
 while True:
@@ -225,7 +228,10 @@ while True:
         nm = rnd.choice(['arvore_grande', 'arvore_media', 'pinheiro', 'arvore_media', 'macieira'])
         D = 2 * rr * S8 * 1.25; put(nm, X, Y, w=D, h=D, k=rnd.randrange(4), camada=2, bloq='tronco', reg=False); nt += 1
     else:
-        D = min(110, 2 * rr * S8 * 1.2); put(rnd.choice(['arbusto_grande', 'arbusto_pequeno', 'roseira', 'pedras']), X, Y, w=D, h=D, k=rnd.randrange(4), camada=1, ero=8, reg=False)
+        for j in range(rnd.randint(1, 3)):   # moitinhas no tamanho natural da peça (pequenas, sem esticar)
+            nm = rnd.choice(['arbusto_grande', 'arbusto_pequeno', 'roseira', 'pedras', 'arbusto_grande'])
+            sc = PEQ[nm] * rnd.uniform(.9, 1.1); ox, oy = (0, 0) if j == 0 else (rnd.uniform(-rr, rr) * S8 * .8, rnd.uniform(-rr, rr) * S8 * .8)
+            put(nm, X + ox, Y + oy, sc=sc, k=rnd.randrange(4) if nm == 'pedras' else 0, camada=1, bloq='pe', reg=False)
 print('árvores', nt)
 # pedras ao longo da costa (na areia, sem tampar as ruas)
 cost = np.argwhere((areia > 0)[::8, ::8]); pos = []
@@ -233,14 +239,14 @@ for i in rnd.sample(range(len(cost)), min(len(cost), 4000)):
     y, x = cost[i] * 8
     if dist_w[y, x] > 60 or block[y, x] or any(abs(y - a) + abs(x - b) < 160 for a, b in pos): continue
     pos.append((y, x))
-for (y, x) in pos[:90]: put('pedras', x, y, sc=rnd.uniform(.25, .4), k=rnd.randrange(4), camada=1, ero=6, reg=False)
+for (y, x) in pos[:90]: put('pedras', x, y, sc=rnd.uniform(.2, .3), k=rnd.randrange(4), camada=1, bloq='pe', reg=False)
 # lampiões na orla
 inav = cv2.distanceTransform(aven, cv2.DIST_L2, 5); pos = []
 borda = np.argwhere((inav > 10) & (inav < 13))
 for i in rnd.sample(range(len(borda)), min(len(borda), 20000)):
     y, x = borda[i]
     if all(abs(y - a) + abs(x - b) > 300 for a, b in pos) and not block[max(0, y - 30):y + 30, max(0, x - 30):x + 30].any(): pos.append((y, x))
-for (y, x) in pos: put('lampiao', x, y, sc=.4, camada=2, ero=8, reg=False)
+for (y, x) in pos: put('lampiao', x, y, sc=.27, camada=2, bloq='pe', reg=False)
 
 # ------------------------------------------------------------------ NPCs
 NPC.append(['lysa', GR[0] - 95, GR[1] + 14, {'gryph': [GR[0], GR[1] - 10]}])
@@ -258,7 +264,7 @@ VIDA['conv'] = []
 
 # ------------------------------------------------------------------ grades
 gh, gw = H // C, W // C
-G = block.reshape(gh, C, gw, C).mean((1, 3)) > .35
+G = (block.reshape(gh, C, gw, C).mean((1, 3)) > .35) | (solid.reshape(gh, C, gw, C).mean((1, 3)) > .2)
 ta = np.array(top)[..., 3] > 0; TG = ta.reshape(gh, C, gw, C).mean((1, 3)) > .5
 pv = ((cv2.bitwise_or(paved, deck) > 0) | porta).reshape(gh, C, gw, C).mean((1, 3)) > .5
 Gd = cv2.dilate(G.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0

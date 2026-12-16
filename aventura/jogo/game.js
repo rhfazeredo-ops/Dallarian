@@ -2213,7 +2213,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
-  const DS = MT ? Math.round(C2 * 1.45) : C2;   // montado: um pouco maior que quem está a pé
+  const DS = MT ? Math.round(C2 * 1.25) : n.id.startsWith('gd_') ? Math.round(C2 * 1.15) : C2;   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
   ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
