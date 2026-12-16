@@ -16,7 +16,7 @@ T = 96; lista = f'dist/img/{tira}.json'; L = json.load(open(lista)) if os.path.e
 arq = f'dist/img/{tira}.png'; tr = Image.open(arq) if os.path.exists(arq) else Image.new('RGBA', (0, T))
 ims = [tr.crop((k * T, 0, k * T + T, T)) for k in range(len(L))]
 for (y0, x0, y1, x1, i), nome in zip(caixas, nomes):
-    rgba = np.dstack([a[y0:y1, x0:x1], np.where(lab[y0:y1, x0:x1] == i, 255, 0)]).astype(np.uint8)
+    rgba = np.dstack([a[y0:y1, x0:x1], np.where(ndimage.binary_fill_holes(lab[y0:y1, x0:x1] == i), 255, 0)]).astype(np.uint8)
     ic = Image.fromarray(rgba).resize((T, T), Image.LANCZOS)
     if nome in L: ims[L.index(nome)] = ic
     else: L.append(nome); ims.append(ic)

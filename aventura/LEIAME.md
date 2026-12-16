@@ -344,5 +344,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   salão: `heroi_ini_hub.py ref/herois/orc_arte.png orc`. Sem visual de nível 30 (este é o visual dele).
 - A = espadão (golpe em leque como o paladino). B = Pisão Gor (racha o chão em volta, dano e atordoa: 1,3 s; chefe 0,6; chefe de mundo 0,35;
   `m.stun` + estrelinhas girando). X = Golpe Sedento (golpe pesado à frente, 1,6x dano, cura 15% da vida +4% por inimigo, máx. 30%).
-- Talentos `TALENTS_ORC` (data18.js), mesmos ids do paladino. Ícones provisórios `orc_golpe/orc_pisao/orc_sede` (ferramentas/orc_icones.py).
+- Talentos `TALENTS_ORC` (data18.js), mesmos ids do paladino. Ícones do dono `ref/herois/orc_icones.png` → `icones_hab.py ref/herois/orc_icones.png orc_golpe,orc_pisao,orc_sede hab2` (o recorte agora tapa os buracos verdes de dentro do ícone, como o brilho verde do Golpe Sedento).
 - Começa em Ribeira como os humanos (o continente dos Gor é do nível 31+), com reputação Gor 3000.
