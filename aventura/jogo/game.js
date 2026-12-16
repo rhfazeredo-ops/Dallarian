@@ -2595,9 +2595,9 @@ function renderFlight() {
   ctx.beginPath(); ctx.ellipse(0, 0, (f.phase === 'cruise' ? 69 : 33) * (1 - .25 * h), 45 * (1 - .25 * h), 0, 0, 7); ctx.fill(); ctx.restore();
   // gryphon pose: standing on take-off, flapping in the air, standing again on landing
   let fr;
-  if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 1;
-  else { const cyc = [2, 3, 4, 3], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
-    if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 3; }   // short glides
+  if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 0;   // asas fechadas (arte do dono, gpt/grifo_voo.py)
+  else { const cyc = [2, 3, 4, 1], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
+    if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 5; }   // planando
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
   ctx.drawImage(IM.grifo2, fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;

@@ -390,3 +390,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Peixaria da Corina, Entreposto Gor (Grukk), Tenda Élfica de Elandra, Pouso dos Grifos (Lysa), Farol no braço leste, Capela no morro.
 - É vila mista: moradores humanos, elfos e Gor (`data20.js`, TOWN_LIFE.porto). Grukk e Elandra trocam o estoque a cada 30 min.
 - A vida da cidade (fregueses, conversas que se dispersam, bichos) agora vale para qualquer região com `R.vivo` (capital e porto).
+
+## Grifo e tigres com a arte do dono (dez/2026)
+- Grifo: faixa de 6 poses de voo (ref/montarias/grifo_voo_dono.png) → `ferramentas/grifo_voo.py` → img/grifo2.png (6 células de 320).
+  0 asas fechadas (decolagem/pouso e o grifo parado da Lysa), batida [2,3,4,1], 5 planando.
+- Tigres: folha 4x4 (ref/montarias/tigres_dono.png) → `ferramentas/tigres_arte.py` → montarias mt 4..7 (4 direções = a vista de cima girada)
+  e ícones das rédeas (ico2 54..57, as cabeças).
