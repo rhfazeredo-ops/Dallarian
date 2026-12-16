@@ -37,17 +37,17 @@ fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; for (const i
 const TILE = 2048, tiles = new Map();
 function tileImg(id, tx, ty) {
   const k = id + '/' + tx + '_' + ty; let t = tiles.get(k);
-  if (!t) { t = new Image(); t.crossOrigin = 'anonymous'; t.src = 'img/world/' + id + '/' + tx + '_' + ty + '.png'; tiles.set(k, t);
+  if (!t) { t = new Image(); t.crossOrigin = 'anonymous'; t.src = 'img/world/' + id + '/' + tx + '_' + ty + '.' + ((WORLD.regions[id.replace(/_top$/, '')] || {}).ext || 'png'); tiles.set(k, t);
     if (tiles.size > 20) { for (const [kk, im] of tiles) { if (!kk.startsWith(id + '/')) { tiles.delete(kk); if (tiles.size <= 14) break; } } } }
   return t.complete && t.naturalWidth ? t : null;
 }
 // draw the map of region `id` placed at (ox, oy) in screen space, for the view rectangle [vx, vy, vw, vh] in region coords
-function drawRegionView(id, vx, vy, vw, vh, ox, oy) {
+function drawRegionView(id, vx, vy, vw, vh, ox, oy, comTopo) {
   const r = WORLD.regions[id], mini = IM['mini_' + id], ms = mini && mini.naturalWidth ? mini.naturalWidth / r.w : 0;
   const tx0 = Math.max(0, Math.floor(vx / TILE)), ty0 = Math.max(0, Math.floor(vy / TILE)), tx1 = Math.min(Math.ceil(r.w / TILE) - 1, Math.floor((vx + vw) / TILE)), ty1 = Math.min(Math.ceil(r.h / TILE) - 1, Math.floor((vy + vh) / TILE));
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
     const im = tileImg(id, tx, ty), X = tx * TILE - vx + ox, Y = ty * TILE - vy + oy;
-    if (im) ctx.drawImage(im, X, Y);
+    if (im) { ctx.drawImage(im, X, Y); if (comTopo && r.flat) { const t = tileImg(id + '_top', tx, ty); if (t) ctx.drawImage(t, X, Y); } }
     else if (ms) { const w2 = Math.min(TILE, r.w - tx * TILE), h2 = Math.min(TILE, r.h - ty * TILE); ctx.drawImage(mini, tx * TILE * ms, ty * TILE * ms, w2 * ms, h2 * ms, X, Y, w2, h2); }
   }
 }
@@ -80,6 +80,7 @@ try { const raw = localStorage.getItem(SAVE_KEY); if (raw) SV = Object.assign(fr
 while (SV.eq.length < 6) SV.eq.push(null);
 if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
+if (SV.capv !== 1) { if (SV.region === 'vila') SV.x = -1; SV.capv = 1; }   // a Vila de Aldren virou a Cidade Real (mapa novo)
 SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
 if (SV.corpo) setTimeout(() => { P.fantasma = true; }, 0);   // saiu do jogo como espírito: continua espírito
@@ -240,7 +241,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
     for (let rr = 16; rr < 900 && !ok; rr += 16) for (let a = 0; a < 6.28 && !ok; a += .35) { const tx = x + Math.cos(a) * rr, ty = y + Math.sin(a) * rr; if (tx > 30 && ty > 30 && tx < R.w - 30 && ty < R.h - 30 && !blockedAt(tx, ty, 12)) { P.x = tx; P.y = ty; ok = true; } } }
-  if (!silent) banner = { t: 0, text: R.name, sub: R.lvl ? 'Nível ' + R.lvl : R.faction ? FACTIONS[R.faction].n + ' — ' + REP_TIERS[repTier(R.faction)].n : (R.safe ? 'Vilarejo — área segura' : '') };
+  if (!silent) banner = { t: 0, text: R.name, sub: R.lvl ? 'Nível ' + R.lvl : R.faction ? FACTIONS[R.faction].n + ' — ' + REP_TIERS[repTier(R.faction)].n : (R.safe ? (R.capital ? 'Capital do Reino — área segura' : 'Vilarejo — área segura') : '') };
   save();
 }
 const CONT = () => WORLD.continents[R.cont || 'aldren'];
@@ -321,21 +322,48 @@ function spawnRoadPatrol() {
 function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
-  const ids = []; for (let rep = 0; rep < 2; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
+  const ids = [], REP = R.capital ? 3 : 2; for (let rep = 0; rep < REP; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
   ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
-      const o = R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
+      const o = R.capital ? { x: cx + rnd(-3000, 3000), y: cy + rnd(-3000, 2600) } : R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
       if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o.x = p[0]; o.y = p[1]; }
       const x0 = o.x, y0 = o.y;
       if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
       collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
       if (k < 100 && npcs.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 160)) continue;   // ninguém nasce amontoado
-      npcs.push({ id: sid, cit: true, still, x: o.x, y: o.y, hx: cx, hy: cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
+      npcs.push({ id: sid, cit: true, still, viaj: !!(R.vida && !still && i % 3 !== 1), x: o.x, y: o.y, hx: R.capital ? o.x : cx, hy: R.capital ? o.y : cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
     }
   });
+  const V = R.vida; if (!V) return;   // capital: barracas com vendedor (e às vezes um freguês negociando) e pares conversando
+  const pk = i => L.ids[(i * 7 + 3) % L.ids.length];
+  V.vend.forEach((v, i) => {
+    const ven = { id: pk(i), cit: true, fixo: true, vend: v.t, x: v.x, y: v.y, hx: v.x, hy: v.y, dir: 'down', st: 'fixo', t: 0, an: 0, ct: rnd(1, 8) }; npcs.push(ven);
+    if (v.c) { const c = { id: pk(i + 11), cit: true, fixo: true, cli: ven, x: v.c[0], y: v.c[1], hx: v.c[0], hy: v.c[1], dir: 'left', st: 'fixo', t: 0, an: 0, ct: 999 }; ven.par = c; npcs.push(c); faceTo(c, ven.x, ven.y); }
+  });
+  V.conv.forEach(([x, y], i) => {
+    const p = nearestRoad(x, y, 14, 1) || [x, y], a = { id: pk(i + 5), cit: true, fixo: true, x: p[0] - 18, y: p[1], hx: p[0] - 18, hy: p[1], dir: 'right', st: 'fixo', t: 0, an: 0, ct: rnd(1, 9) },
+      b = { id: pk(i + 17), cit: true, fixo: true, x: p[0] + 18, y: p[1], hx: p[0] + 18, hy: p[1], dir: 'left', st: 'fixo', t: 0, an: 0, ct: 999 };
+    a.par = b; b.par = a; a.conv = true; npcs.push(a, b);
+  });
+}
+function vidaFala(n, dt) {   // vendedores, fregueses e pares da capital: diálogos curtos, um de cada vez
+  n.ct -= dt; if (n.ct > 0) return;
+  if (Math.hypot(P.x - n.x, P.y - n.y) > 1000) { n.ct = rnd(2, 4); return; }
+  const T = window.VIDA_TALK, one = a => a[Math.floor(Math.random() * a.length)];
+  if (n.seq) {
+    const quem = n.si % 2 === 0 ? (n.vend ? n.par : n) : (n.vend ? n : n.par);
+    quem.say = { text: n.seq[n.si], t: 2.7 }; n.si++; n.ct = 2.9;
+    if (n.si >= n.seq.length) { n.seq = null; n.ct = rnd(7, 14); }
+    return;
+  }
+  if (n.vend && (!n.par || Math.random() < .45)) { n.say = { text: one(T.grito[n.vend] || T.voceVend), t: 3 }; n.ct = rnd(5, 10); return; }
+  if (n.par) { n.seq = one(n.vend ? T.negocio : T.conversa); n.si = 0; n.ct = .2; return; }
+  n.ct = 999;
 }
 function speakPlain(t, race) { return race ? speak(t, race).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : t; }
-function npcSay(n, pool) { const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race || (ARQ_SV ? 'humano' : undefined)), t: 3 }; }
+function npcSay(n, pool) { if (n.fixo && window.VIDA_TALK) { const T = VIDA_TALK, a = n.vend ? T.voceVend : T.voceCid; n.say = { text: a[Math.floor(Math.random() * a.length)], t: 3 }; return; }
+  if (R.capital && n.cit && pool === 'you' && window.VIDA_TALK && Math.random() < .5) { const a = VIDA_TALK.voceCid; n.say = { text: a[Math.floor(Math.random() * a.length)], t: 3 }; return; }
+  const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race || (ARQ_SV ? 'humano' : undefined)), t: 3 }; }
 function faceTo(n, x, y) { n.dir = dirTo(x - n.x, y - n.y); }
 function updNpcs(dt) {
   for (const n of npcs) {
@@ -348,6 +376,7 @@ function updNpcs(dt) {
       else { n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; }
       continue;
     }
+    if (n.fixo) { vidaFala(n, dt); continue; }
     if (n.stat) continue;
     const dp = Math.hypot(P.x - n.x, P.y - n.y);
     if (dp < 46 && n.st !== 'chat') { n.st = 'idle'; n.t = Math.max(n.t, 1.5); n.moving = false; faceTo(n, P.x, P.y); continue; }
@@ -361,10 +390,21 @@ function updNpcs(dt) {
       }
       if (n.cit && npcs.some(q => q !== n && Math.hypot(q.x - n.x, q.y - n.y) < 70)) n.still = false;   // apertado: sai andando
       if (n.still) { n.t = rnd(3, 9); n.dir = ['down', 'left', 'right', 'up'][Math.floor(Math.random() * 4)]; if (Math.random() < .2 && Math.hypot(P.x - n.x, P.y - n.y) < 400) npcSay(n, 'chat'); continue; }   // parado: olha em volta, fala sozinho
+      if (n.viaj && R.road && Math.random() < .6 && !(window._rotaCd > gt)) {
+        window._rotaCd = gt + .4; const pt = R.vida.pontos[Math.floor(Math.random() * R.vida.pontos.length)], b = nearestRoad(pt[0] + rnd(-160, 160), pt[1] + rnd(-160, 160), 12, 1);
+        if (b && Math.hypot(b[0] - n.x, b[1] - n.y) > 400) { n.rota = roadPath([n.x, n.y], b); n.ri = 0; n.st = 'rota'; n.t = 300; continue; }
+      }
       const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
       if (R.road) { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
       else { n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; }
       n.st = 'walk'; n.t = 14;
+    }
+    if (n.st === 'rota') {
+      const tg = n.rota[n.ri]; if (!tg || n.t <= 0) { n.st = 'idle'; n.t = rnd(3, 9); n.hx = n.x; n.hy = n.y; continue; }
+      const dx = tg[0] - n.x, dy = tg[1] - n.y, d = Math.hypot(dx, dy), sp = 34 * dt;
+      if (d <= sp) { n.x = tg[0]; n.y = tg[1]; n.ri++; continue; }
+      if (Math.hypot(n.x + dx / d * sp - P.x, n.y + dy / d * sp - P.y) < 30) { n.moving = false; continue; }
+      n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; continue;
     }
     if (n.st === 'walk' || n.st === 'meet') {
       const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy), sp = n.cit ? 30 : 24;
@@ -1040,7 +1080,7 @@ function openTalents(selId) {
     <div class="tip"><div class="t">Atributos</div><div>Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Poder de habilidade ${Math.round(spellPow() * 100)}%</div>
     <div>Crítico ${Math.round(critCh() * 100)}% (×${critMul().toFixed(2)}) · Velocidade ${Math.round(moveSpd() / BASE_SPD * 100)}% · Dano recebido ${Math.round(dmgTaken() * 100)}%</div>
     <div>Resistência elemental: ${Object.values(ELEM).map(e => `<span style="color:${e.c}">${e.n} ${Math.round(resist() * 100)}%</span>`).join(' · ')}</div></div>
-    <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Vila de Aldren.</p>`;
+    <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Cidade Real de Aldren.</p>`;
   body.innerHTML = h;
   const tt = body.querySelector('#ttip');
   const show = id => {
@@ -2405,7 +2445,7 @@ function renderFlight() {
   const c0 = Math.floor(camX / WORLD.W), c1 = Math.floor((camX + VW) / WORLD.W), r0 = Math.floor(camY / WORLD.H), r1 = Math.floor((camY + VH) / WORLD.H);
   for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
     const id = C.grid[gx + ',' + gy]; if (!id) continue;
-    drawRegionView(id, camX - gx * WORLD.W, camY - gy * WORLD.H, VW, VH, 0, 0);
+    drawRegionView(id, camX - gx * WORLD.W, camY - gy * WORLD.H, VW, VH, 0, 0, true);
   }
   const night = dayLight(); if (night.a > 0) { ctx.fillStyle = `rgba(10,14,40,${night.a * .7})`; ctx.fillRect(0, 0, VW, VH); }
   const cx = VW / 2, cy = VH / 2, h = f.h, rot = f.ang - Math.PI / 2;

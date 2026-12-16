@@ -210,7 +210,7 @@ const DROP = {
 
 // ------------------------------------------------------------------ travel
 const FLIGHTS = {
-  vila:  { n: 'Vila de Aldren',    region: 'vila',  npc: 'garrik' },
+  vila:  { n: 'Cidade Real de Aldren',    region: 'vila',  npc: 'garrik' },
   porto: { n: 'Porto de Brumamar', region: 'porto', npc: 'lysa' },
   picos: { n: 'Posto da Geada',    region: 'picos', npc: 'thorvald' },
 };

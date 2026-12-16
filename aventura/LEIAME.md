@@ -304,3 +304,14 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (`SV.visual` = 'inicial' | 'lv30'; `aplicarVisual()` troca IM.idle/walk/attack). A tela de heróis (front.js `artOf`) mostra o visual em uso.
 - Druida: `ferramentas/druida.py 0.054 ini` (vista de cima ref/druida_ini_cima.png → dru0_*) e `druida_ini_hub.py ref/druida_ini_arte.png`.
 - Para um herói novo: gerar as folhas com o script dele (prefixo novo), recortar corpo/busto e acrescentar a classe em VISUAL_INI.
+
+## Cidade Real de Aldren — a capital (dez/2026)
+- A região `vila` virou a capital (7040x6400): praça da fonte no centro, 4 avenidas até portões com torres, anel de ruas, castelo no nordeste
+  (fosso, ponte levadiça, pátio), catedral e cemitério no noroeste, Grande Mercado (18 barracas) no sudoeste, Rio Prata ao sul com pontes,
+  Círculo Arcano a leste, campo de treino no sudeste e ~400 casas com telhados tingidos por bairro (terracota, marrom, verde, ardósia, roxo, vinho).
+- Gerador: `ferramentas/city/capital.py` (traçado + peças do dono em `assets/pecas` + texturas) → `integrar_capital.py` (grava no world.json e corta os tiles).
+  Tiles da capital em **WebP** (`R.ext = 'webp'`) e chão embaixo dos telhados liso (`R.flat`): o voo de grifo desenha a camada de cima junto.
+- Cidade viva (`R.vida` no world.json + `data18.js`): vendedores de barraca só conversam (gritam a mercadoria e negociam com fregueses),
+  pares conversando pela cidade, moradores "viajantes" que atravessam a cidade pelas ruas (roadPath), guardas parados e 6 patrulhas.
+- Itens de nível alto só na capital: Forja Real (Brann, incomuns 11–57), Botica da Irmã Elena (poções superiores/supremas) e o
+  Joalheiro da Coroa (Mestre Valerian, raros 20–57). As vilas seguem com o básico.
