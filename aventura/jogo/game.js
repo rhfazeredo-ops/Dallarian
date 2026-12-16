@@ -324,8 +324,8 @@ function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
   if (R.vida && R.vida.casas) R.vida.casas.forEach(([x, y], i) => {
-    for (let k = 0; k < 2; k++) { const p = nearestRoad(x + (k ? 26 : -26), y, 16, 0); if (!p) continue;
-      const still = k === 1 && i % 3 === 0;
+    for (let k = 0; k < 2; k++) { const p = nearestRoad(x + rnd(-220, 220), y + rnd(-80, 200), 16, 0); if (!p) continue;
+      const still = k === 1 && i % 7 === 0;
       npcs.push({ id: L.ids[(i * 2 + k) % L.ids.length], cit: true, still, viaj: !still && (i + k) % 2 === 0, x: p[0] + rnd(-10, 10), y: p[1] + rnd(-10, 10), hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][(i + k) % 4], st: 'idle', t: rnd(0, 6), an: 0 }); }
   });
   const ids = [], REP = R.capital ? 0 : 2; for (let rep = 0; rep < REP; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
@@ -344,9 +344,8 @@ function spawnTownLife() {
   const pk = i => L.ids[(i * 7 + 3) % L.ids.length];
   V.vend.forEach((v, i) => {
     const ven = { id: pk(i), cit: true, fixo: true, vend: v.t, x: v.x, y: v.y, hx: v.x, hy: v.y, dir: 'down', st: 'fixo', t: 0, an: 0, ct: rnd(1, 8) }; npcs.push(ven);
-    if (v.c) { const c = { id: pk(i + 11), cit: true, fixo: true, cli: ven, x: v.c[0], y: v.c[1], hx: v.c[0], hy: v.c[1], dir: 'left', st: 'fixo', t: 0, an: 0, ct: 999 }; ven.par = c; npcs.push(c); faceTo(c, ven.x, ven.y); }
   });
-  V.conv.forEach(([x, y], i) => {
+  if (!R.capital) V.conv.forEach(([x, y], i) => {
     const p = nearestRoad(x, y, 14, 1) || [x, y], a = { id: pk(i + 5), cit: true, fixo: true, x: p[0] - 18, y: p[1], hx: p[0] - 18, hy: p[1], dir: 'right', st: 'fixo', t: 0, an: 0, ct: rnd(1, 9) },
       b = { id: pk(i + 17), cit: true, fixo: true, x: p[0] + 18, y: p[1], hx: p[0] + 18, hy: p[1], dir: 'left', st: 'fixo', t: 0, an: 0, ct: 999 };
     a.par = b; b.par = a; a.conv = true; npcs.push(a, b);
@@ -357,12 +356,13 @@ function vidaFala(n, dt) {   // vendedores, fregueses e pares da capital: diálo
   if (Math.hypot(P.x - n.x, P.y - n.y) > 1000) { n.ct = rnd(2, 4); return; }
   const T = window.VIDA_TALK, one = a => a[Math.floor(Math.random() * a.length)];
   if (n.seq) {
+    if (!n.par || n.par.st !== (n.vend ? 'compra' : 'fixo')) { n.seq = null; n.par = null; n.ct = rnd(3, 6); return; }
     const quem = n.si % 2 === 0 ? (n.vend ? n.par : n) : (n.vend ? n : n.par);
     quem.say = { text: n.seq[n.si], t: 2.7 }; n.si++; n.ct = 2.9;
-    if (n.si >= n.seq.length) { n.seq = null; n.ct = rnd(7, 14); }
+    if (n.si >= n.seq.length) { n.seq = null; n.ct = rnd(4, 9); if (n.vend) { const c = n.par; n.par = null; n.reserva = null; c.vai = null; c.st = 'idle'; c.t = .8; c.still = false; c.chatCd = gt + rnd(40, 80); } }
     return;
   }
-  if (n.vend && (!n.par || Math.random() < .45)) { n.say = { text: one(T.grito[n.vend] || T.voceVend), t: 3 }; n.ct = rnd(5, 10); return; }
+  if (n.vend && !n.par) { n.say = { text: one(T.grito[n.vend] || T.voceVend), t: 3 }; n.ct = rnd(5, 10); return; }
   if (n.par) { n.seq = one(n.vend ? T.negocio : T.conversa); n.si = 0; n.ct = .2; return; }
   n.ct = 999;
 }
@@ -386,17 +386,23 @@ function updNpcs(dt) {
     if (n.fixo) { vidaFala(n, dt); continue; }
     if (n.stat) continue;
     const dp = Math.hypot(P.x - n.x, P.y - n.y);
-    if (dp < 46 && n.st !== 'chat') { n.st = 'idle'; n.t = Math.max(n.t, 1.5); n.moving = false; faceTo(n, P.x, P.y); continue; }
+    if (dp < 46 && n.st !== 'chat' && n.st !== 'compra' && n.st !== 'rota') { n.st = 'idle'; n.t = Math.max(n.t, 1.5); n.moving = false; faceTo(n, P.x, P.y); continue; }
     n.t -= dt; n.moving = false;
     if (n.st === 'idle' && n.t <= 0) {
-      if (n.cit && Math.random() < (n.still ? .3 : .6)) {   // look for someone to chat with
-        const m = npcs.find(o => o !== n && o.cit && !o.soldier && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260 && (!R.road || roadLine(n.x, n.y, o.x, o.y)));
+      if (n.cit && !(n.chatCd > gt) && Math.random() < (R.capital ? .18 : n.still ? .3 : .6)) {   // look for someone to chat with
+        const m = npcs.find(o => o !== n && o.cit && !o.soldier && !o.fixo && !(o.chatCd > gt) && o.st === 'idle' && Math.hypot(o.x - n.x, o.y - n.y) < 260 && (!R.road || roadLine(n.x, n.y, o.x, o.y)));
         const livre = m && !npcs.some(q => q !== n && q !== m && Math.hypot(q.x - (n.x + m.x) / 2, q.y - (n.y + m.y) / 2) < 110);   // conversa só a dois, longe de outros
         if (m && livre) { const mx = (n.x + m.x) / 2, my = (n.y + m.y) / 2, sd = n.x < m.x ? -1 : 1;
           n.st = m.st = 'meet'; n.pal = m; m.pal = n; n.tx = mx + sd * 17; n.ty = my; m.tx = mx - sd * 17; m.ty = my; n.t = m.t = 10; continue; }
       }
       if (n.cit && npcs.some(q => q !== n && Math.hypot(q.x - n.x, q.y - n.y) < 70)) n.still = false;   // apertado: sai andando
       if (n.still) { n.t = rnd(3, 9); n.dir = ['down', 'left', 'right', 'up'][Math.floor(Math.random() * 4)]; if (Math.random() < .2 && Math.hypot(P.x - n.x, P.y - n.y) < 400) npcSay(n, 'chat'); continue; }   // parado: olha em volta, fala sozinho
+      if (R.capital && n.cit && n.still && Math.random() < .3) n.still = false;
+      if (n.cit && R.vida && R.road && Math.random() < .3 && !(window._rotaCd > gt)) {   // vai comprar / pechinchar numa barraca livre
+        const vs = npcs.filter(v => v.vend && !v.par && !v.reserva && Math.hypot(v.x - n.x, v.y - n.y) < (n.viaj ? 2600 : 1100));
+        if (vs.length) { const v = vs[Math.floor(Math.random() * vs.length)], b = nearestRoad(v.x + 30, v.y + 24, 4, 0) || [v.x + 30, v.y + 24];
+          window._rotaCd = gt + .4; v.reserva = n; n.vai = v; n.rota = roadPath([n.x, n.y], b).concat([[v.x + 30, v.y + 24]]); n.ri = 0; n.st = 'rota'; n.t = 300; continue; }
+      }
       if (n.viaj && R.road && Math.random() < .6 && !(window._rotaCd > gt)) {
         window._rotaCd = gt + .4; const pt = R.vida.pontos[Math.floor(Math.random() * R.vida.pontos.length)], b = nearestRoad(pt[0] + rnd(-160, 160), pt[1] + rnd(-160, 160), 12, 1);
         if (b && Math.hypot(b[0] - n.x, b[1] - n.y) > 400) { n.rota = roadPath([n.x, n.y], b); n.ri = 0; n.st = 'rota'; n.t = 300; continue; }
@@ -407,17 +413,21 @@ function updNpcs(dt) {
       n.st = 'walk'; n.t = 14;
     }
     if (n.st === 'rota') {
-      const tg = n.rota[n.ri]; if (!tg || n.t <= 0) { n.st = 'idle'; n.t = rnd(3, 9); n.hx = n.x; n.hy = n.y; continue; }
+      const tg = n.rota[n.ri];
+      if (!tg && n.vai && n.t > 0) { const v = n.vai; n.st = 'compra'; n.t = 60; faceTo(n, v.x, v.y); faceTo(v, n.x, n.y); v.par = n; v.seq = VIDA_TALK.negocio[Math.floor(Math.random() * VIDA_TALK.negocio.length)]; v.si = 0; v.ct = .4; continue; }
+      if (!tg || n.t <= 0) { if (n.vai) { n.vai.reserva = null; n.vai = null; } n.st = 'idle'; n.t = R.capital ? rnd(1, 4) : rnd(3, 9); n.hx = n.x; n.hy = n.y; continue; }
       const dx = tg[0] - n.x, dy = tg[1] - n.y, d = Math.hypot(dx, dy), sp = 34 * dt;
       if (d <= sp) { n.x = tg[0]; n.y = tg[1]; n.ri++; continue; }
-      if (Math.hypot(n.x + dx / d * sp - P.x, n.y + dy / d * sp - P.y) < 30) { n.moving = false; continue; }
-      n.x += dx / d * sp; n.y += dy / d * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; continue;
+      let ux = dx / d, uy = dy / d;
+      if (Math.hypot(n.x + ux * sp - P.x, n.y + uy * sp - P.y) < 34) { const sd = (P.x - n.x) * uy - (P.y - n.y) * ux > 0 ? -1 : 1; ux = -uy * sd; uy = dx / d * sd; }   // desvia do herói em vez de parar
+      n.x += ux * sp; n.y += uy * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; continue;
     }
+    if (n.st === 'compra') { if (n.t <= 0) { if (n.vai) { n.vai.par = null; n.vai.reserva = null; n.vai.seq = null; } n.vai = null; n.st = 'idle'; n.t = 1; } continue; }
     if (n.st === 'walk' || n.st === 'meet') {
       const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy), sp = n.cit ? 30 : 24;
       if (d < 3 || n.t <= 0) {
         if (n.st === 'meet') { n.arrived = true; faceTo(n, n.pal.x, n.pal.y);
-          if (n.pal.arrived || n.t <= 0) { const m = n.pal; n.st = m.st = 'chat'; n.t = m.t = rnd(8, 13); n.ct = 0; m.ct = 1.3; n.arrived = m.arrived = false; faceTo(n, m.x, m.y); faceTo(m, n.x, n.y); } }
+          if (n.pal.arrived || n.t <= 0) { const m = n.pal; n.st = m.st = 'chat'; n.t = m.t = R.capital ? 30 : rnd(8, 13); n.ct = 0; m.ct = 1.3; if (R.capital && window.VIDA_TALK) { n.seq = VIDA_TALK.conversa[Math.floor(Math.random() * VIDA_TALK.conversa.length)]; n.si = 0; m.seq = null; } n.arrived = m.arrived = false; faceTo(n, m.x, m.y); faceTo(m, n.x, n.y); } }
         else { n.st = 'idle'; n.t = rnd(2, 6); }
         continue;
       }
@@ -426,8 +436,19 @@ function updNpcs(dt) {
       if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
       n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
     } else if (n.st === 'chat') {
-      n.ct -= dt; if (n.ct <= 0) { n.ct = 2.6; if (Math.random() < .8) npcSay(n, 'chat'); }
-      if (n.t <= 0 || !n.pal || n.pal.st !== 'chat') { n.st = 'idle'; n.t = rnd(3, 8); n.pal = null; }
+      n.ct -= dt;
+      if (n.seq) { if (n.ct <= 0) { const quem = n.si % 2 === 0 ? n : n.pal; if (quem) quem.say = { text: n.seq[n.si], t: 2.6 }; n.si++; n.ct = 2.8; if (n.si > n.seq.length) n.t = 0; } }
+      else if (n.ct <= 0 && !R.capital) { n.ct = 2.6; if (Math.random() < .8) npcSay(n, 'chat'); }
+      if (n.t <= 0 || !n.pal || n.pal.st !== 'chat') {   // acabou a conversa: cada um vai para um lado
+        n.st = 'idle'; n.t = R.capital ? .3 : rnd(3, 8); n.pal = null; n.seq = null; if (R.capital) { n.still = false; n.chatCd = gt + rnd(45, 100); } }
+    }
+  }
+  if (R.capital) {   // gente andando não se amontoa: empurra de leve quem está colado
+    const viz = npcs.filter(n => n.cit && !n.fixo && n.st !== 'chat' && n.st !== 'compra' && n.st !== 'meet' && Math.abs(n.x - P.x) < 900 && Math.abs(n.y - P.y) < 600);
+    for (let i = 0; i < viz.length; i++) for (let k = i + 1; k < viz.length; k++) {
+      const a = viz[i], b = viz[k], dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > 26 || Math.abs(dy) > 26) continue;
+      const d = Math.hypot(dx, dy) || .01, f = (26 - d) / 2 * Math.min(1, dt * 6); if (f <= 0) continue;
+      a.x -= dx / d * f; a.y -= dy / d * f; b.x += dx / d * f; b.y += dy / d * f;
     }
   }
 }

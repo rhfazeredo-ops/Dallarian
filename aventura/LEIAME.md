@@ -324,3 +324,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Paladino ganhou visual inicial (colete de couro, túnica azul, marreta): `ferramentas/pal0.py 0.054` (uma vista de cima girada nas 4 direções,
   martelada com estrela) → `img/pal0_*`; arte do salão por `ferramentas/heroi_ini_hub.py ref/herois/paladino_ini_arte.png paladino_ini`.
   `VISUAL_INI.paladino` em data17.js. A armadura dourada vira o visual "Lendário" no nível 30.
+- Regra dos moradores da capital (pedido do dono): andam espalhados (nascem espalhados, quem fica colado sai andando, empurrão leve entre quem anda,
+  desviam do herói em vez de parar). Conversa é de passagem: dupla se encontra, fala um diálogo curto de `VIDA_TALK.conversa` e cada um segue,
+  sem conversar de novo por 45–100 s. Compras: morador escolhe uma barraca livre, vai até ela (estado `compra`), pechincha com o vendedor
+  (`VIDA_TALK.negocio`) e vai embora. Não há mais pares nem fregueses fixos.
