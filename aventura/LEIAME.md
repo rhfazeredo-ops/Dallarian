@@ -382,3 +382,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (`ferramentas/tigres_prov.py`); trocar pela arte do dono quando vier (inspiração em `ref/tigre_montaria_inspiracao.jpg`, só referência).
 - Regra do mundo (dono): só a Cidade Real (capital) e a vila do porto têm várias raças juntas; as outras vilas são de uma raça só.
 - NPCs novos sem sprite próprio usam o de outro via `NPC_IDS_EXTRA` (data18.js); `row` não escolhe sprite.
+
+## Porto de Brumamar refeito (dez/2026)
+- Gerado por `ferramentas/city/porto.py` (mesmo esquema da capital) → `integrar_capital.py porto` (tiles webp, mapa 6400x4000).
+- Baía em ferradura aberta para o sul; Cais Redondo (rosa dos ventos) no meio da água ligado ao Largo do Cais por um passadiço; píeres com navios
+  (peça `navio` recortada do porto antigo); Praça do Mercado com 10 barracas; Taverna da Âncora (Bento), Armazém do Nilo, Casa do Arqueólogo (Doran),
+  Peixaria da Corina, Entreposto Gor (Grukk), Tenda Élfica de Elandra, Pouso dos Grifos (Lysa), Farol no braço leste, Capela no morro.
+- É vila mista: moradores humanos, elfos e Gor (`data20.js`, TOWN_LIFE.porto). Grukk e Elandra trocam o estoque a cada 30 min.
+- A vida da cidade (fregueses, conversas que se dispersam, bichos) agora vale para qualquer região com `R.vivo` (capital e porto).
