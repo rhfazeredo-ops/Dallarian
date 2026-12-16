@@ -258,16 +258,16 @@ lab(3200, 4930, 'Rio Prata')
 # ------------------------------------------------------------------ marcos com NPCs
 def marco(nm, x, y, sc, k=0, tint=None):
     return put(nm, x, y, sc=sc * .58, k=k, camada=2, ero=10, tint=tint, casa=True)
-X, Y, w, h = marco('taverna', 1220, 3960, 1.75, tint='terracota'); lab(1220, Y - 60, 'Taverna do Javali'); NPC.append(['hilda', 1220, Y + h + 50])
-X, Y, w, h = marco('ferraria', 1050, 2720, 1.8, tint='ardosia'); lab(1050, Y - 60, 'Forja Real'); NPC.append(['brann', 1050, Y + h + 50])
+X, Y, w, h = marco('taverna', 1220, 3960, 1.75, tint='terracota'); lab(1220, Y - 60, 'Taverna do Javali'); NPC.append(['hilda', 1220, Y + h + 22, {'porta': 1}])
+X, Y, w, h = marco('ferraria', 1050, 2720, 1.8, tint='ardosia'); lab(1050, Y - 60, 'Forja Real'); NPC.append(['brann', 1050, Y + h + 22, {'porta': 1}])
 X, Y, w, h = marco('estabulo', 5900, 3720, 1.75); lab(5900, Y - 60, 'Estábulo Real'); STAB = (5900, Y + h + 60)
-X, Y, w, h = marco('biblioteca', 6150, 2450, 1.6); lab(6150, Y - 60, 'Biblioteca'); NPC.append(['orivaldo', 6150, Y + h + 50])
-X, Y, w, h = marco('alquimista', 2900, 2050, 1.6, tint='verde'); lab(2900, Y - 60, 'Botica da Irmã Elena'); NPC.append(['elena', 2900, Y + h + 50])
+X, Y, w, h = marco('biblioteca', 6150, 2450, 1.6); lab(6150, Y - 60, 'Biblioteca'); NPC.append(['orivaldo', 6150, Y + h + 22, {'porta': 1}])
+X, Y, w, h = marco('alquimista', 2900, 2050, 1.6, tint='verde'); lab(2900, Y - 60, 'Botica da Irmã Elena'); NPC.append(['elena', 2900, Y + h + 22, {'porta': 1}])
 X, Y, w, h = marco('celeiro', 2300, 5900, 1.5); NPC.append(['tobias', 2300 + w / 2 + 70, 5900])
 marco('moinho', 1000, 5300, 1.5); marco('celeiro', 6250, 5000, 1.4); marco('armazem', 4700, 5000, 1.6)
 X, Y, w, h = marco('armazem', 4250, 3820, 1.55); lab(4250, Y - 60, 'Casa de Câmbio')
-X, Y, w, h = marco('loja_toldo', 2900, 3650, 1.6); lab(2900, Y - 60, 'Joalheria da Coroa'); NPC.append(['valerian', 2900, Y + h + 50])
-X, Y, w, h = marco('padaria', 1650, 3550, 1.55, tint='terracota')
+X, Y, w, h = marco('loja_toldo', 2900, 3650, 1.6); lab(2900, Y - 60, 'Joalheria da Coroa'); NPC.append(['valerian', 2900, Y + h + 22, {'porta': 1}])
+X, Y, w, h = marco('padaria', 1650, 3550, 1.55, tint='terracota'); lab(1650, Y - 60, 'Padaria do Tomé'); NPC.append(['tome', 1650, Y + h + 22, {'porta': 1}])
 
 # ------------------------------------------------------------------ casas: enchem as quadras ao longo das ruas
 pav8 = small(paved > 0); wat8 = small((water > 0) | (moat > 0)); city8 = small(city > 0)
@@ -359,6 +359,13 @@ for (x, y) in ((1650, 4450), (2950, 4420), (3700, 5700), (900, 3420), (6150, 342
     put(rnd.choice(['carroca', 'caixotes', 'barris']), x, y, sc=.26, camada=1, ero=6, reg=False)
 
 # ------------------------------------------------------------------ NPCs
+# lojas novas: o vendedor fica na porta da casa mais perto do ponto escolhido (e a casa ganha o nome no mapa)
+_usadas = set()
+def loja(vid, x, y, nome):
+    best = min((i for i in range(len(VIDA['casas'])) if i not in _usadas), key=lambda i: (VIDA['casas'][i][0] - x) ** 2 + (VIDA['casas'][i][1] - y) ** 2)
+    _usadas.add(best); dx, dy = VIDA['casas'][best]; NPC.append([vid, dx, dy + 8, {'porta': 1}]); lab(dx, dy - 130, nome)
+for vid, x, y, nome in (('gunnar', 4300, 3330, 'Armaria da Guarda'), ('ysabel', 5350, 2950, 'Torre da Arcanista'), ('mirabel', 4650, 2000, 'Antiquário de Lady Mirabel'),
+                        ('fenwick', 2000, 3420, 'Botica do Fenwick'), ('lina', 2700, 4420, 'Costureira Lina')): loja(vid, x, y, nome)
 NPC.append(['mirena', CAS[0] - 140, CAS[1] + CH_ / 2 + 470])
 NPC.append(['garrik', GR[0] - 60, GR[1] + 20, {'gryph': [GR[0], GR[1] - 10]}])
 NPC.append(['rolan', STAB[0], STAB[1], {'horses': [[STAB[0] + 170, STAB[1] + 60, 0, 1], [STAB[0] + 170, STAB[1] + 116, 1, 2]]}])

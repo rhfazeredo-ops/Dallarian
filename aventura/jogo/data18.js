@@ -12,14 +12,31 @@
     const out = []; while (out.length < n && pool.length) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
     return out.sort((a, b) => ITEMS[a].req - ITEMS[b].req).map(id => [id, 0]);
   }
-  window.SHOP_TROCA = { brann: 1, valerian: 1 };
+  window.SHOP_TROCA = { brann: 1, valerian: 1, gunnar: 1, ysabel: 1, mirabel: 1 };
   window.shopTrocaMin = () => Math.ceil((MEIA_HORA - Date.now() % MEIA_HORA) / 60000);
-  Object.defineProperty(SHOPS, 'brann', { configurable: true, enumerable: true, get: () => estoque(11, 8, b => b.u).concat([['bolsa8', 450]]) });
+  // tipo do artefato pelo status: dano (só dano, ou dano+vida), vida (só vida), mana (mana, ou mana+dano)
+  const tipo = id => { const I = ITEMS[id]; return I.mp ? 'mana' : I.dmg ? 'dano' : 'vida'; };
+  const so = (lista, t) => lista.filter(id => tipo(id) === t);
+  Object.defineProperty(SHOPS, 'brann', { configurable: true, enumerable: true, get: () => estoque(11, 7, b => so(b.u, 'dano')) });            // armas: artefatos de dano
+  Object.defineProperty(SHOPS, 'gunnar', { configurable: true, enumerable: true, get: () => estoque(13, 7, b => so(b.u, 'vida')) });           // armaduras: artefatos de vida
+  Object.defineProperty(SHOPS, 'ysabel', { configurable: true, enumerable: true, get: () => estoque(17, 7, b => so(b.u, 'mana')) });           // arcanista: artefatos de mana
+  Object.defineProperty(SHOPS, 'mirabel', { configurable: true, enumerable: true, get: () => estoque(29, 7, (b, i) => i >= 13 ? b.r.concat(b.rare.slice(3, 5)) : []) });   // antiquária: raros e épicos 40–57
+  SHOPS.fenwick = [['pocao', 30], ['pocao2', 120], ['mana1', 30], ['mana2', 120], ['pocao3', 400], ['mana3', 400]];
+  SHOPS.tome = [['pao', 5], ['queijo', 30], ['peixe', 70], ['carne', 140], ['torta', 220], ['pao_mel', 260], ['banquete', 900], ['agua', 5], ['leite', 30], ['suco', 70], ['cha', 140], ['agua2', 220]];
+  SHOPS.lina = [['bolsa8', 450], ['bolsa10', 1100], ['bolsa12', 2600], ['bolsa14', 6000]];
   // Botica da Irmã Elena: poções maiores, superiores e supremas
   SHOPS.elena = [['pocao3', 400], ['mana3', 400], ['pocao4', 900], ['mana4', 900], ['pocao5', 1800], ['mana5', 1800], ['elixir_lunar', 1200], ['bolsa8', 450]];
   // Joalheiro: artefatos raros (azuis) do nível 20 ao 57, e às vezes uma peça épica (roxa) — só na capital
-  Object.defineProperty(SHOPS, 'valerian', { configurable: true, enumerable: true, get: () => estoque(23, 7, (b, i) => i >= 6 ? b.r.concat(Math.floor(Date.now() / MEIA_HORA) % 3 === i % 3 ? b.rare.slice(3, 4) : []) : []) });
-  NPCS.valerian = { n: 'Mestre Valerian', t: 'Joalheiro da Coroa', row: 15, hi: 'Só o melhor de Aldren passa por esta porta. Peças raras, para quem já provou o seu valor.', shop: 'valerian' };
+  Object.defineProperty(SHOPS, 'valerian', { configurable: true, enumerable: true, get: () => estoque(23, 7, (b, i) => i >= 6 && i <= 12 ? b.r : []) });   // joalheiro: raros 20–39
+  NPCS.gunnar = { n: 'Gunnar', t: 'Armeiro da Guarda', row: 2, hi: 'Proteção primeiro, glória depois. Peças que seguram o golpe — vida e couro grosso.', shop: 'gunnar', icone: '🛡️' };
+  NPCS.ysabel = { n: 'Mestra Ysabel', t: 'Arcanista', row: 22, hi: 'Mana é paciência guardada num cristal. Quer um pouco da minha?', shop: 'ysabel', icone: '🔮' };
+  NPCS.mirabel = { n: 'Lady Mirabel', t: 'Antiquária', row: 16, hi: 'Relíquias raras para veteranos. Nada aqui é para iniciantes, meu bem.', shop: 'mirabel', icone: '💎' };
+  NPCS.fenwick = { n: 'Fenwick', t: 'Boticário', row: 3, hi: 'Poções para o dia a dia! As fortes de verdade só a Irmã Elena faz.', shop: 'fenwick', icone: '🧪' };
+  NPCS.tome = { n: 'Tomé', t: 'Padeiro', row: 1, hi: 'Pão quente, torta de maçã e banquete para quem vai longe!', shop: 'tome', icone: '🍞' };
+  NPCS.lina = { n: 'Lina', t: 'Costureira', row: 9, hi: 'Bolsa pequena é aventura curta. Vamos aumentar essa mochila?', shop: 'lina', icone: '👜' };
+  Object.assign(NPCS.brann, { icone: '⚔️', t: 'Ferreiro Real', hi: 'Armas de verdade, para quem bate forte. Artefatos de dano, peças novas a cada meia hora.' });
+  Object.assign(NPCS.elena, { icone: '🧪' }); Object.assign(NPCS.hilda, { icone: '🍺' }); Object.assign(NPCS.rolan, { icone: '🐴' });
+  NPCS.valerian = { n: 'Mestre Valerian', t: 'Joalheiro da Coroa', row: 15, hi: 'Peças raras para quem já provou o seu valor (nível 20 a 39). As mais antigas ficam com a Lady Mirabel.', shop: 'valerian', icone: '💍' };
 })();
 
 window.VIDA_TALK = {

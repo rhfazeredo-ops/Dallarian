@@ -356,3 +356,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Longo Alcance, Primeiro Tiro); arcano (Explosão de Partida, Fluxo de Mana, Alcance Arcano, Quarto Míssil); sacerdotisa (Aura de Cura, Fervor,
   Luz que Salta, Cegueira); druida (Pele de Árvore, Raízes, Espinhos Venenosos, Jardim); orc (Bebedor de Sangue, Fúria Ferida, Sangria, Chão Tremendo).
 - Saves antigos: `SV.talv = 2` zera os talentos uma vez e avisa que os pontos voltaram.
+- Lojas da capital (cada vendedor na porta da loja, `porta: 1` = não vai para a rua; ícone próprio no mapa grande via `NPCS.x.icone`):
+  Taverna do Javali (Hilda 🍺), Forja Real (Brann ⚔️, incomuns de dano), Armaria da Guarda (Gunnar 🛡️, incomuns de vida),
+  Torre da Arcanista (Ysabel 🔮, incomuns de mana), Joalheria da Coroa (Valerian 💍, raros 20–39), Antiquário (Lady Mirabel 💎, raros e épicos 40–57),
+  Botica da Irmã Elena (🧪 poções fortes), Botica do Fenwick (🧪 poções do dia a dia), Padaria do Tomé (🍞 comida e bebida),
+  Costureira Lina (👜 bolsas até 14 espaços), Estábulo (Rolan 🐴). Os de artefatos trocam o estoque a cada 30 min.

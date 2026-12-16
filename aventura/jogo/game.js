@@ -287,6 +287,7 @@ const grifoOk = (x, y) => chaoLimpo(x, y, 40) && chaoLimpo(x, y - 30, 30) && cha
 function arrumarNpcs() {
   for (const n of npcs) {
     if (n.gryph) { const [gx, gy] = lugarLivre(n.gryph[0], n.gryph[1], grifoOk); n.gryph = [gx, gy]; n.x = n.hx = gx - 60; n.y = n.hy = gy + 14; }
+    else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => !blockedAt(a, b, 12) && !underTop(a, b - 6)); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja
     else if (!n.patrol && !n.cit && !n.soldier && !n.horses) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20)); n.x = n.hx = x; n.y = n.hy = y; }
   }
 }
@@ -299,7 +300,7 @@ function settleOnRoads() {   // nobody stands on roofs, flower beds or water: ve
       const uniq = full.filter((p, i) => !i || Math.hypot(p[0] - full[i - 1][0], p[1] - full[i - 1][1]) > 4);
       n.x = uniq[0][0]; n.y = uniq[0][1];
       if (uniq.length < 2) { n.patrol = null; n.stat = true; n.dir = 'down'; } else { n.patrol = uniq; n.pi = 1; n.pd = 1; }
-    } else if (n.gryph || n.horses) { taken.push([n.x, n.y]);   // mestre dos grifos e estábulo: lugar escolhido a dedo (na estrada, ao lado do bicho)
+    } else if (n.gryph || n.horses || n.porta) { taken.push([n.x, n.y]);   // vendedor na porta da loja: fica onde foi posto   // mestre dos grifos e estábulo: lugar escolhido a dedo (na estrada, ao lado do bicho)
     } else if (!n.cit) {
       let p = null;
       for (const [ox, oy] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40], [60, 40], [-60, 40], [60, -40], [-60, -40], [90, 0], [-90, 0]]) {   // no two people on the same spot
@@ -1196,7 +1197,7 @@ function openBigMap() {
   for (const L of r.labels || []) if (L.t) marks.push(`<span class="bm-lab" style="${pos(L.x, L.y)}">${esc(L.t)}</span>`);
   for (const n of npcs) {
     const N = NPCS[n.id]; if (!N || n.cit || n.soldier) continue; const mk = npcMark(n.id);
-    const rq = npcEsp(n.id) ? ` style="color:${npcEsp(n.id)}"` : '', ic = mk === 'avail' ? `<b class="q"${rq}>!</b>` : mk === 'ready' ? `<b class="q"${rq}>?</b>` : N.flight ? '🦅' : N.inn ? '🏠' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
+    const rq = npcEsp(n.id) ? ` style="color:${npcEsp(n.id)}"` : '', ic = mk === 'avail' ? `<b class="q"${rq}>!</b>` : mk === 'ready' ? `<b class="q"${rq}>?</b>` : N.icone ? N.icone : N.flight ? '🦅' : N.inn ? '🍺' : N.ship ? '⛵' : N.shop ? '🪙' : '•';
     marks.push(`<span class="bm-npc" style="${pos(n.x, n.y)}" title="${esc(N.n)}">${ic}<i>${esc(N.n)}</i></span>`);
   }
   for (const ex of r.exits) { const p = { W: [0, r.h / 2], E: [r.w, r.h / 2], N: [r.w / 2, 0], S: [r.w / 2, r.h] }[ex.side];
