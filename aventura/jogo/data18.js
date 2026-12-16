@@ -71,3 +71,31 @@ window.VIDA_TALK = {
 
 // cachorros e gatos da capital (img/pet_*.png, feitos pelo gpt/bichos.py)
 window.PETS = ['cao1', 'cao2', 'cao3', 'cao4', 'gato1', 'gato2', 'gato3', 'gato4'];
+
+// ------------------------------------------------------------------ Guerreiro Gor (orc vermelho): talentos com os mesmos efeitos do paladino, nomes dos Gor
+window.TALENTS_ORC = {
+  sangue: { n: 'Sangue', c: '#d8263a', list: [
+    { id: 'pele',     n: 'Couro Grosso',        t: 0, max: 5, d: r => `+${4 * r}% de vida máxima`, ic: 'vigor' },
+    { id: 'bastiao',  n: 'Pele de Pedra',       t: 0, max: 3, d: r => `-${2 * r}% de dano recebido`, ic: 'resistencia' },
+    { id: 'muralha',  n: 'Sede de Sangue',      t: 1, max: 2, d: r => `O Golpe Sedento cura +${5 * r}% da vida`, ic: 'bencao' },
+    { id: 'resel',    n: 'Resistência Elemental', t: 1, max: 3, d: r => `+${10 * r}% de resistência a Fogo, Água, Veneno e Raio`, ic: 'elemental' },
+    { id: 'folego',   n: 'Fôlego de Guerra',    t: 2, max: 3, d: r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, ic: 'vigor' },
+    { id: 'egide',    n: 'Fúria Ancestral',     t: 3, max: 1, d: r => `O Golpe Sedento cura +20% da vida`, ic: 'bencao' },
+  ] },
+  furia: { n: 'Fúria', c: '#ff8a2a', list: [
+    { id: 'braco',    n: 'Braço de Gor',        t: 0, max: 5, d: r => `+${3 * r}% de dano`, ic: 'poder' },
+    { id: 'certeiro', n: 'Olho de Caçador',     t: 0, max: 5, d: r => `+${2 * r}% de chance de crítico`, ic: 'critico' },
+    { id: 'impeto',   n: 'Investida',           t: 1, max: 3, d: r => `+${4 * r}% de velocidade de movimento`, ic: 'velocidade' },
+    { id: 'furia',    n: 'Sangue Quente',       t: 1, max: 2, d: r => `Críticos causam +${25 * r}% de dano`, ic: 'critico' },
+    { id: 'pesado',   n: 'Pisão Pesado',        t: 2, max: 3, d: r => `+${10 * r}% de dano do Pisão e do Golpe Sedento`, ic: 'martelo_luz' },
+    { id: 'julgamento', n: 'Grito de Guerra',   t: 3, max: 1, d: r => `Ataques básicos têm 15% de chance de um golpe extra (+60% de dano)`, ic: 'golpe' },
+  ] },
+  ancestrais: { n: 'Ancestrais', c: '#c8a070', list: [
+    { id: 'devocao',  n: 'Espírito Ancestral',  t: 0, max: 5, d: r => `+${5 * r}% de mana máxima`, ic: 'sabedoria' },
+    { id: 'luz',      n: 'Força dos Antigos',   t: 0, max: 3, d: r => `+${6 * r}% de poder de habilidade`, ic: 'bencao' },
+    { id: 'meditacao',n: 'Tambores',            t: 1, max: 3, d: r => `+${20 * r}% de regeneração de mana`, ic: 'sabedoria' },
+    { id: 'ampla',    n: 'Terremoto',           t: 1, max: 2, d: r => `Pisão Gor ${15 * r}% maior`, ic: 'terra_santa' },
+    { id: 'rapida',   n: 'Sem Descanso',        t: 2, max: 3, d: r => `-${8 * r}% de recarga das habilidades`, ic: 'velocidade' },
+    { id: 'graca',    n: 'Honra do Clã',        t: 3, max: 1, d: r => `Habilidades custam 25% menos mana`, ic: 'bencao' },
+  ] },
+};

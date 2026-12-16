@@ -23,7 +23,8 @@ const MAGA = !!(window.HERO && (window.HERO.cls === 'maga' || ARC));   // classe
 const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const SAC = !!(window.HERO && window.HERO.cls === 'sacerdotisa');   // Sacerdotisa (humana do Sol): luz dourada no alvo, clarão em cone, clarão que cura
 const DRU = !!(window.HERO && window.HERO.cls === 'druida');   // Druida (elfa noturna): magia verde, plantas que atacam, clarão verde que cura
-const HSPR = DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const ORC = !!(window.HERO && window.HERO.cls === 'orc');   // Guerreiro Gor (orc vermelho): espadão, Pisão que atordoa, Golpe Sedento que cura
+const HSPR = ORC ? 'orc' : DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   // visual inicial desta classe (data17.js)
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
@@ -82,7 +83,7 @@ while (SV.eq.length < 6) SV.eq.push(null);
 if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
 if (SV.capv !== 1) { if (SV.region === 'vila') SV.x = -1; SV.capv = 1; }   // a Vila de Aldren virou a Cidade Real (mapa novo)
-SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: 0, humano: 1000 }, SV.rep);
+SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: ORC ? 3000 : 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
 if (SV.corpo) setTimeout(() => { P.fantasma = true; }, 0);   // saiu do jogo como espírito: continua espírito
 function save() { if (!R) return; try { SV.region = R.id; SV.x = Math.round(P.x); SV.y = Math.round(P.y); SV.hp = Math.round(P.hp); SV.mp = Math.round(P.mp); SV.clock = clock; SV.restAt = Date.now(); SV.restTown = !!R.safe; localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
@@ -491,7 +492,7 @@ function collideCircle(o, r) {
 
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
-const TAL = DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
+const TAL = ORC && window.TALENTS_ORC ? TALENTS_ORC : DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
@@ -501,12 +502,25 @@ function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
   else if (!MAGA && !ARQ) { let best = null, bd = 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
-    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD || ORC ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
   if (PLD) {   // Escudo de Luz frontal: ergue um escudo de energia na direção em que olha; bloqueia tudo que vem da frente; não anda enquanto ergue
     SK.shield.left = SK.shield.cd * .8 * cdMul(); P.escudo = { t: 0, dur: 2.5 + .5 * T('muralha'), dir: P.dir }; SND.play('escudoluz'); return;
+  }
+  if (ORC) {   // Golpe Sedento: um golpe pesado à frente que devolve parte da vida (mais um pouco por inimigo atingido)
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    let best = null, bd = 140; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }
+    if (best) P.dir = dirTo(best.x - P.x, best.y - P.y);
+    const [fx, fy] = FWDV[P.dir]; let n = 0;
+    for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;
+      if (!(dd < 30 + MOBS[m.k].r || (dd < 80 + MOBS[m.k].r && fr > .1))) continue;
+      const [v, c] = rollCrit(atkDmg() * 1.6 * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff5a4a'); n++; }
+    const h = Math.round(maxHp() * Math.min(.3, .15 + .04 * n + .05 * T('muralha') + (T('egide') ? .2 : 0)));
+    P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
+    fxs.push({ kind: 'blast', t: 0, x: P.x + fx * 44, y: P.y + fy * 40, r: 40, c: '#d8263a' }); fxs.push({ kind: 'blast', t: .1, x: P.x, y: P.y, r: 30, c: '#7fe07f' });
+    SND.play('espada'); SND.play('cura'); return;
   }
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
@@ -559,6 +573,14 @@ function shootFire(kind, abre = 0, lado = 0, espera = 0) {
   shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05 + (kind === 'amis' ? .4 + espera : 0), tgt: kind === 'gold' ? null : m, hit: new Set(), lado, espera, px: tx, py: ty2, ox: bx, oy: by });
 }
 function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
+  if (ORC) {   // Pisão Gor: bate no chão; o chão racha em volta, causa dano e atordoa um pouco quem estiver perto
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const Rp = 115 * grSize();
+    for (const m of alive()) { const d = Math.hypot(m.x - P.x, (m.y - P.y) / .85); if (d > Rp + MOBS[m.k].r) continue;
+      const [v, c] = rollCrit((32 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffb050');
+      if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, D.world ? .35 : D.boss ? .6 : 1.3); } }
+    fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y + 6, r: Rp * .75, c: '#c8782a' }); fxs.push({ kind: 'blast', t: .15, x: P.x, y: P.y + 6, r: Rp * .45, c: '#ffd070' }); fxs.push({ kind: 'pisao', t: 0, x: P.x, y: P.y + 6, R: Rp });
+    SND.play('boom'); return;
+  }
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     for (const lado of [-1, 1]) { let x = P.x - fy * 46 * lado, y = P.y + fx * 40 * lado; if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
@@ -1089,7 +1111,7 @@ function openLog(tab = 'a', sel) {
 }
 function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
-  const body = openPanel(DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const body = openPanel(ORC ? 'Talentos do Guerreiro Gor' : DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
   let h = `<div class="tcols">`;
   for (const b in TAL) {
@@ -1433,7 +1455,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
   P.t += dt;
@@ -1503,7 +1525,8 @@ function update(dt) {
     const T = m.alvo && !m.alvo.morto && ALI.includes(m.alvo) ? m.alvo : P; if (T === P) m.alvo = null;
     const tdx = T.x - m.x, tdy = T.y - m.y, tdist = Math.hypot(tdx, tdy);
     if (m.cast) { if (m.evade || P.dead || P.fantasma) m.cast = null; else { updCast(m, D, dt); continue; } }   // chefe carregando habilidade: parado
-    if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // preso na Rede Mágica
+    if (m.root > 0) { m.root -= dt; m.agg = true; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }
+    if (m.stun > 0) { m.stun -= dt; m.agg = true; m.cast = null; if (m.st !== 'idle') { m.st = 'idle'; m.t = 0; } continue; }   // atordoado (Pisão Gor)   // preso na Rede Mágica
     if (m.st === 'attack') {
       if (!m.hitDone && m.t * MA.attack.fps >= 3) { m.hitDone = true;
         if (T !== P) { if (D.shoot || tdist < D.range + 14) { aliHit(T, m.dmg, m); if (D.shoot) fxs.push({ kind: 'blast', t: .25, x: T.x, y: T.y - 14, r: 12, c: D.cor || corEl(m) }); } }
@@ -2130,6 +2153,7 @@ function drawMob(m, cx, cy) {
   ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4 * (1 - jk * .35), D.r * (1 - jk * .35), 0, 0, Math.PI * 2); ctx.fill();
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
   ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, CS, CS);
+  if (m.stun > 0 && !m.dead) { ctx.fillStyle = '#ffe070'; for (let k = 0; k < 3; k++) { const a = gt * 5 + k * 2.094, px = sx + Math.cos(a) * 14, py = sy - D.r - 14 + Math.sin(a) * 4; ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? 1.6 : 4, aa = j * .628; ctx.lineTo(px + Math.cos(aa) * rr, py + Math.sin(aa) * rr); } ctx.fill(); } }
   if (!m.dead && ES === 1) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
   if (m.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, CS, CS); }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2327,6 +2351,7 @@ function render() {
       ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = f.ang - f.half + f.half * 2 * (i + .5) / 5, r0 = f.R * (.3 + .6 * k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 26), Math.sin(a) * (r0 + 26)); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
     if (f.kind === 'risco') { const k = f.t / .35, ux = Math.cos(f.ang), uy = Math.sin(f.ang) * .8; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * (1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 6 * (1 - k) + 1; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(f.x - cx, f.y - cy); ctx.lineTo(f.x - cx - ux * f.L, f.y - cy - uy * f.L); ctx.stroke(); ctx.restore(); }
+    if (f.kind === 'pisao') { const k = Math.min(1, f.t / .25); ctx.globalAlpha = Math.max(0, 1 - f.t / .9); ctx.strokeStyle = '#4a2a10'; ctx.lineWidth = 3; for (let j = 0; j < 9; j++) { const a = j / 9 * 6.283 + .4; ctx.beginPath(); ctx.moveTo(f.x - cx, f.y - cy); let px = f.x - cx, py = f.y - cy; for (let q = 1; q <= 3; q++) { px += Math.cos(a + (q % 2 ? .25 : -.25)) * f.R * .3 * k; py += Math.sin(a + (q % 2 ? .25 : -.25)) * f.R * .26 * k; ctx.lineTo(px, py); } ctx.stroke(); } ctx.globalAlpha = 1; }
     if (f.kind === 'blast') { const k = f.t / .5; ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * (.6 + .5 * k), f.r * .8 * (.6 + .5 * k), 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * .5 * (1 - k), f.r * .4 * (1 - k), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }
@@ -2385,9 +2410,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${DRU ? habDiv('dru_magia', B.atk.r * 2) : SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${DRU ? habDiv('dru_brotar', B.hm.r * 2) : SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${DRU ? habDiv('dru_cura', B.sh.r * 2) : SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${ORC ? habDiv('orc_golpe', B.atk.r * 2) : DRU ? habDiv('dru_magia', B.atk.r * 2) : SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${ORC ? habDiv('orc_pisao', B.hm.r * 2) : DRU ? habDiv('dru_brotar', B.hm.r * 2) : SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${ORC ? habDiv('orc_sede', B.sh.r * 2) : DRU ? habDiv('dru_cura', B.sh.r * 2) : SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
@@ -2564,7 +2589,7 @@ function boot() {
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (ORC ? 'guerreiro Gor' : DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
 }
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
