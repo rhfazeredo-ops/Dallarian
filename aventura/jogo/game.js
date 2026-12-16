@@ -326,8 +326,8 @@ function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
   if (R.vida && R.vida.casas) R.vida.casas.forEach(([x, y], i) => {
-    for (let k = 0; k < 2; k++) { const p = nearestRoad(x + rnd(-220, 220), y + rnd(-80, 200), 16, 0); if (!p) continue;
-      const still = k === 1 && i % 7 === 0;
+    for (let k = 0; k < 1; k++) { const p = nearestRoad(x + rnd(-220, 220), y + rnd(-80, 200), 16, 0); if (!p) continue;   // 1 morador por casa (dono pediu metade)
+      const still = i % 7 === 3;
       npcs.push({ id: L.ids[(i * 2 + k) % L.ids.length], cit: true, still, viaj: !still && (i + k) % 2 === 0, x: p[0] + rnd(-10, 10), y: p[1] + rnd(-10, 10), hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][(i + k) % 4], st: 'idle', t: rnd(0, 6), an: 0 }); }
   });
   const ids = [], REP = R.capital ? 0 : 2; for (let rep = 0; rep < REP; rep++) L.ids.forEach((sid, i) => ids.push([sid, i + rep * 7, rep === 1 && i % 2 === 0]));   // 2x: andando, parada ou conversando (espalhados)
