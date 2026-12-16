@@ -2138,7 +2138,7 @@ function drawPlayer(x, y) {
   if (P.dead) ctx.globalAlpha = Math.max(.2, 1 - P.dead); else if (P.fantasma) { ctx.globalAlpha = .5 + .1 * Math.sin(gt * 4); ctx.filter = 'grayscale(.6) brightness(1.4)'; }
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela
-    const mf = P.st === 'walk' ? 1 + Math.floor(P.t * 7) % 2 : 0; hy = P.st === 'walk' ? (Math.floor(P.t * 7) % 2) : 0;
+    const gf = Math.floor(P.t * 13) % 8, mf = P.st === 'walk' ? 1 + gf : 0; hy = P.st === 'walk' ? [0, 1, 1, 0, 0, 1, 1, 0][gf] : 0;   // galope em 8 quadros (cutout: gpt/cavalo_galope.py)
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
@@ -2206,7 +2206,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
   if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
   if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 3, gy + 6, 22, 34, 0, 0, 7); ctx.fill(); ctx.drawImage(IM.grifo2, 0, 0, 160, 160, gx - 80, gy - 80, 160, 160); }
-  if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = Math.floor(t * .7 + h[0]) % 7 === 0 ? 1 : 0;
+  if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = Math.floor(t * .7 + h[0]) % 7 === 0 ? 3 : 0;   // cavalo amarrado: de vez em quando abana o rabo
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
     ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }

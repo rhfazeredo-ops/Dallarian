@@ -361,3 +361,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Torre da Arcanista (Ysabel 🔮, incomuns de mana), Joalheria da Coroa (Valerian 💍, raros 20–39), Antiquário (Lady Mirabel 💎, raros e épicos 40–57),
   Botica da Irmã Elena (🧪 poções fortes), Botica do Fenwick (🧪 poções do dia a dia), Padaria do Tomé (🍞 comida e bebida),
   Costureira Lina (👜 bolsas até 14 espaços), Estábulo (Rolan 🐴). Os de artefatos trocam o estoque a cada 30 min.
+- Cavalo da montaria com galope em cutout: `ferramentas/cavalo_galope.py` corta cada cavalo em rabo, corpo e cabeça (vista de cima) e monta
+  8 quadros de galope (cabeça balança, rabo abana, corpo estica) usando as poses de pata que existiam; `img/montarias.png` agora tem 9 colunas
+  (0 parado, 1–8 galope, ~13 qps). Base das 3 poses: `ref/montarias_3q.png`.
+- Ferramentas de cutout achadas (dez/2026): Bone 2D (editor de esqueleto 2D no navegador, MIT, exporta formato Spine — dá para usar no celular),
+  Skeletor (extensão de ossos para o Pixelorama), COA Tools (Blender). No nosso fluxo o cutout é feito em Python (peças + giro/deslocamento por quadro).
