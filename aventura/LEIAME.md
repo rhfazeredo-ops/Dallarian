@@ -410,3 +410,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - `npc90_todos.py`: tirou TODOS os NPCs antigos — a folha só tem os n90_* e cada id antigo aponta para um deles (raça + função). Lojas em data21.js
   (NPC_IDS_EXTRA), barracas usam VEND_IDS, aventureiros (AVENTUREIROS) nascem em cidades (22 na capital/porto, 5 nas vilas) e 3 em cada área do mundo
   (`spawnAventureiros`, falas AVENT_FALA). A capital ganhou `vivo: true` no world.json (vida da cidade).
+- Mais 48 moradores (npcs90_hum2/gor2/lun2/san2 → n90_h2_*, n90_g2_*, n90_l2_*, n90_s2_*). data21.js monta MORADORES (H 18, Gor 14, lunares 14, Sanvari 14)
+  e troca as listas do TOWN_LIFE: cada cidade fica com a raça dela; capital e porto misturados. Os cid_* do npcsheet também foram espalhados nessas listas.

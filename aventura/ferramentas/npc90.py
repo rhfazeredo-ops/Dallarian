@@ -41,7 +41,7 @@ def preparar(i):
     lin = np.nonzero(corpo[..., 3][: yc].any(0))[0]   # largura do corpo (ombros)
     return corpo, solta(mE), solta(mD), lin.min(), lin.max(), cx, int(yc * .55), yc
 def compor(P, sE, sD, bob):
-    if P[0] == 'inteiro':
+    if isinstance(P[0], str):
         _, sub, cx, cy = P; h, w = sub.shape[:2]; S = int(max(w, h) * 1.6); q = Image.new('RGBA', (S, S)); q.alpha_composite(Image.fromarray(sub), (S // 2 - cx, S // 2 - cy + bob)); return q
     corpo, (hE, _, wE), (hD, _, wD), x0, x1, cx, cy, yc = P; h, w = corpo.shape[:2]; S = int(max(w, h) * 1.6); q = Image.new('RGBA', (S, S))
     ox, oy = S // 2 - cx, S // 2 - cy + bob; my = yc - 6   # mão na ponta da manga, ao lado do quadril (por cima do corpo)
@@ -58,7 +58,7 @@ KS = (0, 3, 1, 2)
 def cel(img):
     c = Image.new('RGBA', (C, C)); c.alpha_composite(img, (C // 2 - img.width // 2, C // 2 - img.height // 2 + 4)); return c
 for j, (i, _) in enumerate(ordem):
-    P = preparar(i); A = 0 if P[0] == 'inteiro' else max(8, int(P[7] * .12))   # balanço do braço
+    P = preparar(i); A = 0 if isinstance(P[0], str) else max(8, int(P[7] * .12))   # balanço do braço
     poses = [(0, 0, 0), (-3, -3, 0), (A, -A, -6), (0, 0, -6), (-A, A, -6), (0, 0, 0)]   # (braço esq, braço dir, sobe) idle0, idle1, passo+, meio, passo-, meio
     passos = [0, 0, 1, 0, 3, 0]
     vis = {}

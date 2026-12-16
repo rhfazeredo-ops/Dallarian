@@ -16,3 +16,20 @@
   window.AVENT_FALA = ['Dizem que tem um chefe novo na floresta.', 'Alguém sabe onde fica a próxima masmorra?', 'Mais um dia, mais uma aventura.', 'Cuidado na estrada, viajante.',
     'Minha espada precisa de um ferreiro.', 'Procurando grupo!', 'Ouvi falar de um tesouro perto da costa.', 'Voltei agora das ruínas. Que lugar sinistro!'];
 })();
+// moradores: todas as folhas 90° do dono (humanos, Gor, elfos lunares de pele roxa e elfos Sanvari), cada cidade com a sua raça;
+// a capital e o porto são as únicas cidades misturadas (regra do dono)
+(function () {
+  const seq = (p, n) => Array.from({ length: n }, (_, i) => p + String(i).padStart(2, '0'));
+  const H = ['n90_h1', 'n90_h2', 'n90_h3', 'n90_h4', 'n90_h5', 'n90_h6'].concat(seq('n90_h2_', 12)), G = ['n90_g1', 'n90_g2'].concat(seq('n90_g2_', 12));
+  const LU = ['n90_e3', 'n90_e4'].concat(seq('n90_l2_', 12)), SA = ['n90_e1', 'n90_e2'].concat(seq('n90_s2_', 12));
+  window.MORADORES = { H, G, LU, SA };
+  const T = window.TOWN_LIFE || {}, mist = [];
+  for (let i = 0; i < 18; i++) { mist.push(H[i]); if (i % 2 === 0) mist.push(SA[(i / 2) % SA.length]); if (i % 3 === 0) mist.push(G[(i / 3) % G.length]); if (i % 3 === 1) mist.push(LU[(i / 3 | 0) % LU.length]); }
+  for (const id in T) {
+    const L = T[id], ids = L.ids || []; if (!ids.length) continue;
+    if (id === 'vila' || id === 'porto') { L.ids = mist.slice(); continue; }
+    const c = { h: 0, g: 0, l: 0, s: 0 }; ids.forEach(k => { const m = /^cid_([hdgls])/.exec(k); if (m) c[m[1] === 'd' ? 'h' : m[1]]++; });
+    const top = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+    L.ids = { h: H, g: G, l: LU, s: SA }[top].slice();
+  }
+})();
