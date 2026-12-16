@@ -445,3 +445,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Vilarejos com poucos civis (no máximo 8, uma passada só); a capital continua com moradores pelas casas.
 - NPCs: `NPC_SHEET.scBase = .86` (todos um pouco menores, no tamanho do herói); Gor ~.96. Elandor (lunar) usa sprite de elfa lunar.
 - Tigre do tamanho do cavalo (L=66). `montaria_anim.py` sem recorte: rabo entorta linha a linha (acabou a falha perto do rabo). Rodar a partir do montarias.png sem passada (ex.: depois do tigres_arte.py).
+- (dez/2026) Orc (Thrakar): nova referência `ref/herois/orc_cima2.png` = corpo do orc_cima_orig + espadão girado para a frente, preso entre os dois punhos (empunhadura de duas mãos, 70% do tamanho) → `heroi_ini.py ref/herois/orc_cima2.png orc 0.056 martelo`. Arte do salão `img/ui/orc_corpo.png` sem o pedaço de outro herói na borda direita.
+- Escala dos NPCs (`NPC_SHEET.sc`): vendedores e aventureiros .8, moradores .86, Gor .86–.96, ferreiro Gor .78.
