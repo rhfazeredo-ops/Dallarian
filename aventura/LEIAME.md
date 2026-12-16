@@ -346,3 +346,13 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `m.stun` + estrelinhas girando). X = Golpe Sedento (golpe pesado à frente, 1,6x dano, cura 15% da vida +4% por inimigo, máx. 30%).
 - Talentos `TALENTS_ORC` (data18.js), mesmos ids do paladino. Ícones do dono `ref/herois/orc_icones.png` → `icones_hab.py ref/herois/orc_icones.png orc_golpe,orc_pisao,orc_sede hab2` (o recorte agora tapa os buracos verdes de dentro do ícone, como o brilho verde do Golpe Sedento).
 - Começa em Ribeira como os humanos (o continente dos Gor é do nível 31+), com reputação Gor 3000.
+
+## Talentos próprios de cada herói (dez/2026)
+- `data19.js` → `TAL_HEROI[classe]` (3 árvores x 6 talentos por herói, nomes e temas próprios). Base (vida, defesa, dano, crítico, mana, poder)
+  com nome de cada herói; o resto mexe nas habilidades daquele herói. Efeitos no game.js ("talentos singulares": `dmgClasse`, `aoAcertar`,
+  `aoMatar`, `sangra` = dano por tempo em `m.dot`, `curar`).
+- Únicos: paladino (Vingança da Luz, Fé Inabalável, Martelada Atordoante, Chão Abençoado); paladina (Reflexo de Espada, Lâmina Restauradora,
+  No Meio da Luta, Corte Longo, Juramento Sanvari); maga (Renascer da Fênix, Queimadura, Brasa Sem Fim); arqueiro (Rede de Espinhos, Flecha Dupla,
+  Longo Alcance, Primeiro Tiro); arcano (Explosão de Partida, Fluxo de Mana, Alcance Arcano, Quarto Míssil); sacerdotisa (Aura de Cura, Fervor,
+  Luz que Salta, Cegueira); druida (Pele de Árvore, Raízes, Espinhos Venenosos, Jardim); orc (Bebedor de Sangue, Fúria Ferida, Sangria, Chão Tremendo).
+- Saves antigos: `SV.talv = 2` zera os talentos uma vez e avisa que os pontos voltaram.

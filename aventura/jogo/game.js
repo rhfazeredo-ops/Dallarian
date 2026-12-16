@@ -82,6 +82,7 @@ try { const raw = localStorage.getItem(SAVE_KEY); if (raw) SV = Object.assign(fr
 while (SV.eq.length < 6) SV.eq.push(null);
 if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
+if (SV.talv !== 2) { if (Object.keys(SV.tal || {}).length) setTimeout(() => { try { msg('Os talentos foram refeitos para cada herói: seus pontos voltaram, distribua de novo!', '#f4b840'); } catch (e) {} }, 6000); SV.tal = {}; SV.talv = 2; }
 if (SV.capv !== 1) { if (SV.region === 'vila') SV.x = -1; SV.capv = 1; }   // a Vila de Aldren virou a Cidade Real (mapa novo)
 SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: ORC ? 3000 : 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
@@ -492,12 +493,38 @@ function collideCircle(o, r) {
 
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
-const TAL = ORC && window.TALENTS_ORC ? TALENTS_ORC : DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
+const TAL = window.HERO && window.TAL_HEROI && TAL_HEROI[window.HERO.cls] ? TAL_HEROI[window.HERO.cls] : ORC && window.TALENTS_ORC ? TALENTS_ORC : DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
 const R_PL = 10;
 const grSize = () => 1 + .15 * T('ampla');
+// ---------------------------------------------------------------- talentos singulares (árvores próprias de cada herói, data19.js)
+function dmgClasse(m) { let k = 1;
+  if (T('arq_cacador') && m && m.hp > m.mhp * .8) k *= 1.2;
+  if (T('pld_juramento') && P.hp < maxHp() * .3) k *= 1.25;
+  if (T('orc_furia')) k *= 1 + .03 * Math.floor((1 - P.hp / maxHp()) * 10);
+  if (T('pld_sentinela')) k *= 1 + .04 * T('pld_sentinela') * Math.min(3, alive().filter(o => Math.hypot(o.x - P.x, o.y - P.y) < 110).length);
+  if (P.fervor > 0) k *= 1.2;
+  return k; }
+function sangra(m, v, dur, c) { if (!m.dead) m.dot = { v: v / dur, t: dur, tick: 0, c }; }
+function aoAcertar(m, v) {   // golpe ou tiro básico acertou
+  if (!m || m.dead) { if (T('orc_vampiro') && v) curar(v * .02 * T('orc_vampiro')); return; }
+  const D = MOBS[m.k];
+  if (T('pal_atordoar') && Math.random() < .08 * T('pal_atordoar')) m.stun = Math.max(m.stun || 0, D.world ? .2 : D.boss ? .3 : .6);
+  if (T('orc_sangria')) sangra(m, atkDmg() * .2 * T('orc_sangria'), 4, '#ff5a4a');
+  if (T('orc_vampiro')) curar(v * .02 * T('orc_vampiro'));
+  if (T('mag_queimar')) sangra(m, atkDmg() * .15 * T('mag_queimar') * (1 + .1 * T('pesado')), 3, '#ff9a4a');
+  if (T('dru_raiz') && Math.random() < .08 * T('dru_raiz') && !D.world) { m.root = Math.max(m.root || 0, 1); m.st = 'idle'; }
+  if (T('arc_fluxo')) P.mp = Math.min(maxMp(), P.mp + maxMp() * .01 * T('arc_fluxo'));
+  if (T('sac_raio')) { let o = null, bd = 170; for (const q of alive()) { const d = Math.hypot(q.x - m.x, q.y - m.y); if (q !== m && d < bd) { bd = d; o = q; } }
+    if (o) { hurt(o, v * .35, false, '#ffe68a'); fxs.push({ kind: 'raioluz', t: 0, x0: m.x, y0: m.y - 12, x1: o.x, y1: o.y - 12 }); } }
+}
+function curar(h) { h = Math.round(h); if (h < 1 || P.dead) return; P.hp = Math.min(maxHp(), P.hp + h); if (h >= 3) num(P.x + rnd(-6, 6), P.y - 48, '+' + h, '#7fe07f'); }
+function aoMatar(m) {
+  if (T('pal_fe')) P.mp = Math.min(maxMp(), P.mp + maxMp() * .03 * T('pal_fe'));
+  if (T('mag_brasa')) SK.hammer.left = Math.max(0, SK.hammer.left - T('mag_brasa'));
+}
 function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
@@ -525,12 +552,12 @@ function castShield() {
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.32 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('curaverde'); return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); SND.play('curaverde'); if (T('dru_casca')) P.casca = 6; return;
   }
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.35 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); SND.play('cura'); return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
   }
   if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('dourado');
@@ -541,7 +568,8 @@ function castShield() {
     const [fx, fy] = FWDV[P.dir]; let dd = 170 + 15 * T('muralha'), nx = P.x, ny = P.y;
     for (; dd > 20; dd -= 10) { const x = P.x + fx * dd, y = P.y + fy * dd; if (x > 20 && y > 20 && x < R.w - 20 && y < R.h - 20 && !blockedAt(x, y, 12) && !waterAt(R, x, y)) { nx = x; ny = y; break; } }
     if (nx === P.x && ny === P.y) { P.mp += SK.shield.cost(); return msg('Não há espaço para se teleportar.', '#d9a6ff'); }
-    SK.shield.left = SK.shield.cd * .7 * cdMul(); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 30, c: '#a64dff' }); P.x = nx; P.y = ny; fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 38, c: '#d9a6ff' }); SND.play('teleporte');
+    SK.shield.left = SK.shield.cd * .7 * cdMul(); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: T('arc_blink') ? 80 : 30, c: '#a64dff' });
+    if (T('arc_blink')) for (const m of alive()) if (Math.hypot(m.x - P.x, m.y - P.y) < 95 + MOBS[m.k].r) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow()); hurt(m, v, c, '#d9a6ff'); } P.x = nx; P.y = ny; fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 38, c: '#d9a6ff' }); SND.play('teleporte');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
     return;
   }
@@ -550,7 +578,7 @@ function castShield() {
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
     return;
   }
-  SK.shield.left = SK.shield.cd * cdMul(); P.invul = 3 + T('muralha'); fxs.push({ kind: 'bub', t: 0 }); SND.play('shield');
+  SK.shield.left = SK.shield.cd * cdMul(); P.invul = 3 + T('muralha'); fxs.push({ kind: 'bub', t: 0 }); SND.play('shield'); if (T('pal_vinganca')) P.vinganca = true;
   if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f'); }
 }
 function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nada à frente)
@@ -561,7 +589,7 @@ function fireTarget(range) {   // alvo mais perto à frente (ou em volta, se nad
 // alcance máximo (RNG): depois disso o tiro se desfaz
 function maisPerto(x, y, R0) { let b = null, bd = R0; for (const m of alive()) { const d = Math.hypot(m.x - x, m.y - y); if (d < bd && !MOBS[m.k].amigo) { bd = d; b = m; } } return b; }   // setas arcanas: o inimigo mais perto
 function shootFire(kind, abre = 0, lado = 0, espera = 0) {
-  const RNG = { fball: 320, bolt: 300, arrow: ALCANCE_FLECHA, net: 270, gold: 360, amis: 320 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
+  const RNG = { fball: 320, bolt: 300 * (ARC ? 1 + .1 * T('arc_alcance') : 1), arrow: ALCANCE_FLECHA * (1 + .12 * T('arq_alcance')), net: 270, gold: 360, amis: 320 }, SPD = { fball: 330, bolt: 430, arrow: 560, net: 380, gold: 760, amis: 400 };
   const m = kind === 'amis' ? (maisPerto(P.x, P.y, RNG.amis + 40) || fireTarget(RNG[kind])) : fireTarget(RNG[kind]), [fx, fy] = FWDV[P.dir];
   const tx = m ? m.x : P.x + fx * 240, ty = m ? m.y - 10 : P.y + fy * 240, d = Math.hypot(tx - P.x, ty - P.y) || 1;
   if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
@@ -577,13 +605,13 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const Rp = 115 * grSize();
     for (const m of alive()) { const d = Math.hypot(m.x - P.x, (m.y - P.y) / .85); if (d > Rp + MOBS[m.k].r) continue;
       const [v, c] = rollCrit((32 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffb050');
-      if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, D.world ? .35 : D.boss ? .6 : 1.3); } }
+      if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, (D.world ? .35 : D.boss ? .6 : 1.3) + (D.world ? .1 : .3) * T('orc_tremor')); } }
     fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y + 6, r: Rp * .75, c: '#c8782a' }); fxs.push({ kind: 'blast', t: .15, x: P.x, y: P.y + 6, r: Rp * .45, c: '#ffd070' }); fxs.push({ kind: 'pisao', t: 0, x: P.x, y: P.y + 6, R: Rp });
     SND.play('boom'); return;
   }
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
-    for (const lado of [-1, 1]) { let x = P.x - fy * 46 * lado, y = P.y + fx * 40 * lado; if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
+    for (const lado of T('dru_planta') ? [-1, 1, 0] : [-1, 1]) { let x = P.x - fy * 46 * lado + (lado === 0 ? fx * 50 : 0), y = P.y + fx * 40 * lado + (lado === 0 ? fy * 46 : 0); if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
       plantas.push({ x, y, t: 0, dur: 5 + T('muralha'), cd: .3 + (lado > 0 ? .2 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); }
     SND.play('brotar'); return;
   }
@@ -594,14 +622,15 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     fxs.push({ kind: 'conefx', t: 0, x: P.x, y: P.y - 6, R: Rc, ang, half, sac: 1 });
     for (const m of alive()) { const dx = m.x - P.x, dy = (m.y - P.y) / .8, d = Math.hypot(dx, dy); if (d > Rc + MOBS[m.k].r) continue; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d > 26 && Math.abs(da) > half + MOBS[m.k].r / Math.max(d, 1)) continue;
-      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 }); }
+      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 });
+      if (T('sac_sol') && !m.dead && !MOBS[m.k].world) m.stun = Math.max(m.stun || 0, MOBS[m.k].boss ? .25 : .5); }
     SND.play('clarao'); return;
   }
   if (PLD) {   // Corte de Luz: ergue a espada e desce na vertical; uma lâmina de luz sagrada corre um pouco à frente
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     fxs.push({ kind: 'corteluz', t: 0, x: P.x, y: P.y - 8, fx, fy, hit: new Set() }); SND.play('corteluz'); return;
   }
-  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]]) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play(ARC ? 'misseis' : MAGA ? 'bolafogo' : 'rede'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('martelo'); }
+  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]].concat(T('arc_ressoar') ? [[-.55, 0, .27]] : [])) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play(ARC ? 'misseis' : MAGA ? 'bolafogo' : 'rede'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('martelo'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
@@ -684,7 +713,7 @@ const alive = () => mobs.filter(m => !m.dead);
 function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); }
 function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
 function hurt(m, v, crit, col) {
-  if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
+  if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1) * dmgClasse(m))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
   num(m.x + rnd(-5, 5), m.y - 26, v + (crit ? '!' : ''), col || (crit ? '#ffd23a' : '#fbe4a0'), crit);
   if (m.hp <= 0) kill(m);
 }
@@ -699,7 +728,7 @@ function dropArtifact(m) {
   for (const id of got) if (addItem(id)) { lootMsg(id); if ('rel'.includes(ITEMS[id].q)) { SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL[ITEMS[id].q] }); } }
 }
 function kill(m) {
-  m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN; registrarAbate(m, D);
+  m.hp = 0; m.dead = .001; const D = MOBS[m.k]; const RS = RESPAWN; registrarAbate(m, D); aoMatar(m);
   m.resp = D.world ? RS.world : D.boss ? Math.max(D.resp || 0, RS.boss) : D.rare ? rnd(RS.rareMin, RS.rareMax) : m.elite ? RS.elite : RS.normal;
   if (m.sp.ev) m.resp = 1e9;
   if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
@@ -737,6 +766,8 @@ function playerHit(m, dmg) {
   if (P.dead || P.fantasma) return; stopEat();
   if (P.invul > 0) { num(P.x, P.y - 40, 'IMUNE', '#fff8d8'); SND.play('block'); return; }
   if (P.escudo && m) { const [fx, fy] = FWDV[P.escudo.dir], dx = m.x - P.x, dy = m.y - P.y; if ((dx * fx + dy * fy) / (Math.hypot(dx, dy) || 1) > .15) { num(P.x, P.y - 40, 'BLOQUEIO', '#ffe6a0'); SND.play('block'); return; } }
+  if (T('pld_bloqueio') && Math.random() < .05 * T('pld_bloqueio')) { num(P.x, P.y - 40, 'APAROU', '#ffe6a0'); SND.play('block'); return; }
+  if (P.casca > 0) dmg *= .8;
   const el = MOB_ELEM[m.k]; let phys = dmg, elem = 0;
   if (el) { elem = dmg * .4 * (1 - resist()); phys = dmg * .6; }
   const total = Math.max(1, Math.round((phys + elem) * dmgTaken()));
@@ -744,7 +775,8 @@ function playerHit(m, dmg) {
   P.hp -= total; P.lastHurt = 0; dismount(true); SND.play('hurt'); num(P.x, P.y - 40, '-' + total, el ? ELEM[el].c : '#ff7a5c');
   if (P.hp <= 0) die();
 }
-function die() { SV.st.mortes++; if (R.dg) SV.dgMorreu = 1; dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Seu espírito vai até a estátua do anjo mais próxima...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
+function die() { if (T('mag_fenix') && !(SV.fenixAt > Date.now())) { SV.fenixAt = Date.now() + 180000; P.hp = Math.round(maxHp() * .3); fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y, r: 70, c: '#ff8a2a' }); fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); msg('Renascer da Fênix! Você volta das cinzas.', '#ffb070'); SND.play('bolafogo'); return; }
+  SV.st.mortes++; if (R.dg) SV.dgMorreu = 1; dismount(true); P.hp = 0; P.dead = .001; P.st = 'idle'; P.eat = null; P.cast = null; SND.play('death'); msg('Você morreu. Seu espírito vai até a estátua do anjo mais próxima...', '#ff9a7c'); for (const m of mobs) m.agg = false; }
 function respawnAtStatue() {
   const towns = Object.values(WORLD.regions).filter(r => r.statue && r.cont === R.cont);
   const [gx, gy] = R.grid; towns.sort((a, b) => (Math.abs(a.grid[0] - gx) + Math.abs(a.grid[1] - gy)) - (Math.abs(b.grid[0] - gx) + Math.abs(b.grid[1] - gy)));
@@ -1402,13 +1434,16 @@ function update(dt) {
   const inCombat = mobs.some(m => m.agg && !m.dead);
   if (P.lastHurt > 4 && !inCombat) P.hp = Math.min(maxHp(), P.hp + maxHp() * (.03 + .02 * T('folego')) * dt);
   P.mp = Math.min(maxMp(), P.mp + maxMp() * (P.lastCast > 5 ? .035 : .006) * (1 + .2 * T('meditacao')) * dt);
+  if (P.fervor > 0) P.fervor -= dt; if (P.casca > 0) P.casca -= dt;
+  if (T('sac_aura') && inCombat && !P.dead) P.hp = Math.min(maxHp(), P.hp + maxHp() * .01 / 3 * T('sac_aura') * dt);
+  for (const m of mobs) if (m.dot && !m.dead) { m.dot.t -= dt; m.dot.tick += dt; if (m.dot.tick >= 1) { m.dot.tick -= 1; hurt(m, m.dot.v, false, m.dot.c); } if (m.dot && m.dot.t <= 0) m.dot = null; }
   if (P.eat) { P.eat.t -= dt; P.hp = Math.min(maxHp(), P.hp + P.eat.hp * dt); P.mp = Math.min(maxMp(), P.mp + P.eat.mp * dt); if (P.eat.t <= 0) P.eat = null; }
   if (P.cast) { P.cast.t += dt; if (P.cast.t >= P.cast.dur) { const c = P.cast; P.cast = null; if (c.mount) { P.mtId = c.mount; P.mt = ITEMS[c.mount].mt; SND.play('coin'); } else hearthHome(); } }
   if (P.escudo) { P.escudo.t += dt; P.dir = P.escudo.dir; if (P.escudo.t >= P.escudo.dur || P.dead) P.escudo = null; }
   for (const f of fxs) if (f.kind === 'corteluz' && f.t >= .12 && f.t < .3) {   // a linha de luz acerta quem estiver nela
-    const L = 230;   // a linha inteira aparece de uma vez
+    const L = 230 * (1 + .2 * T('pld_lamina'));   // a linha inteira aparece de uma vez
     for (const m of alive()) { if (f.hit.has(m)) continue; const dx = m.x - f.x, dy = m.y - 10 - f.y, along = dx * f.fx + dy * f.fy, side = Math.abs(dx * f.fy - dy * f.fx);
-      if (along > -10 && along < L + 10 && side < 30 + MOBS[m.k].r) { f.hit.add(m); const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#fff2b0'); } } }
+      if (along > -10 && along < L + 10 && side < 30 + MOBS[m.k].r) { f.hit.add(m); const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#fff2b0'); if (T('pld_investida')) curar(maxHp() * .04 * T('pld_investida')); } } }
   for (let i = shots.length - 1; i >= 0; i--) {   // projéteis de fogo
     const s = shots[i]; s.t += dt;
     if (s.kind === 'amis') {   // míssil arcano: espera a vez na mão, faz o arco para fora e vai para a frente / alvo, cada um um pouco de lado
@@ -1426,10 +1461,10 @@ function update(dt) {
     }
     if (hit || s.t > s.life) {
       if (s.kind === 'arrow') {
-        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c);
+        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c); aoAcertar(hit, v);
           if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: hit.x, y: hit.y }); } }
       } else if (s.kind === 'net') {
-        if (hit) { hurt(hit, atkDmg() * .5 * (1 + .1 * T('pesado')), false, '#9cf07a'); if (!hit.dead) { hit.root = (MOBS[hit.k].boss || MOBS[hit.k].world ? 1.2 : 3) + T('muralha'); hit.st = 'idle'; } }
+        if (hit) { hurt(hit, atkDmg() * .5 * (1 + .1 * T('pesado')), false, '#9cf07a'); if (!hit.dead) { hit.root = (MOBS[hit.k].boss || MOBS[hit.k].world ? 1.2 : 3) + T('muralha'); hit.st = 'idle'; if (T('arq_espinhos')) sangra(hit, atkDmg() * .2 * T('arq_espinhos') * hit.root, hit.root, '#9cf07a'); } }
         fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 8, r: 26, c: '#7fe07a' });
       } else if (s.kind === 'gold') {
         fxs.push({ kind: 'blast', t: .15, x: s.x, y: s.y + 8, r: 18, c: '#ffd84a' });
@@ -1437,7 +1472,7 @@ function update(dt) {
         if (hit) { const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')) / 3); hurt(hit, v, c, '#d9a6ff'); }
         fxs.push({ kind: 'blast', t: .2, x: s.x, y: s.y + 6, r: 18, c: '#a64dff' });
       } else if (s.kind === 'bolt') {
-        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, DRU ? '#a8ff90' : ARC ? '#d9a6ff' : '#ffb070');
+        if (hit) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(hit, v, c, DRU ? '#a8ff90' : ARC ? '#d9a6ff' : '#ffb070'); aoAcertar(hit, v);
           if (T('julgamento') && Math.random() < .15 && !hit.dead) { hurt(hit, atkDmg() * .6, false, '#ffd070'); fxs.push({ kind: 'blast', t: 0, x: hit.x, y: hit.y, r: 34, c: DRU ? '#5fd04a' : ARC ? '#a64dff' : '#ff8a2a' }); } }
         fxs.push({ kind: 'blast', t: .25, x: s.x, y: s.y + 6, r: 14, c: DRU ? '#5fd04a' : ARC ? '#a64dff' : '#ff8a2a' });
       } else {
@@ -1453,11 +1488,11 @@ function update(dt) {
     if (P.fsh.t <= 0 || P.fsh.abs <= 0) P.fsh = null; }
   for (const f of fxs) {
     f.t += dt;
-    if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0 }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
+    if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0, dur: GRB.dur + T('pal_eco') }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
   for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'ham' && f.t > 8 / 14) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
-  for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > GRB.dur) grounds.splice(i, 1);
+  for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > (grounds[i].dur || GRB.dur)) grounds.splice(i, 1);
   P.t += dt;
   if ((atkHold !== null || P.atkQ) && P.st !== 'attack' && !P.dead) attack();
   const [dx, dy] = inputVec();
@@ -1468,17 +1503,18 @@ function update(dt) {
       if (SAC) { const m = fireTarget(ALCANCE_LUZ);   // luz dourada que surge em cima do inimigo (sem projétil)
         const x1 = m ? m.x : P.x + fx * ALCANCE_LUZ * .6, y1 = m ? m.y - 12 : P.y + fy * ALCANCE_LUZ * .6 - 12, [ox, oy] = { down: [6, 4], up: [-6, -26], left: [-18, -10], right: [18, -10] }[P.dir];
         fxs.push({ kind: 'raioluz', t: 0, x0: P.x + ox, y0: P.y + oy, x1, y1 });   // raio de luz sai do cajado na direção em que ela olha
-        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
+        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); aoAcertar(m, v); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
           if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 34, c: '#ffd84a' }); } }
         else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
-      else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) shootFire('arrow');
+      else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) { shootFire('arrow'); if (T('arq_multi') && Math.random() < .1 * T('arq_multi')) setTimeout(() => shootFire('arrow', .12), 110); }
       else for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;   // golpe pega tudo à frente num leque largo (e quem está colado)
         if (!(dd < 26 + MOBS[m.k].r || (dd < 64 + MOBS[m.k].r && fr > .2))) continue;
-        const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c);
+        const vg = P.vinganca ? 2 : 1, [v, c] = rollCrit(atkDmg() * vg * rnd(.9, 1.1)); hurt(m, v, c); aoAcertar(m, v);
         if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: m.x, y: m.y }); }
         if (!MOBS[m.k].boss && !m.dead) { const kx = m.x - P.x, ky = m.y - P.y, kk = Math.hypot(kx, ky) || 1; m.x += kx / kk * 6; m.y += ky / kk * 6; }
       }
     }
+    if (P.hitDone && P.vinganca && !SAC && !MAGA && !ARQ && !DRU) P.vinganca = false;
     if (P.t * PA.attack.fps >= PA.attack.n) { P.st = 'idle'; P.t = 0; }
   } else if (dx || dy) {
     P.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
@@ -2262,7 +2298,7 @@ function render() {
   for (const l of R.labels || []) txt(l.t, l.x - cx, l.y - cy, '#fbe4a0', 'center', 8);
   const gs = grSize();
   for (const g of grounds) {
-    const f = Math.floor(g.t * 8) % 8; ctx.globalAlpha = g.t > GRB.dur - .6 ? Math.max(0, (GRB.dur - g.t) / .6) : Math.min(1, g.t * 4);
+    const f = Math.floor(g.t * 8) % 8; const gd = g.dur || GRB.dur; ctx.globalAlpha = g.t > gd - .6 ? Math.max(0, (gd - g.t) / .6) : Math.min(1, g.t * 4);
     const sz = Math.round(192 * gs); ctx.drawImage(IM.gnd, f * 192, 0, 192, 192, Math.round(g.x - cx - sz / 2), Math.round(g.y - cy - sz / 2), sz, sz); ctx.globalAlpha = 1;
   }
   for (const n of nodes) {
@@ -2840,7 +2876,7 @@ function plantUpd(dt) {
     let alvo = null, bd = 230; for (const m of alive()) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; alvo = m; } }
     if (alvo) p.dir = dirTo(alvo.x - p.x, alvo.y - p.y);
     if (alvo && p.cd <= 0) { p.cd = .5; p.at = .3;   // espinho verde: dano um pouco menor que o ataque básico
-      const [v, c] = rollCrit(atkDmg() * .6 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90'); SND.play('espinho');
+      const [v, c] = rollCrit(atkDmg() * .6 * spellPow() * (1 + .1 * T('pesado')) * rnd(.9, 1.1)); hurt(alvo, v, c, '#a8ff90'); SND.play('espinho'); if (T('dru_veneno')) sangra(alvo, atkDmg() * .15 * T('dru_veneno'), 4, '#9cf07a');
       fxs.push({ kind: 'raioluz', t: 0, x0: p.x, y0: p.y - 10, x1: alvo.x, y1: alvo.y - 10, verde: 1 }); fxs.push({ kind: 'blast', t: .2, x: alvo.x, y: alvo.y, r: 14, c: '#5fd04a' }); } }
 }
 function drawPlanta(p, cx, cy) {
