@@ -421,3 +421,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
     Caelan (agora só tratador; o voo de Valsanthar saiu) e 2 guardas na saída sul. Lunária já era pequena e ficou como vilarejo.
 - Textos das missões que mandavam ir a Valsanthar apontam para Folháurea; SV.cidv=1 manda quem estava nos mapas antigos para o início.
 - Tiles só dessas regiões (NÃO rodar tiles.py inteiro: apagaria os .webp da capital e do porto). roadgrid.py agora só faz a 'vila'.
+- Pés dos NPCs (pedido do dono): pernas juntas (lat 3); quem segura algo ou está armado tem os pés POR BAIXO do corpo (corpo de mentira pequeno no pes.fazer). A folha foi refeita do zero com todas as folhas na mesma ordem (/tmp/alvo_ids guardou para onde cada id antigo aponta).

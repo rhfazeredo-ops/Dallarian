@@ -52,7 +52,7 @@ def compor(P, sE, sD, bob):
     return q
 folha = Image.open('../dist/img/npcs.png').convert('RGBA') if False else Image.open('dist/img/npcs.png').convert('RGBA')
 S0 = json.loads(open('dist/npcsheet.js').read().split('=', 1)[1].strip().rstrip(';'))
-k0 = max(S0['ids'].values()) + 1; tot = k0 + len(NOMES); linhas = -(-tot // 6)
+k0 = max(S0['ids'].values(), default=-1) + 1; tot = k0 + len(NOMES); linhas = -(-tot // 6)
 nova = Image.new('RGBA', (C * 36, C * 4 * linhas)); nova.alpha_composite(folha)
 KS = (0, 3, 1, 2)
 def cel(img):
@@ -65,7 +65,10 @@ for j, (i, _) in enumerate(ordem):
     for ri in range(4):
         for f, (sE, sD, bob) in enumerate(poses):
             im = compor(P, sE, sD, bob); im = Image.fromarray(np.rot90(np.array(im), KS[ri]).copy()); vis[ri, f] = cel(build.shrink(im, F))
-    legs = pes.fazer([vis[ri, 0] for ri in range(4)], C, lat=4, frente=1, tras=0)
+    if A == 0:   # segurando algo / armado: pernas POR BAIXO do corpo (dono): mede o alcance num corpo de mentira pequeno, pés quase escondidos
+        prox = Image.new('RGBA', (C, C)); ImageDraw.Draw(prox).ellipse([C // 2 - 9, C // 2 - 9, C // 2 + 9, C // 2 + 9], fill=(0, 0, 0, 255))
+        legs = pes.fazer([prox] * 4, C, lat=3, frente=-4, tras=-4)
+    else: legs = pes.fazer([vis[ri, 0] for ri in range(4)], C, lat=3, frente=1, tras=0)   # pernas juntas (não tão largas)
     k = k0 + j; x0, y0 = (k % 6) * C * 6, (k // 6) * C * 4
     for ri in range(4):
         for f in range(6):
