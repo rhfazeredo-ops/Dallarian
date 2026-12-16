@@ -8,3 +8,4 @@ for k in list(I):
     t, n = m.group(1), int(m.group(2)) - 1
     I[k] = I[{'h': H[n % 6], 'd': ['n90_h3', 'n90_h2'][n % 2], 's': E[n % 4], 'l': E[2 + n % 2], 'g': G[n % 2]}[t]]
 open('dist/npcsheet.js', 'w').write('window.NPC_SHEET = ' + json.dumps(S) + ';\n'); print('ok')
+# (dez/2026) depois de refazer a folha: npcsheet.js ganha 'sc' {slot: escala} — Gor 1.12, aventureiros Gor 1.06, ferreiro Gor .95; o resto 1 (tamanho do herói).

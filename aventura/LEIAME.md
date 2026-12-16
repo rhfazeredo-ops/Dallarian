@@ -430,3 +430,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   floresta, pantera/planta) → L Selva Esmeralda (30-33). Selva e Caldeira foram redesenhadas no planta.py (refazer_antigos.py selva caldeira) para ganhar as saídas novas.
 - Barco: o Estrela-do-Mar do Ivo agora vai para `ilha_perdida` (ainda não existe: botão "Ilha Perdida — em breve"). A Capitã Rosa continua levando de
   Amanhecer a Brumamar pela costa. Missão q28 manda atravessar por terra e falar com a Rosa. Mapa do continente com 9+ colunas encolhe para caber (.mapg.c9).
+
+## Ajustes (dez/2026): DG pelo menu, tamanhos, grifo, montarias
+- Menu Dungeons e Raids: liberado assim que a DG é descoberta (`dgPode`: pegou a missão do NPC ou já fez), não só depois de completar. Difícil continua pedindo o Normal feito.
+- Tamanhos: todos os NPCs no tamanho do herói; `NPC_SHEET.sc` dá escala por slot (Gor 1.12, aventureiros Gor 1.06, ferreiro Gor .95). Guardas não ganham mais 1.15.
+- Grifo bate as asas na ordem [1,4,3,2]. Tigre menor (L=80 no tigres_arte.py).
+- `ferramentas/montaria_anim.py`: passada de cavalos e tigres com o corpo avançando, cabeça acenando, ginga e rabo balançando (rodar uma vez só, depois do tigres_arte.py).
+- Coleção > Montarias: prévia da montaria (de lado) no lugar do ícone, nome curto, botão Montar compacto.

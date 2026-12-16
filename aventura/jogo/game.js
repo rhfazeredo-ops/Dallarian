@@ -2019,17 +2019,17 @@ function sairDG() {
   enterRegion(v.region, v.x, v.y); save();
 }
 function openDungeons() {
-  const body = openPanel('Dungeons e Raids', 'Complete uma dungeon uma vez para poder voltar por aqui', '', 'wide');
+  const body = openPanel('Dungeons e Raids', 'Depois de descobrir uma dungeon (missão do NPC dela), entre por aqui', '', 'wide');
   let h = '<div style="display:flex;flex-direction:column;gap:6px">';
-  for (const id in DUNGEONS) { const D = DUNGEONS[id], ok = dgFeita(id);
+  for (const id in DUNGEONS) { const D = DUNGEONS[id], ok = dgPode(id);   // descobriu (pegou a missão ou já fez) = pode entrar pelo menu
     h += `<button class="btn ${ok ? '' : 'dis'}" data-dg="${id}" style="text-align:left"><span style="color:${D.raid ? '#ff8000' : dgCor(D)}">${ok ? '◉' : '🔒'} ${D.raid ? '⚔ RAID · ' : ''}${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}${D.artefatos ? ' · conjunto ' + D.artefatos.filter(hasItem).length + '/5' : ''}</span></button>`; }
   body.innerHTML = h + '</div><div id="dgFicha" style="margin-top:8px"></div>';
   body.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { const id = b.dataset.dg, D = DUNGEONS[id];
     if (D.raid && dgPode(id)) { closePanel(); openDungeon(id); return; }
-    if (!dgFeita(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. ${D.raid ? 'Siga a história principal (! dourada) até o fim.' : `Faça a primeira vez pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.`}</div>`; return; }
+    if (!dgPode(id)) { body.querySelector('#dgFicha').innerHTML = `<div class="qg">Trancada. ${D.raid ? 'Siga a história principal (! dourada) até o fim.' : `Descubra pela missão de ${esc(NPCS[D.npc].n)} em ${esc(WORLD.regions[D.region].name)}.`}</div>`; return; }
     body.querySelector('#dgFicha').innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div style="width:45%;aspect-ratio:5/3;background:#0d0b12 url(img/world/mini/dg_${id}.png) center/cover;border:2px solid ${dgCor(D)};border-radius:6px"></div>
-      <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Normal</button> <button class="btn" id="dgGoH" style="margin-top:6px;border-color:#ff6a4a;color:#ff9a7a">Difícil${SV.dgHard[id] ? ' ✔' : ''}</button></div></div>`;
-    body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; body.querySelector('#dgGoH').onclick = () => { closePanel(); entrarDG(id, 'dificil'); }; });
+      <div><b style="color:${dgCor(D)}">${esc(D.n)}</b><div class="qg">chefe: ${esc(D.chefe)}</div><button class="btn gold" id="dgGo" style="margin-top:6px">Normal</button> ${dgFeita(id) ? `<button class="btn" id="dgGoH" style="margin-top:6px;border-color:#ff6a4a;color:#ff9a7a">Difícil${SV.dgHard[id] ? ' ✔' : ''}</button>` : '<div class="qg" style="margin-top:4px">Difícil: complete o Normal uma vez</div>'}</div></div>`;
+    body.querySelector('#dgGo').onclick = () => { closePanel(); entrarDG(id); }; const gh = body.querySelector('#dgGoH'); if (gh) gh.onclick = () => { closePanel(); entrarDG(id, 'dificil'); }; });
 }
 function drawMshots(cx, cy) {
   for (const s of mshots) { const x = s.x - cx, y = s.y - cy, v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, L = s.k === 'virote' ? 10 : 14;
@@ -2229,7 +2229,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
-  const DS = MT ? Math.round(C2 * 1.25) : n.id.startsWith('gd_') ? Math.round(C2 * 1.15) : C2;   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
+  const DS = MT ? Math.round(C2 * 1.25) : Math.round(C2 * ((S.sc && S.sc[k]) || 1));   // todos do tamanho do herói; só os Gor um pouco maiores (S.sc, dono dez/2026)   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
   ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
@@ -2612,7 +2612,7 @@ function renderFlight() {
   // gryphon pose: standing on take-off, flapping in the air, standing again on landing
   let fr;
   if ((f.phase === 'up' && f.t < .35) || (f.phase === 'down' && f.t > DOWN_T - .3)) fr = 0;   // asas fechadas (arte do dono, gpt/grifo_voo.py)
-  else { const cyc = [2, 3, 4, 1], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
+  else { const cyc = [1, 4, 3, 2], sp = f.phase === 'cruise' ? 7 : 11; fr = cyc[Math.floor(f.flap * sp) % 4];
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 5; }   // planando
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
@@ -2741,9 +2741,9 @@ function openColecao(aba = 'conq') {
     for (const id of ms) { const I = ITEMS[id], tem = countItem(id) > 0, viu = SV.colM[id] || tem; let onde = '';
       for (const npc in SHOPS) if (SHOPS[npc].some(([x]) => x === id)) onde = 'Vendido por ' + (NPCS[npc] ? NPCS[npc].n : npc);
       h += `<div style="display:flex;gap:8px;align-items:center;padding:5px;margin-bottom:3px;background:#16121e;border-radius:5px;border:1px solid ${tem ? '#5a8a3a' : '#2e2838'}">
-        <div style="width:40px;height:40px;${icCss(I.ic, 40)};${viu ? '' : 'filter:brightness(0) opacity(.5)'}"></div>
-        <div style="flex:1"><b style="color:${viu ? QCOL[I.q] : '#7a7088'}">${esc(I.n)}</b><div class="qg">Velocidade +${Math.round(I.spd * 100)}% · nível ${I.req || 1}${!tem && onde ? ' · ' + esc(onde) : ''}</div></div>
-        ${tem ? `<button class="btn ${P.mtId === id ? 'gold' : ''}" data-mt="${id}">${P.mtId === id ? 'Desmontar' : 'Montar'}</button>` : '<span class="qg">🔒</span>'}</div>`; }
+        <div style="flex:none;width:76px;height:50px;border-radius:5px;background:#0e0b14 url(img/montarias.png) no-repeat;background-size:972px auto;background-position:-16px -${(I.mt * 4 + 2) * 108 + 29}px;image-rendering:pixelated;${tem ? '' : viu ? 'filter:grayscale(.6) brightness(.75)' : 'filter:grayscale(1) brightness(.4)'}"></div>
+        <div style="flex:1;min-width:0"><b style="color:${viu ? QCOL[I.q] : '#7a7088'};font-size:13px">${esc(I.n.replace(/^Rédeas d[oa]s? /, ''))}</b><div class="qg" style="font-size:11px">+${Math.round(I.spd * 100)}% de velocidade · nível ${I.req || 1}${!tem && onde ? '<br>' + esc(onde) : ''}</div></div>
+        ${tem ? `<button class="btn ${P.mtId === id ? 'gold' : ''}" data-mt="${id}" style="flex:none;width:auto;padding:6px 12px">${P.mtId === id ? 'Desmontar' : 'Montar'}</button>` : '<span class="qg" style="flex:none">🔒</span>'}</div>`; }
     h += '<div class="qg">Mais montarias virão de chefes, conquistas e eventos.</div>'; }
   body.innerHTML = h;
   body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { SND.play('click'); openColecao(b.dataset.ab); });
