@@ -458,3 +458,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   morte (poof; elite/raro soul-rise; chefe big-explosion), chefes: pulo (ground-slam), cone (fire/frost-breath na cor do elemento), chuva (small-explosion), investida (heavy-landing).
 - Grifo: arte nova do dono (`ref/montarias/grifo_voo_dono2.png`), batida [1,2,3,4] na ordem da folha.
 - Tamanhos: `NPC_SHEET.sc` agora é medido — largura dos ombros de cada NPC levada a 41 px (a média dos heróis), Gor ×1.08.
+- (dez/2026) Druida: sprite nova do dono para o visual inicial (ref/druida_ini_cima2.png, cajado atravessado na frente) → `druida.py 0.062 ini` (F maior: ombros do tamanho dos outros heróis). O nível 30 continua com druida_cima.png.

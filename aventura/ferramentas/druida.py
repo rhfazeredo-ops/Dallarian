@@ -7,7 +7,7 @@ from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
 C = 128; F = float(sys.argv[1]) if len(sys.argv) > 1 else 0.054   # 0.054 = tamanho dos NPCs
 INI = len(sys.argv) > 2 and sys.argv[2] == 'ini'   # visual inicial (roupa simples); sem isto = visual de nível 30
-SRC, PRE = ('ref_ui/druida_ini_cima.png', 'dru0') if INI else ('ref_ui/druida_cima.png', 'dru')
+SRC, PRE = ('ref_ui/druida_ini_cima2.png', 'dru0') if INI else ('ref_ui/druida_cima.png', 'dru')   # dez/2026: sprite nova do dono (cajado atravessado na frente)
 a = np.array(Image.open(SRC).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
@@ -18,8 +18,13 @@ lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); m = np
 ys, xs = np.nonzero(m); sub = RGBA[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy(); sub[~m[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 3] = 0
 X0, Y0 = xs.min(), ys.min()
 yy, xx = np.mgrid[0:sub.shape[0], 0:sub.shape[1]]; ox_, oy_ = xx + X0, yy + Y0
-braco_m = (ox_ < 470) & (oy_ > 440) & (sub[..., 3] > 0)          # braço do cajado (esquerda da imagem)
-mao_m = (ox_ > 1010) & (oy_ > 470) & (sub[..., 3] > 0)           # mão livre com as folhinhas (direita)
+if INI:   # sprite nova: o cajado atravessa por baixo do corpo, da mão esquerda (670,720) até a ponta com folhas (1330,470)
+    linha = 860 - (ox_ - 190) * .342
+    braco_m = (((oy_ > linha - 42) & (ox_ > 150)) | ((ox_ < 735) & (oy_ > 575))) & (sub[..., 3] > 0)
+    mao_m = (ox_ > 1000) & (oy_ > 380) & (oy_ < linha - 42) & (sub[..., 3] > 0)
+else:
+    braco_m = (ox_ < 470) & (oy_ > 440) & (sub[..., 3] > 0)          # braço do cajado (esquerda da imagem)
+    mao_m = (ox_ > 1010) & (oy_ > 470) & (sub[..., 3] > 0)           # mão livre com as folhinhas (direita)
 braco = sub.copy(); braco[~braco_m, 3] = 0; mao = sub.copy(); mao[~mao_m, 3] = 0; sub = sub.copy(); sub[braco_m | mao_m, 3] = 0
 def centro_corpo(s):
     mm = s[..., 3] > 0; d = ndimage.distance_transform_edt(mm); y, x = np.unravel_index(np.argmax(ndimage.gaussian_filter(d, 8)), d.shape); return x, y
@@ -27,7 +32,8 @@ cx, cy = centro_corpo(sub); h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h 
 oy, ox = S // 2 - cy, S // 2 - cx
 def pad(arr): q = np.zeros((S, S, 4), np.uint8); q[oy:oy + h, ox:ox + w] = arr; return Image.fromarray(q)
 CORPO, BRACO, MAO = pad(sub), pad(braco), pad(mao)
-PV = (470 - X0 + ox, 470 - Y0 + oy); PM = (1010 - X0 + ox, 520 - Y0 + oy); PONTA = ((150 if INI else 232) - X0 + ox, (860 if INI else 800) - Y0 + oy); PALMA = (1150 - X0 + ox, 640 - Y0 + oy)
+if INI: PV = (560 - X0 + ox, 560 - Y0 + oy); PM = (1020 - X0 + ox, 430 - Y0 + oy); PONTA = (1320 - X0 + ox, 470 - Y0 + oy); PALMA = (1085 - X0 + ox, 520 - Y0 + oy)
+else: PV = (470 - X0 + ox, 470 - Y0 + oy); PM = (1010 - X0 + ox, 520 - Y0 + oy); PONTA = (232 - X0 + ox, 800 - Y0 + oy); PALMA = (1150 - X0 + ox, 640 - Y0 + oy)
 def gira_pt(p, c, ang):   # PIL.rotate gira no sentido anti-horário (y para baixo)
     a_ = math.radians(ang); dx, dy = p[0] - c[0], p[1] - c[1]; return (c[0] + dx * math.cos(a_) + dy * math.sin(a_), c[1] - dx * math.sin(a_) + dy * math.cos(a_))
 def brilho(im, p, R, forca):
