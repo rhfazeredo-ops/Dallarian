@@ -17,3 +17,13 @@ Cidade viva (pedido do dono):
 - Lojinhas de NPC só de enfeite: o herói fala com o vendedor mas não compra; outros NPCs na frente "negociando" (balões de pechincha).
 - Guardas na cidade, patrulhando e parados nos portões. No porto: guardas humanos, mas de VERMELHO (não azul como a capital).
 - Porto com mais vendedores e mais movimento (é a saída para o outro continente).
+
+## Decisão (16/12/2026): UMA cidade grande + o resto vira área de aventura
+- A cidade única fica no lugar da Vila de Aldren (região `vila`, grade [2,2]), mantendo as 4 saídas (Floresta, Pradaria, Pântano, Desfiladeiro).
+  Planta: humanos_planta_ref1.jpg (muralha, rio, castelo) + o PORTO vira bairro da cidade (porto_planta_ref1.jpg), com navio para Além.
+- Ribeira (`aldeia`), Brumamar (`porto`), Valsanthar e Folháurea deixam de ser cidades e viram áreas de aventura (monstros).
+  Os NPCs, lojas, mestres, grifos e navio delas vão para a cidade grande (bairro élfico dentro da cidade para os NPCs Sanvari).
+- Começo SEPARADO como hoje: humanos num acampamento pequeno na área de Ribeira, elfos num acampamento pequeno na área de Folháurea
+  (barracas, quem dá a 1ª missão, um vendedor, pousada/fogueira). A história de cada um começa no seu acampamento.
+- Apagar as cidades velhas só junto com a cidade nova pronta (senão some loja, missão e grifo no meio do caminho).
+- O dono vai mandar referências de prédios e ambientação antes de começar.
