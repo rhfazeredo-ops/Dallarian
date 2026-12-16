@@ -1,4 +1,4 @@
-"""Visual inicial de herói a partir de UMA vista de cima do dono. Uso: python3 gpt/heroi_ini.py <ref> <prefixo> <F> [martelo|magia x y]
+"""Visual inicial de herói a partir de UMA vista de cima do dono. Uso: python3 gpt/heroi_ini.py <ref> <prefixo> <F> [martelo|arco|magia x y]
 (magia: brilho roxo pulsando no ponto x,y da imagem — a mão com o orbe — e o ataque empurra para a frente acendendo o orbe).
 Base: Paladino — VISUAL INICIAL (colete de couro, túnica azul, marreta). Uma vista de cima do dono (fundo verde, de frente para baixo,
 martelo atravessado na frente) -> pal0_idle/walk/attack. Direções por giro da mesma vista (como a druida); ataque = martelada
@@ -52,6 +52,9 @@ for ri in range(4):
         continue
     for f in range(12):
         c = Image.new('RGBA', (C, C)); c.alpha_composite(legs(ri, f)); c.alpha_composite(cel(SP[ri], 0, -1 if f % 3 == 1 else 0)); walk.alpha_composite(c, (f * C, ri * C))
+    if MODO == 'arco':   # arqueiro: puxa a corda (recua um pouco) e solta (tranco para a frente), sem girar
+        for f in range(8): atk.alpha_composite(cel(SP[ri], fx * [0, -1, -2, -3, 2, 1, 0, 0][f], fy * [0, -1, -2, -3, 2, 1, 0, 0][f]), (f * C, ri * C))
+        continue
     gi = [0, -14, -24, -8, 20, 14, 6, 0]; av = [0, -2, -3, 3, 7, 5, 2, 0]
     for f in range(8):
         c = cel(SP[ri], fx * av[f], fy * av[f], gi[f] * (1 if ri in (0, 1) else -1))

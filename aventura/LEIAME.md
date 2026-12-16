@@ -334,4 +334,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Setas/Mísseis Arcanos teleguiados: saem para o inimigo mais perto (qualquer direção, até 360) e, se o alvo morrer no caminho, cada míssil
   procura sozinho o próximo inimigo mais perto (`maisPerto` em game.js).
 - Paladina (Lyandra) com visual inicial (couro, túnica vermelha, escudo da fênix): `heroi_ini.py ref/herois/paladina_ini_cima.png pla0 0.054`
-  + `heroi_ini_hub.py ref/herois/paladina_ini_arte.png paladina_ini`. Faltam: maga, arqueiro, sacerdotisa.
+  + `heroi_ini_hub.py ref/herois/paladina_ini_arte.png paladina_ini`. Arqueiro (Elarion): `heroi_ini.py ref/herois/arqueiro_ini_cima.png arq0 0.05 arco`
+  (modo arco = puxa a corda e solta, sem girar). Faltam: maga e sacerdotisa.
