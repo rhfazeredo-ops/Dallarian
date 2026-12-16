@@ -404,3 +404,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `n90_*` no fim de img/npcs.png (braço esticado cortado: fica só a mão na ponta da manga; andando = pés de pes.py + mãos balançando ao contrário + corpo sobe 1 px;
   4 direções = vista girada). `ferramentas/npc90_ids.py` aponta todos os cid_* para eles (humanos 6, elfos 4, Gor 2). NPCs com nome mantêm o sprite antigo.
 - Para rodar de novo: restaurar npcs.png/npcsheet.js anteriores (o script acrescenta no fim).
+- Vendedores segurando a mercadoria e aventureiros armados: `npc90.py <folha> <ids, '-' pula> <F> inteiro` (sem mexer nos braços; só pés + corpo subindo).
+  F por folha: .145 nas folhas 4x3 (1448 px), .095 na 2x2, .05 no ferreiro Gor sozinho. O dono pediu para NÃO usar: o ferreiro orc da folha vend1
+  (refeito sozinho em npc90_ferreiro_gor.png = Intendente Borga) e os 3 armados da folha vend2.
+- `npc90_todos.py`: tirou TODOS os NPCs antigos — a folha só tem os n90_* e cada id antigo aponta para um deles (raça + função). Lojas em data21.js
+  (NPC_IDS_EXTRA), barracas usam VEND_IDS, aventureiros (AVENTUREIROS) nascem em cidades (22 na capital/porto, 5 nas vilas) e 3 em cada área do mundo
+  (`spawnAventureiros`, falas AVENT_FALA). A capital ganhou `vivo: true` no world.json (vida da cidade).

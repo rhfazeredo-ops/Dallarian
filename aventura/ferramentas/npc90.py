@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
 C = 96; SRC, NOMES = sys.argv[1], sys.argv[2].split(','); F = float(sys.argv[3]) if len(sys.argv) > 3 else .145
+INTEIRO = len(sys.argv) > 4 and sys.argv[4] == 'inteiro'   # vendedor segurando mercadoria / aventureiro armado: braços ficam como estão (só pés e corpo subindo)
 def pe(cal=(70, 46, 32), bot=(96, 62, 38)):   # sapato simples (sem o punho dourado dos heróis)
     sh = lambda c, k: tuple(min(255, int(v * k)) for v in c) + (255,)
     im = Image.new('RGBA', (8, 12)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, 7, 11], 3, fill=pes.INK)
@@ -21,11 +22,16 @@ fig = ~verde; lab, n = ndimage.label(fig); t = ndimage.sum(fig, lab, range(1, n 
 ids = [i + 1 for i in range(n) if t[i] > 5000]
 cm = ndimage.center_of_mass(fig, lab, ids); ordem = sorted(zip(ids, cm), key=lambda e: (round(e[1][0] / 200), e[1][1]))
 assert len(ordem) == len(NOMES), (len(ordem), len(NOMES))
+ordem = [(o, nm) for o, nm in zip(ordem, NOMES) if nm != '-']   # '-' = pular este da folha
+NOMES = [nm for _, nm in ordem]; ordem = [o for o, _ in ordem]
 gfix = np.where(ndimage.binary_dilation(verde, iterations=2) & fig, np.minimum(g, np.maximum(r, b)), g)
 RGBA = np.dstack([r, gfix, b, fig * 255]).astype(np.uint8)
 def preparar(i):
     sl = ndimage.find_objects(lab)[i - 1]; m = lab[sl] == i; sub = RGBA[sl].copy(); sub[~m, 3] = 0; h, w = m.shape
     # tronco: coluna do meio, de cima até o primeiro buraco (entre os braços só tem verde)
+    if INTEIRO:
+        d = ndimage.gaussian_filter(ndimage.distance_transform_edt(m), 8); cy, cx = np.unravel_index(np.argmax(d), d.shape)
+        return ('inteiro', sub, int(cx), int(cy))
     cx = int(round(np.nonzero(m)[1].mean())); col = m[:, cx - 3:cx + 4].all(1); yc = int(np.argmin(col[int(h * .3):]) + int(h * .3)) if not col[int(h * .3):].all() else h
     corpo = sub.copy(); corpo[yc:, :, 3] = 0
     L = h - yc; mao = sub.copy(); mao[:h - int(L * .5), :, 3] = 0   # só a mão (ponta do braço); o antebraço some
@@ -35,6 +41,8 @@ def preparar(i):
     lin = np.nonzero(corpo[..., 3][: yc].any(0))[0]   # largura do corpo (ombros)
     return corpo, solta(mE), solta(mD), lin.min(), lin.max(), cx, int(yc * .55), yc
 def compor(P, sE, sD, bob):
+    if P[0] == 'inteiro':
+        _, sub, cx, cy = P; h, w = sub.shape[:2]; S = int(max(w, h) * 1.6); q = Image.new('RGBA', (S, S)); q.alpha_composite(Image.fromarray(sub), (S // 2 - cx, S // 2 - cy + bob)); return q
     corpo, (hE, _, wE), (hD, _, wD), x0, x1, cx, cy, yc = P; h, w = corpo.shape[:2]; S = int(max(w, h) * 1.6); q = Image.new('RGBA', (S, S))
     ox, oy = S // 2 - cx, S // 2 - cy + bob; my = yc - 6   # mão na ponta da manga, ao lado do quadril (por cima do corpo)
     q.alpha_composite(Image.fromarray(corpo), (ox, oy))
@@ -50,7 +58,7 @@ KS = (0, 3, 1, 2)
 def cel(img):
     c = Image.new('RGBA', (C, C)); c.alpha_composite(img, (C // 2 - img.width // 2, C // 2 - img.height // 2 + 4)); return c
 for j, (i, _) in enumerate(ordem):
-    P = preparar(i); A = max(8, int(P[7] * .12))   # balanço do braço
+    P = preparar(i); A = 0 if P[0] == 'inteiro' else max(8, int(P[7] * .12))   # balanço do braço
     poses = [(0, 0, 0), (-3, -3, 0), (A, -A, -6), (0, 0, -6), (-A, A, -6), (0, 0, 0)]   # (braço esq, braço dir, sobe) idle0, idle1, passo+, meio, passo-, meio
     passos = [0, 0, 1, 0, 3, 0]
     vis = {}

@@ -240,7 +240,7 @@ function enterRegion(id, x, y, silent) { shots.length = 0; if (typeof mshots !==
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
     stat: !!(N.shop || N.inn || N.flight || N.ship || n.gryph || n.guard) }; });
   for (const n of npcs) if (n.gryph) { n.x = n.hx = n.gryph[0] - 95; n.y = n.hy = n.gryph[1] + 14; n.dir = 'right'; }   // mestre dos grifos sempre ao lado do grifo
-  settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnPets(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
+  settleOnRoads(); arrumarNpcs(); spawnTownLife(); spawnAventureiros(); spawnPets(); spawnRoadPatrol(); EV = null; evCd = /[?&]ev=1/.test(location.search) ? 2 : 45 + Math.random() * 60;
   grounds.length = 0; fxs.length = 0;
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
@@ -324,6 +324,19 @@ function spawnRoadPatrol() {
   const a = gp(R.exits[0].side), b = gp(R.exits[1].side), c = [R.w / 2, R.h / 2];
   npcs.push({ id, x: a[0], y: a[1], patrol: [a, c, b], soldier: true, pi: 1, pd: 1, dir: 'down', st: 'idle', t: 0, an: 0 });
 }
+// ---------------------------------------------------------------- aventureiros (NPCs 90° armados do dono): andam pelas cidades e pelo mundo
+function spawnAventureiros() {
+  const A = window.AVENTUREIROS; if (!A || R.dg || /^dg_/.test(R.id)) return;
+  const L = TOWN_LIFE[R.id], rc = L && L.race, pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
+  const N = R.vivo ? 22 : L ? 5 : 3;
+  for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
+    let o = { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };
+    if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o = { x: p[0], y: p[1] }; }
+    const x0 = o.x, y0 = o.y; collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
+    if (!L && mobs.some(m => Math.hypot(m.x - o.x, m.y - o.y) < 260)) continue;
+    npcs.push({ id: pool[(i * 5 + k) % pool.length], cit: true, avent: true, still: false, viaj: !!R.vida, x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
+  }
+}
 function spawnTownLife() {
   const L = TOWN_LIFE[R.id]; if (!L) return;
   const cx = R.statue ? R.statue[0] : R.w / 2, cy = R.statue ? R.statue[1] : R.h / 2;
@@ -347,7 +360,7 @@ function spawnTownLife() {
   const V = R.vida; if (!V) return;   // capital: barracas com vendedor (e às vezes um freguês negociando) e pares conversando
   const pk = i => L.ids[(i * 7 + 3) % L.ids.length];
   V.vend.forEach((v, i) => {
-    const ven = { id: pk(i), cit: true, fixo: true, vend: v.t, x: v.x, y: v.y, hx: v.x, hy: v.y, dir: 'down', st: 'fixo', t: 0, an: 0, ct: rnd(1, 8) }; npcs.push(ven);
+    const ven = { id: window.VEND_IDS ? VEND_IDS[i % VEND_IDS.length] : pk(i), cit: true, fixo: true, vend: v.t, x: v.x, y: v.y, hx: v.x, hy: v.y, dir: 'down', st: 'fixo', t: 0, an: 0, ct: rnd(1, 8) }; npcs.push(ven);
   });
   if (!R.vivo) V.conv.forEach(([x, y], i) => {
     const p = nearestRoad(x, y, 14, 1) || [x, y], a = { id: pk(i + 5), cit: true, fixo: true, x: p[0] - 18, y: p[1], hx: p[0] - 18, hy: p[1], dir: 'right', st: 'fixo', t: 0, an: 0, ct: rnd(1, 9) },
@@ -371,7 +384,8 @@ function vidaFala(n, dt) {   // vendedores, fregueses e pares da capital: diálo
   n.ct = 999;
 }
 function speakPlain(t, race) { return race ? speak(t, race).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : t; }
-function npcSay(n, pool) { if (n.fixo && window.VIDA_TALK) { const T = VIDA_TALK, a = n.vend ? T.voceVend : T.voceCid; n.say = { text: a[Math.floor(Math.random() * a.length)], t: 3 }; return; }
+function npcSay(n, pool) { if (n.avent && window.AVENT_FALA) { n.say = { text: AVENT_FALA[Math.floor(Math.random() * AVENT_FALA.length)], t: 3 }; return; }
+  if (n.fixo && window.VIDA_TALK) { const T = VIDA_TALK, a = n.vend ? T.voceVend : T.voceCid; n.say = { text: a[Math.floor(Math.random() * a.length)], t: 3 }; return; }
   if (R.vivo && n.cit && pool === 'you' && window.VIDA_TALK && Math.random() < .5) { const a = VIDA_TALK.voceCid; n.say = { text: a[Math.floor(Math.random() * a.length)], t: 3 }; return; }
   const L = TOWN_LIFE[R.id] || {}, T = n.soldier ? TOWN_TALK[n.id.endsWith && n.id.includes('_e') ? 'guarda_e' : 'guarda'] : (TOWN_TALK[L.talk] || TOWN_TALK.humano); n.say = { text: speakPlain(T[pool][Math.floor(Math.random() * T[pool].length)], L.race || (ARQ_SV ? 'humano' : undefined)), t: 3 }; }
 function faceTo(n, x, y) { n.dir = dirTo(x - n.x, y - n.y); }
