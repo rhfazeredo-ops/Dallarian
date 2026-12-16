@@ -3,13 +3,22 @@
 // conversam (gritam a mercadoria e negociam com fregueses), pares conversando, moradores andando de um bairro ao outro e guardas.
 (function () {
   const bandas = q => (window.ART_BANDS || []).map((b, i) => [i, b]).filter(([i]) => i >= 3);
-  // Forja Real (Brann): artefatos incomuns do nível 11 ao 57
-  SHOPS.brann = bandas().filter(([i]) => i % 2 === 1).map(([i, b]) => [b.u[0], 0]).concat([['bolsa8', 450]]);
+  // Forja Real (Brann) e Joalheiro da Coroa (Valerian): estoque sorteado que muda a cada 30 minutos (igual para todos no mesmo horário)
+  const MEIA_HORA = 30 * 60 * 1000;
+  function sorteio(seed) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+  function estoque(chave, n, pega) {
+    const slot = Math.floor(Date.now() / MEIA_HORA), r = sorteio(slot * 7919 + chave), pool = [];
+    bandas().forEach(([i, b]) => pega(b, i).forEach(id => pool.push(id)));
+    const out = []; while (out.length < n && pool.length) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+    return out.sort((a, b) => ITEMS[a].req - ITEMS[b].req).map(id => [id, 0]);
+  }
+  window.SHOP_TROCA = { brann: 1, valerian: 1 };
+  window.shopTrocaMin = () => Math.ceil((MEIA_HORA - Date.now() % MEIA_HORA) / 60000);
+  Object.defineProperty(SHOPS, 'brann', { configurable: true, enumerable: true, get: () => estoque(11, 8, b => b.u).concat([['bolsa8', 450]]) });
   // Botica da Irmã Elena: poções maiores, superiores e supremas
   SHOPS.elena = [['pocao3', 400], ['mana3', 400], ['pocao4', 900], ['mana4', 900], ['pocao5', 1800], ['mana5', 1800], ['elixir_lunar', 1200], ['bolsa8', 450]];
-  // Joalheiro da Coroa: artefatos raros (azuis) do nível 20 ao 57 — só na capital
-  SHOPS.valerian = bandas().filter(([i]) => i >= 6 && i % 2 === 0).map(([i, b]) => [b.r[0], 0]).concat(bandas().filter(([i]) => i >= 7 && i % 2 === 1).map(([i, b]) => [b.r[1], 0]));
-  SHOPS.valerian.sort((a, b) => ITEMS[a[0]].req - ITEMS[b[0]].req);
+  // Joalheiro: artefatos raros (azuis) do nível 20 ao 57, e às vezes uma peça épica (roxa) — só na capital
+  Object.defineProperty(SHOPS, 'valerian', { configurable: true, enumerable: true, get: () => estoque(23, 7, (b, i) => i >= 6 ? b.r.concat(Math.floor(Date.now() / MEIA_HORA) % 3 === i % 3 ? b.rare.slice(3, 4) : []) : []) });
   NPCS.valerian = { n: 'Mestre Valerian', t: 'Joalheiro da Coroa', row: 15, hi: 'Só o melhor de Aldren passa por esta porta. Peças raras, para quem já provou o seu valor.', shop: 'valerian' };
 })();
 

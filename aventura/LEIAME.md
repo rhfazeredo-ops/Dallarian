@@ -315,3 +315,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   pares conversando pela cidade, moradores "viajantes" que atravessam a cidade pelas ruas (roadPath), guardas parados e 6 patrulhas.
 - Itens de nível alto só na capital: Forja Real (Brann, incomuns 11–57), Botica da Irmã Elena (poções superiores/supremas) e o
   Joalheiro da Coroa (Mestre Valerian, raros 20–57). As vilas seguem com o básico.
+- Brann e Valerian têm estoque sorteado que muda a cada 30 minutos (`SHOPS.brann/valerian` são getters em `data18.js`, semente = meia hora atual,
+  igual para todos). Brann: 8 incomuns; Valerian: 7 raros e, às vezes, uma peça épica. A janela da loja mostra "Peças novas em X min".

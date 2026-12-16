@@ -928,7 +928,7 @@ function questDialog(npc, q, mode) {
 }
 function openShop(npc, tab) {
   const N = NPCS[npc], list = SHOPS[N.shop];
-  const body = openPanel(N.n, 'Mercadorias · Você tem ' + fmtMoney(SV.money), '');
+  const body = openPanel(N.n, 'Mercadorias · Você tem ' + fmtMoney(SV.money) + (window.SHOP_TROCA && SHOP_TROCA[N.shop] && tab === 'buy' ? ' · Peças novas em ' + shopTrocaMin() + ' min' : ''), '');
   let h = `<div class="tabs"><button class="btn ${tab === 'buy' ? 'gold' : ''}" data-tab="buy">Comprar</button><button class="btn ${tab === 'sell' ? 'gold' : ''}" data-tab="sell">Vender</button></div>`;
   const price = ([id, p]) => p || Math.round((ITEMS[id].sell || 1) * 4);
   if (tab === 'buy') list.forEach((it, i) => {
