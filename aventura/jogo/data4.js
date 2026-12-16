@@ -5,10 +5,10 @@
     { n: 'Honrado', at: 6000, c: '#3fdc4a' }, { n: 'Reverenciado', at: 10000, c: '#4a8cff' }, { n: 'Exaltado', at: 16000, c: '#b768f0' },
   ];
   window.FACTIONS = {
-    sanvari: { n: 'Sanvari de Valsanthar', race: 'Sanvari', lang: 'Sanvarês', city: 'valsanthar', cont: 'aldren', start: 1000,
+    sanvari: { n: 'Sanvari de Valsanthar', race: 'Sanvari', lang: 'Sanvarês', city: 'folhaurea', cont: 'aldren', start: 1000,
       killRegions: ['savana', 'costa', 'bosque', 'ruinas', 'cinzas'], killRep: 5, killCap: 6000, scroll: 'perg_sanvari',
       syl: ['sha', 'lor', 'an', 'thel', 'ra', 'quel', 'dor', 'ei', 'na', 'sil', 'ash', 'vel', 'ae', 'rin', 'dal', 'ith', 'sor', 'el', 'mar', 'nae', 'thas', 'bel'],
-      desc: 'Elfos do sol de pele clara e olhos verdes como chama. Vivem em Valsanthar, a leste da Savana Dourada. Orgulhosos, mas aliados dos humanos — se você falar a língua deles.' },
+      desc: 'Elfos do sol de pele clara e olhos verdes como chama. Hoje vivem em Folháurea, a vila élfica ao norte do Bosque Dourado (a velha Valsanthar virou floresta). Orgulhosos, mas aliados dos humanos — se você falar a língua deles.' },
     gor: { n: "Clãs Gor de Rakk'Gor", race: 'Gor', lang: 'Gorak', city: 'rakkgor', cont: 'alem', start: 0,
       killRegions: ['outono', 'partidas', 'cristal', 'ossos', 'cemiterio'], killRep: 8, killCap: 6000, scroll: 'tabua_gor',
       syl: ['gor', 'rak', 'zug', 'ka', 'thra', 'mok', 'ur', 'grom', 'dak', 'ash', 'nak', 'tor', 'gul', 'zak', 'ruk', 'ba', 'lok', 'ogg', 'kra', 'tuk', 'mag', 'ar'],
@@ -27,7 +27,7 @@
     saelis:   { n: 'Alquimista Saelis', t: 'Poções Sanvari', race: 'sanvari', shop: 'pocoes_sanvari', hi: 'Elixires destilados ao sol do meio-dia. Os seus, humano, parecem água de poço.' },
     tarel:    { n: 'Tarel Crina-de-Sol', t: 'Mestre das Montarias', race: 'sanvari', hi: 'Meus falcões-de-sela ainda estão sendo domados. Quando estiverem prontos, só os amigos de Valsanthar montarão um deles.' },
     ithren:   { n: 'Arcanista Ithren', t: 'Guardião dos Pergaminhos', row: 22, race: 'sanvari', hi: 'Cada palavra que você aprende é uma porta que se abre. Traga-me o que pedi e eu ensino mais.' },
-    caelan:   { n: 'Caelan Asa-de-Sol', t: 'Mestre dos Grifos', race: 'sanvari', flight: 'valsanthar', hi: 'Nossos grifos dourados voam mais alto que os de vocês, humano. Para onde?' },
+    caelan:   { n: 'Caelan Asa-de-Sol', t: 'Tratador de Grifos', race: 'sanvari', hi: 'Nossos grifos dourados voam mais alto que os de vocês, humano. Para onde?' },
     cassiano: { n: 'Explorador Cassiano', t: 'Cartógrafo', row: 29, hi: 'Passei três anos tentando falar com os Gor. Eles riem de mim... mas nunca me mataram. Isso já é alguma coisa.' },
     thrakka:  { n: 'Chefe Thrakka Punho-Rubro', t: "Chefe de Rakk'Gor", row: 24, race: 'gor', hi: 'Humano pequeno. Fraco. Mas você veio até aqui sozinho. Isso tem algum valor.' },
     uzra:     { n: 'Batedora Uzra', t: 'Guarda do Portão', row: 25, race: 'gor', hi: 'Pare, humano! Ninguém entra no clã sem provar força. Mostre que sua lâmina corta.' },
@@ -35,9 +35,8 @@
     borga:    { n: 'Intendente Borga', t: 'Intendente do Clã', row: 27, race: 'gor', shop: 'gor_qm', hi: 'Armas e amuletos do clã não são para estrangeiros. Ganhe o respeito do clã e eu vendo.' },
     grok:     { n: 'Grok', t: 'Taverneiro', row: 28, race: 'gor', inn: 'rakkgor', shop: 'inn_gor', hi: 'Carne assada, grogue forte, pele de lobo pra dormir. Paga e não reclama.' },
   });
-  FLIGHTS.valsanthar = { n: 'Valsanthar', region: 'valsanthar', npc: 'caelan' };
   Object.assign(INNS, {
-    valsanthar: { n: 'Taverna Chama Rubra', region: 'valsanthar', npc: 'lorien' },
+    valsanthar: { n: 'Taverna Chama Rubra', region: 'folhaurea', npc: 'lorien' },
     rakkgor:    { n: 'Toca do Grok', region: 'rakkgor', npc: 'grok' },
   });
 
@@ -85,8 +84,8 @@
 
   // ---------------------------------------------------------------- quests  (fl = fluência mínima, rep = [facção, pontos], lng = [língua, %], rpt = repetível)
   QUESTS.push(
-    { id: 'f_s0', giver: 'orivaldo', lv: 11, t: 'A Língua do Sol', txt: 'Os Sanvari de Valsanthar, a LESTE da Savana Dourada, não falam a nossa língua. Pergaminhos Sanvari brilham pelo chão da Savana, da Costa, do Bosque e das Ruínas de Velmor — e alguns monstros carregam. Use-os e aprenda pelo menos 15% do Sanvarês.', obj: { type: 'lang', lang: 'sanvari', n: 15 }, lng: ['sanvari', 5], end: 'Esplêndido! Já consegue entender um cumprimento sem ofender ninguém. Quase.' },
-    { id: 'f_s1', giver: 'orivaldo', req: 'f_s0', lv: 11, t: 'Embaixada em Valsanthar', txt: 'Leve meus cumprimentos ao Capitão Faelan Brasaluz, em Valsanthar, a leste da Savana. E, por favor, não fale do sol de forma desrespeitosa.', obj: { type: 'talk', npc: 'faelan' }, rep: ['sanvari', 250], end: 'Um humano que fala Sanvarês? Que coisa rara. A Magistra vai querer saber disso. Talvez você seja útil, afinal.' },
+    { id: 'f_s0', giver: 'orivaldo', lv: 11, t: 'A Língua do Sol', txt: 'Os Sanvari de Folháurea, a vila élfica no NORDESTE (passando pela Floresta de Valsanthar e pelo Bosque Dourado), não falam a nossa língua. Pergaminhos Sanvari brilham pelo chão da Savana, da Costa, do Bosque e das Ruínas de Velmor — e alguns monstros carregam. Use-os e aprenda pelo menos 15% do Sanvarês.', obj: { type: 'lang', lang: 'sanvari', n: 15 }, lng: ['sanvari', 5], end: 'Esplêndido! Já consegue entender um cumprimento sem ofender ninguém. Quase.' },
+    { id: 'f_s1', giver: 'orivaldo', req: 'f_s0', lv: 11, t: 'Embaixada em Valsanthar', txt: 'Leve meus cumprimentos ao Capitão Faelan Brasaluz, em Folháurea (a leste da Savana, passando pela Floresta de Valsanthar e pelo Bosque Dourado). E, por favor, não fale do sol de forma desrespeitosa.', obj: { type: 'talk', npc: 'faelan' }, rep: ['sanvari', 250], end: 'Um humano que fala Sanvarês? Que coisa rara. A Magistra vai querer saber disso. Talvez você seja útil, afinal.' },
     { id: 'f_s2', giver: 'faelan', req: 'f_s1', lv: 12, fl: 15, t: 'Hienas na Fronteira', txt: 'Hienas da Savana atacam nossas caravanas na estrada do oeste. Mate 12 delas e mostre que humanos sabem lutar.', obj: { type: 'kill', mob: 'hiena', n: 12 }, rep: ['sanvari', 250], lng: ['sanvari', 3], end: 'Doze. Nada mal. A Guarda Rubra vai lembrar do seu nome.' },
     { id: 'f_s3', giver: 'ithren', req: 'f_s1', lv: 13, fl: 20, t: 'Escamas para o Arcano', txt: 'As escamas dos Lagartos-vela da Savana guardam luz do sol. Traga 8 Escamas Douradas e eu ensino mais palavras do nosso idioma.', obj: { type: 'loot', mob: 'lagarto', item: 'escama_sol', n: 8, chance: .5 }, rep: ['sanvari', 250], lng: ['sanvari', 6], end: 'Perfeitas. Repita comigo: "Shal’ana thel." Significa "o sol lembra". Bom.' },
     { id: 'f_s4', giver: 'faelan', req: 'f_s2', lv: 17, fl: 30, t: 'Maré de Lodo', txt: 'Lodosos do Mar sobem da Costa dos Naufrágios e envenenam nossos poços. Mate 12 deles.', obj: { type: 'kill', mob: 'lodoso_mar', n: 12 }, rep: ['sanvari', 300], end: 'A água voltou a brilhar. Você tem a minha confiança, humano.' },

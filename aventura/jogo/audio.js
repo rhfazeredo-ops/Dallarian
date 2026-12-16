@@ -88,7 +88,7 @@ const SND = (() => {
     while (nextT < ac.currentTime + .15) { playStep(song, nextT, step, night); nextT += 60 / (song.bpm * (night && song.sparse ? .88 : 1)) / 4; step = (step + 1) % 64; }
   }
   // ---------------------------------------------------------------- real music tracks (one reusable <audio>, routed through Web Audio)
-  const TRACKS = { 'town:rakkgor': 'music/ironwood_keep.mp3', 'town:valsanthar': 'music/crimson_and_gold.mp3',
+  const TRACKS = { 'town:rakkgor': 'music/ironwood_keep.mp3', 'town:valsanthar': 'music/crimson_and_gold.mp3', 'reg:valsanthar': 'music/sunlit_woodland_path.mp3',
     'wild:aldren': 'music/vast_continent.mp3', 'town:vila': 'music/pixel_capital.mp3', 'town:porto': 'music/pixel_capital.mp3', 'town:amanhecer': 'music/pixel_capital.mp3',
     'town:aldeia': 'music/morning_in_the_village.mp3', 'town:folhaurea': 'music/golden_elven_forest.mp3', 'reg:bosque_dourado': 'music/sunlit_woodland_path.mp3',
     'reg:salteadores': 'music/bandit_camp_ostinato.mp3', 'reg:geleira': 'music/frozen_peak.mp3', 'reg:picos': 'music/frozen_peak.mp3',

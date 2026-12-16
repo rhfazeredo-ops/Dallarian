@@ -412,3 +412,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (`spawnAventureiros`, falas AVENT_FALA). A capital ganhou `vivo: true` no world.json (vida da cidade).
 - Mais 48 moradores (npcs90_hum2/gor2/lun2/san2 → n90_h2_*, n90_g2_*, n90_l2_*, n90_s2_*). data21.js monta MORADORES (H 18, Gor 14, lunares 14, Sanvari 14)
   e troca as listas do TOWN_LIFE: cada cidade fica com a raça dela; capital e porto misturados. Os cid_* do npcsheet também foram espalhados nessas listas.
+
+## Uma cidade grande só (dez/2026, decisão do dono)
+- Só a Cidade Real de Aldren é cidade grande. `ferramentas/plantas/cidades_viram_mapas.py` (usa novos_mapas.construir/planta.py):
+  - Valsanthar → **Floresta de Valsanthar** (mapa selvagem de outono, níveis 6-10, faísca de mana/aranha/enguia, saídas Savana e Bosque Dourado).
+  - Rakk'Gor → acampamento Gor pequeno (planta `acampamento`, bioma savana, 4800x2880) com Thrakka, Grok, Borga, Mok'Tal e Uzra; segue no continente Além.
+  - Folháurea vira a casa dos Sanvari (`faction: sanvari`): recebeu Velanis, Sylvaris, Lorien (taverna Chama Rubra), Seraphine, Tarel, Ithren, Faelan,
+    Caelan (agora só tratador; o voo de Valsanthar saiu) e 2 guardas na saída sul. Lunária já era pequena e ficou como vilarejo.
+- Textos das missões que mandavam ir a Valsanthar apontam para Folháurea; SV.cidv=1 manda quem estava nos mapas antigos para o início.
+- Tiles só dessas regiões (NÃO rodar tiles.py inteiro: apagaria os .webp da capital e do porto). roadgrid.py agora só faz a 'vila'.

@@ -84,6 +84,7 @@ if (window.HERO && window.HERO.audio) SV.audio = window.HERO.audio;
 if (SV.mapv !== 2) { SV.x *= 2; SV.y *= 2; if (SV.region === 'vila' || SV.region === 'valsanthar') SV.x = -1; SV.mapv = 2; }   // maps doubled in size
 if (SV.talv !== 2) { if (Object.keys(SV.tal || {}).length) setTimeout(() => { try { msg('Os talentos foram refeitos para cada herói: seus pontos voltaram, distribua de novo!', '#f4b840'); } catch (e) {} }, 6000); SV.tal = {}; SV.talv = 2; }
 if (SV.capv !== 1) { if (SV.region === 'vila') SV.x = -1; SV.capv = 1; }   // a Vila de Aldren virou a Cidade Real (mapa novo)
+if (SV.cidv !== 1) { if (SV.region === 'valsanthar' || SV.region === 'rakkgor') SV.x = -1; SV.cidv = 1; }   // Valsanthar virou floresta e Rakk'Gor virou acampamento (dono, dez/2026)
 if (SV.portov !== 1) { if (SV.region === 'porto') SV.x = -1; SV.portov = 1; }   // o Porto de Brumamar foi refeito (mapa novo)
 SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: ORC ? 3000 : 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
