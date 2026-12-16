@@ -328,3 +328,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   desviam do herói em vez de parar). Conversa é de passagem: dupla se encontra, fala um diálogo curto de `VIDA_TALK.conversa` e cada um segue,
   sem conversar de novo por 45–100 s. Compras: morador escolhe uma barraca livre, vai até ela (estado `compra`), pechincha com o vendedor
   (`VIDA_TALK.negocio`) e vai embora. Não há mais pares nem fregueses fixos.
+- Script único para visual inicial de herói a partir de UMA vista de cima: `ferramentas/heroi_ini.py <ref> <prefixo> <F> [martelo|magia x y]`
+  (magia = orbe/mão no ponto x,y brilha roxo e acende no ataque). Paladino: `heroi_ini.py ref/herois/paladino_ini_cima.png pal0 0.054`;
+  Mago Arcano: `heroi_ini.py ref/herois/arcano_ini_cima.png arc0 0.054 magia 412 760` + `heroi_ini_hub.py ref/herois/arcano_ini_arte.png arcano_ini`.
