@@ -24,11 +24,13 @@ const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const SAC = !!(window.HERO && window.HERO.cls === 'sacerdotisa');   // Sacerdotisa (humana do Sol): luz dourada no alvo, clarão em cone, clarão que cura
 const DRU = !!(window.HERO && window.HERO.cls === 'druida');   // Druida (elfa noturna): magia verde, plantas que atacam, clarão verde que cura
 const HSPR = DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   // visual inicial desta classe (data17.js)
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
+if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
 fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
@@ -548,7 +550,7 @@ function gainXP(n, extra = 0) {
   if (SV.lvl >= LEVEL_CAP) return;
   SV.xp += n + extra; num(P.x, P.y - 52, '+' + n + ' XP' + (extra ? ' (+' + extra + ' descansado)' : ''), extra ? '#8cc8ff' : '#c89cff');
   while (SV.lvl < LEVEL_CAP && SV.xp >= xpNext(SV.lvl)) {
-    SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp();
+    SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp(); if (SV.lvl === 30 && VINI) { SV.visual = 'lv30'; aplicarVisual(); setTimeout(() => msg('Novo visual liberado! Troque quando quiser em Coleção → Skins.', '#ffd84a'), 1500); }
     msg(`Você alcançou o nível ${SV.lvl}!`, '#f4b840'); SND.play('level'); if (SV.lvl >= 10) msg('Você ganhou um ponto de talento (botão T).', '#f4b840');
     fxs.push({ kind: 'lvl', t: 0 });
   }
@@ -2448,6 +2450,11 @@ function boot() {
 }
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
+// visual do herói: 'inicial' (roupa simples) ou 'lv30' (liberado no nível 30)
+const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack };
+const visual30 = () => SV.lvl >= 30;
+function aplicarVisual() { const ini = VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = ini ? IM[k + '0'] : VIS_B[k]; }
+SV.visual = SV.visual || 'inicial'; aplicarVisual();
 SV.skin = SV.skin || 'padrao'; SV.titulo = SV.titulo || ''; SV.dgDifAtual = SV.dgDifAtual || 'normal';
 const SKINS = [
   { id: 'padrao', n: 'Padrão', f: '' },
@@ -2522,6 +2529,11 @@ function openColecao(aba = 'conq') {
   if (aba === 'tit') { h += `<button class="btn ${!SV.titulo ? 'gold' : ''}" data-tit="" style="margin:2px">Sem título</button>`;
     for (const C of CONQ) h += SV.conq[C.id] ? `<button class="btn ${SV.titulo === C.tit ? 'gold' : ''}" data-tit="${esc(C.tit)}" style="margin:2px">&lt;${esc(C.tit)}&gt;</button>` : `<button class="btn dis" style="margin:2px" title="${esc(C.d)}">🔒 ${esc(C.tit)}</button>`;
     h += '<div class="qg" style="margin-top:6px">O título aparece em cima do seu herói. Ganhe mais completando conquistas.</div>'; }
+  if (aba === 'skin' && VINI) { h += '<div class="qg" style="margin-bottom:4px">Visual do herói</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:8px">';
+    for (const [id, n, ok] of [['inicial', 'Inicial', true], ['lv30', 'Lendário (nível 30)', visual30()]]) { const usa = (SV.visual === 'lv30' && visual30()) === (id === 'lv30');
+      h += `<div style="background:#16121e;border:1px solid ${usa ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center"><canvas data-vis="${id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:brightness(0) opacity(.5)'}"></canvas>
+        <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${n}</div>${ok ? `<button class="btn ${usa ? 'gold' : ''}" data-uvis="${id}" style="margin-top:3px">${usa ? 'Usando' : 'Usar'}</button>` : '<div class="qg" style="font-size:10px">🔒 chegue ao nível 30</div>'}</div>`; }
+    h += '</div><div class="qg" style="margin-bottom:4px">Cores</div>'; }
   if (aba === 'skin') { h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px">';
     for (const s of SKINS) { const ok = skinLivre(s), C = s.conq && CONQ.find(c => c.id === s.conq);
       h += `<div style="background:#16121e;border:1px solid ${SV.skin === s.id ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center">
@@ -2540,6 +2552,8 @@ function openColecao(aba = 'conq') {
   body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { SND.play('click'); openColecao(b.dataset.ab); });
   body.querySelectorAll('[data-tit]').forEach(b => b.onclick = () => { SV.titulo = b.dataset.tit; save(); openColecao('tit'); });
   body.querySelectorAll('[data-usk]').forEach(b => b.onclick = () => { SV.skin = b.dataset.usk; save(); openColecao('skin'); });
+  body.querySelectorAll('[data-uvis]').forEach(b => b.onclick = () => { SV.visual = b.dataset.uvis; aplicarVisual(); save(); openColecao('skin'); });
+  body.querySelectorAll('canvas[data-vis]').forEach(c => { const g = c.getContext('2d'), im = c.dataset.vis === 'lv30' ? VIS_B.idle : IM.idle0; g.imageSmoothingEnabled = false; if (im && im.complete) g.drawImage(im, 0, 0, 128, 128, -24, -24, 128, 128); });
   body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt; closePanel(); if (P.mtId === id) dismount(); else useItem(id); });
   body.querySelectorAll('canvas[data-sk]').forEach(c => { const g = c.getContext('2d'), s = SKINS.find(x => x.id === c.dataset.sk); g.imageSmoothingEnabled = false; if (!IM.idle.complete) return; g.filter = s.f || 'none'; g.drawImage(IM.idle, 24, 24, 80, 80, 0, 0, 80, 80); });
 }

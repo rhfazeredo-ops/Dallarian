@@ -117,3 +117,7 @@ window.TALENTS_DRU = {
 NPCS.tarel.shop = 'tarel';
 NPCS.tarel.hi = 'Os falcões-de-sela ainda não estão prontos, mas os cavalos de Aldren servem bem. Escolha o seu.';
 SHOPS.tarel = SHOPS.rolan.slice();
+
+// ------------------------------------------------------------------ visual inicial dos heróis (dez/2026): roupa simples até o nível 30;
+// no nível 30 libera o visual atual (o mais bonito), que vira "skin" na Coleção. spr = prefixo das folhas (img/<spr>_idle/walk/attack), art = img/ui/<art>_corpo/_busto
+window.VISUAL_INI = { druida: { spr: 'dru0', art: 'druida_ini' } };

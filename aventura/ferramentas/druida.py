@@ -6,7 +6,9 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
 C = 128; F = float(sys.argv[1]) if len(sys.argv) > 1 else 0.054   # 0.054 = tamanho dos NPCs
-a = np.array(Image.open('ref_ui/druida_cima.png').convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+INI = len(sys.argv) > 2 and sys.argv[2] == 'ini'   # visual inicial (roupa simples); sem isto = visual de nível 30
+SRC, PRE = ('ref_ui/druida_ini_cima.png', 'dru0') if INI else ('ref_ui/druida_cima.png', 'dru')
+a = np.array(Image.open(SRC).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
 t = ndimage.sum(verde, lab, range(1, n + 1)); fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > 5000)[0]))
@@ -25,7 +27,7 @@ cx, cy = centro_corpo(sub); h, w = sub.shape[:2]; S = int(max(cx, w - cx, cy, h 
 oy, ox = S // 2 - cy, S // 2 - cx
 def pad(arr): q = np.zeros((S, S, 4), np.uint8); q[oy:oy + h, ox:ox + w] = arr; return Image.fromarray(q)
 CORPO, BRACO, MAO = pad(sub), pad(braco), pad(mao)
-PV = (470 - X0 + ox, 470 - Y0 + oy); PM = (1010 - X0 + ox, 520 - Y0 + oy); PONTA = (232 - X0 + ox, 800 - Y0 + oy); PALMA = (1150 - X0 + ox, 640 - Y0 + oy)
+PV = (470 - X0 + ox, 470 - Y0 + oy); PM = (1010 - X0 + ox, 520 - Y0 + oy); PONTA = ((150 if INI else 232) - X0 + ox, (860 if INI else 800) - Y0 + oy); PALMA = (1150 - X0 + ox, 640 - Y0 + oy)
 def gira_pt(p, c, ang):   # PIL.rotate gira no sentido anti-horário (y para baixo)
     a_ = math.radians(ang); dx, dy = p[0] - c[0], p[1] - c[1]; return (c[0] + dx * math.cos(a_) + dy * math.sin(a_), c[1] - dx * math.sin(a_) + dy * math.cos(a_))
 def brilho(im, p, R, forca):
@@ -56,5 +58,5 @@ for ri in range(4):
         c.alpha_composite(cel(pose(k, 6 * s_, 4 * s_, 0, .3), 0, -1 if f % 3 == 1 else 0)); walk.alpha_composite(c, (f * C, ri * C))
     braco_a = [0, -10, -20, -6, 12, 14, 8, 0]; mao_a = [0, 6, 12, 14, 8, 4, 2, 0]; luz = [0, .3, .6, 1, 1.2, .7, .3, 0]; av = [0, -1, -2, 1, 3, 2, 1, 0]
     for f in range(8): atk.alpha_composite(cel(pose(k, braco_a[f], mao_a[f], luz[f], .5 + luz[f] * .4), fx * av[f], fy * av[f]), (f * C, ri * C))
-idle.save('dist/img/dru_idle.png', optimize=True); walk.save('dist/img/dru_walk.png', optimize=True); atk.save('dist/img/dru_attack.png', optimize=True)
+idle.save(f'dist/img/{PRE}_idle.png', optimize=True); walk.save(f'dist/img/{PRE}_walk.png', optimize=True); atk.save(f'dist/img/{PRE}_attack.png', optimize=True)
 print('ok', [s.size for s in SP])

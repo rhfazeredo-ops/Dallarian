@@ -67,8 +67,10 @@
 
   // ---- herói grande de frente sobre o pedestal do fundo do salão (a imagem do salão é 1914x822; o pedestal fica em ~x 655, chão ~y 585)
   let place = null;
-  function pedestal(cls) {
-    const art = (CLASSES[cls] || CLASSES.paladino).art;
+  // visual inicial (roupa simples) até o nível 30; depois o herói pode usar o visual de nível 30 (o de sempre)
+  const artOf = (cls, sv) => { const V = window.VISUAL_INI && VISUAL_INI[cls]; return V && !(sv && sv.visual === 'lv30' && (sv.lvl || 1) >= 30) ? V.art : (CLASSES[cls] || CLASSES.paladino).art; };
+  function pedestal(cls, sv) {
+    const art = artOf(cls, sv);
     const glow = document.createElement('div'); glow.className = 'heroglow';
     const im = document.createElement('img'); im.className = 'hero3d'; im.src = 'img/ui/' + (art || 'paladino') + '_corpo.png'; im.alt = '';
     F.appendChild(glow); F.appendChild(im);
@@ -100,7 +102,7 @@
     F.querySelector('#full').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
     F.querySelector('#back').onclick = title;
   }
-  const bust = h => `img/ui/${clsOf(h).art || 'paladino'}_busto.png`;
+  const bust = h => `img/ui/${artOf(h.cls, saveOf(h)) || 'paladino'}_busto.png`;
   function list() {
     if (!heroes.find(h => h.id === sel)) sel = heroes[0] && heroes[0].id;
     if (!heroes.length) return create();
@@ -111,7 +113,7 @@
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
       ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
-    particles('brasa'); pedestal(h.cls);
+    particles('brasa'); pedestal(h.cls, saveOf(h));
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
     const nb = F.querySelector('#new'); if (nb) nb.onclick = create;
     F.querySelector('#back').onclick = title;
@@ -135,7 +137,7 @@
       F.className = 'scr-hall';
       F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
         <div class="np2"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · ${RACA[cls]}</span></div>
-        <div class="side2"><h3>Escolha seu herói</h3><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${c.art}_busto.png" alt="">` : '<i></i>'}<div><b>${NOME[k] || c.n}</b><span>${c.ok ? c.n + (has(k) ? ' · já criado' : '') : 'em breve'}</span></div></button>`).join('')}</div>
+        <div class="side2"><h3>Escolha seu herói</h3><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${artOf(k)}_busto.png" alt="">` : '<i></i>'}<div><b>${NOME[k] || c.n}</b><span>${c.ok ? c.n + (has(k) ? ' · já criado' : '') : 'em breve'}</span></div></button>`).join('')}</div>
         <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">${feito ? 'Já criado' : 'Criar ' + NOME[cls]}</button></div>
         <button class="fbtn back" id="back">‹ Voltar</button>`;
       particles('brasa'); pedestal(cls);

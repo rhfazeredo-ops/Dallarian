@@ -297,3 +297,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - `alvoQ(q)` acha o objetivo: NPC de entrega/fala, próxima pista, escolta, vigília/onda, ponto de spawn da missão, região onde o monstro nasce
   (centro dos spawns), nós de coleta, portal da dungeon do chefe. Em outra região, `rotaAte` (busca pelas saídas) aponta a saída certa ("Vá para X", seta azul).
 - `drawAlvo`: seta dourada em volta do herói apontando o objetivo + seta pulando e área tracejada em cima dele; estrela/seta no minimapa; ★ no mapa grande.
+
+## Visual inicial dos heróis + visual de nível 30 (dez/2026)
+- `VISUAL_INI` (data17.js): por classe, `spr` (folhas img/<spr>_idle/walk/attack) e `art` (img/ui/<art>_corpo/_busto). O herói usa o visual inicial
+  até o nível 30; no 30 libera o visual atual ("Lendário (nível 30)"), troca sozinho e avisa. Coleção → Skins → "Visual do herói" troca entre os dois
+  (`SV.visual` = 'inicial' | 'lv30'; `aplicarVisual()` troca IM.idle/walk/attack). A tela de heróis (front.js `artOf`) mostra o visual em uso.
+- Druida: `ferramentas/druida.py 0.054 ini` (vista de cima ref/druida_ini_cima.png → dru0_*) e `druida_ini_hub.py ref/druida_ini_arte.png`.
+- Para um herói novo: gerar as folhas com o script dele (prefixo novo), recortar corpo/busto e acrescentar a classe em VISUAL_INI.
