@@ -366,3 +366,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (0 parado, 1–8 galope, ~13 qps). Base das 3 poses: `ref/montarias_3q.png`.
 - Ferramentas de cutout achadas (dez/2026): Bone 2D (editor de esqueleto 2D no navegador, MIT, exporta formato Spine — dá para usar no celular),
   Skeletor (extensão de ossos para o Pixelorama), COA Tools (Blender). No nosso fluxo o cutout é feito em Python (peças + giro/deslocamento por quadro).
+- **Estúdio de Recorte** (artefato do dono, slug `568c7e06-5f56-4645-946e-174865b94278`, cópia em `ferramentas/estudio_recorte/`): editor de
+  animação cutout para o celular — corta peças tocando cantos, pivô, peça presa em peça, movimentos de vai-e-volta (girar, lado, frente, escala)
+  e gera a folha de sprites (N quadros x 4 direções girando a vista de cima, ordem baixo/esquerda/direita/cima). "Mandar para o Claude" grava a
+  folha como asset e um documento em `envios/` no banco do artefato: ler com db_list (coleção `envios`) e baixar com read_asset.

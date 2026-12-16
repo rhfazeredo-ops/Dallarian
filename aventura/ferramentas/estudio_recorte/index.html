@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Estúdio de Recorte</title>
+<meta name="claude:search" content="Estúdio de animação em recorte (cutout) para sprites de jogo: carregue uma imagem, corte as peças tocando os cantos, marque o pivô, ligue as peças umas nas outras e dê movimentos de balanço, giro e escala. Mostra a animação ao vivo e gera a folha de sprites com as 4 direções da vista de cima. Parecido com Spine ou DragonBones, mas feito para o celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ead8,#1d1712);--pn:light-dark(#fffaf0,#2a2119);--ink:light-dark(#2b1d12,#f1e4cc);--mu:light-dark(#7a6450,#b59f84);--ac:#d9662b;--ac2:light-dark(#2f6f5e,#6fc7a8);--ln:light-dark(#e2d3b8,#3e3127)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;height:100dvh;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);cursor:pointer}
+button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--ln)}
+header h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
+header .st{margin-left:auto;font-size:14px;color:var(--mu)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);min-height:0}
+@media(max-width:700px) and (orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:55% 45%}}
+#palco{position:relative;background:repeating-conic-gradient(light-dark(#e8dcc4,#2b241d) 0 25%,light-dark(#f5ecdc,#231c16) 0 50%) 0 0/24px 24px;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#modo{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap}
+#modo button{min-height:40px;font-size:15px}
+#dica{position:absolute;left:8px;bottom:8px;right:8px;font-size:14px;background:color-mix(in srgb,var(--pn) 88%,transparent);padding:6px 10px;border-radius:8px;pointer-events:none}
+aside{border-left:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;background:var(--pn)}
+nav{display:flex;border-bottom:1px solid var(--ln)}
+nav button{flex:1;border:0;border-radius:0;background:none;font-weight:700;font-size:15px}
+nav button.on{background:none;color:var(--ac);box-shadow:inset 0 -3px var(--ac)}
+.aba{flex:1;overflow:auto;padding:12px;display:none}.aba.on{display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row label{font-size:14px;color:var(--mu)}
+h3{font-size:17px;margin:14px 0 4px}
+p.n{font-size:14px;color:var(--mu);margin:4px 0}
+select,input[type=number],input[type=text]{min-height:40px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
+input[type=range]{flex:1;accent-color:var(--ac)}
+.peca{display:flex;gap:6px;align-items:center;padding:6px;border:1px solid var(--ln);border-radius:10px;margin:6px 0}
+.peca.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.peca .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peca button{min-height:36px;padding:0 10px}
+.mov{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3em;gap:4px 8px;align-items:center;font-size:14px}
+.mov output{text-align:right;font-variant-numeric:tabular-nums}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{min-height:38px;font-size:14px}
+#prevs{display:flex;gap:8px;align-items:center}
+#mini{width:128px;height:128px;border:1px solid var(--ln);border-radius:10px;background:repeating-conic-gradient(light-dark(#e8dcc4,#2b241d) 0 25%,light-dark(#f5ecdc,#231c16) 0 50%) 0 0/16px 16px;image-rendering:pixelated}
+#lista a{color:var(--ac2)}
+.envio{font-size:14px;padding:6px 0;border-bottom:1px solid var(--ln)}
+</style>
+<header><h1>Estúdio de Recorte</h1><span class="st" id="st">exemplo: raposa de cima</span></header>
+<main>
+<section id="palco"><canvas id="cv"></canvas>
+<div id="modo"><button data-m="ver" class="on">✋ Mover</button><button data-m="cortar">✂ Cortar</button><button data-m="pivo">◎ Pivô</button><button id="play">⏸ Pausar</button></div>
+<div id="dica">Arraste para mover a vista. Use os botões de cima para cortar peças e marcar o pivô.</div>
+</section>
+<aside>
+<nav><button data-a="img" class="on">Imagem</button><button data-a="pec">Peças</button><button data-a="ani">Animar</button><button data-a="exp">Exportar</button></nav>
+<div class="aba on" id="a-img">
+<h3>Imagem</h3>
+<p class="n">PNG com fundo transparente ou fundo verde puro (#00FF00), como as folhas do ChatGPT. O personagem de cima deve olhar para baixo.</p>
+<div class="row"><input type="file" id="arq" accept="image/*"></div>
+<div class="row"><label><input type="checkbox" id="verde" checked> Tirar o fundo verde</label></div>
+<div class="row"><label>Zoom</label><input type="range" id="zoom" min="10" max="400" value="100"><output id="zo">100%</output></div>
+<h3>Projetos salvos</h3>
+<div class="row"><input type="text" id="pnome" placeholder="Nome do projeto" value="raposa"><button id="salvar" class="pri">Salvar</button></div>
+<div id="lista"><p class="n">Abrindo os projetos…</p></div>
+</div>
+<div class="aba" id="a-pec">
+<h3>Peças</h3>
+<p class="n">Em ✂ Cortar, toque os cantos da peça na imagem e aperte Fechar. O que sobra da imagem é a peça Base. Depois escolha a peça e marque o pivô (o ponto onde ela gira) em ◎ Pivô.</p>
+<div class="row"><button id="fechar" class="pri">Fechar peça</button><button id="desfaz">Desfazer ponto</button></div>
+<div class="row"><label><input type="checkbox" id="tapar" checked> Deixar a imagem embaixo das peças (sem buraco)</label></div>
+<div id="pecas"></div>
+</div>
+<div class="aba" id="a-ani">
+<h3>Ciclo</h3>
+<div class="row"><label>Quadros</label><input type="number" id="nq" min="2" max="24" value="8" style="width:5em"><label>Quadros/s</label><input type="number" id="fps" min="1" max="30" value="10" style="width:5em"></div>
+<div class="row"><label>Quadro</label><input type="range" id="qd" min="0" max="7" value="0"><output id="qo">1</output></div>
+<h3 id="mtit">Movimento da peça</h3>
+<p class="n">Cada movimento vai e volta no ciclo. Vezes = quantas vezes repete por ciclo; Atraso = começa depois (0 a 1 do ciclo).</p>
+<div class="pre" id="pres"></div>
+<div id="movs"></div>
+</div>
+<div class="aba" id="a-exp">
+<h3>Folha de sprites</h3>
+<div class="row"><label>Tamanho final</label><input type="range" id="esc" min="5" max="100" value="25"><output id="eso">25%</output></div>
+<div class="row"><label><input type="checkbox" id="dirs" checked> 4 direções (baixo, esquerda, direita, cima), girando a vista de cima</label></div>
+<div class="row"><label><input type="checkbox" id="pix" checked> Pixel nítido (sem suavizar)</label></div>
+<div id="prevs"><canvas id="mini" width="128" height="128"></canvas><p class="n" id="info">—</p></div>
+<div class="row"><button id="baixar">Baixar PNG</button><button id="enviar" class="pri">Mandar para o Claude</button></div>
+<p class="n" id="eaviso">Mandar para o Claude guarda a folha aqui no estúdio: é só me avisar no chat que eu pego e coloco no jogo.</p>
+<h3>Já mandados</h3><div id="envios"><p class="n">Nada ainda.</p></div>
+</div>
+</aside>
+</main>
+<script>
+{
+const $ = i => document.getElementById(i), TAU = Math.PI * 2;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cv = $('cv'), cx = cv.getContext('2d');
+let src = null, W = 0, H = 0, imgId = null, modo = 'ver', tocando = true, t0 = performance.now();
+let partes = [], sel = 'base', poli = [], vista = { x: 0, y: 0, z: 1 }, sujo = true, quadroFixo = null;
+const novaMov = () => ({ rot: { a: 0, v: 1, f: 0 }, x: { a: 0, v: 1, f: 0 }, y: { a: 0, v: 1, f: 0 }, s: { a: 0, v: 1, f: 0 } });
+const base = () => partes.find(p => p.id === 'base');
+function status(s) { $('st').textContent = s; }
+
+// ---------- imagem
+function chroma(c) {
+  if (!$('verde').checked) return;
+  const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { const r = a[i], G = a[i + 1], b = a[i + 2];
+    if (G > 150 && G - r > 60 && G - b > 60) a[i + 3] = 0; else if (G > r && G > b) a[i + 1] = Math.max(r, b); }
+  g.putImageData(d, 0, 0);
+}
+function usarImagem(img, manter) {
+  const c = document.createElement('canvas'); c.width = W = img.naturalWidth || img.width; c.height = H = img.naturalHeight || img.height;
+  c.getContext('2d').drawImage(img, 0, 0); chroma(c); src = c;
+  if (!manter) { partes = [{ id: 'base', nome: 'Base', pts: null, piv: [W / 2, H / 2], pai: null, mov: novaMov() }]; sel = 'base'; }
+  ajustar(); refazer();
+}
+$('arq').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { const im = new Image(); im.onload = () => { imgId = null; usarImagem(im); status(f.name); }; im.src = r.result; }; r.readAsDataURL(f); };
+$('verde').onchange = () => { if (src) status('Recarregue a imagem para aplicar.'); };
+function ajustar() { const r = cv.getBoundingClientRect(); if (!W) return; vista.z = Math.min(r.width / W, r.height / H) * .9; vista.x = (r.width - W * vista.z) / 2; vista.y = (r.height - H * vista.z) / 2; $('zoom').value = Math.round(vista.z * 100); $('zo').textContent = $('zoom').value + '%'; }
+$('zoom').oninput = e => { const r = cv.getBoundingClientRect(), z = e.target.value / 100, mx = r.width / 2, my = r.height / 2;
+  vista.x = mx - (mx - vista.x) * z / vista.z; vista.y = my - (my - vista.y) * z / vista.z; vista.z = z; $('zo').textContent = e.target.value + '%'; };
+
+// ---------- recorte das peças (cada uma vira um canvas do tamanho da caixa dela)
+let cache = {};
+function refazer() {
+  cache = {}; if (!src) return;
+  for (const p of partes) {
+    if (!p.pts) continue;
+    const xs = p.pts.map(q => q[0]), ys = p.pts.map(q => q[1]), x0 = Math.floor(Math.min(...xs)), y0 = Math.floor(Math.min(...ys)), w = Math.ceil(Math.max(...xs)) - x0 + 1, h = Math.ceil(Math.max(...ys)) - y0 + 1;
+    const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); const g = c.getContext('2d');
+    g.beginPath(); p.pts.forEach(([x, y], i) => i ? g.lineTo(x - x0, y - y0) : g.moveTo(x - x0, y - y0)); g.closePath(); g.clip(); g.drawImage(src, -x0, -y0);
+    cache[p.id] = { c, x0, y0 };
+  }
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  if (!$('tapar').checked) { g.globalCompositeOperation = 'destination-out'; for (const p of partes) if (p.pts) { g.beginPath(); p.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); } }
+  cache.base = { c, x0: 0, y0: 0 }; sujo = true; listaPecas(); painelMov();
+}
+$('tapar').onchange = refazer;
+
+// ---------- movimento: cada peça vai e volta; filhas seguem a mãe
+const osc = (m, u) => m.a * Math.sin(TAU * (m.v * u - m.f));
+function matriz(p, u, memo) {
+  if (memo[p.id]) return memo[p.id];
+  const m = p.mov, [px, py] = p.piv, k = 1 + osc(m.s, u) / 100;
+  let M = new DOMMatrix().translate(osc(m.x, u), osc(m.y, u)).translate(px, py).rotate(osc(m.rot, u)).scale(k, k).translate(-px, -py);
+  const pai = partes.find(q => q.id === p.pai); if (pai && pai !== p) M = matriz(pai, u, memo).multiply(M);
+  return memo[p.id] = M;
+}
+function desenhar(g, u, M0) {
+  const memo = {};
+  for (const p of partes) { const c = cache[p.id]; if (!c) continue; g.setTransform(M0.multiply(matriz(p, u, memo)).translate(c.x0, c.y0)); g.drawImage(c.c, 0, 0); }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+const nq = () => Math.max(2, Math.min(24, +$('nq').value || 8));
+
+// ---------- palco
+function tela() {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); if (!src) return;
+  const fps = Math.max(1, +$('fps').value || 10), N = nq();
+  const q = quadroFixo != null ? quadroFixo : tocando ? Math.floor((performance.now() - t0) / 1000 * fps) % N : +$('qd').value;
+  if (tocando && quadroFixo == null) { $('qd').value = q; $('qo').textContent = q + 1; }
+  cx.imageSmoothingEnabled = vista.z < 1;
+  const M0 = new DOMMatrix().scale(dpr, dpr).translate(vista.x, vista.y).scale(vista.z, vista.z);
+  desenhar(cx, modo === 'ver' ? q / N : 0, M0);
+  cx.setTransform(M0);
+  const lw = 2 / vista.z;
+  for (const p of partes) if (p.pts) { cx.beginPath(); p.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath();
+    cx.strokeStyle = p.id === sel ? '#d9662b' : 'rgba(47,111,94,.6)'; cx.lineWidth = p.id === sel ? lw * 1.6 : lw; if (modo !== 'ver' || p.id === sel) cx.stroke(); }
+  if (poli.length) { cx.beginPath(); poli.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.strokeStyle = '#d9662b'; cx.lineWidth = lw * 1.4; cx.setLineDash([6 / vista.z, 4 / vista.z]); cx.stroke(); cx.setLineDash([]);
+    for (const [x, y] of poli) { cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(x, y, 5 / vista.z, 0, TAU); cx.fill(); cx.strokeStyle = '#d9662b'; cx.stroke(); } }
+  const s = partes.find(p => p.id === sel);
+  if (s) { const [x, y] = s.piv, r2 = 9 / vista.z; cx.strokeStyle = '#fff'; cx.lineWidth = lw * 2; cx.beginPath(); cx.arc(x, y, r2, 0, TAU); cx.stroke(); cx.strokeStyle = '#d9662b'; cx.lineWidth = lw; cx.beginPath(); cx.arc(x, y, r2, 0, TAU); cx.moveTo(x - r2 * 1.6, y); cx.lineTo(x + r2 * 1.6, y); cx.moveTo(x, y - r2 * 1.6); cx.lineTo(x, y + r2 * 1.6); cx.stroke(); }
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function laco() { tela(); miniatura(); requestAnimationFrame(laco); }
+const DICA = { ver: 'Arraste para mover a vista. A animação toca aqui.', cortar: 'Toque os cantos da peça (contorne com folga). Depois aperte “Fechar peça” na aba Peças.', pivo: 'Toque onde a peça escolhida gira (o ombro de um braço, a base do rabo…).' };
+document.querySelectorAll('#modo [data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; document.querySelectorAll('#modo [data-m]').forEach(x => x.classList.toggle('on', x === b)); $('dica').textContent = DICA[modo]; if (modo === 'cortar') aba('pec'); });
+$('play').onclick = () => { tocando = !tocando; $('play').textContent = tocando ? '⏸ Pausar' : '▶ Tocar'; t0 = performance.now(); };
+const img = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - vista.x) / vista.z, (e.clientY - r.top - vista.y) / vista.z]; };
+let arr = null, toques = new Map();
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); toques.set(e.pointerId, [e.clientX, e.clientY]);
+  if (toques.size === 2) { const [a, b] = [...toques.values()]; arr = { pinch: Math.hypot(a[0] - b[0], a[1] - b[1]), z: vista.z }; return; }
+  arr = { x: e.clientX, y: e.clientY, vx: vista.x, vy: vista.y, moveu: false }; });
+cv.addEventListener('pointermove', e => { if (!toques.has(e.pointerId)) return; toques.set(e.pointerId, [e.clientX, e.clientY]); if (!arr) return;
+  if (arr.pinch && toques.size === 2) { const [a, b] = [...toques.values()], r = cv.getBoundingClientRect(), mx = (a[0] + b[0]) / 2 - r.left, my = (a[1] + b[1]) / 2 - r.top, z = Math.max(.05, Math.min(6, arr.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / arr.pinch));
+    vista.x = mx - (mx - vista.x) * z / vista.z; vista.y = my - (my - vista.y) * z / vista.z; vista.z = z; $('zoom').value = Math.round(z * 100); $('zo').textContent = $('zoom').value + '%'; return; }
+  const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (Math.hypot(dx, dy) > 8) arr.moveu = true;
+  if (arr.moveu && (modo === 'ver' || toques.size > 1)) { vista.x = arr.vx + dx; vista.y = arr.vy + dy; } });
+const solta = e => { toques.delete(e.pointerId); if (!arr) return; const a = arr; if (toques.size === 0) arr = null; if (a.pinch || a.moveu || !src) return;
+  const p = img(e); if (modo === 'cortar') { poli.push(p); }
+  else if (modo === 'pivo') { const s = partes.find(q => q.id === sel); if (s) { s.piv = p; status('Pivô de ' + s.nome + ' marcado.'); } } };
+cv.addEventListener('pointerup', solta); cv.addEventListener('pointercancel', e => { toques.delete(e.pointerId); arr = null; });
+addEventListener('resize', () => sujo = true);
+
+// ---------- peças
+$('desfaz').onclick = () => { poli.pop(); };
+$('fechar').onclick = () => { if (poli.length < 3) return status('Toque pelo menos 3 cantos em ✂ Cortar.');
+  const xs = poli.map(q => q[0]), ys = poli.map(q => q[1]), id = 'p' + Date.now().toString(36);
+  partes.push({ id, nome: 'Peça ' + partes.length, pts: poli, piv: [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys)], pai: 'base', mov: novaMov() });
+  poli = []; sel = id; refazer(); status('Peça criada. Marque o pivô dela em ◎ Pivô.'); };
+function listaPecas() {
+  $('pecas').innerHTML = partes.map((p, i) => `<div class="peca ${p.id === sel ? 'sel' : ''}" data-id="${p.id}">
+    <input type="text" value="${esc(p.nome)}" data-nome="${p.id}" style="flex:1;width:6em" aria-label="Nome da peça">
+    ${p.pts ? `<select data-pai="${p.id}" aria-label="Presa em">${partes.filter(q => q.id !== p.id).map(q => `<option value="${q.id}" ${q.id === p.pai ? 'selected' : ''}>em ${esc(q.nome)}</option>`).join('')}</select>
+    <button data-sub="${i}" title="Para trás">↓</button><button data-del="${p.id}" title="Apagar">✕</button>` : '<span class="n" style="font-size:13px;color:var(--mu)">o resto</span>'}</div>`).join('');
+}
+$('pecas').addEventListener('click', e => { const d = e.target.closest('.peca'); if (!d) return;
+  if (e.target.dataset.del) { const id = e.target.dataset.del; partes = partes.filter(p => p.id !== id); partes.forEach(p => { if (p.pai === id) p.pai = 'base'; }); sel = 'base'; return refazer(); }
+  if (e.target.dataset.sub) { const i = +e.target.dataset.sub; if (i > 1) { [partes[i - 1], partes[i]] = [partes[i], partes[i - 1]]; refazer(); } return; }
+  if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') { sel = d.dataset.id; listaPecas(); painelMov(); } });
+$('pecas').addEventListener('change', e => { const t = e.target;
+  if (t.dataset.nome) { const p = partes.find(q => q.id === t.dataset.nome); p.nome = t.value || p.nome; painelMov(); }
+  if (t.dataset.pai) { const p = partes.find(q => q.id === t.dataset.pai); let c = partes.find(q => q.id === t.value), ok = true; while (c) { if (c.id === p.id) ok = false; c = partes.find(q => q.id === c.pai); } if (ok) p.pai = t.value; else { t.value = p.pai; status('Uma peça não pode ficar presa nela mesma.'); } } });
+
+// ---------- movimentos
+const ROT = [['rot', 'Girar', -60, 60, '°'], ['x', 'Lado', -30, 30, 'px'], ['y', 'Frente', -30, 30, 'px'], ['s', 'Escala', -30, 30, '%']];
+const PRES = {
+  'Balançar': { rot: { a: 12, v: 1, f: 0 } }, 'Abanar rabo': { rot: { a: 18, v: 2, f: 0 } }, 'Respirar': { s: { a: 3, v: 1, f: 0 } },
+  'Cabeça vai e volta': { y: { a: 3, v: 2, f: .1 } }, 'Passo (lado)': { x: { a: 2, v: 2, f: 0 } }, 'Braço de ataque': { rot: { a: 35, v: 1, f: .2 } }, 'Parar': {}
+};
+$('pres').innerHTML = Object.keys(PRES).map(k => `<button data-pre="${esc(k)}">${esc(k)}</button>`).join('');
+$('pres').onclick = e => { const k = e.target.dataset.pre; if (!k) return; const p = partes.find(q => q.id === sel); if (!p) return; p.mov = Object.assign(novaMov(), JSON.parse(JSON.stringify(PRES[k]))); painelMov(); };
+function painelMov() {
+  const p = partes.find(q => q.id === sel); if (!p) return; $('mtit').textContent = 'Movimento: ' + p.nome;
+  $('movs').innerHTML = ROT.map(([k, n, lo, hi, u]) => { const m = p.mov[k]; return `<h3 style="font-size:15px">${n}</h3><div class="mov">
+    <label for="m-${k}-a">Quanto</label><input type="range" id="m-${k}-a" data-k="${k}" data-c="a" min="${lo}" max="${hi}" step=".5" value="${m.a}"><output>${m.a}${u}</output>
+    <label for="m-${k}-v">Vezes</label><input type="range" id="m-${k}-v" data-k="${k}" data-c="v" min="1" max="4" step="1" value="${m.v}"><output>${m.v}x</output>
+    <label for="m-${k}-f">Atraso</label><input type="range" id="m-${k}-f" data-k="${k}" data-c="f" min="0" max="1" step=".05" value="${m.f}"><output>${m.f}</output></div>`; }).join('');
+}
+$('movs').oninput = e => { const t = e.target, p = partes.find(q => q.id === sel); if (!t.dataset.k || !p) return; p.mov[t.dataset.k][t.dataset.c] = +t.value;
+  const u = ROT.find(r => r[0] === t.dataset.k)[4]; t.nextElementSibling.textContent = t.value + (t.dataset.c === 'a' ? u : t.dataset.c === 'v' ? 'x' : ''); };
+$('nq').oninput = () => { $('qd').max = nq() - 1; };
+$('qd').oninput = e => { tocando = false; $('play').textContent = '▶ Tocar'; $('qo').textContent = +e.target.value + 1; };
+
+// ---------- abas
+function aba(a) { document.querySelectorAll('nav [data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === a)); document.querySelectorAll('.aba').forEach(x => x.classList.toggle('on', x.id === 'a-' + a)); }
+document.querySelectorAll('nav [data-a]').forEach(b => b.onclick = () => aba(b.dataset.a));
+
+// ---------- folha de sprites
+function caixa() {   // área ocupada em todos os quadros (para a célula caber tudo)
+  const N = nq(), c = document.createElement('canvas'), m = Math.max(W, H); c.width = c.height = m * 2; const g = c.getContext('2d');
+  for (let i = 0; i < N; i++) desenhar(g, i / N, new DOMMatrix().translate(m - W / 2, m - H / 2));
+  const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null; const cxm = m, cym = m, R = Math.max(cxm - x0, x1 - cxm, cym - y0, y1 - cym) + 6;   // célula quadrada em volta do centro (gira sem cortar)
+  return { R, m };
+}
+function folha() {
+  if (!src) return null; const cb = caixa(); if (!cb) return null;
+  const k = +$('esc').value / 100, cel = Math.max(8, Math.round(cb.R * 2 * k)), N = nq(), D = $('dirs').checked ? [0, 90, -90, 180] : [0];
+  const out = document.createElement('canvas'); out.width = cel * N; out.height = cel * D.length; const g = out.getContext('2d'); g.imageSmoothingEnabled = !$('pix').checked || k > .99;
+  const big = document.createElement('canvas'); big.width = big.height = Math.ceil(cb.R * 2); const bg = big.getContext('2d');
+  D.forEach((ang, r) => { for (let i = 0; i < N; i++) {
+    bg.setTransform(1, 0, 0, 1, 0, 0); bg.clearRect(0, 0, big.width, big.height);
+    desenhar(bg, i / N, new DOMMatrix().translate(cb.R, cb.R).rotate(ang).translate(-W / 2, -H / 2));
+    if (g.imageSmoothingEnabled) g.drawImage(big, i * cel, r * cel, cel, cel);
+    else { const t = document.createElement('canvas'); t.width = t.height = cel; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high'; tg.drawImage(big, 0, 0, cel, cel);
+      const dd = tg.getImageData(0, 0, cel, cel); for (let j = 3; j < dd.data.length; j += 4) dd.data[j] = dd.data[j] > 110 ? 255 : 0; tg.putImageData(dd, 0, 0); g.drawImage(t, i * cel, r * cel); }
+  } });
+  return { out, cel, N, dirs: D.length };
+}
+let ultima = null, miniT = 0;
+function miniatura() {
+  if (!src || performance.now() - miniT < 120) return; miniT = performance.now();
+  const mc = $('mini'), g = mc.getContext('2d'); g.clearRect(0, 0, 128, 128);
+  if (!ultima || sujo) { ultima = null; return; }
+  const q = Math.floor((performance.now() - t0) / 1000 * (+$('fps').value || 10)) % ultima.N; g.imageSmoothingEnabled = false;
+  const s = Math.min(128 / ultima.cel, 4), w = ultima.cel * s; g.drawImage(ultima.out, q * ultima.cel, 0, ultima.cel, ultima.cel, (128 - w) / 2, (128 - w) / 2, w, w);
+}
+function gerar() { ultima = folha(); sujo = false; if (ultima) $('info').textContent = `${ultima.N} quadros × ${ultima.dirs} ${ultima.dirs > 1 ? 'direções' : 'direção'}, célula de ${ultima.cel} px (folha ${ultima.out.width}×${ultima.out.height}).`; return ultima; }
+['esc', 'dirs', 'pix', 'nq'].forEach(i => $(i).addEventListener('input', () => { $('eso').textContent = $('esc').value + '%'; sujo = true; }));
+document.querySelector('nav [data-a=exp]').addEventListener('click', gerar);
+setInterval(() => { if (sujo && $('a-exp').classList.contains('on')) gerar(); }, 900);
+$('movs').addEventListener('input', () => sujo = true); $('pres').addEventListener('click', () => sujo = true);
+const blob = c => new Promise(r => c.toBlob(r, 'image/png'));
+const nomeArq = () => ($('pnome').value.trim() || 'sprite').replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_');
+let downloads = null, assets = null, db = null;
+$('baixar').onclick = async () => { const f = gerar(); if (!f) return; if (!downloads) return status('Baixar não está disponível aqui; use Mandar para o Claude.');
+  try { await downloads.save({ filename: nomeArq() + '_folha.png', data: await blob(f.out) }); status('Folha salva.'); }
+  catch (e) { status(e.code === 'declined' ? 'Cancelado.' : e.code === 'host_unavailable' ? 'Este app não salva arquivos: use Mandar para o Claude.' : 'Não deu para baixar (' + (e.code || 'erro') + ').'); } };
+$('enviar').onclick = async () => { const f = gerar(); if (!f) return; if (!assets || !db) return status('Abra o estúdio pelo seu Claude para mandar.');
+  $('enviar').disabled = true; status('Mandando…');
+  try { const a = await assets.upload(await blob(f.out)), id = 'e' + Date.now().toString(36);
+    await db.doc('envios/' + id).set({ nome: $('pnome').value.trim() || 'sprite', asset: a.id, url: a.url, quadros: f.N, direcoes: f.dirs, celula: f.cel, fps: +$('fps').value || 10, ordem: f.dirs > 1 ? 'baixo,esquerda,direita,cima' : 'baixo', quando: Date.now() });
+    status('Mandado! Avise no chat que eu coloco no jogo.'); }
+  catch (e) { status('Não deu para mandar: ' + (e.message || e.code || 'erro')); }
+  $('enviar').disabled = false; };
+
+// ---------- projetos (imagem guardada como arquivo do estúdio, peças e movimentos no banco)
+const proj = () => ({ nome: $('pnome').value.trim() || 'sem nome', img: imgId, partes, nq: nq(), fps: +$('fps').value || 10, tapar: $('tapar').checked, esc: +$('esc').value, dirs: $('dirs').checked, quando: Date.now() });
+$('salvar').onclick = async () => { if (!src) return; if (!assets || !db) return status('Salvar precisa do estúdio aberto no seu Claude.');
+  $('salvar').disabled = true; status('Salvando…');
+  try { if (!imgId) imgId = (await assets.upload(await blob(src))).id;
+    const id = 'p_' + nomeArq().toLowerCase(); await db.doc('projetos/' + id).set(JSON.parse(JSON.stringify(proj()))); status('Projeto salvo.'); }
+  catch (e) { status('Não deu para salvar: ' + (e.message || e.code || 'erro')); }
+  $('salvar').disabled = false; };
+function abrir(d) {
+  const im = new Image(); im.onload = () => { $('verde').checked = false; usarImagem(im, true); $('verde').checked = true; partes = d.partes; sel = 'base'; $('nq').value = d.nq; $('fps').value = d.fps; $('tapar').checked = !!d.tapar; $('esc').value = d.esc || 25; $('dirs').checked = d.dirs !== false; $('pnome').value = d.nome; imgId = d.img; refazer(); status('Projeto ' + d.nome + ' aberto.'); };
+  im.src = '/_blob/' + d.img;
+}
+function listar() {
+  db.collection('projetos').onSnapshot(s => { const L = s.docs.map(x => x.data()).sort((a, b) => b.quando - a.quando);
+    $('lista').innerHTML = L.length ? L.map((d, i) => `<div class="row"><button data-ab="${i}" style="flex:1;text-align:left">${esc(d.nome)}</button><span class="n">${new Date(d.quando).toLocaleDateString('pt-BR')}</span></div>`).join('') : '<p class="n">Nenhum projeto salvo ainda.</p>';
+    $('lista').onclick = e => { const i = e.target.dataset.ab; if (i != null) abrir(L[+i]); }; }, () => { $('lista').innerHTML = '<p class="n">Não deu para abrir a lista.</p>'; });
+  db.collection('envios').onSnapshot(s => { const L = s.docs.map(x => x.data()).sort((a, b) => b.quando - a.quando);
+    $('envios').innerHTML = L.length ? L.slice(0, 12).map(d => `<div class="envio"><b>${esc(d.nome)}</b> · ${esc(d.quadros)} quadros × ${esc(d.direcoes)} · ${new Date(d.quando).toLocaleString('pt-BR')}</div>`).join('') : '<p class="n">Nada ainda.</p>'; });
+}
+
+// ---------- exemplo: raposa vista de cima (desenhada aqui mesmo), já cortada e animada
+function exemplo() {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 300; const g = c.getContext('2d');
+  const ov = (x, y, rx, ry, cor, a = 0) => { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a1d0c'; g.stroke(); };
+  ov(120, 70, 26, 62, '#e0782c'); ov(120, 26, 16, 22, '#f4e7d2');                       // rabo (em cima)
+  ov(120, 150, 52, 64, '#d9662b'); ov(120, 150, 24, 40, '#f0a55a');                       // corpo
+  for (const [x, y] of [[78, 112], [162, 112], [80, 186], [160, 186]]) ov(x, y, 13, 18, '#5a2c12');   // patas
+  ov(120, 228, 36, 32, '#e0782c'); ov(120, 252, 14, 12, '#f4e7d2'); ov(120, 262, 6, 5, '#2a1208');   // cabeça e focinho
+  ov(96, 210, 10, 16, '#c35a22', -.5); ov(144, 210, 10, 16, '#c35a22', .5);               // orelhas
+  const im = new Image(); im.onload = () => { $('verde').checked = false; usarImagem(im); $('verde').checked = true;
+    partes.push({ id: 'rabo', nome: 'Rabo', pts: [[88, 0], [152, 0], [150, 112], [90, 112]], piv: [120, 112], pai: 'base', mov: Object.assign(novaMov(), { rot: { a: 20, v: 1, f: 0 } }) });
+    partes.push({ id: 'cab', nome: 'Cabeça', pts: [[76, 206], [164, 206], [164, 290], [76, 290]], piv: [120, 206], pai: 'base', mov: Object.assign(novaMov(), { rot: { a: 6, v: 1, f: .25 }, y: { a: 2, v: 2, f: .1 } }) });
+    base().mov.s = { a: 2, v: 2, f: 0 }; sel = 'rabo'; refazer(); }; im.src = c.toDataURL();
+}
+exemplo(); laco();
+window.claude?.use?.('downloads').then(d => { downloads = d; if (!d) $('baixar').style.display = 'none'; });
+Promise.all([window.claude?.use?.('assets'), window.claude?.use?.('db')]).then(([a, d]) => { assets = a; db = d; if (d) listar(); else { $('lista').innerHTML = '<p class="n">Salvar projetos só funciona com o estúdio aberto no seu Claude.</p>'; $('enviar').style.display = 'none'; $('eaviso').style.display = 'none'; } });
+}
+</script>
+</body>
+</html>
