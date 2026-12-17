@@ -1687,7 +1687,7 @@ function update(dt) {
     if (ex.side === 'S' && P.y > H - 14 && Math.abs(P.x - W / 2) < g) return go(ex.to, rx, 26);
   }
   P.x = Math.max(10, Math.min(W - 10, P.x)); P.y = Math.max(10, Math.min(H - 10, P.y));
-  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updPets(dt); updDragao(dt);
+  updNpcs(dt); updBirds(dt); updFish(dt); updBichos(dt); updVoa(dt); updPets(dt); updDragao(dt);
   for (let i = mshots.length - 1; i >= 0; i--) { const s = mshots[i]; s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt;   // flechas dos inimigos
     if (!P.dead && Math.hypot(P.x - s.x, P.y - 8 - s.y) < 14) { if (P.escudo) { const [fx, fy] = FWDV[P.escudo.dir]; if (-(s.vx * fx + s.vy * fy) > 0) { num(P.x, P.y - 40, 'BLOQUEIO', '#ffe6a0'); SND.play('block'); mshots.splice(i, 1); continue; } } playerHit(s.m, s.dmg); mshots.splice(i, 1); continue; }
     if (s.t > s.life) mshots.splice(i, 1); }   // voa por cima dos obstáculos e some no alcance máximo
@@ -1904,7 +1904,10 @@ function underTop(x, y) {
 }
 // ---------------------------------------------------------------- pássaros: de vez em quando um bando cruza a tela (sombra no chão)
 let birds = null, birdCd = 8;
+const DG_ABERTA = new Set(['dg_cidadela']);   // dungeons a céu aberto (o resto é caverna/salão fechado: sem pássaros nem bichinhos — dono, dez/2026)
+const ceuAberto = () => !!R && !((R.dg || /^dg_/.test(R.id)) && !DG_ABERTA.has(R.id));
 function updBirds(dt) {
+  if (!ceuAberto()) { birds = null; return; }
   if (birds) { birds.t += dt; if (birds.t > birds.life) birds = null; return; }
   birdCd -= dt; if (birdCd > 0 || flight || !R) return; birdCd = 18 + Math.random() * 25;
   const ang = Math.random() * 6.283, sp = 120 + Math.random() * 50, vx = Math.cos(ang) * sp, vy = Math.sin(ang) * sp * .7, n = 3 + Math.floor(Math.random() * 5);
@@ -1988,12 +1991,14 @@ const BICHOS = {
   galinha: { c: ['#f0ece0', '#ffffff', '#e04030'], s: .9, run: 90 },
   raposa:  { c: ['#a04018', '#e07a30', '#fff0e0'], s: 1.2, run: 180 },
   lagartixa:{ c: ['#4a3a30', '#7a6048', '#ff9040'], s: .8, run: 160 },
+  cervo_lua:  { c: ['#4a5288', '#9aa8e8', '#eef4ff'], s: 1.7, run: 190, base: 'cervo' },   // cervo prateado das florestas da lua
+  coelho_lua: { c: ['#6a5a9a', '#b8a8e8', '#f4f0ff'], s: 1, run: 150, hop: true, base: 'coelho' },
 };
 function bichosDaRegiao() {
-  if (!R) return []; const id = R.id, n = R.name || '';
+  if (!R || !ceuAberto()) return []; const id = R.id, n = R.name || '';
   if (id === 'aldeia') return ['galinha', 'galinha', 'galinha', 'pato', 'coelho'];
   if (R.safe) return [];
-  const B = { picos: ['coelho_b', 'raposa'], geleira: ['coelho_b', 'raposa'], cume: ['coelho', 'esquilo'], cinzas: ['lagartixa'], caldeira: ['lagartixa'],
+  const B = { clareira_lua: ['cervo_lua', 'coelho_lua', 'coelho_lua', 'raposa'], vagalumes: ['cervo_lua', 'coelho_lua', 'sapo'], vigia_lunar: ['cervo_lua', 'coelho_lua', 'esquilo'], picos: ['coelho_b', 'raposa'], geleira: ['coelho_b', 'raposa'], cume: ['coelho', 'esquilo'], cinzas: ['lagartixa'], caldeira: ['lagartixa'],
     desfiladeiro: ['lagartixa', 'coelho'], savana: ['lagartixa', 'coelho'], costa: ['pato', 'sapo'], praia: ['pato', 'lagartixa'], pantano: ['sapo', 'sapo', 'pato'], charco: ['sapo', 'sapo', 'pato'],
     bosque: ['esquilo', 'raposa'], mata: ['esquilo', 'raposa'], floresta: ['coelho', 'esquilo', 'cervo'], cervos: ['cervo', 'cervo', 'esquilo', 'coelho'],
     pradaria: ['coelho', 'coelho', 'raposa'], campos: ['coelho', 'coelho', 'galinha'], trigais: ['coelho', 'coelho', 'raposa'], riacho: ['coelho', 'esquilo', 'sapo', 'cervo'], lago: ['pato', 'pato', 'sapo', 'coelho'], ruinas: ['lagartixa', 'coelho'] };
@@ -2077,19 +2082,90 @@ function updBichos(dt) {
   }
 }
 function drawBicho(b, cx, cy) {
-  const D = BICHOS[b.t], s = D.s * 2, [c0, c1, c2] = D.c;
+  const D = BICHOS[b.t], T = D.base || b.t, s = D.s * 2, [c0, c1, c2] = D.c;
   const hz = D.hop && b.hop > 0 ? Math.round(Math.sin((1 - b.hop / .28) * Math.PI) * 5) : 0;
   const x = Math.round(b.x - cx), y = Math.round(b.y - cy), d = b.dir, R_ = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + (d > 0 ? dx : -dx - w) * s / 2, y + dy * s / 2 - hz, w * s / 2, h * s / 2); };
   ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y + 2, 5 * s / 2 + 2, 2 * s / 2 + 1, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
   const pisca = Math.sin(gt * 6 + b.ph) > 0;
-  if (b.t === 'coelho' || b.t === 'coelho_b') { R_(-4, -6, 8, 6, c0); R_(-3, -6, 6, 4, c1); R_(2, -10, 4, 5, c0); R_(2, -15, 1, 6, c0); R_(4, -15, 1, 6, c0); R_(-6, -5, 2, 2, c2); R_(4, -9, 1, 1, '#1a1010'); }
-  else if (b.t === 'esquilo') { R_(-2, -6, 5, 5, c0); R_(-1, -6, 3, 3, c1); R_(2, -9, 3, 3, c0); R_(-6, -12, 4, 9, c1); R_(-5, -11, 2, 6, c2); R_(4, -8, 1, 1, '#1a1010'); }
-  else if (b.t === 'sapo') { R_(-4, -4, 8, 4, c0); R_(-3, -5, 6, 3, c1); R_(-3, -7, 2, 2, c1); R_(1, -7, 2, 2, c1); R_(-3, -7, 1, 1, '#101010'); R_(2, -7, 1, 1, '#101010'); R_(-5, -1, 2, 1, c0); R_(3, -1, 2, 1, c0); }
-  else if (b.t === 'pato') { const bob = Math.round(Math.sin(gt * 2 + b.ph)); ctx.globalAlpha = .5; ctx.fillStyle = '#dff6ff'; ctx.fillRect(x - 7, y + 1, 14, 1); ctx.globalAlpha = 1; R_(-5, -4 + bob, 9, 4, c0); R_(-4, -5 + bob, 7, 2, '#8a7050'); R_(2, -8 + bob, 4, 4, c1); R_(6, -6 + bob, 2, 1, c2); R_(4, -7 + bob, 1, 1, '#101010'); }
-  else if (b.t === 'cervo') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-6, -10, 12, 6, c1); R_(-5, -10, 10, 2, c0); R_(-5, -4, 2, 4 + p, c0); R_(3, -4, 2, 4 - p, c0); R_(5, -15, 3, 6, c1); R_(6, -17, 4, 3, c1); R_(5, -21, 1, 4, c2); R_(8, -21, 1, 4, c2); R_(4, -22, 2, 1, c2); R_(8, -22, 2, 1, c2); R_(-7, -10, 2, 2, c2); R_(8, -16, 1, 1, '#1a1010'); }
-  else if (b.t === 'galinha') { const bica = b.st === 'idle' && pisca ? 2 : 0; R_(-4, -7, 7, 6, c0); R_(-3, -7, 5, 3, c1); R_(2, -10 + bica, 3, 4, c1); R_(4, -12 + bica, 2, 2, c2); R_(5, -8 + bica, 2, 1, '#f0b030'); R_(-6, -8, 2, 3, c0); R_(-1, -1, 1, 2, '#f0b030'); R_(1, -1, 1, 2, '#f0b030'); }
-  else if (b.t === 'raposa') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-5, -7, 10, 5, c1); R_(4, -9, 4, 4, c1); R_(7, -7, 2, 2, c2); R_(4, -11, 1, 2, c0); R_(6, -11, 1, 2, c0); R_(-10, -8, 5, 3, c1); R_(-11, -8, 2, 2, c2); R_(-4, -2, 2, 2 + p, c0); R_(2, -2, 2, 2 - p, c0); }
-  else if (b.t === 'lagartixa') { R_(-4, -3, 8, 3, c1); R_(3, -4, 3, 3, c1); R_(-9, -2, 5, 1, c0); R_(-3, -1, 1, 2, c0); R_(2, -1, 1, 2, c0); R_(5, -4, 1, 1, c2); }
+  if (T === 'coelho' || T === 'coelho_b') { R_(-4, -6, 8, 6, c0); R_(-3, -6, 6, 4, c1); R_(2, -10, 4, 5, c0); R_(2, -15, 1, 6, c0); R_(4, -15, 1, 6, c0); R_(-6, -5, 2, 2, c2); R_(4, -9, 1, 1, '#1a1010'); }
+  else if (T === 'esquilo') { R_(-2, -6, 5, 5, c0); R_(-1, -6, 3, 3, c1); R_(2, -9, 3, 3, c0); R_(-6, -12, 4, 9, c1); R_(-5, -11, 2, 6, c2); R_(4, -8, 1, 1, '#1a1010'); }
+  else if (T === 'sapo') { R_(-4, -4, 8, 4, c0); R_(-3, -5, 6, 3, c1); R_(-3, -7, 2, 2, c1); R_(1, -7, 2, 2, c1); R_(-3, -7, 1, 1, '#101010'); R_(2, -7, 1, 1, '#101010'); R_(-5, -1, 2, 1, c0); R_(3, -1, 2, 1, c0); }
+  else if (T === 'pato') { const bob = Math.round(Math.sin(gt * 2 + b.ph)); ctx.globalAlpha = .5; ctx.fillStyle = '#dff6ff'; ctx.fillRect(x - 7, y + 1, 14, 1); ctx.globalAlpha = 1; R_(-5, -4 + bob, 9, 4, c0); R_(-4, -5 + bob, 7, 2, '#8a7050'); R_(2, -8 + bob, 4, 4, c1); R_(6, -6 + bob, 2, 1, c2); R_(4, -7 + bob, 1, 1, '#101010'); }
+  else if (T === 'cervo') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-6, -10, 12, 6, c1); R_(-5, -10, 10, 2, c0); R_(-5, -4, 2, 4 + p, c0); R_(3, -4, 2, 4 - p, c0); R_(5, -15, 3, 6, c1); R_(6, -17, 4, 3, c1); R_(5, -21, 1, 4, c2); R_(8, -21, 1, 4, c2); R_(4, -22, 2, 1, c2); R_(8, -22, 2, 1, c2); R_(-7, -10, 2, 2, c2); R_(8, -16, 1, 1, '#1a1010'); }
+  else if (T === 'galinha') { const bica = b.st === 'idle' && pisca ? 2 : 0; R_(-4, -7, 7, 6, c0); R_(-3, -7, 5, 3, c1); R_(2, -10 + bica, 3, 4, c1); R_(4, -12 + bica, 2, 2, c2); R_(5, -8 + bica, 2, 1, '#f0b030'); R_(-6, -8, 2, 3, c0); R_(-1, -1, 1, 2, '#f0b030'); R_(1, -1, 1, 2, '#f0b030'); }
+  else if (T === 'raposa') { const p = b.st !== 'idle' ? Math.round(Math.sin(gt * 14 + b.ph)) : 0; R_(-5, -7, 10, 5, c1); R_(4, -9, 4, 4, c1); R_(7, -7, 2, 2, c2); R_(4, -11, 1, 2, c0); R_(6, -11, 1, 2, c0); R_(-10, -8, 5, 3, c1); R_(-11, -8, 2, 2, c2); R_(-4, -2, 2, 2 + p, c0); R_(2, -2, 2, 2 - p, c0); }
+  else if (T === 'lagartixa') { R_(-4, -3, 8, 3, c1); R_(3, -4, 3, 3, c1); R_(-9, -2, 5, 1, c0); R_(-3, -1, 1, 2, c0); R_(2, -1, 1, 2, c0); R_(5, -4, 1, 1, c2); }
+}
+
+// ---------------------------------------------------------------- voadores de ambiente (dono, dez/2026): vagalumes e fadas nas florestas da lua, borboletas nos campos abertos,
+// libélulas na água, fogo-fátuo nos pântanos à noite, brasas subindo nas terras de fogo. Só enfeite: não atrapalham nada.
+const VOA_LUA = new Set(['lunaria', 'clareira_lua', 'vagalumes', 'vigia_lunar', 'cristal']);
+const VOA_CAMPO = new Set(['aldeia', 'campos', 'trigais', 'pradaria', 'floresta', 'riacho', 'cervos', 'lago', 'savana', 'folhaurea', 'bosque_dourado', 'valsanthar', 'orla_esmeralda', 'selva', 'fungos', 'outono', 'vila']);
+const VOA_AGUA = new Set(['lago', 'riacho', 'pantano', 'charco', 'mangue', 'costa', 'orla_esmeralda', 'selva']);
+const VOA_MATA = new Set(['bosque', 'mata', 'floresta', 'cervos', 'riacho', 'selva', 'folhaurea', 'bosque_dourado', 'outono', 'fungos', 'orla_esmeralda']);
+const VOA_FATUO = new Set(['pantano', 'charco', 'mangue', 'cemiterio', 'ossos']);
+const VOA_BRASA = new Set(['caldeira', 'cinzas', 'passo_brasas', 'rakkgor', 'trono']);
+const BORB_COR = [['#ff8a20', '#2a1408'], ['#4aa8ff', '#10204a'], ['#ffe040', '#4a3008'], ['#ffffff', '#6a6a7a'], ['#ff7ac8', '#4a1030'], ['#a070ff', '#20104a']];
+let voa = [], voaReg = null;
+function voaQuer() {   // quantos de cada tipo este lugar e esta hora pedem
+  if (!R || R.dg || /^dg_/.test(R.id)) return {}; const id = R.id, noite = dayLight().a > .35, q = {};
+  if (VOA_LUA.has(id)) { q.vagalume = id === 'vagalumes' ? 50 : 34; q.fada = 4; }
+  else if (VOA_MATA.has(id) && noite) q.vagalume = 14;
+  if (VOA_CAMPO.has(id) && !noite) q.borboleta = 9;
+  if (VOA_AGUA.has(id) && !noite) q.libelula = 4;
+  if (VOA_FATUO.has(id) && noite) q.fatuo = 5;
+  if (VOA_BRASA.has(id)) q.brasa = 16;
+  return q;
+}
+function novoVoa(t, perto) {
+  let x, y; if (perto || t === 'vagalume' || t === 'fatuo' || t === 'brasa') { x = P.x + (Math.random() - .5) * 1200; y = P.y + (Math.random() - .5) * 800; }   // luzes acendem em qualquer canto (piscam)
+  else { const a = Math.random() * 6.283, r = 380 + Math.random() * 200; x = P.x + Math.cos(a) * r; y = P.y + Math.sin(a) * r * .7; } if (x < 20 || y < 20 || x > R.w - 20 || y > R.h - 20) return null;
+  return { t, x, y, a: Math.random() * 6.283, ph: Math.random() * 6.283, h: 6 + Math.random() * 14, vida: 0, c: BORB_COR[Math.floor(Math.random() * BORB_COR.length)], cor: Math.random() };
+}
+function updVoa(dt) {
+  if (!R || flight || sail) return;
+  const q = voaQuer(), novo = voaReg !== R.id; if (novo) { voaReg = R.id; voa = []; }
+  voa = voa.filter(v => q[v.t] && Math.abs(v.x - P.x) < 650 && Math.abs(v.y - P.y) < 430 && !(v.t === 'brasa' && v.vida > 6));
+  for (const t in q) { let n = voa.filter(v => v.t === t).length; for (let k = 0; k < 6 && n < q[t]; k++) { const v = novoVoa(t, novo); if (v) { voa.push(v); n++; } } }
+  for (const v of voa) {
+    v.vida += dt; v.ph += dt;
+    if (v.t === 'brasa') { v.y -= (18 + v.cor * 20) * dt; v.x += Math.sin(v.ph * 1.7) * 14 * dt; continue; }
+    const sp = { vagalume: 14, fada: 34, borboleta: 38, libelula: 30, fatuo: 12 }[v.t];
+    v.a += (Math.sin(v.ph * 1.3 + v.cor * 9) * 1.6 + (Math.random() - .5) * 2) * dt;
+    let s = sp; if (v.t === 'libelula') s = (Math.sin(v.ph * 2.2) > .55 ? 140 : 6);   // libélula: parada no ar e dispara
+    if (Math.hypot(P.x - v.x, P.y - v.y) < 60 && v.t !== 'fatuo') v.a = Math.atan2(v.y - P.y, v.x - P.x) + (Math.random() - .5);   // espanta com o herói
+    v.x += Math.cos(v.a) * s * dt; v.y += Math.sin(v.a) * s * .8 * dt;
+  }
+}
+const VOA_GLOW = {};
+function voaGlow(cor, r) { const k = cor + r; if (VOA_GLOW[k]) return VOA_GLOW[k]; const c = document.createElement('canvas'); c.width = c.height = r * 2; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, cor); gr.addColorStop(.35, cor.replace(/[\d.]+\)$/, '.35)')); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return VOA_GLOW[k] = c; }
+function drawVoaDia(cx, cy) {   // borboletas e libélulas (por cima das copas, antes da noite)
+  for (const v of voa) { if (v.t !== 'borboleta' && v.t !== 'libelula') continue;
+    const x = Math.round(v.x - cx), y = Math.round(v.y - cy - v.h - Math.sin(v.ph * 3) * 3); if (x < -10 || y < -10 || x > VW + 10 || y > VH + 10) continue;
+    ctx.globalAlpha = .18; ctx.fillStyle = '#000'; ctx.fillRect(x - 2, Math.round(v.y - cy), 4, 1); ctx.globalAlpha = 1;
+    if (v.t === 'borboleta') { const ab = Math.sin(v.ph * 22) > 0, [c1, c2] = v.c, p = (dx, dy, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + dx * 2, y + dy * 2, w * 2, h * 2); };   // pixel 2x2
+      p(0, -2, 1, 4, '#1a1014');
+      if (ab) { p(-3, -3, 3, 3, c1); p(1, -3, 3, 3, c1); p(-2, 0, 2, 2, c1); p(1, 0, 2, 2, c1); p(-3, -3, 1, 1, c2); p(3, -3, 1, 1, c2); p(-2, -2, 1, 1, '#ffffff'); p(2, -2, 1, 1, '#ffffff'); }
+      else { p(-1, -3, 1, 3, c1); p(1, -3, 1, 3, c1); } }
+    else { const ang = v.a, dx = Math.cos(ang), dy = Math.sin(ang); ctx.fillStyle = '#2ab0a0'; for (let i = -3; i <= 3; i++) ctx.fillRect(Math.round(x + dx * i), Math.round(y + dy * i), 1, 1);
+      ctx.globalAlpha = .55 + .3 * Math.sin(v.ph * 40); ctx.fillStyle = '#e8fbff'; ctx.fillRect(Math.round(x - dy * 3 + dx), Math.round(y + dx * 3 + dy), 2, 1); ctx.fillRect(Math.round(x + dy * 3 + dx), Math.round(y - dx * 3 + dy), 2, 1); ctx.globalAlpha = 1; }
+  }
+}
+function drawVoaLuz(cx, cy) {   // vagalumes, fadas, fogo-fátuo e brasas: brilham por cima de tudo (até da noite)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const v of voa) { if (v.t === 'borboleta' || v.t === 'libelula') continue;
+    const x = Math.round(v.x - cx), y = Math.round(v.y - cy - v.h - Math.sin(v.ph * 1.5) * 4); if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
+    let pul = .5 + .5 * Math.sin(v.ph * (v.t === 'fada' ? 5 : 2.4) + v.cor * 6), cor, r, nucleo;
+    if (v.t === 'vagalume') { cor = VOA_LUA.has(R.id) ? (v.cor < .5 ? 'rgba(150,230,255,1)' : 'rgba(200,170,255,1)') : 'rgba(200,255,120,1)'; r = 12; nucleo = '#f8ffe8'; pul = Math.max(.2, pul); }
+    else if (v.t === 'fada') { cor = v.cor < .5 ? 'rgba(255,150,230,1)' : 'rgba(140,220,255,1)'; r = 20; nucleo = '#ffffff'; pul = .75 + .25 * pul; }
+    else if (v.t === 'fatuo') { cor = 'rgba(110,255,200,1)'; r = 14; nucleo = '#e8fff6'; pul = .45 + .4 * pul; }
+    else { cor = 'rgba(255,140,40,1)'; r = 6; nucleo = '#ffe0a0'; pul = Math.max(0, 1 - v.vida / 6) * (.6 + .4 * pul); }
+    ctx.globalAlpha = pul; ctx.drawImage(voaGlow(cor, r), x - r, y - r); ctx.fillStyle = nucleo; ctx.fillRect(x, y, 2, 2);
+    if (v.t === 'fada') { ctx.globalAlpha = .6 * pul; const ab = Math.sin(v.ph * 30) > 0 ? 2 : 1; ctx.fillRect(x - ab - 1, y - 1, ab, 2); ctx.fillRect(x + 2, y - 1, ab, 2);
+      for (let k = 1; k <= 3; k++) { ctx.globalAlpha = .35 * pul / k; ctx.fillRect(Math.round(x - Math.cos(v.a) * k * 5), Math.round(y - Math.sin(v.a) * k * 4), 1, 1); } }
+  }
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- evento raro: sombra de um dragão enorme cruzando o céu (prenúncio da Terra dos Dragões)
@@ -2175,7 +2251,7 @@ function drawMshots(cx, cy) {
 let dragao = null, dragaoCd = 360 + Math.random() * 480;
 function updDragao(dt) {
   if (dragao) { dragao.t += dt; if (dragao.t > dragao.dur) dragao = null; return; }
-  if (!R || R.safe || flight || sail) return;
+  if (!R || R.safe || flight || sail || !ceuAberto()) return;
   dragaoCd -= dt; if (dragaoCd > 0) return;
   dragaoCd = 420 + Math.random() * 600;   // raro: de 7 a 17 minutos fora da cidade (e nem sempre)
   if (Math.random() < .55) soltarDragao();
@@ -2294,7 +2370,7 @@ function drawShot(s, cx, cy) {
 }
 function drawHsProps(cx, cy) {   // marcos da história principal no chão (celeiro queimado, altar do culto, esqueleto de dragão, túmulo, ninho)
   for (const [rg, nome, f] of window.HS_PROPS || []) { if (rg !== R.id) continue; const im = IM['hsp_' + nome]; if (!im || !im.width) continue;
-    const [x, y] = avPt(f); ctx.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2));
+    const [x, y] = avPt(f) || []; if (!isFinite(x - cx) || !isFinite(y - cy)) continue; ctx.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2));
     if (nome === 'altar' || nome === 'celeiro' || nome === 'ninho') { const fl = .5 + .5 * Math.sin(gt * 3 + x); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 + .1 * fl;
       const gr = ctx.createRadialGradient(x - cx, y - cy, 2, x - cx, y - cy, im.width * .5); gr.addColorStop(0, '#ff8a30'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(x - cx - im.width / 2, y - cy - im.height / 2, im.width, im.height); ctx.restore(); } } }
 function drawChaoFx(cx, cy) {   // marcas no chão (por baixo de todo mundo): cratera e rachaduras do Pisão Gor
@@ -2614,8 +2690,8 @@ function render() {
   }
   for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? Math.round(17 + 5 * Math.max(0, 1 - n.t * 6)) : 10);   // crítico maior (e dá um pulinho ao aparecer)
   drawTopLayer(cx, cy); drawAlvo(cx, cy);
-  drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
-  renderNight(cx, cy);
+  drawMshots(cx, cy); drawBirds(cx, cy); drawVoaDia(cx, cy); drawDragao();
+  renderNight(cx, cy); drawVoaLuz(cx, cy);
   if (P.fantasma || P.dead) {   // mundo dos espíritos: tela azulada (vai azulando já na hora da morte)
     const k = P.fantasma ? 1 : Math.min(1, P.dead / 2); ctx.fillStyle = `rgba(70,140,255,${.42 * k})`; ctx.fillRect(0, 0, VW, VH);
     const g = ctx.createRadialGradient(VW / 2, VH / 2, VH * .3, VW / 2, VH / 2, VW * .7); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,40,110,${.5 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }

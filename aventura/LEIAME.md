@@ -662,3 +662,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Colisão com NPCs maior (28/32 x 26) e os NPCs que andam desviam do herói (50 px) em vez de passar por cima.
 - Tela de herói: seta de voltar foi para o canto de cima à esquerda (a placa do título anda para o lado).
 - (dez/2026, dono) Aventureiros de QUALQUER raça em todas as vilas (pool humanos+Sanvari+Gor+elfos noturnos `hs:`); civis sempre da raça do lugar (data21). Lunária: 6 aventureiros + 4 sentinelas fixas no acampamento.
+- (dez/2026) Voadores de ambiente (`updVoa`/`drawVoaDia`/`drawVoaLuz`): vagalumes azul/lilás + fadas (brilho com asinhas e rastro) nas florestas da lua (Lunária, Clareira, Bosque dos
+  Vagalumes, Vigia, Cristal); vagalumes verdes nas matas à noite; borboletas (6 cores, pixel 2x) nos campos abertos de dia; libélulas na água; fogo-fátuo nos pântanos/cemitério à noite;
+  brasas subindo nas terras de fogo. Bichos de chão novos: cervo_lua e coelho_lua (base cervo/coelho, `BICHOS[t].base`).
+- Dungeons fechadas (cavernas/salões) não têm pássaros, bichinhos, voadores nem sombra de dragão (`ceuAberto()`); só `DG_ABERTA` (Cidadela da Tempestade) tem céu.
