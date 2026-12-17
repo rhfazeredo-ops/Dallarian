@@ -3055,7 +3055,7 @@ function openColecao(aba = 'conq') {
     h += '<div class="qg" style="margin-top:6px">O título aparece em cima do seu herói. Ganhe mais completando conquistas.</div>'; }
   if (aba === 'skin' && (VINI || VEXT.length)) { h += '<div class="qg" style="margin-bottom:4px">Visual do herói</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:8px">';
     const X0 = visExtra(), opts = (VINI ? [['inicial', 'Inicial', true, 0], ['lv30', 'Lendário (nível 30)', visual30(), 30]] : [['inicial', 'Original', true, 0]]).concat(VEXT.map(v => [v.id, v.n + (v.nv > 1 ? ' (nível ' + v.nv + ')' : ''), SV.lvl >= v.nv, v.nv]));
-    for (const [id, n, ok, nv] of opts) { const usa = X0 ? X0.id === id : VINI ? (SV.visual === 'lv30' && visual30()) === (id === 'lv30') : id === 'inicial';
+    for (const [id, n, ok, nv] of opts) { const usa = X0 ? X0.id === id : VINI ? (id === 'inicial' || id === 'lv30') && (SV.visual === 'lv30' && visual30()) === (id === 'lv30') : id === 'inicial';
       h += `<div style="background:#16121e;border:1px solid ${usa ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center"><div class="lkw">${ok ? '' : LOCK_SVG}<canvas data-vis="${id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:saturate(.55) brightness(.8)'}"></canvas></div>
         <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${n}</div>${ok ? `<button class="btn ${usa ? 'gold' : ''}" data-uvis="${id}" style="margin-top:3px">${usa ? 'Usando' : 'Usar'}</button>` : `<div class="qg" style="font-size:12px">🔒 chegue ao nível ${nv}</div>`}</div>`; }
     h += '</div><div class="qg" style="margin-bottom:4px">Cores</div>'; }

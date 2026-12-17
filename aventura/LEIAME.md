@@ -666,3 +666,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Vagalumes, Vigia, Cristal); vagalumes verdes nas matas à noite; borboletas (6 cores, pixel 2x) nos campos abertos de dia; libélulas na água; fogo-fátuo nos pântanos/cemitério à noite;
   brasas subindo nas terras de fogo. Bichos de chão novos: cervo_lua e coelho_lua (base cervo/coelho, `BICHOS[t].base`).
 - Dungeons fechadas (cavernas/salões) não têm pássaros, bichinhos, voadores nem sombra de dragão (`ceuAberto()`); só `DG_ABERTA` (Cidadela da Tempestade) tem céu.
+- (dez/2026) Paladino: skin "Leão Negro" (VISUAL_EXTRA.paladino, livre): `heroi_ini.py ref/herois/paladino_leao_cima.png pal2 0.053 martelo` + `heroi_anim2.py pal2 martelo`;
+  salão `heroi_ini_hub2.py ref/herois/paladino_leao_arte.png paladino_leao` (hub2 agora separa corpo e busto pelas PEÇAS — cada peça vai para o lado do seu centro —, então o martelo
+  que passa da metade da imagem não é mais cortado; busto = quadrado em volta da peça da direita).
+- Coleção → Skins: corrigido "Usando" aparecendo em todas as skins extras quando o herói usava o visual inicial.
