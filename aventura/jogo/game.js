@@ -3028,10 +3028,17 @@ function avUpd(dt) {
 // Aldric (cruzado, segura os inimigos) e Seraphine (druida, cura você e ele) lutam do seu lado em algumas missões da
 // história e entram com você na raid. Os inimigos perto do tanque passam a bater nele (m.alvo); habilidades dos chefes continuam em você.
 const ALI = [];
-const ALI_DEF = { aldric: { id: 'ali_aldric', papel: 'tanque', falas: ['Atrás do meu escudo!', 'Minha filha tem a sua idade. Ela quer ser guarda... eu rezo para que não precise.', 'Vinte anos de guarda e nunca vi nada assim.', 'Eu seguro, você bate!', 'Se eu cair, não pare.'] },
-  seraphine: { id: 'ali_seraphine', papel: 'cura', falas: ['Eu cuido das feridas. Você cuida do resto.', 'Trezentos anos de vida e nunca tive tanto medo.', 'A floresta empresta a força dela pra gente.', 'Respire. Eu estou aqui.', 'Não morra. Eu não aprendi a trazer ninguém de volta.'] } };
+const ALI_DEF = { aldric: { id: 'ali_aldric', papel: 'tanque', oi: 'Aldric, a seu lado. Como nos velhos tempos!', falas: ['Atrás do meu escudo!', 'Minha filha tem a sua idade. Ela quer ser guarda... eu rezo para que não precise.', 'Vinte anos de guarda e nunca vi nada assim.', 'Eu seguro, você bate!', 'Se eu cair, não pare.'] },
+  seraphine: { id: 'ali_seraphine', papel: 'cura', oi: 'Cheguei. Deixe as feridas comigo.', falas: ['Eu cuido das feridas. Você cuida do resto.', 'Trezentos anos de vida e nunca tive tanto medo.', 'A floresta empresta a força dela pra gente.', 'Respire. Eu estou aqui.', 'Não morra. Eu não aprendi a trazer ninguém de volta.'] },
+  lyssa: { id: 'ali_lyssa', papel: 'arco', oi: 'Achou que ia caçar sem mim?', falas: ['Flecha no olho, sempre no olho.', 'Três semanas sem dormir. Vale a pena por uma luta dessas.', 'Eu cubro de longe. Não fique na minha linha!', 'Ainda vou contar essa na taverna.', 'Mais um. E mais um.'] },
+  thorgar: { id: 'ali_thorgar', papel: 'dps', oi: 'Barbaferro não perde luta boa!', falas: ['Meu avô lutou contra coisa pior. Acho.', 'HAH! Esse aí sentiu!', 'Machado afiado, barba trançada, coração quente!', 'Dragões, cultistas... tudo cai igual.', 'Não fico velho pra ficar parado!'] },
+  aerin: { id: 'ali_aerin', papel: 'cura', oi: 'A lua me trouxe até você. Eu cuido de nós.', falas: ['Eu escuto a Fenda à noite. Ela não tem nome... e tem fome.', 'Lunária vai lembrar de você.', 'Respire. A luz da lua ainda está do nosso lado.', 'Gor, Sanvari, lunares... juntos. Como deveria ser.', 'Se eu cair, não olhe para trás.'] },
+  rhaz: { id: 'ali_rhaz', papel: 'tanque', oi: 'Rhaz de Rakk\'Gor! Gor não deixa amigo lutar sozinho!', falas: ['Bate neles, eu aguento!', 'Meus guerreiros ouvem sussurros à noite. Hoje eles vão ouvir o meu grito.', 'Escudo no chão é escudo perdido!', 'Mais forte que a montanha!', 'Pela honra de Rakk\'Gor!'] },
+  ozren: { id: 'ali_ozren', papel: 'magia', oi: 'Ozren, arquimago errante. Vamos acabar com isso depressa.', falas: ['Cada feitiço tem um preço. Este eu pago com gosto.', 'Interessante... muito interessante.', 'Fique longe da minha mira!', 'Já li sobre coisas assim. Nunca achei que veria.', 'A magia não é força. É paciência. Agora, força!'] },
+  sola: { id: 'ali_sola', papel: 'arco', oi: 'Sola, vigia de Folháurea. Meu arco é seu.', falas: ['Eu vejo tudo lá de cima. Hoje vejo daqui.', 'O sol não erra, eu também não.', 'Mais um que não volta para a Fenda.', 'Os Sanvari lembram de quem luta ao lado deles.', 'Abaixe a cabeça!'] } };
+const ALI_HP = { tanque: [400, 125], cura: [250, 60], dps: [320, 85], arco: [280, 70], magia: [260, 65] };
 function aliQuem() {
-  if (R.id === 'dg_covil' && (qst(DUNGEONS.covil.quest) === 'a' || dgFeita('covil'))) return ['aldric', 'seraphine'];
+  if (R.id === 'dg_covil' && (qst(DUNGEONS.covil.quest) === 'a' || dgFeita('covil'))) return ['aldric', 'seraphine', 'lyssa', 'thorgar'];
   const s = new Set(); for (const q of QUESTS) if (q.aliados && q.av === R.id && qst(q.id) === 'a') q.aliados.forEach(a => s.add(a)); return [...s];
 }
 let aliT = 0;
@@ -3042,9 +3049,11 @@ function aliUpd(dt) {
   aliT -= dt;
   if (aliT <= 0) { aliT = .5; const quem = aliQuem();
     for (let i = ALI.length - 1; i >= 0; i--) if (!quem.includes(ALI[i].k) || ALI[i].region !== R.id) { for (const o of mobs) if (o.alvo === ALI[i]) o.alvo = null; ALI.splice(i, 1); }
-    for (const k of quem) if (!ALI.some(a => a.k === k)) { const d = ALI_DEF[k], mhp = d.papel === 'tanque' ? 400 + SV.lvl * 125 : 250 + SV.lvl * 60;
-      ALI.push({ k, id: d.id, papel: d.papel, x: P.x + (d.papel === 'tanque' ? 40 : -40), y: P.y + 30, hx: 0, hy: 0, dir: 'down', st: 'idle', t: 0, an: 0, region: R.id, hp: mhp, mhp, cd: 0, cd2: 0, tau: 0, morto: 0, fala: rnd(8, 20), falas: d.falas }); } }
+    for (const k of quem) if (!ALI.some(a => a.k === k)) { const d = ALI_DEF[k]; if (!d) continue; const [h0, h1] = ALI_HP[d.papel] || ALI_HP.dps, mhp = h0 + SV.lvl * h1;
+      ALI.push({ k, id: d.id, papel: d.papel, x: P.x + (d.papel === 'tanque' ? 40 : -40), y: P.y + 30, hx: 0, hy: 0, dir: 'down', st: 'idle', t: 0, an: 0, region: R.id, hp: mhp, mhp, cd: 0, cd2: 0, tau: 0, morto: 0, fala: rnd(14, 24), falas: d.falas, say: d.oi ? { text: d.oi, t: 4 } : null }); } }
   const inim = mobs.filter(m => !m.dead && m.agg && !m.evade && Math.hypot(m.x - P.x, m.y - P.y) < 520);
+  const SLOT = [[45, 25], [-45, 25], [62, -22], [-62, -22]];
+  ALI.forEach((A, i) => A.slot = SLOT[i % 4]);
   for (const A of ALI) {
     A.t += dt; A.an += dt; A.cd -= dt; A.cd2 -= dt; A.tau -= dt; if (A.say) { A.say.t -= dt; if (A.say.t <= 0) A.say = null; }
     A.fala -= dt; if (A.fala <= 0) { A.fala = rnd(25, 45); A.say = { text: A.falas[Math.floor(Math.random() * A.falas.length)], t: 5 }; }
@@ -3060,11 +3069,23 @@ function aliUpd(dt) {
       gx = P.x - 70; gy = P.y + 40;
       if (A.cd <= 0) { const tq = ALI.find(a => a.papel === 'tanque' && !a.morto), op = [[P, P.hp / maxHp()], ...(tq ? [[tq, tq.hp / tq.mhp]] : [])].filter(([, f]) => f < .9).sort((a, b) => a[1] - b[1]);
         if (op.length && !P.dead) { const [o] = op[0], v = Math.round(o === P ? maxHp() * .16 : o.mhp * .12); if (o === P) P.hp = Math.min(maxHp(), P.hp + v); else o.hp = Math.min(o.mhp, o.hp + v);
-          num(o.x, o.y - 50, '+' + v + ' vida', '#7fe07f'); fxs.push({ kind: 'clarao', t: 0, x: o.x, y: o.y }); SND.play('cura'); A.cd = 2.2; A.say = A.say || (Math.random() < .15 ? { text: o === P ? 'Segura firme!' : 'Aldric, aguenta!', t: 2 } : null); } }
+          num(o.x, o.y - 50, '+' + v + ' vida', '#7fe07f'); fxs.push({ kind: 'clarao', t: 0, x: o.x, y: o.y }); SND.play('cura'); A.cd = 2.2; A.say = A.say || (Math.random() < .15 ? { text: o === P ? 'Segura firme!' : NPCS[tq.id].n + ', aguenta!', t: 2 } : null); } }
       const m = P.target && !P.target.dead && Math.hypot(P.target.x - A.x, P.target.y - A.y) < 320 ? P.target : null;
       if (m && A.cd2 <= 0) { A.cd2 = 1.8; fxs.push({ kind: 'raioluz', t: 0, x0: A.x, y0: A.y - 20, x1: m.x, y1: m.y - 10 }); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y }); aliBate(A, m, Math.round((6 + SV.lvl * 2.5) * rnd(.9, 1.1)), '#b8ff9a'); }
     }
-    if (gx === undefined) { gx = P.x + 45; gy = P.y + 25; }
+    else if (A.papel === 'dps' && inim.length) {   // corpo a corpo: vai no alvo do herói e bate forte
+      alvo = P.target && !P.target.dead && inim.includes(P.target) ? P.target : inim.reduce((b, m) => Math.hypot(m.x - A.x, m.y - A.y) < Math.hypot(b.x - A.x, b.y - A.y) ? m : b);
+      const d = Math.hypot(alvo.x - A.x, alvo.y - A.y) || 1, r = MOBS[alvo.k].r + 22; gx = alvo.x - (alvo.x - A.x) / d * r + 14; gy = alvo.y - (alvo.y - A.y) / d * r;
+      if (d < r + 24 && A.cd <= 0) { A.cd = .9; aliBate(A, alvo, Math.round((12 + SV.lvl * 6) * rnd(.9, 1.15)), '#ffc890'); fxs.push({ kind: 'risco', t: 0, x: alvo.x, y: alvo.y - 8, ang: Math.atan2(alvo.y - A.y, alvo.x - A.x) + .6, L: 46, c: '#ffd9a0' }); SND.play('espada'); A.dir = dirTo(alvo.x - A.x, alvo.y - A.y); }
+    } else if ((A.papel === 'arco' || A.papel === 'magia') && inim.length) {   // à distância: fica perto de você e atira no seu alvo
+      gx = P.x + A.slot[0] * 1.4; gy = P.y + A.slot[1] + 30;
+      const m = P.target && !P.target.dead && inim.includes(P.target) ? P.target : inim.reduce((b, o) => Math.hypot(o.x - A.x, o.y - A.y) < Math.hypot(b.x - A.x, b.y - A.y) ? o : b);
+      const dm = Math.hypot(m.x - A.x, m.y - A.y);
+      if (dm < 360 && A.cd <= 0) { A.cd = A.papel === 'arco' ? 1.1 : 1.6; A.dir = dirTo(m.x - A.x, m.y - A.y);
+        if (A.papel === 'arco') { aliBate(A, m, Math.round((9 + SV.lvl * 4.5) * rnd(.9, 1.15)), '#ffe08a'); fxs.push({ kind: 'risco', t: 0, x: m.x, y: m.y - 10, ang: Math.atan2(m.y - A.y, m.x - A.x), L: Math.min(dm, 90), c: '#fff2b0' }); SND.play('flecha'); }
+        else { aliBate(A, m, Math.round((13 + SV.lvl * 6.5) * rnd(.9, 1.15)), '#d8a8ff'); fxs.push({ kind: 'risco', t: 0, x: m.x, y: m.y - 10, ang: Math.atan2(m.y - A.y, m.x - A.x), L: dm, c: '#b080ff' }); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 30, c: '#9c5cff' }); SND.play('arcano'); } }
+    }
+    if (gx === undefined) { gx = P.x + A.slot[0]; gy = P.y + A.slot[1]; }
     const dx = gx - A.x, dy = gy - A.y, d = Math.hypot(dx, dy);
     if (d > 500) { A.x = P.x; A.y = P.y + 30; }
     if (d > 14) { const sp = Math.min(d, (inim.length ? 150 : 160) * dt * (d > 160 ? 1.6 : 1)); A.x += dx / d * sp; A.y += dy / d * sp; collideCircle(A, 10); A.st = 'walk'; A.dir = dirTo(dx, dy); } else A.st = 'idle';

@@ -304,3 +304,24 @@ const DEPOIS = QUESTS.length;
 for (let i = ANTES; i < DEPOIS; i++) QUESTS[i].lvFixo = true;   // nível já escrito no nível novo do mapa
 for (const A of AVENTURAS) if (REGS.includes(A.reg) && A.chefe) MOBS[A.chefe[0]].lvNovo = 1;
 })();
+
+// =====================================================================  HERÓIS DA HISTÓRIA QUE LUTAM COM VOCÊ (game.js ALI_DEF)
+// Não jogáveis. Aparecem nas missões, pedem ajuda e, nas lutas finais, entram na batalha do seu lado (só no mapa da missão).
+// História principal: Aldric (tanque), Seraphine (cura), Lyssa Pena-Rubra (arqueira), Thorgar Barbaferro (machado).
+// Arco do leste (O Sussurro da Fenda): Aerin (druida lunar, cura), Rhaz (capitão Gor, tanque), Ozren (arquimago), Sola (arqueira Sanvari).
+(function () {
+  const H = { ali_lyssa: ['Lyssa Pena-Rubra', 'Batedora Real · Arqueira', 'lysa'], ali_thorgar: ['Thorgar Barbaferro', 'Matador de Dragões', 'thorvald'],
+    ali_aerin: ['Aerin', 'Druida Lunar · Cura', 'sylvaris'], ali_rhaz: ['Rhaz', 'Capitão Gor · Tanque', 'thrakka'], ali_ozren: ['Ozren', 'Arquimago Errante', 'orivaldo'], ali_sola: ['Sola', 'Vigia Sanvari · Arqueira', 'cid_s3'] };
+  for (const id in H) { const [n, t, spr] = H[id]; NPCS[id] = { n, t, hi: '', sprite: spr }; NPC_IDS_EXTRA[id] = spr; }
+  const poe = (q, al) => { if (q) q.aliados = [...new Set([...(q.aliados || []), ...al])]; };
+  // história principal: os heróis entram nas batalhas grandes
+  const HS = { 'Os Encapuzados': ['lyssa'], 'O Ninho do Penhasco': ['lyssa'], 'A Emboscada': ['lyssa', 'aldric'], 'Tarde Demais': ['seraphine', 'lyssa'],
+    'A Lança Rubra': ['thorgar', 'seraphine'], 'O Exército da Asa': ['aldric', 'seraphine', 'lyssa', 'thorgar'], 'Nyxaros, o Eclipse Alado': ['aldric', 'seraphine', 'lyssa', 'thorgar'] };
+  for (const q of QUESTS) if (q.esp === 'main' && HS[q.t]) poe(q, HS[q.t]);
+  // arco do leste: quem aparece em cada aventura (luta final e passos de defesa)
+  const LESTE = { outono: ['aerin', 'rhaz'], cristal: ['aerin'], cemiterio: ['sola'], passo_brasas: ['rhaz'], orla_esmeralda: ['aerin', 'sola'], selva: ['sola'], vidro: ['ozren'],
+    recife: ['ozren', 'sola'], mangue: ['aerin'], ossos: ['rhaz', 'sola'], fungos: ['aerin', 'ozren'], abismo: ['ozren', 'aerin'], partidas: ['rhaz', 'sola', 'aerin'], trono: ['aerin', 'rhaz', 'ozren', 'sola'] };
+  for (const reg in LESTE) for (const q of QUESTS) if (q.av === reg && /^av_/.test(q.id) && q.obj && (q.obj.type === 'hold' || q.obj.type === 'wave' || (q.obj.type === 'kill' && MOBS[q.obj.mob] && MOBS[q.obj.mob].boss))) {
+    const al = LESTE[reg].filter(k => !(reg === 'partidas' && k === 'aerin' && q.obj.type === 'wave'));   // a Aerin ainda está presa na onda das Partidas
+    poe(q, al); }
+})();

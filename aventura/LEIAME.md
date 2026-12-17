@@ -595,3 +595,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Música bem mais baixa (fundo): faixas mp3 TVOL .45→.16, música sintetizada .32→.12, vinheta (oneShot) .9→.35. Efeitos sonoros iguais.
 - (dez/2026) Montaria selecionada: Coleção → Montarias tem 'Selecionar' / '✓ Selecionada' (SV.mtSel). O botão de montaria (e bestMount) usa a selecionada; montar pela bolsa também a seleciona. Sem seleção válida, usa a mais rápida.
 - (dez/2026) Orc: Couraça de Ferro libera no nível 15 (Javali Dourado continua no 30; o jogo avisa ao subir).
+- (dez/2026) Heróis aliados ampliados (game.js `ALI_DEF`, papéis tanque / cura / dps / arco / magia, vida por papel em `ALI_HP`, posições em leque `slot`,
+  frase de chegada `oi`). Novos: Lyssa (arco), Thorgar (machado, dps) na história principal (Emboscada, Tarde Demais, Lança Rubra, Exército da Asa e raid);
+  arco do leste: Aerin (cura), Rhaz (tanque Gor), Ozren (magia), Sola (arco Sanvari) — entram nas lutas de chefe e defesas das 14 aventuras (fim do data23.js).
+  NPCs `ali_*` só existem como aliados (sprites lysa, thorvald, sylvaris, thrakka, orivaldo, cid_s3).
