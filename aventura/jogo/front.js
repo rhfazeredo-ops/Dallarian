@@ -124,7 +124,7 @@
     F.className = 'scr-hall';
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
-      <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><span class="pt"><img src="${bust(x)}" alt=""><em>${lvlOf(x)}</em></span><div><b>${esc(x.name)}</b><span>${clsOf(x).n}</span><small style="color:${ROLE_COR[(INFO[x.cls] || INFO.paladino)[0]]}">${(INFO[x.cls] || INFO.paladino)[0]} · ${(INFO[x.cls] || INFO.paladino)[1]}</small></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
+      <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><span class="pt"><img src="${bust(x)}" alt=""><em>${lvlOf(x)}</em></span><div><b>${esc(x.name)}</b><span>${clsOf(x).n}</span><small style="color:${ROLE_COR[(INFO[x.cls] || INFO.paladino)[0]]}">${(INFO[x.cls] || INFO.paladino)[0]} · ${(INFO[x.cls] || INFO.paladino)[1]}</small></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói" aria-label="Apagar herói"></i>' : ''}</button>`).join('')}</div>
       ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida', 'orc'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
     particles('brasa'); pedestal(h.cls, saveOf(h));

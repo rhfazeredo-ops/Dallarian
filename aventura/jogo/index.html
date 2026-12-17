@@ -407,6 +407,13 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 #front .side2.cria .ficha .ski{width:24px!important;height:24px!important;background-size:auto 24px!important}
 #front .side2.cria .err{min-height:0}
 #front .side2.cria #mk{margin-top:auto;font-size:14px;padding:7px 12px}
+
+/* botão de apagar herói: círculo vermelho com aro dourado e X desenhado (sempre centralizado) */
+#front .hc .x{width:20px;height:20px;border-radius:50%;padding:0;font-size:0;background:radial-gradient(circle at 40% 35%,#d0463a,#7a1a14 70%);
+  box-shadow:0 0 0 1.5px #e2b24c,0 0 0 2.5px #0b0810,0 2px 4px rgba(0,0,0,.6)}
+#front .hc .x::before,#front .hc .x::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:2px;margin:-1px 0 0 -5px;border-radius:1px;background:#fff1e0;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+#front .hc .x::before{transform:rotate(45deg)}#front .hc .x::after{transform:rotate(-45deg)}
+#front .hc .x:active{filter:brightness(.85)}
 </style></head><body>
 <div id="g"><canvas id="c"></canvas><div id="ui"></div></div>
 <script src="data.js"></script>
