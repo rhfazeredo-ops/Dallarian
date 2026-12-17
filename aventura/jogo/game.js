@@ -1267,7 +1267,7 @@ function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
   const body = openPanel(ORC ? 'Talentos do Guerreiro Gor' : DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
-  let h = `<div class="tcols">`;
+  let h = `<div class="tlado"><div class="tesq"><div class="tcols">`;
   for (const b in TAL) {
     const B = TAL[b], bp = branchPts(b);
     h += `<div class="tcol"><div class="th" style="color:${B.c}">${B.n} <span class="qg">(${bp})</span></div>`;
@@ -1281,11 +1281,12 @@ function openTalents(selId) {
     }
     h += `</div>`;
   }
-  h += `</div><div id="ttip"></div>
+  h += `</div>
     <div class="tip"><div class="t">Atributos</div><div>Vida ${maxHp()} · Mana ${maxMp()} · Dano ${Math.round(atkDmg())} · Poder de habilidade ${Math.round(spellPow() * 100)}%</div>
     <div>Crítico ${Math.round(critCh() * 100)}% (×${critMul().toFixed(2)}) · Velocidade ${Math.round(moveSpd() / BASE_SPD * 100)}% · Dano recebido ${Math.round(dmgTaken() * 100)}%</div>
     <div>Resistência elemental: ${Object.values(ELEM).map(e => `<span style="color:${e.c}">${e.n} ${Math.round(resist() * 100)}%</span>`).join(' · ')}</div></div>
-    <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Cidade Real de Aldren.</p>`;
+    <p class="qg">Para esquecer os talentos, fale com a Irmã Elena na Cidade Real de Aldren.</p></div>
+    <div id="ttip" class="tdir"><div class="tip"><div class="qg">Toque num talento para ver o que ele faz.</div><div class="qg" style="margin-top:6px">Pontos livres: <b style="color:#ffd84a">${pts}</b></div></div></div></div>`;
   body.innerHTML = h;
   const tt = body.querySelector('#ttip');
   const show = id => {
@@ -1296,8 +1297,8 @@ function openTalents(selId) {
       ${locked ? `<div class="red">Requer ${t0.t * 3} pontos em ${TAL[b0].n}</div>` : ''}${canAdd ? `<button class="btn gold" id="addpt">Aprender (+1)</button>` : ''}</div>`;
     const ab = tt.querySelector('#addpt'); if (ab) ab.onclick = () => { SV.tal[id] = r + 1; save(); openTalents(id); };
   };
-  body.querySelectorAll('[data-t]').forEach(el => el.onclick = () => show(el.dataset.t));
-  if (selId) show(selId);
+  body.querySelectorAll('[data-t]').forEach(el => el.onclick = () => { body.querySelectorAll('.tal.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); show(el.dataset.t); });
+  if (selId) { const el = body.querySelector(`[data-t="${selId}"]`); if (el) el.classList.add('sel'); show(selId); }
 }
 function questRegions() {
   const m = {}; for (const id in WORLD.regions) for (const sp of WORLD.regions[id].spawns) (m[sp.k] = m[sp.k] || new Set()).add(id);
