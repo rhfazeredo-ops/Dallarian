@@ -69,7 +69,7 @@
   // ---- herói grande de frente sobre o pedestal do fundo do salão (a imagem do salão é 1914x822; o pedestal fica em ~x 655, chão ~y 585)
   let place = null;
   // visual inicial (roupa simples) até o nível 30; depois o herói pode usar o visual de nível 30 (o de sempre)
-  const artOf = (cls, sv) => { const V = window.VISUAL_INI && VISUAL_INI[cls]; return V && !(sv && sv.visual === 'lv30' && (sv.lvl || 1) >= 30) ? V.art : (CLASSES[cls] || CLASSES.paladino).art; };
+  const artOf = (cls, sv) => { const X = ((window.VISUAL_EXTRA || {})[cls] || []).find(v => sv && sv.visual === v.id && (sv.lvl || 1) >= v.nv); if (X) return X.art; const V = window.VISUAL_INI && VISUAL_INI[cls]; return V && !(sv && sv.visual === 'lv30' && (sv.lvl || 1) >= 30) ? V.art : (CLASSES[cls] || CLASSES.paladino).art; };
   function pedestal(cls, sv) {
     const art = artOf(cls, sv);
     const glow = document.createElement('div'); glow.className = 'heroglow';

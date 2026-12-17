@@ -36,7 +36,9 @@ function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'a
 Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_aberto', bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });
-if (window.HERO && window.HERO.cls === 'orc') imgList.pisao0 = 'orc_pisao';   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
+if (window.HERO && window.HERO.cls === 'orc') imgList.pisao0 = 'orc_pisao';
+const VEXT = (window.HERO && window.VISUAL_EXTRA && VISUAL_EXTRA[window.HERO.cls]) || [];   // skins extras de visual (data17.js)
+for (const v of VEXT) { for (const k of ['idle', 'walk', 'attack']) imgList[k + '_' + v.id] = v.spr + '_' + k; if (imgList.pisao0) imgList['pisao_' + v.id] = v.spr + '_pisao'; }   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
 // Níveis reequilibrados (pedido do dono, dez/2026): o canto nordeste (Rakk'Gor e Lunária) vira terra de começo (1–9)
@@ -735,7 +737,7 @@ function gainXP(n, extra = 0) {
   if (SV.lvl >= LEVEL_CAP) return;
   SV.xp += n + extra; num(P.x, P.y - 52, '+' + n + ' XP' + (extra ? ' (+' + extra + ' de descanso)' : ''), extra ? '#8cc8ff' : '#c89cff');
   while (SV.lvl < LEVEL_CAP && SV.xp >= xpNext(SV.lvl)) {
-    SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp(); if (SV.lvl === 30 && VINI) { SV.visual = 'lv30'; aplicarVisual(); setTimeout(() => msg('Novo visual liberado! Troque quando quiser em Coleção → Skins.', '#ffd84a'), 1500); }
+    SV.xp -= xpNext(SV.lvl); SV.lvl++; P.hp = maxHp(); P.mp = maxMp(); { const nv = VEXT.find(v => v.nv > 1 && v.nv === SV.lvl); if (nv) setTimeout(() => msg('Novo visual liberado: ' + nv.n + '! Use em Coleção → Skins.', '#ffd84a'), 1500); } if (SV.lvl === 30 && VINI) { SV.visual = 'lv30'; aplicarVisual(); setTimeout(() => msg('Novo visual liberado! Troque quando quiser em Coleção → Skins.', '#ffd84a'), 1500); }
     msg(`Você alcançou o nível ${SV.lvl}!`, '#f4b840'); SND.play('level'); if (SV.lvl >= 10) msg('Você ganhou um ponto de talento (botão T).', '#f4b840');
     fxs.push({ kind: 'lvl', t: 0 }); PFXJ.add('holy/blessing', P.x, P.y + 18, { seg: () => [P.x, P.y + 18], max: 2.4 });
   }
@@ -2694,7 +2696,7 @@ function hudFrame() {
   hset(HUD, 'width', VW + 'px'); hset(HUD, 'height', VH + 'px'); hset(HUD, 'transform', `scale(${S})`);
   // player
   hset($h('pflv'), 'text', String(SV.lvl));
-  { const ini = VINI && IM.idle === IM.idle0, rk = (ini ? VINI.art : window.HERO.cls) + '|' + SV.skin;   // retrato do herói no canto (troca com o visual e a skin)
+  { const ini = VINI && IM.idle === IM.idle0, X = visExtra(), rk = (X ? X.art : ini ? VINI.art : window.HERO.cls) + '|' + SV.skin;   // retrato do herói no canto (troca com o visual e a skin)
     if (rk !== pfRk) { pfRk = rk; const pi = $h('pfimg'); pi.src = 'img/ui/' + rk.split('|')[0] + '_busto.png'; pi.style.filter = SV.skin !== 'padrao' ? (skinFiltro() || 'none') : 'none'; } }
   hset($h('pfhp'), 'width', (100 * Math.max(0, P.hp) / maxHp()).toFixed(1) + '%'); hset($h('pfhpt'), 'text', `${Math.ceil(Math.max(0, P.hp))} / ${maxHp()}`);
   hset($h('pfmp'), 'width', (100 * P.mp / maxMp()).toFixed(1) + '%');
@@ -2814,9 +2816,10 @@ function boot() {
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
 // visual do herói: 'inicial' (roupa simples) ou 'lv30' (liberado no nível 30)
-const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack };
+const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack, pisao: IM.pisao0 };
+const visExtra = () => VEXT.find(v => v.id === SV.visual && SV.lvl >= v.nv);
 const visual30 = () => SV.lvl >= 30;
-function aplicarVisual() { const ini = VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = ini ? IM[k + '0'] : VIS_B[k]; }
+function aplicarVisual() { const X = visExtra(), ini = !X && VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = X ? IM[k + '_' + X.id] : ini ? IM[k + '0'] : VIS_B[k]; if (VIS_B.pisao) IM.pisao0 = X && IM['pisao_' + X.id] ? IM['pisao_' + X.id] : VIS_B.pisao; }
 SV.visual = SV.visual || 'inicial'; aplicarVisual();
 SV.skin = SV.skin || 'padrao'; SV.titulo = SV.titulo || ''; SV.dgDifAtual = SV.dgDifAtual || 'normal';
 const SKINS = [
@@ -2892,10 +2895,11 @@ function openColecao(aba = 'conq') {
   if (aba === 'tit') { h += `<button class="btn ${!SV.titulo ? 'gold' : ''}" data-tit="" style="margin:2px">Sem título</button>`;
     for (const C of CONQ) h += SV.conq[C.id] ? `<button class="btn ${SV.titulo === C.tit ? 'gold' : ''}" data-tit="${esc(C.tit)}" style="margin:2px">&lt;${esc(C.tit)}&gt;</button>` : `<button class="btn dis" style="margin:2px" title="${esc(C.d)}">🔒 ${esc(C.tit)}</button>`;
     h += '<div class="qg" style="margin-top:6px">O título aparece em cima do seu herói. Ganhe mais completando conquistas.</div>'; }
-  if (aba === 'skin' && VINI) { h += '<div class="qg" style="margin-bottom:4px">Visual do herói</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:8px">';
-    for (const [id, n, ok] of [['inicial', 'Inicial', true], ['lv30', 'Lendário (nível 30)', visual30()]]) { const usa = (SV.visual === 'lv30' && visual30()) === (id === 'lv30');
+  if (aba === 'skin' && (VINI || VEXT.length)) { h += '<div class="qg" style="margin-bottom:4px">Visual do herói</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:8px">';
+    const X0 = visExtra(), opts = (VINI ? [['inicial', 'Inicial', true, 0], ['lv30', 'Lendário (nível 30)', visual30(), 30]] : [['inicial', 'Original', true, 0]]).concat(VEXT.map(v => [v.id, v.n + (v.nv > 1 ? ' (nível ' + v.nv + ')' : ''), SV.lvl >= v.nv, v.nv]));
+    for (const [id, n, ok, nv] of opts) { const usa = X0 ? X0.id === id : VINI ? (SV.visual === 'lv30' && visual30()) === (id === 'lv30') : id === 'inicial';
       h += `<div style="background:#16121e;border:1px solid ${usa ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center"><canvas data-vis="${id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:brightness(0) opacity(.5)'}"></canvas>
-        <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${n}</div>${ok ? `<button class="btn ${usa ? 'gold' : ''}" data-uvis="${id}" style="margin-top:3px">${usa ? 'Usando' : 'Usar'}</button>` : '<div class="qg" style="font-size:12px">🔒 chegue ao nível 30</div>'}</div>`; }
+        <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${n}</div>${ok ? `<button class="btn ${usa ? 'gold' : ''}" data-uvis="${id}" style="margin-top:3px">${usa ? 'Usando' : 'Usar'}</button>` : `<div class="qg" style="font-size:12px">🔒 chegue ao nível ${nv}</div>`}</div>`; }
     h += '</div><div class="qg" style="margin-bottom:4px">Cores</div>'; }
   if (aba === 'skin') { h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px">';
     for (const s of SKINS) { const ok = skinLivre(s), C = s.conq && CONQ.find(c => c.id === s.conq);
@@ -2916,7 +2920,7 @@ function openColecao(aba = 'conq') {
   body.querySelectorAll('[data-tit]').forEach(b => b.onclick = () => { SV.titulo = b.dataset.tit; save(); openColecao('tit'); });
   body.querySelectorAll('[data-usk]').forEach(b => b.onclick = () => { SV.skin = b.dataset.usk; save(); openColecao('skin'); });
   body.querySelectorAll('[data-uvis]').forEach(b => b.onclick = () => { SV.visual = b.dataset.uvis; aplicarVisual(); save(); openColecao('skin'); });
-  body.querySelectorAll('canvas[data-vis]').forEach(c => { const g = c.getContext('2d'), im = c.dataset.vis === 'lv30' ? VIS_B.idle : IM.idle0; g.imageSmoothingEnabled = false; if (im && im.complete) { const c = celOf(im); g.drawImage(im, 0, 0, c, c, -24 - (c - 128) / 2, -24 - (c - 128) / 2, c, c); } });
+  body.querySelectorAll('canvas[data-vis]').forEach(c => { const g = c.getContext('2d'), im = IM['idle_' + c.dataset.vis] || (c.dataset.vis === 'lv30' || !VINI ? VIS_B.idle : IM.idle0); g.imageSmoothingEnabled = false; if (im && im.complete) { const c = celOf(im); g.drawImage(im, 0, 0, c, c, -24 - (c - 128) / 2, -24 - (c - 128) / 2, c, c); } });
   body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt; closePanel(); if (P.mtId === id) dismount(); else useItem(id); });
   body.querySelectorAll('canvas[data-sk]').forEach(c => { const g = c.getContext('2d'), s = SKINS.find(x => x.id === c.dataset.sk); g.imageSmoothingEnabled = false; if (!IM.idle.complete) return; g.filter = s.f || 'none'; const k = celOf(IM.idle) / 128; g.drawImage(IM.idle, 24 * k + (k - 1) * 40, 24 * k + (k - 1) * 40, 80, 80, 0, 0, 80, 80); });
 }

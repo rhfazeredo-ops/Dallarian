@@ -554,3 +554,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Sacerdotisa: Clarão Sagrado em cone um pouco menor (raio 168, meia-abertura .54).
 - (dez/2026) Tamanho de TODOS os NPCs não-Gor (aventureiros, moradores, vendedores) medido pela área do corpo = 32, a média dos heróis
   (os aventureiros estavam ~28, menores). Gor continuam iguais ao herói orc.
+- (dez/2026) Orc: 2 skins novas de visual (mesmas animações). Folha do dono `ref/herois/orc_skins_cima_dono.png` (corpo e espada separados, fundo transparente com
+  alfa ruim) → `ferramentas/orc_skins_compor.py` (alfa binário, tira os pontinhos do fundo, espada girada -106° presa no punho esquerdo, fundo verde)
+  → `CELULA=176 heroi_ini.py ref/herois/orc_ferro_cima.png orcf 0.092 martelo` (e orc_ouro_cima → orcj) + `heroi_anim2.py orcf espadao` + `heroi_anim2.py orcf pisao`.
+  Salão/retrato: `heroi_ini_hub2.py ref/herois/orc_ferro_arte.png orc_ferro` (com VMIN=0: tira todo verde; corpo = só a peça maior).
+  `VISUAL_EXTRA` (data17.js) = skins extras por classe {id, n, spr, art, nv}; `SV.visual` pode ser o id; `aplicarVisual()` troca idle/walk/attack e o Pisão.
+  Orc: Original, Couraça de Ferro (livre), Javali Dourado (nível 30, avisa ao subir). Coleção → Skins lista todas.
+- (dez/2026) Paladino: vistas de cima novas do dono com o martelo nas duas mãos: inicial `heroi_ini.py ref/herois/paladino_ini_cima2.png pal0 0.0555 martelo`,
+  nível 30 `heroi_ini.py ref/herois/paladino_cima2.png paladino 0.0555 martelo`; depois `heroi_anim2.py pal0 martelo` e `heroi_anim2.py paladino martelo`.
