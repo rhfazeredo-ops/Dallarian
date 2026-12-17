@@ -636,3 +636,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Botão de apagar herói: círculo vermelho com aro dourado e X desenhado em CSS (sempre centralizado), no lugar do ✕ de texto.
 - (dez/2026) Placa do herói (np2) com z-index acima do herói: nome nunca fica atrás dos pés; descrição em até 3 linhas, letra menor.
 - (dez/2026) Voltar do salão/criação = botão redondo com setinha (34 px, canto de baixo à esquerda); a placa do herói fica entre ele e o painel.
+
+## Crônicas de Dallarian — pergaminhos (dez/2026)
+- `data24.js`: 54 pergaminhos (`PERGAMINHOS`), séries de 2 a 4 partes + curiosidades soltas. `onde` = região (brilha no chão, posição fixa pelo id) ou `'bau'` (60% de chance no baú amaldiçoado dos eventos).
+- Pegar → item `pg_<id>` (tipo `cronica`) na bolsa → "Ler" abre o texto, o item some e fica em Coleção → Crônicas (`SV.pgAchou`, `SV.pgLido`).
+- Todos lidos → conquista "Guardião do Saber" (título) + Rédeas do Lobo Espectral do Saber (mt 16, `gpt/montaria_saber.py` recolore o Lobo da Neve). Ícone do item na bolsa: `img/pgi.png` (provisório).

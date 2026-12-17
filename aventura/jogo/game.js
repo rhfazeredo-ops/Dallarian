@@ -266,6 +266,9 @@ function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typ
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
   nodes = R.nodes.map(n => ({ ...n, gone: 0 }));
   if (LINGUAS) for (const L of LANG_NODES) if (L.region === R.id && !SV.scrolls.includes(L.id)) { const [fx, fy] = freeSpot(L.x, L.y, 14); nodes.push({ item: L.lang === 'gor' ? 'tabua' : 'perg', x: fx, y: fy, sid: L.id, scroll: FACTIONS[L.lang].scroll, gone: 0 }); }
+  SV.pgAchou = SV.pgAchou || {}; for (const G of window.PERGAMINHOS || []) if (G.onde === R.id && !SV.pgAchou[G.id]) {   // pergaminhos das Crônicas no chão (data24.js)
+    let h = 0; for (const c of G.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [fx, fy] = freeSpot(R.w * (.18 + .64 * (h % 997) / 997), R.h * (.18 + .64 * ((h >> 10) % 991) / 991), 14);
+    nodes.push({ item: 'perg', x: fx, y: fy, pg: G.id, gone: 0 }); }
   anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([id, D]) => D.region === R.id && (!D.raid || dgPode(id))).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
@@ -702,6 +705,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
+  if (I.type === 'cronica') { lerCronica(I.pg, true); removeItem(id, 1); return; }
   if (I.type === 'nota') { openPanel('📜 ' + I.n, 'Um texto achado na aventura', `<div class="qbook"><p style="font-style:italic;line-height:1.5">${esc(I.txt)}</p></div>`); return; }
   if (I.req && SV.lvl < I.req) return msg(`Requer nível ${I.req}.`, '#ff8a7a');
   if (I.type === 'cons') {
@@ -990,6 +994,7 @@ function interact() {
   if (nearby.kind === 'dg') { if (nearby.ref.id === '__sair') sairDG(); else openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
+  if (n.pg) { if (addItem('pg_' + n.pg)) { SV.pgAchou[n.pg] = 1; n.gone = 1e9; lootMsg('pg_' + n.pg); msg('Você encontrou um pergaminho! Leia na bolsa para guardá-lo nas Crônicas.', '#8cc8ff'); SND.play('epic'); save(); } return; }
   if (n.sid) { if (addItem(n.scroll)) { SV.scrolls.push(n.sid); n.gone = 1e9; msg('Você encontrou: ' + ITEMS[n.scroll].n + '! Estude na bolsa.', '#8cc8ff'); SND.play('epic'); save(); } return; }
   if (!needsItem(n.item)) { msg('Você não precisa disso agora.', '#9a93a8'); return; }
   if (addItem(n.item)) {
@@ -1162,7 +1167,7 @@ function openBags(sel) {   // inventário: detalhe do item à esquerda, artefato
   body.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
     const i = +el.dataset.i, s = SV.inv[i]; marca(s && el); if (!s) return inicio();
     const I = ITEMS[s.id], acts = [];
-    if (['cons', 'food', 'drink', 'hearth', 'scroll', 'mount', 'nota'].includes(I.type)) acts.push(['use', I.type === 'nota' ? 'Ler' : I.type === 'scroll' ? 'Estudar' : I.type === 'mount' ? (P.mtId === s.id ? 'Desmontar' : 'Montar') : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
+    if (['cons', 'food', 'drink', 'hearth', 'scroll', 'mount', 'nota', 'cronica'].includes(I.type)) acts.push(['use', I.type === 'nota' || I.type === 'cronica' ? 'Ler' : I.type === 'scroll' ? 'Estudar' : I.type === 'mount' ? (P.mtId === s.id ? 'Desmontar' : 'Montar') : 'Usar']); if (I.type === 'art') acts.push(['equip', 'Equipar']); if (I.type === 'bag') acts.push(['bag', 'Equipar bolsa']);
     if (I.type !== 'quest' && !I.soul) acts.push(['drop', 'Destruir']);
     detalhe(s.id, acts).querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = b.dataset.act;
@@ -1484,6 +1489,8 @@ function endEvent(ok, why) {
     if (Math.random() < chance) { const pool = Math.random() < (EV.kind === 'bau' ? .55 : .3) ? band.r : band.u, id = pool[Math.floor(Math.random() * pool.length)];
       if (id && addItem(id)) { lootMsg(id); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: EV.x, y: EV.y, c: QCOL[ITEMS[id].q] }); } }
     else if (EV.kind === 'resgate') { const pot = ['pocao', 'pao', 'agua'].find(i => ITEMS[i]); if (pot && addItem(pot, 3)) lootMsg(pot); }
+    if (EV.kind === 'bau' && Math.random() < .6) { SV.pgAchou = SV.pgAchou || {}; const lv = (window.PERGAMINHOS || []).filter(G => G.onde === 'bau' && !SV.pgAchou[G.id]);   // baú amaldiçoado pode guardar um pergaminho
+      if (lv.length) { const G = lv[Math.floor(Math.random() * lv.length)]; if (addItem('pg_' + G.id)) { SV.pgAchou[G.id] = 1; lootMsg('pg_' + G.id); msg('No fundo do baú: um pergaminho antigo!', '#8cc8ff'); } } }
     if (EV.vic) EV.vic.say = { text: EV_THANKS[Math.floor(Math.random() * EV_THANKS.length)], t: 4 };
     banner = { t: 0, text: 'Evento concluído!', sub: EV_INFO[EV.kind].n }; SND.play('done'); save();
     PFXJ.add('pickups/loot-beam', EV.x, EV.y, { pal: 'gold', max: 1 }); PFXJ.add('holy/blessing', P.x, P.y - 10, { pal: 'gold', max: .8 });
@@ -2433,7 +2440,7 @@ function nightLights(cx, cy) {
     if (D.world) push(m.x, m.y, D.r * 3.2, ELEM_RGB[el] || [255, 140, 60], 1, 1);
     else if (el === 'fogo' || el === 'raio') push(m.x, m.y, D.r * 2.4, ELEM_RGB[el], .8, el === 'fogo' ? 1 : 0);
     else if (m.elite || m.rare) push(m.x, m.y, D.r * 2, [190, 110, 255], .55, 0); }
-  for (const n of nodes) if (n.gone <= 0 && (n.sid || n.item === 'cristal')) push(n.x, n.y, 46, n.sid ? (n.item === 'tabua' ? [255, 110, 80] : [130, 255, 120]) : [110, 200, 255], .8, 0);
+  for (const n of nodes) if (n.gone <= 0 && (n.sid || n.pg || n.item === 'cristal')) push(n.x, n.y, 46, n.pg ? [255, 220, 140] : n.sid ? (n.item === 'tabua' ? [255, 110, 80] : [130, 255, 120]) : [110, 200, 255], .8, 0);
   for (const n of npcs) if (Math.abs(n.x - P.x) < VW && Math.abs(n.y - P.y) < VH) push(n.x, n.y, 44, null, .35, 0);
   return out;
 }
@@ -2882,6 +2889,8 @@ const CONQ = [
   { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
 ];
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
+CONQ.push({ id: 'cronicas', n: 'Guardião do Saber', d: 'Leia todos os pergaminhos das Crônicas de Dallarian.', tit: 'Guardião do Saber', mount: 'redea_lobo_saber',
+  ok: () => (window.PERGAMINHOS || []).length > 0 && PERGAMINHOS.every(G => (SV.pgLido || {})[G.id]), prog: () => [Object.keys(SV.pgLido || {}).length, (window.PERGAMINHOS || []).length] });
 for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: c.reliq ? () => DUNGEONS.covil.reliquias.every(hasItem) : () => qst(c.q) === 'd' });
 const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
 function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
@@ -2889,8 +2898,8 @@ function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjunt
 function textoConjunto(set) { const S = SETS[set]; if (!S) return ''; const n = contaConjuntos()[set] || 0;
   return `<div style="margin-top:4px"><b style="color:#ffd100">${esc(S.n)} (${n}/5)</b>${Object.keys(S.b).map(k => `<div style="color:${n >= +k ? '#7fe07f' : '#8a8a8a'}">(${k}) ${statsLine(S.b[k])}</div>`).join('')}</div>`; }
 function checarConq(silencio) {
-  for (const C of CONQ) if (!SV.conq[C.id] && C.ok()) { SV.conq[C.id] = Date.now(); if (silencio) continue;
-    banner = { t: 0, text: 'Conquista: ' + C.n, sub: 'Título: ' + C.tit + (C.skin ? ' · Skin ' + SKINS.find(s => s.id === C.skin).n : '') }; msg(`Conquista: ${C.n}! Novo título: ${C.tit}.`, '#ffd84a'); SND.play('epic'); }
+  for (const C of CONQ) if (!SV.conq[C.id] && C.ok()) { SV.conq[C.id] = Date.now(); if (C.mount && !countItem(C.mount) && addItem(C.mount)) { SV.colM[C.mount] = 1; lootMsg(C.mount); } if (silencio) continue;
+    banner = { t: 0, text: 'Conquista: ' + C.n, sub: 'Título: ' + C.tit + (C.mount ? ' · Montaria: ' + ITEMS[C.mount].n.replace(/^Rédeas d[oa]s? /, '') : '') + (C.skin ? ' · Skin ' + SKINS.find(s => s.id === C.skin).n : '') }; msg(`Conquista: ${C.n}! Novo título: ${C.tit}.`, '#ffd84a'); SND.play('epic'); }
 }
 function registrarAbate(m, D) {
   SV.st.kills++; if (ehChefe(m.k)) { const novo = !SV.diario[m.k]; SV.diario[m.k] = (SV.diario[m.k] || 0) + 1; if (novo) msg(`Diário de caçador: ${D.n} registrado.`, '#c9a0ff'); }
@@ -2915,11 +2924,26 @@ function openDiario() {
   body.innerHTML = h + '</div>';
   body.querySelectorAll('canvas[data-dk]').forEach(c => retratoMob(c, c.dataset.dk, c.dataset.s === '1'));
 }
+function lerCronica(id, novo) {   // abre o pergaminho; ao ler pela primeira vez ele vai para Coleção → Crônicas
+  const G = (window.PERGAMINHOS || []).find(x => x.id === id); if (!G) return;
+  SV.pgLido = SV.pgLido || {}; const pri = !SV.pgLido[id]; SV.pgLido[id] = SV.pgLido[id] || Date.now();
+  const b = openPanel('📜 ' + G.t, G.serie ? `${G.serie} · parte ${G.parte} de ${G.total}` : 'Crônicas de Dallarian', `<div class="qbook"><p style="font-style:italic;line-height:1.55">${esc(G.txt)}</p></div>
+    <div class="qg" style="text-align:center;margin-top:6px">${pri ? 'Guardado em Coleção → Crônicas.' : ''} ${Object.keys(SV.pgLido).length}/${PERGAMINHOS.length} pergaminhos lidos</div><button class="btn" id="cr_ok">Fechar</button>`);
+  b.querySelector('#cr_ok').onclick = () => novo ? closePanel() : openColecao('cron');
+  if (pri) { SND.play('quest'); checarConq(); } save();
+}
 function openColecao(aba = 'conq') {
   const nC = CONQ.filter(C => SV.conq[C.id]).length;
   const body = openPanel('🏆 Coleção', `${nC}/${CONQ.length} conquistas`, '', 'wide');
-  const abas = [['conq', 'Conquistas'], ['tit', 'Títulos'], ['skin', 'Skins'], ['mont', 'Montarias']];
+  const abas = [['conq', 'Conquistas'], ['tit', 'Títulos'], ['skin', 'Skins'], ['mont', 'Montarias'], ['cron', 'Crônicas']];
   let h = `<div style="display:flex;gap:4px;margin-bottom:6px">${abas.map(([k, n]) => `<button class="btn ${k === aba ? 'gold' : ''}" data-ab="${k}" style="flex:1">${n}</button>`).join('')}</div>`;
+  if (aba === 'cron') { const L = window.PERGAMINHOS || [], lid = SV.pgLido || {}, ach = SV.pgAchou || {}, nL = L.filter(G => lid[G.id]).length;
+    h += `<div class="qg" style="margin-bottom:6px">Pergaminhos achados no chão do mundo e nos baús dos eventos. ${nL}/${L.length} lidos — leia todos para ganhar o título Guardião do Saber e o Lobo Espectral do Saber.</div>`;
+    const grupos = []; for (const G of L) { const k = G.serie || '__solto'; let gr = grupos.find(x => x.k === k); if (!gr) grupos.push(gr = { k, n: G.serie || 'Curiosidades de Dallarian', l: [] }); gr.l.push(G); }
+    for (const gr of grupos) { h += `<div style="margin:6px 0 3px;color:#ffd84a;font:700 13px Cinzel,serif">${esc(gr.n)} <span class="qg">(${gr.l.filter(G => lid[G.id]).length}/${gr.l.length})</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px">`;
+      for (const G of gr.l) h += lid[G.id] ? `<button class="btn" data-cr="${G.id}" style="margin:0;font-size:12.5px">📜 ${gr.k !== '__solto' ? G.parte + '. ' : ''}${esc(G.t)}</button>`
+        : `<div class="btn dis" style="margin:0;font-size:12.5px">${ach[G.id] ? '🎒 Na bolsa — leia!' : '❔ ' + (G.onde === 'bau' ? 'Em algum baú amaldiçoado' : 'Em ' + esc((WORLD.regions[G.onde] || {}).name || '???'))}</div>`;
+      h += '</div>'; } }
   if (aba === 'conq') for (const C of CONQ) { const ok = SV.conq[C.id], p = C.prog && !ok ? C.prog() : null;
     h += `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 6px;margin-bottom:3px;background:${ok ? '#1f2a1a' : '#16121e'};border-radius:5px;border:1px solid ${ok ? '#5a8a3a' : '#2e2838'}">
       <div><b style="color:${ok ? '#ffd84a' : '#bdb3c8'}">${ok ? '★' : '☆'} ${esc(C.n)}</b><div class="qg">${esc(C.d)}</div></div>
@@ -2950,6 +2974,7 @@ function openColecao(aba = 'conq') {
     h += '<div class="qg">Mais montarias virão de chefes, conquistas e eventos.</div>'; }
   body.innerHTML = h;
   body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { SND.play('click'); openColecao(b.dataset.ab); });
+  body.querySelectorAll('[data-cr]').forEach(b => b.onclick = () => lerCronica(b.dataset.cr, false));
   body.querySelectorAll('[data-tit]').forEach(b => b.onclick = () => { SV.titulo = b.dataset.tit; save(); openColecao('tit'); });
   body.querySelectorAll('[data-usk]').forEach(b => b.onclick = () => { SV.skin = b.dataset.usk; save(); openColecao('skin'); });
   body.querySelectorAll('[data-uvis]').forEach(b => b.onclick = () => { SV.visual = b.dataset.uvis; aplicarVisual(); save(); openColecao('skin'); });
