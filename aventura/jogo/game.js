@@ -35,7 +35,8 @@ function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'a
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
-fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
+fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
+  for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
 const TILE = 2048, tiles = new Map();
 function tileImg(id, tx, ty) {
   const k = id + '/' + tx + '_' + ty; let t = tiles.get(k);
@@ -511,6 +512,7 @@ function collideCircle(o, r) {
 // ---------------------------------------------------------------- player
 const P = { x: 0, y: 0, dir: 'down', st: 'idle', t: 0, hp: 100, mp: 80, hitDone: false, invul: 0, lastHurt: 9, lastCast: 9, potCd: 0, dead: 0, target: null, eat: null, cast: null };
 const TAL = window.HERO && window.TAL_HEROI && TAL_HEROI[window.HERO.cls] ? TAL_HEROI[window.HERO.cls] : ORC && window.TALENTS_ORC ? TALENTS_ORC : DRU && window.TALENTS_DRU ? TALENTS_DRU : SAC && window.TALENTS_SAC ? TALENTS_SAC : ARC && window.TALENTS_ARCANO ? TALENTS_ARCANO : MAGA ? TALENTS_MAGA : ARQ ? TALENTS_ARQ : TALENTS;
+if (window.TAL_HEROI && window.HAB_TIRAS && window.HAB_TIRAS.tal) for (const c in TAL_HEROI) for (const k of ['a', 'b', 'c']) for (const t of TAL_HEROI[c][k].list) { const id = 'tal_' + c + '_' + t.id; if (window.HAB_TIRAS.tal.includes(id)) t.ic = id; }   // ícone próprio de cada passiva (img/tal.png, gpt/talentos_icones.py)
 const shots = [];   // projéteis da maga
 const SK = { shield: { cd: 12, left: 0, cost: () => Math.round((20 + 4 * SV.lvl) * costMul()) }, hammer: { cd: 10, left: 0, cost: () => Math.round((25 + 5 * SV.lvl) * costMul()) } };
 const GRB = { rx: 82, ry: 70, dur: 6 };
@@ -1361,7 +1363,7 @@ function evSpot() {
 }
 function evSpawn(k, x, y, elite) {
   const a = Math.random() * 6.283, d = 50 + Math.random() * 60;
-  const m = mkMob({ k, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .8, elite, ev: true }); mobs.push(m); return m;
+  const m = mkMob({ k, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .8, elite, ev: true }); mobs.push(m); PFXJ.add('spawn/poof', m.x, m.y - 6, { pal: EV && EV.kind === 'bau' ? 'shadow' : 'smoke', max: .55 }); return m;
 }
 function startEvent() {
   const ks = evMobKinds(), at = ks && evSpot(); if (!at) return;
@@ -1372,13 +1374,14 @@ function startEvent() {
     EV.vic = { id: ids[Math.floor(Math.random() * ids.length)], x, y, dir: 'down', an: 0, moving: false, hp: 100, mhp: 100, say: null };
     const n = 3 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) evSpawn(ks[Math.floor(Math.random() * ks.length)], x, y, i === 0 && Math.random() < .4);
   }
+  PFXJ.add(kind === 'bau' ? 'spawn/summon-rise' : 'impacts/heavy-landing', x, y, { pal: kind === 'bau' ? 'arcane' : kind === 'horda' ? 'fire' : 'dust', max: .8 });
   if (kind === 'horda') evWave();
   banner = { t: 0, text: EV_INFO[kind].n, sub: EV_INFO[kind].sub }; msg('Evento: ' + EV_INFO[kind].n + '!', '#ffd23a'); SND.play('horn');
 }
 function evWave() {
   EV.wave++; const k = EV.ks[Math.floor(Math.random() * EV.ks.length)], n = 2 + EV.wave;   // 3, 4 e 5 (era 4, 5 e 6)
   for (let i = 0; i < n; i++) { const m = evSpawn(EV.ks[(i + EV.wave) % EV.ks.length], EV.x, EV.y, EV.wave === 3 && i < 1); m.agg = Math.hypot(m.x - P.x, m.y - P.y) < 400; }
-  if (EV.wave > 1) msg(`Onda ${EV.wave}/3!`, '#ffd23a');
+  if (EV.wave > 1) { msg(`Onda ${EV.wave}/3!`, '#ffd23a'); PFXJ.add('impacts/ground-slam', EV.x, EV.y, { pal: 'fire', sc: 1.3, max: .9 }); tremor = Math.max(tremor, .25); }
 }
 const evAlive = () => mobs.filter(m => m.sp.ev && !m.dead);
 function endEvent(ok, why) {
@@ -1393,7 +1396,9 @@ function endEvent(ok, why) {
     else if (EV.kind === 'resgate') { const pot = ['pocao', 'pao', 'agua'].find(i => ITEMS[i]); if (pot && addItem(pot, 3)) lootMsg(pot); }
     if (EV.vic) EV.vic.say = { text: EV_THANKS[Math.floor(Math.random() * EV_THANKS.length)], t: 4 };
     banner = { t: 0, text: 'Evento concluído!', sub: EV_INFO[EV.kind].n }; SND.play('done'); save();
-  } else { msg(why || 'O evento terminou.', '#ff8a7a'); }
+    PFXJ.add('pickups/loot-beam', EV.x, EV.y, { pal: 'gold', max: 1 }); PFXJ.add('holy/blessing', P.x, P.y - 10, { pal: 'gold', max: .8 });
+    if (EV.vic) PFXJ.add('holy/heal', EV.vic.x, EV.vic.y - 10, { max: .7 }); if (EV.kind === 'bau') PFXJ.add('shadow/dark-explosion', EV.x, EV.y - 8, { pal: 'arcane', max: .8 });
+  } else { msg(why || 'O evento terminou.', '#ff8a7a'); if (EV.vic && EV.vic.hp <= 0) PFXJ.add('spawn/soul-rise', EV.vic.x, EV.vic.y - 10, { pal: 'holy', max: .7 }); }
   EV.done = ok ? 6 : .01;
 }
 function updEvent(dt) {
@@ -1403,6 +1408,10 @@ function updEvent(dt) {
   if (EV.done) { EV.done -= dt; if (EV.done <= 0) { mobs = mobs.filter(m => !m.sp.ev || (!m.dead && !m.sp.flee)); mobs = mobs.filter(m => !m.sp.ev); EV = null; } return; }
   if (EV.t > EV.life) return endEvent(false, 'O evento terminou sem você.');
   const near = Math.hypot(P.x - EV.x, P.y - EV.y);
+  EV.fxT = (EV.fxT || 0) - dt; if (EV.fxT <= 0 && near < 600) { EV.fxT = 1.1;   // efeitos vivos do evento
+    if (EV.kind === 'bau') PFXJ.add(EV.started ? 'arcane/mana-burst' : 'shadow/life-steal', EV.x + rnd(-10, 10), EV.y - 6, { pal: 'arcane', max: .45 });
+    else if (EV.kind === 'horda') { const a = Math.random() * 6.283; PFXJ.add('fire/fire-ring', EV.x + Math.cos(a) * 120, EV.y + Math.sin(a) * 90, { pal: 'ember', sc: .5, max: .4 }); }
+    else if (EV.vic) PFXJ.add('impacts/hit-spark', EV.vic.x + rnd(-8, 8), EV.vic.y - 20, { max: .4 }); }
   if (EV.kind === 'resgate') {
     const V = EV.vic; let hits = 0;
     for (const m of evAlive()) { if (m.agg) continue; const d = Math.hypot(m.x - V.x, m.y - V.y); m.sx = V.x + (m.x - V.x) / (d || 1) * 34; m.sy = V.y + (m.y - V.y) / (d || 1) * 28; if (d < 70) { hits++; m.dir = dirTo(V.x - m.x, V.y - m.y); } }
@@ -1413,7 +1422,7 @@ function updEvent(dt) {
     if (near < 380) for (const m of evAlive()) m.agg = true;
     if (!evAlive().length) { if (EV.wave >= 3) endEvent(true); else evWave(); }
   } else if (EV.kind === 'bau') {
-    if (!EV.started && near < 60) { EV.started = true; EV.life = EV.t + 75; msg('O baú está amaldiçoado! Derrote os guardiões!', '#c070ff'); SND.play('horn');
+    if (!EV.started && near < 60) { EV.started = true; EV.life = EV.t + 75; msg('O baú está amaldiçoado! Derrote os guardiões!', '#c070ff'); SND.play('horn'); PFXJ.add('shadow/dark-explosion', EV.x, EV.y - 8, { pal: 'arcane', sc: 1.3, max: .9 }); tremor = Math.max(tremor, .2);
       for (let i = 0; i < 4; i++) { const m = evSpawn(EV.ks[i % EV.ks.length], EV.x, EV.y, i < 1); m.agg = true; } }
     if (EV.started && !evAlive().length) endEvent(true);
   }

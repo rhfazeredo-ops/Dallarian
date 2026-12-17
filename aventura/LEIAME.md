@@ -476,3 +476,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   "iLvl" virou "Nível do item". A função publicar-aventura agora envia .woff2 (fonte) e .txt.
 - (dez/2026) HUD: retrato redondo do herói (img/ui/<arte>_busto.png — visual inicial ou nível 30, com o filtro da skin) no canto de cima à esquerda,
   nível num círculo dourado no canto inferior direito do retrato, barras de vida/mana grudadas ao lado (`#pf .por`, `pfRk` em hudFrame).
+- (dez/2026) Ícones próprios das 144 passivas: folha única do dono 12x12 (`ref/herois/talentos_icones.png`) → `ferramentas/talentos_icones.py` → `img/tal.png` + chave `tal`
+  em hab_listas.js (ids `tal_<classe>_<talento>`, ordem do TAL_HEROI); o game.js troca o `ic` de cada talento. (Se rodar o icones_hab.py de novo, rodar este depois.)
+- (dez/2026) Menos elites: ao carregar o world.json fica só 3 de cada 5 spawns marcados como elite (~11% dos monstros).
+- (dez/2026) Efeitos dos eventos (pixelfx): monstros do evento surgem em fumaça, marca no chão ao começar, onda da horda com chão tremendo, brasas na borda da horda,
+  baú amaldiçoado soltando sombra/explosão roxa ao chegar perto, fim com coluna de saque dourada + bênção no herói; viajante que morre sobe como alma.
