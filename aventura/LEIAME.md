@@ -590,3 +590,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - As missões daqui têm `lvFixo` (nível já escrito no nível novo do mapa) e os chefes `lvNovo` (game.js não aplica o lvShift neles).
 - Arte provisória dos 14 chefes: `ferramentas/av_chefes.py avb_raizmae avb_coral ...` (o script agora lê data.js…data23.js e aceita ids para fazer só alguns).
 - Bases de inimigo: use ids de MOBS (ex.: `salteador` = encapuzado, `salteadora` = assassina); `bd_encapuzado`/`bd_assassina` não existem como MOBS.
+- (dez/2026) Lobos refeitos (arte nova do dono, grade 2x2 de cima): `ferramentas/mobs_cima.py lobos` (ref/lobos_cima.png → ref_ui/) → mob_lobo, mob_lobo_sombrio,
+  mob_lobo_gelo, mob_dg_lobo_inverno (bote, 88–94 px na célula 112). O Lobo Rei continua o mesmo.
