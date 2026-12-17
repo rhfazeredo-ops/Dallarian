@@ -500,3 +500,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Montarias por vila (data22.js): cavalos só com o Rolan em Ribeira, sabres só com a Sylvara em Lunária, aves-do-sol (nova, 4 cores) só com o
   Aerion Plumadourada em Folháurea. Na Cidade Real não se compra montaria (o dono vai pôr outro tipo depois). `NPC_MUDA` move/cria esses NPCs ao carregar o world.json.
   Aves: `ferramentas/aves_sol.py` (ref/montarias/aves_sol.png) → linhas mt 8..11 de img/montarias.png (giro nas 4 direções, passada com ginga e asas) + ícones img/mtv.png.
+- (dez/2026) Orcs: herói orc refeito em F .0548 (ombros 46 px, um pouco maior que os outros heróis: 40–41) + heroi_anim2 espada.
+  Todo NPC Gor (slots n90_g*, cid_g*, *_g, *gor*) com `sc` medido pela área do corpo (sem arma) igual à do herói orc → mesmo tamanho dele.
+- (dez/2026) Reputação desligada (`REPUTACAO = false` em game.js): ninguém recusa negócio, nada pede reputação, a linha de reputação some. Religar = true.
+  Herói orc: os Gor falam com ele como do clã (`hiGor` em data22.js e falas dos moradores Gor).
+- (dez/2026) Rakk'Gor: Thrakka, Grok, Borga, Mok'Tal e Uzra foram para dentro do acampamento (NPC_MUDA); moradores e aventureiros Gor nascem e andam só
+  na clareira em volta da fogueira (centro 2640,1400), sem ir para as estradas.

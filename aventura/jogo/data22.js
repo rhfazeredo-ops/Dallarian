@@ -15,7 +15,16 @@
   NPCS.aerion = { n: 'Aerion Plumadourada', t: 'Criador de Aves-do-Sol', row: 21, hi: 'As aves-do-sol só deixam montar quem tem paciência. Escolha a sua.', shop: 'aerion', icone: '🦚', race: 'sanvari' };
   NPC_IDS_EXTRA.aerion = 'faelan';
   // quem vende montaria e onde fica (game.js move ao carregar o world.json)
-  window.NPC_MUDA = { rolan: ['aldeia', 2620, 1560], sylvara: ['lunaria', 2450, 1900], aerion: ['folhaurea', 2900, 1700] };
+  window.NPC_MUDA = { rolan: ['aldeia', 2620, 1560], sylvara: ['lunaria', 2450, 1900], aerion: ['folhaurea', 2900, 1700],
+    // Rakk'Gor: o clã em volta da fogueira (antes ficavam na borda oeste, fora da paliçada)
+    thrakka: ['rakkgor', 2640, 1240], grok: ['rakkgor', 2860, 1430], borga: ['rakkgor', 2470, 1450], moktal: ['rakkgor', 2720, 1580], uzra: ['rakkgor', 2200, 1390] };
   NPCS.rolan.hi = 'Bom dia, viajante! Os melhores cavalos de Aldren nascem aqui em Ribeira. Quer ver os meus?';
   NPCS.sylvara.hi = 'Os sabres de Lunária escolhem o cavaleiro, não o contrário. Vamos ver se algum deles gosta de você.';
+  // falas dos Gor para o herói orc (ele é do clã, não um humano)
+  Object.assign(NPCS.thrakka, { hiGor: 'Sangue do clã! Rakk\'Gor é a sua casa e o meu fogo é o seu fogo. Fale, guerreiro.' });
+  Object.assign(NPCS.uzra, { hiGor: 'Irmão de clã! O portão está sempre aberto para você. Quer voar de wyvern?' });
+  Object.assign(NPCS.borga, { hiGor: 'Um dos nossos. Armas e amuletos do clã para quem tem sangue Gor. Escolha.' });
+  Object.assign(NPCS.moktal, { hiGor: 'Os ancestrais conhecem o seu nome, filho de Rakk\'Gor. Escute, e eles vão falar com você.' });
+  Object.assign(NPCS.grok, { hiGor: 'Senta aí, irmão. Carne assada, grogue forte e pele de lobo pra dormir. Para o clã sai mais barato... mentira, não sai.' });
+  if (window.HERO && window.HERO.cls === 'orc' && window.TOWN_TALK && TOWN_TALK.gor) TOWN_TALK.gor.you = ['Força e honra, irmão!', 'Pelo clã! Bom te ver no acampamento.', 'Caçou bem hoje?', 'Os ancestrais estão contigo.', 'O Chefe Thrakka quer guerreiros como você.'];
 })();

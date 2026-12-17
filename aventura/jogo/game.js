@@ -271,7 +271,7 @@ function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typ
   P.x = x; P.y = y; P.st = 'idle'; P.t = 0; P.eat = null; P.cast = null;
   if (blockedAt(P.x, P.y, 12)) { let ok = false;   // landed inside a wall/house: find the nearest free spot
     for (let rr = 16; rr < 900 && !ok; rr += 16) for (let a = 0; a < 6.28 && !ok; a += .35) { const tx = x + Math.cos(a) * rr, ty = y + Math.sin(a) * rr; if (tx > 30 && ty > 30 && tx < R.w - 30 && ty < R.h - 30 && !blockedAt(tx, ty, 12)) { P.x = tx; P.y = ty; ok = true; } } }
-  if (!silent) banner = { t: 0, text: R.name, sub: R.lvl ? 'Nível ' + R.lvl : R.faction ? FACTIONS[R.faction].n + ' — ' + REP_TIERS[repTier(R.faction)].n : (R.safe ? (R.capital ? 'Capital do Reino — área segura' : 'Vilarejo — área segura') : '') };
+  if (!silent) banner = { t: 0, text: R.name, sub: R.lvl ? 'Nível ' + R.lvl : R.faction ? FACTIONS[R.faction].n + (REPUTACAO ? ' — ' + REP_TIERS[repTier(R.faction)].n : '') : (R.safe ? (R.capital ? 'Capital do Reino — área segura' : 'Vilarejo — área segura') : '') };
   save();
 }
 const CONT = () => WORLD.continents[R.cont || 'aldren'];
@@ -356,11 +356,11 @@ function spawnAventureiros() {
   const L = TOWN_LIFE[R.id], rc = L && L.race, pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
   const N = R.vivo ? 12 : L ? 4 : 2;
   for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
-    let o = { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };
-    if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o = { x: p[0], y: p[1] }; }
+    let o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };   // no acampamento Gor todo mundo fica dentro da clareira
+    if (R.road && R.id !== 'rakkgor') { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o = { x: p[0], y: p[1] }; }
     const x0 = o.x, y0 = o.y; collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
     if (!L && mobs.some(m => Math.hypot(m.x - o.x, m.y - o.y) < 260)) continue;
-    npcs.push({ id: pool[(i * 5 + k) % pool.length], cit: true, avent: true, still: false, viaj: !!R.vida, x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
+    npcs.push({ id: pool[(i * 5 + k) % pool.length], cit: true, avent: true, still: R.id === 'rakkgor' && i % 2 === 0, viaj: !!R.vida && R.id !== 'rakkgor', x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
   }
 }
 function spawnTownLife() {
@@ -374,13 +374,13 @@ function spawnTownLife() {
   const ids = [], REP = R.vivo ? 0 : 1; for (let rep = 0; rep < REP; rep++) L.ids.slice(0, 8).forEach((sid, i) => ids.push([sid, i + rep * 7, i % 3 === 1]));   // vilarejo: poucos civis (no máximo 8); cidade grande usa as casas   // 2x: andando, parada ou conversando (espalhados)
   ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
-      const o = R.vivo ? { x: cx + rnd(-3000, 3000), y: cy + rnd(-3000, 2600) } : R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
-      if (R.road) { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o.x = p[0]; o.y = p[1]; }
+      const o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : R.vivo ? { x: cx + rnd(-3000, 3000), y: cy + rnd(-3000, 2600) } : R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
+      if (R.road && R.id !== 'rakkgor') { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o.x = p[0]; o.y = p[1]; }
       const x0 = o.x, y0 = o.y;
       if (o.x < 80 || o.y < 80 || o.x > R.w - 80 || o.y > R.h - 80) continue;
       collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
       if (k < 100 && npcs.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 160)) continue;   // ninguém nasce amontoado
-      npcs.push({ id: sid, cit: true, still, viaj: !!(R.vida && !still && i % 3 !== 1), x: o.x, y: o.y, hx: R.vivo ? o.x : cx, hy: R.vivo ? o.y : cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
+      npcs.push({ id: sid, cit: true, still, viaj: R.id !== 'rakkgor' && !!(R.vida && !still && i % 3 !== 1), x: o.x, y: o.y, hx: R.vivo || R.id === 'rakkgor' ? o.x : cx, hy: R.vivo || R.id === 'rakkgor' ? o.y : cy, dir: ['down', 'left', 'right', 'up'][i % 4], st: 'idle', t: rnd(0, 5), an: 0 }); break;
     }
   });
   const V = R.vida; if (!V) return;   // capital: barracas com vendedor (e às vezes um freguês negociando) e pares conversando
@@ -451,8 +451,8 @@ function updNpcs(dt) {
         window._rotaCd = gt + .4; const pt = R.vida.pontos[Math.floor(Math.random() * R.vida.pontos.length)], b = nearestRoad(pt[0] + rnd(-160, 160), pt[1] + rnd(-160, 160), 12, 1);
         if (b && Math.hypot(b[0] - n.x, b[1] - n.y) > 400) { n.rota = roadPath([n.x, n.y], b); n.ri = 0; n.st = 'rota'; n.t = 300; continue; }
       }
-      const R0 = n.cit ? (R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
-      if (R.road) { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
+      const R0 = n.cit ? (R.id === 'rakkgor' ? 260 : R.plan ? 900 : 420) : 70, a = Math.random() * 6.283, r = Math.random() * R0;
+      if (R.road && R.id !== 'rakkgor') { const p = roadTarget(n, n.cit ? 700 : 60); if (!p) { n.t = rnd(2, 5); continue; } n.tx = p[0]; n.ty = p[1]; }
       else { n.tx = n.hx + Math.cos(a) * r; n.ty = n.hy + Math.sin(a) * r * .7; }
       n.st = 'walk'; n.t = 14;
     }
@@ -739,8 +739,9 @@ function speak(text, race) {
     return esc(pre) + `<i class="alien ${race}">${f}</i>` + esc(post);
   }).join('');
 }
-function repTier(f) { const v = SV.rep[f] || 0; let i = 0; REP_TIERS.forEach((t, k) => { if (v >= t.at) i = k; }); return i; }
-function repLine(f) { const i = repTier(f), T2 = REP_TIERS[i], N2 = REP_TIERS[i + 1], v = SV.rep[f] || 0; return { i, n: T2.n, c: T2.c, cur: v - T2.at, need: N2 ? N2.at - T2.at : 0 }; }
+const REPUTACAO = false;   // reputação desligada por enquanto (pedido do dono): ninguém recusa negócio nem esconde item por facção
+function repTier(f) { if (!REPUTACAO) return 9; const v = SV.rep[f] || 0; let i = 0; REP_TIERS.forEach((t, k) => { if (v >= t.at) i = k; }); return i; }
+function repLine(f) { const i = Math.min(repTier(f), REP_TIERS.length - 1), T2 = REP_TIERS[i], N2 = REP_TIERS[i + 1], v = SV.rep[f] || 0; return { i, n: T2.n, c: T2.c, cur: v - T2.at, need: N2 ? N2.at - T2.at : 0 }; }
 function addRep(f, v, quiet) {
   const before = repTier(f); SV.rep[f] = Math.min(REP_TIERS[REP_TIERS.length - 1].at + 5000, (SV.rep[f] || 0) + v);
   if (!quiet) msg(`Reputação com ${FACTIONS[f].race} +${v}.`, '#7fe07f');
@@ -1003,7 +1004,7 @@ function statsLine(I) { return [I.hp && `+${I.hp} vida`, I.dmg && `+${I.dmg} dan
 function rewardHtml(q) {
   const parts = [`<span style="color:#c89cff">${qXP(q)} XP</span>`, fmtMoney(qMoney(q))];
   if (q.art) parts.push(qname(q.art)); (q.give || []).forEach(([id, n]) => parts.push(`${n}× ${qname(id)}`));
-  if (q.rep) parts.push(`<span style="color:#7fe07f">+${q.rep[1]} reputação (${esc(FACTIONS[q.rep[0]].race)})</span>`);
+  if (q.rep && REPUTACAO) parts.push(`<span style="color:#7fe07f">+${q.rep[1]} reputação (${esc(FACTIONS[q.rep[0]].race)})</span>`);
   if (q.lng) parts.push(`<span style="color:#8cc8ff">+${q.lng[1]}% ${esc(FACTIONS[q.lng[0]].lang)}</span>`);
   return 'Recompensa: ' + parts.join(' · ');
 }
@@ -1011,8 +1012,8 @@ function openNpc(id) {
   const N = NPCS[id];
   if (N.flight && !SV.flights.includes(N.flight)) { SV.flights.push(N.flight); msg('Nova rota de voo descoberta: ' + FLIGHTS[N.flight].n + '!', '#f4b840'); save(); }
   const rc = npcRace(N), body = openPanel(N.n, N.t, '');
-  let h = `<p>${speak(N.hi, rc)}</p>`;
-  if (rc) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
+  let h = `<p>${speak(window.HERO && window.HERO.cls === 'orc' && N.hiGor ? N.hiGor : N.hi, rc)}</p>`;   // herói orc: os Gor falam com ele como um do clã
+  if (rc && REPUTACAO) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${LINGUAS && fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
   QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm" style="color:${qCor(q)}">?</span>${speak(q.t, rc)}</button>`);
   QUESTS.filter(q => q.giver === id && qAvail(q)).forEach(q => h += `<button class="btn" data-q="${q.id}" data-m="a"><span class="qm" style="color:${qCor(q)}">!</span>${speak(q.t, rc)} <span class="qg">(nv ${q.lv})</span></button>`);
