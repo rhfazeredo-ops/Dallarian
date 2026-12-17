@@ -677,3 +677,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   ele entrou) e põe cada NPC num lugar `npcOk` = chão livre, fora de telhado/copa, fora da água, FORA DA RUA (na beira) e alcançável; grifo/hipogrifo/mantícora com `grifoOk`
   (corpo todo fora da rua, busca até 1800 px); estábulo move dono + cavalos juntos. Vendedores não vão mais para o meio da rua (settleOnRoads). Auditoria em todas as regiões
   (fora dungeons): 0 problemas, exceto o capitão Ivo no cais do porto (só tem cais por perto; fica livre e alcançável).
+- (dez/2026) Acampamento das Sentinelas aberto: 3 tendas em arco + a 4ª no canto de baixo (a da lateral direita saiu), 1 banco, nada de enfeite solto dentro (`reservar`); Shalanis no lado leste, livre, de frente para a trilha (testado: herói chega e aparece "Falar").

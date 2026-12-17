@@ -382,7 +382,7 @@ function spawnRoadPatrol() {
 }
 // ---------------------------------------------------------------- aventureiros (NPCs 90° armados do dono): andam pelas cidades e pelo mundo
 function spawnLua(L) {   // Lunária: sentinelas elfas noturnas paradas no acampamento (os aventureiros vêm misturados do spawnAventureiros)
-  const A = R.acamp; if (A) [[-150, 70], [150, 70]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
+  const A = R.acamp; if (A) [[90, -50], [-80, 50]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
     npcs.push({ id: ['n90_l2_03', 'n90_l2_07', 'n90_e4', 'n90_l2_09'][i], cit: true, still: true, fixo: true, x: A[0] + dx, y: A[1] + dy, hx: A[0] + dx, hy: A[1] + dy, dir: dy < 0 ? 'down' : dy > 100 ? 'up' : dx < 0 ? 'right' : 'left', st: 'idle', t: rnd(0, 4), an: 0 });
   });
 }
