@@ -592,3 +592,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Bases de inimigo: use ids de MOBS (ex.: `salteador` = encapuzado, `salteadora` = assassina); `bd_encapuzado`/`bd_assassina` não existem como MOBS.
 - (dez/2026) Lobos refeitos (arte nova do dono, grade 2x2 de cima): `ferramentas/mobs_cima.py lobos` (ref/lobos_cima.png → ref_ui/) → mob_lobo, mob_lobo_sombrio,
   mob_lobo_gelo, mob_dg_lobo_inverno (bote, 88–94 px na célula 112). O Lobo Rei continua o mesmo.
+- (dez/2026) Música bem mais baixa (fundo): faixas mp3 TVOL .45→.16, música sintetizada .32→.12, vinheta (oneShot) .9→.35. Efeitos sonoros iguais.

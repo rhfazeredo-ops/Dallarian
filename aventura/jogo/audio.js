@@ -13,7 +13,7 @@ const SND = (() => {
     ac = new AC();
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ac.destination);
     master = ac.createGain(); master.gain.value = .9; master.connect(comp);
-    mus = ac.createGain(); mus.gain.value = musOn ? .32 : 0; mus.connect(master);
+    mus = ac.createGain(); mus.gain.value = musOn ? .12 : 0; mus.connect(master);
     sfx = ac.createGain(); sfx.gain.value = sfxOn ? .55 : 0; sfx.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     timer = setInterval(tick, 25);
@@ -94,7 +94,7 @@ const SND = (() => {
     'reg:salteadores': 'music/bandit_camp_ostinato.mp3', 'reg:geleira': 'music/frozen_peak.mp3', 'reg:picos': 'music/frozen_peak.mp3',
     'reg:charco': 'music/swamp_loop.mp3', 'reg:pantano': 'music/swamp_loop.mp3', 'reg:mata': 'music/whispers_in_the_pines.mp3', 'reg:bosque': 'music/whispers_in_the_pines.mp3',
     'reg:caldeira': 'music/magma_cavern_pulse.mp3', 'reg:praia': 'music/island_exploration.mp3', 'boss': 'music/final_stand.mp3', 'world': 'music/final_stand.mp3' };   // 'reg:<mapa>' = música própria de um mapa
-  const TVOL = .45;   // música mais baixa
+  const TVOL = .16;   // música de fundo: bem baixa (pedido do dono)
   let tEl = null, tGain = null, trackSrc = '', swapTimer = 0;
   function ensureTrack() {
     if (tEl || !ac) return;
@@ -127,7 +127,7 @@ const SND = (() => {
     playTrack(TRACKS[key] || '');
     if (TRACKS[key]) { mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(0, t + .6); song = null; return; }
     mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(mus.gain.value, t); mus.gain.linearRampToValueAtTime(0, t + .6);
-    setTimeout(() => { if (mode !== key) return; song = makeSong(key); step = 0; nextT = ac.currentTime + .05; const t2 = ac.currentTime; mus.gain.cancelScheduledValues(t2); mus.gain.setValueAtTime(0, t2); mus.gain.linearRampToValueAtTime(musOn ? .32 : 0, t2 + 1.2); }, 650);
+    setTimeout(() => { if (mode !== key) return; song = makeSong(key); step = 0; nextT = ac.currentTime + .05; const t2 = ac.currentTime; mus.gain.cancelScheduledValues(t2); mus.gain.setValueAtTime(0, t2); mus.gain.linearRampToValueAtTime(musOn ? .12 : 0, t2 + 1.2); }, 650);
   }
 
   // ---------------------------------------------------------------- sound effects
@@ -191,14 +191,14 @@ const SND = (() => {
   function oneShot(src) {
     if (!ac || !musOn) return false;
     if (!oEl) { oEl = new Audio(); oEl.preload = 'auto'; oEl.setAttribute('playsinline', ''); }
-    oEl.src = src; oEl.volume = .9; const p = oEl.play(); if (p && p.catch) p.catch(() => {});
-    if (tEl && !tEl.paused) { tFade(.06, .6); oEl.onended = () => { if (musOn) tFade(TVOL, 1.5); }; }
+    oEl.src = src; oEl.volume = .35; const p = oEl.play(); if (p && p.catch) p.catch(() => {});
+    if (tEl && !tEl.paused) { tFade(.03, .6); oEl.onended = () => { if (musOn) tFade(TVOL, 1.5); }; }
     return true;
   }
   function play(name) { if (!ac || !sfxOn || !FX[name]) return; try { FX[name](ac.currentTime + .01); } catch (e) { window.__fxErr = name + ': ' + e.message; } }
   function setPrefs(m, s) {
     musOn = m; sfxOn = s; if (tEl) { if (musOn) { tryPlay(); tFade(TVOL, .4); } else { tFade(0, .3); tEl.pause(); } } if (!ac) return; const t = ac.currentTime;
-    mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(musOn ? .32 : 0, t); sfx.gain.value = sfxOn ? .55 : 0;
+    mus.gain.cancelScheduledValues(t); mus.gain.setValueAtTime(musOn ? .12 : 0, t); sfx.gain.value = sfxOn ? .55 : 0;
   }
   return { init, play, oneShot, setMode, setPrefs, temTrack: k => !!TRACKS[k], get ready() { return !!ac; }, get track() { return tEl ? { src: trackSrc, paused: tEl.paused, t: Math.round(tEl.currentTime), err: tEl.error && tEl.error.code } : null; } };
 })();
