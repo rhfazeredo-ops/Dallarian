@@ -670,3 +670,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   salão `heroi_ini_hub2.py ref/herois/paladino_leao_arte.png paladino_leao` (hub2 agora separa corpo e busto pelas PEÇAS — cada peça vai para o lado do seu centro —, então o martelo
   que passa da metade da imagem não é mais cortado; busto = quadrado em volta da peça da direita).
 - Coleção → Skins: corrigido "Usando" aparecendo em todas as skins extras quando o herói usava o visual inicial.
+- (dez/2026, dono) Heróis jogáveis e skins NUNCA aparecem no mundo: tirados os NPCs com folha de herói (aventureiros/sentinelas `hs`); sentinelas de Lunária usam folhas de elfos da lua.
+- Vendedores de montaria da raça da vila: Ribeira = Rolan (humano, cavalos); Rakk'Gor = Kharn (Gor, lobos); Folháurea = Sylvara (elfa do sol, aves-do-sol, no lugar do Aerion,
+  que saiu); Lunária = Shalanis Garra-da-Lua (elfa noturna `n90_e3`, sabres) na fogueira do acampamento. `NPC_FIXO` = NPCs que não são empurrados para a rua (settleOnRoads/arrumarNpcs).

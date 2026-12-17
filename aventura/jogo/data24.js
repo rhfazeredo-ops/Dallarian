@@ -113,3 +113,17 @@
   const L = window.TOWN_LIFE && TOWN_LIFE.lunaria; if (L) { L.race = 'lua'; L.max = 14; }
   const S = window.NPC_SHEET; if (S && S.sc) for (const id in S.ids) if (/^n90_(l2_|e3$|e4$)/.test(id)) { const k = S.ids[id]; S.sc[k] = (S.sc[k] || 1) * .86; }
 })();
+
+// ---------------------------------------------------------------- vendedores de montaria da raça de cada vila (dono, dez/2026)
+// Folháurea (elfos do sol): Sylvara vende as aves-do-sol (no lugar do Aerion). Lunária (elfos noturnos): Shalanis, elfa noturna, vende os sabres.
+// Rakk'Gor: Kharn (Gor) com os lobos. Ribeira: Rolan (humano) com os cavalos.
+(function () {
+  const tigres = SHOPS.sylvara;
+  SHOPS.sylvara = SHOPS.aerion; Object.assign(NPCS.sylvara, { t: 'Criadora de Aves-do-Sol', race: 'sanvari', icone: '🦚',
+    hi: 'As aves-do-sol de Folháurea só deixam montar quem tem paciência. Quer ver as minhas?' });
+  SHOPS.shalanis = tigres;
+  NPCS.shalanis = { n: 'Shalanis Garra-da-Lua', t: 'Domadora de Sabres', icone: '🐯', shop: 'shalanis',
+    hi: 'Os sabres de Lunária escolhem o cavaleiro, não o contrário. Chegue devagar... e veja se algum deles gosta de você.' };
+  NPC_IDS_EXTRA.shalanis = 'n90_e3'; (window.NPC_FIXO = window.NPC_FIXO || []).push('shalanis');   // fica onde eu pus (entre as tendas, fora dos telhados)
+  Object.assign(NPC_MUDA, { sylvara: ['folhaurea', 2900, 1700], aerion: ['__nenhum', 0, 0], shalanis: ['lunaria', 1840, 1990] });
+})();

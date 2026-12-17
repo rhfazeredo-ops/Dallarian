@@ -324,7 +324,7 @@ function arrumarNpcs() {
   for (const n of npcs) {
     if (n.gryph) { const [gx, gy] = lugarLivre(n.gryph[0], n.gryph[1], grifoOk); n.gryph = [gx, gy]; n.x = n.hx = gx - 60; n.y = n.hy = gy + 14; }
     else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => !blockedAt(a, b, 12) && !underTop(a, b - 6)); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja
-    else if (!n.patrol && !n.cit && !n.soldier && !n.horses) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20)); n.x = n.hx = x; n.y = n.hy = y; }
+    else if (!n.patrol && !n.cit && !n.soldier && !n.horses && !(window.NPC_FIXO || []).includes(n.id)) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20)); n.x = n.hx = x; n.y = n.hy = y; }
   }
 }
 function settleOnRoads() {   // nobody stands on roofs, flower beds or water: vendors, guards and patrols go to the street
@@ -337,7 +337,7 @@ function settleOnRoads() {   // nobody stands on roofs, flower beds or water: ve
       n.x = uniq[0][0]; n.y = uniq[0][1];
       if (uniq.length < 2) { n.patrol = null; n.stat = true; n.dir = 'down'; } else { n.patrol = uniq; n.pi = 1; n.pd = 1; }
     } else if (n.gryph || n.horses || n.porta) { taken.push([n.x, n.y]);   // vendedor na porta da loja: fica onde foi posto   // mestre dos grifos e estábulo: lugar escolhido a dedo (na estrada, ao lado do bicho)
-    } else if (!n.cit) {
+    } else if (!n.cit && !(window.NPC_FIXO || []).includes(n.id)) {
       let p = null;
       for (const [ox, oy] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40], [60, 40], [-60, 40], [60, -40], [-60, -40], [90, 0], [-90, 0]]) {   // no two people on the same spot
         const q = nearestRoad(n.x + ox, n.y + oy, 14, 2) || nearestRoad(n.x + ox, n.y + oy, 14, 1) || nearestRoad(n.x + ox, n.y + oy, 14);
@@ -361,15 +361,15 @@ function spawnRoadPatrol() {
 }
 // ---------------------------------------------------------------- aventureiros (NPCs 90° armados do dono): andam pelas cidades e pelo mundo
 function spawnLua(L) {   // Lunária: sentinelas elfas noturnas paradas no acampamento (os aventureiros vêm misturados do spawnAventureiros)
-  const A = R.acamp; if (A) [[0, -60], [-150, 70], [150, 70], [0, 150]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
-    npcs.push({ id: 'n90_l2_01', hs: i % 2 ? 'ali_lyssa' : 'dru0', cit: true, still: true, fixo: true, x: A[0] + dx, y: A[1] + dy, hx: A[0] + dx, hy: A[1] + dy, dir: dy < 0 ? 'down' : dy > 100 ? 'up' : dx < 0 ? 'right' : 'left', st: 'idle', t: rnd(0, 4), an: 0 });
+  const A = R.acamp; if (A) [[-150, 70], [150, 70]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
+    npcs.push({ id: ['n90_l2_03', 'n90_l2_07', 'n90_e4', 'n90_l2_09'][i], cit: true, still: true, fixo: true, x: A[0] + dx, y: A[1] + dy, hx: A[0] + dx, hy: A[1] + dy, dir: dy < 0 ? 'down' : dy > 100 ? 'up' : dx < 0 ? 'right' : 'left', st: 'idle', t: rnd(0, 4), an: 0 });
   });
 }
 function spawnAventureiros() {
   const A = window.AVENTUREIROS; if (!A || R.dg || /^dg_/.test(R.id)) return;
   const L = TOWN_LIFE[R.id], rc = L && L.race;
   if (rc === 'lua') spawnLua(L);
-  const pool = A.h.concat(A.e, A.g, ['hs:dru0', 'hs:ali_lyssa', 'hs:dru']);   // aventureiros: qualquer raça em qualquer lugar (civis é que são da raça da vila — dono, dez/2026)
+  const pool = A.h.concat(A.e, A.g);   // nunca heróis jogáveis nem skins no mundo (dono): só os aventureiros NPC   // aventureiros: qualquer raça em qualquer lugar (civis é que são da raça da vila — dono, dez/2026)
   const N = R.vivo ? 12 : rc === 'lua' ? 6 : L ? 4 : 2;
   for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
     let o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };   // no acampamento Gor todo mundo fica dentro da clareira

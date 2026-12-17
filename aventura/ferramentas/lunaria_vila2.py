@@ -156,7 +156,7 @@ for k in range(10):
     a = 2 * math.pi * k / 10; x, y = AX + 34 * math.cos(a), AY + 26 * math.sin(a); fg.ellipse([x - 9, y - 7, x + 9, y + 7], fill=(96, 98, 118), outline=(30, 28, 40))
 fg.ellipse([AX - 22, AY - 16, AX + 22, AY + 16], fill=(40, 22, 20))
 for c, r_ in (((255, 120, 40), 15), ((255, 190, 80), 9), ((255, 245, 200), 4)): fg.ellipse([AX - r_, AY - r_ * .8, AX + r_, AY + r_ * .8], fill=c)
-for x, y in [(AX - 90, AY + 4), (AX + 90, AY + 4), (AX, AY + 74)]: por('banco', x, y, 80, 'chao', .7, pode_trilha=True, tenta=False)
+for x, y in [(AX - 90, AY + 4), (AX + 90, AY + 4)]: por('banco', x, y, 80, 'chao', .7, pode_trilha=True, tenta=False)
 mask[int((AY - 22) // CELL):int((AY + 22) // CELL) + 1, int((AX - 26) // CELL):int((AX + 26) // CELL) + 1] = True
 # ponte sobre o lago (atravessa de oeste a leste; quem anda passa por cima)
 ponte = por("ponte", LX, LY, 250, 'chao', 0, pode_trilha=True, tenta=False, sombra_=False)
