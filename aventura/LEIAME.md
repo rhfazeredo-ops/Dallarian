@@ -627,3 +627,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Aventuras novas: Clareira "A Lua Que Não Nasceu", Vagalumes "As Luzes Que Fogem", Vigia Lunar "A Vigia Abandonada" (chefes avb_mancha_lua, avb_tecela_luz, avb_guardiao_vigia).
 - Hipogrifo também na Clareira, Vagalumes e Vigia Lunar (VOO_HIPO).
 - Falta: arte da vila (casas, poço da lua etc.) no estilo dos elfos noturnos — peças do dono, como em Rakk'Gor.
+- (dez/2026) Lunária refeita como vila dos elfos noturnos: `ferramentas/lunaria_vila.py` com as peças do dono (ref/lunaria_construcoes.png 3x2, ref/lunaria_decoracao.png 4x3).
+  Parte de px/world/lunaria_orig.png/_top_orig.png/lunaria_orig.json (salvos antes); clareira de musgo noturno, ruas de calçada prateada, Poço da Lua no centro,
+  Templo da Lua (Aelyra), casa-árvore = Salão do Luar (Lirien), 6 casas-folha, 2 tendas (Sylvara na da direita), torres e arcos nas entradas, estátua, bancos, pedra-lua,
+  lanternas azuis, árvores lunares, flores e cogumelos; poleiro do hipogrifo do Elandor. Depois: roadgrid, passagens, tiles só da lunaria, lights.py, mapa_mundo.py.
