@@ -635,3 +635,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Ícone novo do app (escolha do dono): os 3 heróis (elfa noturna, paladino, orc) — ref/icone_opcoes.png (4 opções) → ref/icone_herois.png → apk/recursos/icone-*.png (cantos arredondados) e img/icone-192/512.png (favicon e atalho do navegador).
 - (dez/2026) Botão de apagar herói: círculo vermelho com aro dourado e X desenhado em CSS (sempre centralizado), no lugar do ✕ de texto.
 - (dez/2026) Placa do herói (np2) com z-index acima do herói: nome nunca fica atrás dos pés; descrição em até 3 linhas, letra menor.
+- (dez/2026) Voltar do salão/criação = botão redondo com setinha (34 px, canto de baixo à esquerda); a placa do herói fica entre ele e o painel.

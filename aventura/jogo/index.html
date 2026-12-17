@@ -420,6 +420,13 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 #front .np2.big{width:min(340px,calc(100% - 250px));padding:4px 12px 5px}
 #front .np2.big b{font-size:13px}#front .np2.big span{font-size:10.5px}
 #front .np2.big p{font-size:9.8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* voltar = botão redondo com setinha */
+#front .fbtn.back{left:12px;bottom:10px;width:34px;height:34px;padding:0;border-radius:50%;font-size:0;
+  background:radial-gradient(circle at 40% 35%,#4a3a62,#1d1528 75%);box-shadow:0 0 0 1.5px #e2b24c,0 0 0 3px #0b0810,0 3px 8px rgba(0,0,0,.6)}
+#front .fbtn.back::before{display:block;content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -2px;transform:rotate(45deg);
+  background:none;border-left:3px solid #ffe9a8;border-bottom:3px solid #ffe9a8;box-shadow:none;opacity:1;border-radius:1px}
+#front .fbtn.back::after{display:none}
 </style></head><body>
 <div id="g"><canvas id="c"></canvas><div id="ui"></div></div>
 <script src="data.js"></script>

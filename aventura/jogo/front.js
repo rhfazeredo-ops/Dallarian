@@ -93,7 +93,7 @@
       const px = ox + 655 * k, py = oy + 590 * k, hh = VH * .66;
       im.style.left = px + 'px'; im.style.top = (py - hh) + 'px'; im.style.height = hh + 'px';
       glow.style.left = px + 'px'; glow.style.top = (py - 6) + 'px'; glow.style.width = (hh * .9) + 'px'; glow.style.height = (hh * .28) + 'px';
-      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.min(px, lim - w / 2) + 'px'; }
+      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.max(56 + w / 2, Math.min(px, lim - w / 2)) + 'px'; }   // entre o botão de voltar e o painel
     };
     place();
   }
@@ -126,7 +126,7 @@
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><span class="pt"><img src="${bust(x)}" alt=""><em>${lvlOf(x)}</em></span><div><b>${esc(x.name)}</b><span>${clsOf(x).n}</span><small style="color:${ROLE_COR[(INFO[x.cls] || INFO.paladino)[0]]}">${(INFO[x.cls] || INFO.paladino)[0]} · ${(INFO[x.cls] || INFO.paladino)[1]}</small></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói" aria-label="Apagar herói"></i>' : ''}</button>`).join('')}</div>
       ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida', 'orc'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
-      <button class="fbtn back" id="back">‹ Voltar</button>`;
+      <button class="fbtn back" id="back" title="Voltar" aria-label="Voltar"></button>`;
     particles('brasa'); pedestal(h.cls, saveOf(h));
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
     const nb = F.querySelector('#new'); if (nb) nb.onclick = create;
@@ -156,7 +156,7 @@
           ${['Ataque', 'Defesa', 'Magia'].map((n, i) => `<div class="bar"><span>${n}</span><i><u style="width:${I[3][i] * 20}%"></u></i></div>`).join('')}
           <div class="skills">${I[4].map(([ic, n]) => `<div>${icone(ic, 24, cls === 'arcano')}<span>${n}</span></div>`).join('')}</div></div>`; })()}
         <div class="err" id="err"></div><button class="fbtn red big" id="mk">${feito ? 'Jogar com ' + NOME[cls] : 'Criar ' + NOME[cls]}</button></div>
-        <button class="fbtn back" id="back">‹ Voltar</button>`;
+        <button class="fbtn back" id="back" title="Voltar" aria-label="Voltar"></button>`;
       particles('brasa'); pedestal(cls);
       F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
       F.querySelector('#back').onclick = () => heroes.length ? list() : title();
