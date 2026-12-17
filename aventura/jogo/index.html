@@ -414,6 +414,12 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 #front .hc .x::before,#front .hc .x::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:2px;margin:-1px 0 0 -5px;border-radius:1px;background:#fff1e0;box-shadow:0 1px 0 rgba(0,0,0,.4)}
 #front .hc .x::before{transform:rotate(45deg)}#front .hc .x::after{transform:rotate(-45deg)}
 #front .hc .x:active{filter:brightness(.85)}
+
+/* placa do herói sempre por cima dos pés e mais baixa (texto em até 3 linhas) */
+#front .np2{z-index:3}
+#front .np2.big{width:min(340px,calc(100% - 250px));padding:4px 12px 5px}
+#front .np2.big b{font-size:13px}#front .np2.big span{font-size:10.5px}
+#front .np2.big p{font-size:9.8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style></head><body>
 <div id="g"><canvas id="c"></canvas><div id="ui"></div></div>
 <script src="data.js"></script>
