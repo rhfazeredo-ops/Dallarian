@@ -497,3 +497,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Mapa-múndi novo: `ferramentas/mapa_mundo.py` junta as miniaturas num continente pintado (litoral orgânico, mar com ondas, espuma, rosa dos ventos)
   → img/world/mundo.webp + data/mundo.json. openMap() abre em tela cheia com nomes, nível colorido (verde/laranja/vermelho pelo seu nível), ícones e você;
   "Aproximar" ou tocar no mapa amplia 2,2x; "Chefes" abre a lista de chefes de mundo e dungeons. Rodar o script de novo se mudar miniatura ou grid.
+- (dez/2026) Montarias por vila (data22.js): cavalos só com o Rolan em Ribeira, sabres só com a Sylvara em Lunária, aves-do-sol (nova, 4 cores) só com o
+  Aerion Plumadourada em Folháurea. Na Cidade Real não se compra montaria (o dono vai pôr outro tipo depois). `NPC_MUDA` move/cria esses NPCs ao carregar o world.json.
+  Aves: `ferramentas/aves_sol.py` (ref/montarias/aves_sol.png) → linhas mt 8..11 de img/montarias.png (giro nas 4 direções, passada com ginga e asas) + ícones img/mtv.png.

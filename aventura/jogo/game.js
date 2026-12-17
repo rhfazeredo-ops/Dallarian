@@ -50,7 +50,9 @@ function aplicarNiveis(w) {
   for (const q of QUESTS) { if (q.esp === 'main' || q.lvFixo) continue; const rg = w.regions[q.av] && w.regions[q.av].lvShift != null ? q.av : onde[q.giver], s = rg && w.regions[rg] && w.regions[rg].lvShift;
     if (s) q.lv = Math.max(1, q.lv + s); }
 }
-fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; aplicarNiveis(w); { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
+fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; aplicarNiveis(w);
+  for (const id in window.NPC_MUDA || {}) { const [rg, x, y] = NPC_MUDA[id]; for (const k in w.regions) w.regions[k].npcs = (w.regions[k].npcs || []).filter(n => n.id !== id); if (w.regions[rg]) w.regions[rg].npcs.push({ id, x, y }); }   // vendedores de montaria em cada vila (data22.js)
+  { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
   for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
 const TILE = 2048, tiles = new Map();
 function tileImg(id, tx, ty) {
@@ -706,7 +708,7 @@ function useItem(id) {
 }
 function dismount(quiet) { if (P.mt == null) return; P.mt = null; P.mtId = null; if (!quiet) SND.play('swing'); }
 function bestMount() { let b = null; for (const s of SV.inv) if (s && ITEMS[s.id].type === 'mount' && SV.lvl >= (ITEMS[s.id].req || 0) && (!b || ITEMS[s.id].spd > ITEMS[b].spd)) b = s.id; return b; }
-function toggleMount() { if (P.mt != null) return dismount(); const m = bestMount(); if (!m) return msg('Você não tem montaria. Compre uma no estábulo, em frente ao castelo de Aldren.', '#e8d27a'); useItem(m); }
+function toggleMount() { if (P.mt != null) return dismount(); const m = bestMount(); if (!m) return msg('Você não tem montaria. Cavalos em Ribeira, aves-do-sol em Folháurea e sabres em Lunária.', '#e8d27a'); useItem(m); }
 function stopEat() { if (P.eat) P.eat = null; if (P.cast) { P.cast = null; msg('Interrompido.', '#ff8a7a'); } }
 function gainXP(n, extra = 0) {
   if (SV.lvl >= LEVEL_CAP) return;
@@ -2813,7 +2815,7 @@ function openColecao(aba = 'conq') {
     h += '</div>'; }
   if (aba === 'mont') { const ms = Object.keys(ITEMS).filter(id => ITEMS[id].type === 'mount');
     for (const id of ms) { const I = ITEMS[id], tem = countItem(id) > 0, viu = SV.colM[id] || tem; let onde = '';
-      for (const npc in SHOPS) if (SHOPS[npc].some(([x]) => x === id)) onde = 'Vendido por ' + (NPCS[npc] ? NPCS[npc].n : npc);
+      for (const npc in SHOPS) if (SHOPS[npc].some(([x]) => x === id)) { const N = (window.NPC_MUDA || {})[npc]; onde = 'Vendido por ' + (NPCS[npc] ? NPCS[npc].n : npc) + (N && WORLD.regions[N[0]] ? ' em ' + WORLD.regions[N[0]].name : ''); }
       h += `<div style="display:flex;gap:8px;align-items:center;padding:5px;margin-bottom:3px;background:#16121e;border-radius:5px;border:1px solid ${tem ? '#5a8a3a' : '#2e2838'}">
         <div style="flex:none;width:76px;height:50px;border-radius:5px;background:#0e0b14 url(img/montarias.png) no-repeat;background-size:972px auto;background-position:-16px -${(I.mt * 4 + 2) * 108 + 29}px;image-rendering:pixelated;${tem ? '' : viu ? 'filter:grayscale(.6) brightness(.75)' : 'filter:grayscale(1) brightness(.4)'}"></div>
         <div style="flex:1;min-width:0"><b style="color:${viu ? QCOL[I.q] : '#7a7088'};font-size:13px">${esc(I.n.replace(/^Rédeas d[oa]s? /, ''))}</b><div class="qg" style="font-size:12.5px">+${Math.round(I.spd * 100)}% de velocidade · nível ${I.req || 1}${!tem && onde ? '<br>' + esc(onde) : ''}</div></div>
