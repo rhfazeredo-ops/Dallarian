@@ -28,4 +28,8 @@ import * as impacts_hit_spark from "../../ext/pixelfx/src/fx/impacts/hit-spark.j
 import * as melee_heavy_cleave from "../../ext/pixelfx/src/fx/melee/heavy-cleave.js"; IDS["melee/heavy-cleave"] = melee_heavy_cleave;
 import * as pickups_loot_beam from "../../ext/pixelfx/src/fx/pickups/loot-beam.js"; IDS["pickups/loot-beam"] = pickups_loot_beam;
 import * as lightning_zap_hit from "../../ext/pixelfx/src/fx/lightning/zap-hit.js"; IDS["lightning/zap-hit"] = lightning_zap_hit;
+import * as melee_sword_slash from "../../ext/pixelfx/src/fx/melee/sword-slash.js"; IDS["melee/sword-slash"] = melee_sword_slash;
+import * as nature_quake from "../../ext/pixelfx/src/fx/nature/quake.js"; IDS["nature/quake"] = nature_quake;
+import * as status_stunned from "../../ext/pixelfx/src/fx/status/stunned.js"; IDS["status/stunned"] = status_stunned;
+import * as shadow_life_steal from "../../ext/pixelfx/src/fx/shadow/life-steal.js"; IDS["shadow/life-steal"] = shadow_life_steal;
 window.PFXLIB = { createFrame, clearFrame, createFx, composite, PAL, FX: IDS };

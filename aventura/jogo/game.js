@@ -560,10 +560,10 @@ function castShield() {
     const [fx, fy] = FWDV[P.dir]; let n = 0;
     for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;
       if (!(dd < 30 + MOBS[m.k].r || (dd < 80 + MOBS[m.k].r && fr > .1))) continue;
-      const [v, c] = rollCrit(atkDmg() * 1.6 * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff5a4a'); n++; }
+      const [v, c] = rollCrit(atkDmg() * 1.6 * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ff5a4a'); if (n < 2) PFXJ.add('shadow/life-steal', P.x, P.y + 14, { flip: m.x < P.x, max: 1.8 }); n++; }
     const h = Math.round(maxHp() * Math.min(.3, .15 + .04 * n + .05 * T('muralha') + (T('egide') ? .2 : 0)));
     P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h, '#7fe07f');
-    fxs.push({ kind: 'blast', t: 0, x: P.x + fx * 44, y: P.y + fy * 40, r: 40, c: '#d8263a' }); fxs.push({ kind: 'blast', t: .1, x: P.x, y: P.y, r: 30, c: '#7fe07f' }); PFXJ.add('melee/heavy-cleave', P.x, P.y + 14, { flip: fx < 0, ang: fy ? (fy > 0 ? Math.PI / 2 : -Math.PI / 2) : 0, pal: 'blood', max: 1.2 }); PFXJ.add('holy/heal', P.x, P.y + 18, { pal: 'heal', seg: () => [P.x, P.y + 18] });
+    PFXJ.add('melee/heavy-cleave', P.x + fx * 16, P.y + fy * 12 + 14, { flip: fx < 0, ang: fy ? (fy > 0 ? Math.PI / 2 : -Math.PI / 2) : 0, pal: 'blood', max: 1.2 }); PFXJ.add('holy/heal', P.x, P.y + 18, { pal: 'blood', seg: () => [P.x, P.y + 18], max: 1.5 });
     SND.play('espada'); SND.play('cura'); return;
   }
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
@@ -623,7 +623,8 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     for (const m of alive()) { const d = Math.hypot(m.x - P.x, (m.y - P.y) / .85); if (d > Rp + MOBS[m.k].r) continue;
       const [v, c] = rollCrit((32 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffb050');
       if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, (D.world ? .35 : D.boss ? .6 : 1.3) + (D.world ? .1 : .3) * T('orc_tremor')); } }
-    fxs.push({ kind: 'blast', t: 0, x: P.x, y: P.y + 6, r: Rp * .75, c: '#c8782a' }); fxs.push({ kind: 'blast', t: .15, x: P.x, y: P.y + 6, r: Rp * .45, c: '#ffd070' }); fxs.push({ kind: 'pisao', t: 0, x: P.x, y: P.y + 6, R: Rp }); PFXJ.add('impacts/ground-slam', P.x, P.y + 14, { max: 1.6 });
+    PFXJ.add('impacts/ground-slam', P.x, P.y + 14, { max: 1.6, sc: Math.max(1, Rp / 150) }); PFXJ.add('nature/quake', P.x, P.y + 16, { max: 1.6, sc: Math.max(.8, Rp / 160) }); tremor = Math.max(tremor, .35);
+    for (const m of alive()) if (m.stun > 0 && !m.estrelas) { m.estrelas = 1; PFXJ.add('status/stunned', m.x, m.y - 14, { seg: () => [m.x, m.y - MOBS[m.k].r * .6 - 10], loop: () => m.stun > 0 && !m.dead, fade: .2 }); setTimeout(() => { m.estrelas = 0; }, 400); }
     SND.play('boom'); return;
   }
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
@@ -1520,6 +1521,7 @@ function update(dt) {
   if (P.st === 'attack') {
     if (!P.hitDone && P.t * PA.attack.fps >= 4) {
       P.hitDone = true; const [fx, fy] = FWDV[P.dir], hx = P.x + fx * 36, hy = P.y + fy * 36;
+      if (ORC) PFXJ.add('melee/sword-slash', P.x + fx * 22, P.y + fy * 18 + 14, { flip: P.dir === 'left', ang: { down: Math.PI / 2, up: -Math.PI / 2, left: 0, right: 0 }[P.dir], pal: 'ember', max: .55 });
       if (SAC) { const m = fireTarget(ALCANCE_LUZ);   // luz dourada que surge em cima do inimigo (sem projétil)
         const x1 = m ? m.x : P.x + fx * ALCANCE_LUZ * .6, y1 = m ? m.y - 12 : P.y + fy * ALCANCE_LUZ * .6 - 12, [ox, oy] = { down: [6, 4], up: [-6, -26], left: [-18, -10], right: [18, -10] }[P.dir];
         fxs.push({ kind: 'raioluz', t: 0, x0: P.x + ox, y0: P.y + oy, x1, y1 });   // raio de luz sai do cajado na direção em que ela olha

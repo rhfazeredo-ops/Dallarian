@@ -461,3 +461,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Druida: sprite nova do dono para o visual inicial (ref/druida_ini_cima2.png, cajado atravessado na frente) → `druida.py 0.062 ini` (F maior: ombros do tamanho dos outros heróis). O nível 30 continua com druida_cima.png.
 - (dez/2026) Vistas de cima novas do dono → `heroi_ini.py` com F medido para ombros de 41 px (orc 44): orc `ref/herois/orc_cima3.png orc 0.0524 martelo`,
   maga `maga_ini_cima2.png mag0 0.0568 fogo 492 545 985 850`, arcano `arcano_ini_cima2.png arc0 0.0492 magia 490 530`, arqueiro `arqueiro_ini_cima2.png arq0 0.0569 arco`.
+- (dez/2026) FX do orc: golpe básico melee/sword-slash (brasa) na direção do golpe; Pisão Gor = ground-slam + nature/quake + status/stunned em cima de quem ficou atordoado (some quando o atordoamento acaba; sem os círculos antigos); Golpe Sedento = heavy-cleave vermelho + shadow/life-steal (até 2 inimigos) + cura vermelha.
