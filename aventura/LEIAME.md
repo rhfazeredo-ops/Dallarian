@@ -661,3 +661,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   desenhados com as folhas dos heróis elfos noturnos (`n.hs` = dru0/dru/ali_lyssa, `folhaHeroi()`); nada de elfo do sol. Sylvara foi para o acampamento.
 - Colisão com NPCs maior (28/32 x 26) e os NPCs que andam desviam do herói (50 px) em vez de passar por cima.
 - Tela de herói: seta de voltar foi para o canto de cima à esquerda (a placa do título anda para o lado).
+- (dez/2026, dono) Aventureiros de QUALQUER raça em todas as vilas (pool humanos+Sanvari+Gor+elfos noturnos `hs:`); civis sempre da raça do lugar (data21). Lunária: 6 aventureiros + 4 sentinelas fixas no acampamento.

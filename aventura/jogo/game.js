@@ -360,13 +360,7 @@ function spawnRoadPatrol() {
   npcs.push({ id, x: a[0], y: a[1], patrol: [a, c, b], soldier: true, pi: 1, pd: 1, dir: 'down', st: 'idle', t: 0, an: 0 });
 }
 // ---------------------------------------------------------------- aventureiros (NPCs 90° armados do dono): andam pelas cidades e pelo mundo
-function spawnLua(L) {   // Lunária: aventureiros e sentinelas são elfos noturnos (folhas dos heróis druida e da arqueira Lyssa), nada de elfo do sol
-  const FOL = ['dru0', 'dru', 'ali_lyssa', 'dru0', 'ali_lyssa', 'dru'];
-  for (let i = 0; i < 6; i++) for (let k = 0; k < 80; k++) {
-    const p = nearestRoad(rnd(R.w * .3, R.w * .7), rnd(R.h * .3, R.h * .7), 10, 1); if (!p) continue; const o = { x: p[0], y: p[1] };
-    collideCircle(o, 14); if (npcs.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 140)) continue;
-    npcs.push({ id: 'n90_l2_00', hs: FOL[i], cit: true, avent: true, viaj: false, x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
-  }
+function spawnLua(L) {   // Lunária: sentinelas elfas noturnas paradas no acampamento (os aventureiros vêm misturados do spawnAventureiros)
   const A = R.acamp; if (A) [[0, -60], [-150, 70], [150, 70], [0, 150]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
     npcs.push({ id: 'n90_l2_01', hs: i % 2 ? 'ali_lyssa' : 'dru0', cit: true, still: true, fixo: true, x: A[0] + dx, y: A[1] + dy, hx: A[0] + dx, hy: A[1] + dy, dir: dy < 0 ? 'down' : dy > 100 ? 'up' : dx < 0 ? 'right' : 'left', st: 'idle', t: rnd(0, 4), an: 0 });
   });
@@ -374,15 +368,16 @@ function spawnLua(L) {   // Lunária: aventureiros e sentinelas são elfos notur
 function spawnAventureiros() {
   const A = window.AVENTUREIROS; if (!A || R.dg || /^dg_/.test(R.id)) return;
   const L = TOWN_LIFE[R.id], rc = L && L.race;
-  if (rc === 'lua') { spawnLua(L); return; }
-  const pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
-  const N = R.vivo ? 12 : L ? 4 : 2;
+  if (rc === 'lua') spawnLua(L);
+  const pool = A.h.concat(A.e, A.g, ['hs:dru0', 'hs:ali_lyssa', 'hs:dru']);   // aventureiros: qualquer raça em qualquer lugar (civis é que são da raça da vila — dono, dez/2026)
+  const N = R.vivo ? 12 : rc === 'lua' ? 6 : L ? 4 : 2;
   for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
     let o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };   // no acampamento Gor todo mundo fica dentro da clareira
     if (R.road && R.id !== 'rakkgor') { const p = nearestRoad(o.x, o.y, 10, 1); if (!p) continue; o = { x: p[0], y: p[1] }; }
     const x0 = o.x, y0 = o.y; collideCircle(o, 14); if (Math.hypot(o.x - x0, o.y - y0) > .1) continue;
     if (!L && mobs.some(m => Math.hypot(m.x - o.x, m.y - o.y) < 260)) continue;
-    npcs.push({ id: pool[(i * 5 + k) % pool.length], cit: true, avent: true, still: R.id === 'rakkgor' && i % 2 === 0, viaj: !!R.vida && R.id !== 'rakkgor', x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
+    const pk = pool[(i * 5 + k + Math.floor(Math.random() * pool.length)) % pool.length], hs = pk.startsWith('hs:') ? pk.slice(3) : null;
+    npcs.push({ id: hs ? 'n90_l2_00' : pk, hs, cit: true, avent: true, still: R.id === 'rakkgor' && i % 2 === 0, viaj: !!R.vida && R.id !== 'rakkgor', x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
   }
 }
 function spawnTownLife() {
