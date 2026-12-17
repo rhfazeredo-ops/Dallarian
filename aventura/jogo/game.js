@@ -1276,11 +1276,11 @@ function openMap() {   // mapa-múndi pintado: continente inteiro sem quadrados,
     const cx = Mn.M + (gx + .5) * Mn.CW, cy = Mn.M + (gy + .5) * Mn.CH;
     const fl = Object.values(FLIGHTS).some(f => f.region === id), inn = Object.values(INNS).some(f => f.region === id), dg = Object.values(window.DUNGEONS || {}).find(D => D.region === id);
     let cor = '#bfb6cc', nv = '';
-    if (r.lvl) { const [a, b] = regionRange(r); cor = a > SV.lvl + 4 ? '#ff5a4a' : a > SV.lvl + 1 ? '#ffb040' : b < SV.lvl - 6 ? '#a8a0b4' : '#5ee070'; nv = `<em style="background:${cor}">${a}–${b}</em>`; }
-    const ic = (r.safe ? '<u>🏰</u>' : '') + (stars.has(id) ? '<u style="color:#ffd23a">★</u>' : '') + (fl ? '<u>🦅</u>' : '') + (dg ? `<u style="color:${dgCor(dg)}">◉</u>` : '');
+    if (r.lvl) { const [a, b] = regionRange(r); cor = a > SV.lvl + 4 ? '#ff5a4a' : a > SV.lvl + 1 ? '#ffb040' : b < SV.lvl - 6 ? '#a8a0b4' : '#5ee070'; nv = `<em>nv ${a}–${b}</em>`; }
+    const ic = (r.safe ? '<u>🏰</u>' : '') + (stars.has(id) ? '<u>★</u>' : '') + (fl ? '<u>🦅</u>' : '') + (dg ? '<u>◉</u>' : '');
     marks.push(`<div class="mr ${r.safe ? 'vila' : ''} ${id === R.id ? 'aqui' : ''}" style="${pct(cx, cy)}"><b>${esc(r.name)}</b>${nv}${ic ? `<span>${ic}</span>` : ''}</div>`);
     if (id === R.id) marks.push(`<div class="mpin" style="${pct(Mn.M + (gx + P.x / r.w) * Mn.CW, Mn.M + (gy + P.y / r.h) * Mn.CH)}"></div>`); }
-  o.innerHTML = `<div class="bm-top"><b>${esc(C.n)}</b><span>🟢 seu nível · 🟠 difícil · 🔴 perigoso · 🏰 vila · ★ missão · 🦅 voo · ◉ dungeon</span>
+  o.innerHTML = `<div class="bm-top"><b>${esc(C.n)}</b><span>🏰 vila · ★ missão · 🦅 voo · ◉ dungeon</span>
     <button class="btn" id="mzoom">Aproximar</button><button class="btn" id="mlist">Chefes</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
     <div class="bm-wrap mw"><div class="mmap" style="aspect-ratio:${Mn.W}/${Mn.H};background-image:url(img/world/mundo.webp)">${marks.join('')}</div></div>`;
   box.appendChild(o);
