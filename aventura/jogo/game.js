@@ -345,7 +345,7 @@ function arrumarNpcs() {
     else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, npcOk); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja (na calçada, fora da rua e do telhado)
     else if (n.horses) { const H = n.horses.map(h => [h[0] - n.x, h[1] - n.y]), ok = (a, b) => npcOk(a, b) && H.every(([dx, dy]) => chaoLimpo(a + dx, b + dy, 16) && foraDaRua(a + dx, b + dy, 30));   // estábulo: dono e cavalos juntos
       const [x, y] = lugarLivre(n.x, n.y, ok); n.horses.forEach((h, i) => { h[0] = x + H[i][0]; h[1] = y + H[i][1]; }); n.x = n.hx = x; n.y = n.hy = y; }
-    else if ((n.soldier || n.guard || n.patrol === null) && (waterAt(R, n.x, n.y) || blockedAt(n.x, n.y, 12))) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 16)); n.x = n.hx = x; n.y = n.hy = y; }   // guarda nunca dentro d'água nem dentro de parede
+    else if ((n.soldier || n.guard || n.patrol === null) && (waterAt(R, n.x, n.y) || blockedAt(n.x, n.y, 12) || underTop(n.x, n.y - 10))) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 16)); n.x = n.hx = x; n.y = n.hy = y; }   // guarda nunca dentro d'água nem dentro de parede
     else if (!n.patrol && !n.cit && !n.soldier && (window.NPC_FIXO || []).includes(n.id)) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20) && alcanca(a, b + 22)); n.x = n.hx = x; n.y = n.hy = y; }   // posto a dedo numa praça calçada (pode pisar no calçamento)
     else if (!n.patrol && !n.cit && !n.soldier) { let [x, y] = lugarLivre(n.x, n.y, npcOk, 1000); if (!npcOk(x, y)) [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20) && alcanca(a, b + 22)); n.x = n.hx = x; n.y = n.hy = y; }   // sem lugar fora da rua (cais): pelo menos livre e alcançável
   }

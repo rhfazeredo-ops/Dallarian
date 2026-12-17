@@ -689,3 +689,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Mapa grande da região: nomes menores (9,5 px) e sem encavalar — quem bate em outro sobe/desce um pouco ou some.
 - (dez/2026) Talentos: a explicação do talento tocado aparece na LATERAL direita (`.tlado/.tdir`, como no inventário), com o botão Aprender; o talento escolhido fica com borda dourada.
 - (dez/2026, dono) Sem missão principal ativa, o rastreador mostra a PRÓXIMA da história (`proxMain`: a continuação da cadeia começada vem antes de um começo novo): "História: <missão> — Fale com <NPC> em <região>" (ou "Chegue ao nível N") e a seta dourada aponta o caminho; tocar nela rastreia (`SV.foco="__prox"`).
+- (dez/2026, dono) PORTÕES DA CAPITAL refeitos no `city/capital.py`: portão principal maior (sc .72 → .95), muralha encostada no meio das torres (cy, começa em ±.38 da largura),
+  na camada de cima só as torres e o telhado azul do arco (`topo_sem_passagem`: a passagem fica embaixo do herói), área do lado de dentro reservada (sem árvore no pé do portão),
+  sem lampião perto das torres, guardas no pé de cada torre do lado de dentro. Depois: `integrar_capital.py` e
+  `city/castelo_portao2.py <vila.png> <vila_top.png> <world.json>` (castelo: portão 30% maior com a base no fosso, fosso contínuo por baixo de uma ponte levadiça que atravessa
+  o fosso inteiro, passagem fora da camada de cima, bandeiras do fosso fora, guardas no pé da ponte e dos lados do portão, Comandante Aldric no pátio).
+  Guardas nunca ficam dentro d'água, de parede ou embaixo de copa/telhado (`arrumarNpcs`).

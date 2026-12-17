@@ -240,17 +240,32 @@ put('guarita', TR[0] + 360, TR[1] - 150, sc=.85, camada=2, ero=8); put('guarita'
 lab(TR[0], TR[1] - 380, 'Campo de Treino')
 occ[small(terra > 0) | small(sq > 0) | small(court > 0)] = True
 # Portões da cidade (arco + torres + trechos de muralha)
+GSC = .95   # portões maiores (dono, dez/2026): passagem mais larga, torres encostadas na muralha
+def topo_sem_passagem(nm, cx, cy, sc, k):   # na camada de cima só torres e o telhado azul do arco: a passagem fica embaixo do herói
+    o, w, h = pim(nm, k, sc=sc); X, Y = int(cx - w / 2), int(cy - h / 2)
+    a = np.array(o.resize((w, h), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+    azul = (a[..., 2].astype(int) > a[..., 0].astype(int) + 40) & (a[..., 2] > 110)
+    if k == 0: faixa = np.zeros((h, w), bool); faixa[:, int(w * .27):int(w * .73)] = True; linha = azul[:, int(w * .35):int(w * .65)].mean(1) > .5; telhado = np.repeat(linha[:, None], w, 1)
+    else: faixa = np.zeros((h, w), bool); faixa[int(h * .27):int(h * .73), :] = True; col = azul[int(h * .35):int(h * .65), :].mean(0) > .5; telhado = np.repeat(col[None, :], h, 0)
+    telhado = cv2.dilate(telhado.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    a[faixa & ~telhado, 3] = 0; top.alpha_composite(Image.fromarray(a), (X, Y))
 def gate(cx, cy, vert):
     if vert:   # estrada passa na vertical (portão norte/sul)
-        put('portao_principal', cx, cy, sc=.72, camada=2, bloq='postes')
+        _, gw, gh = pim('portao_principal', 0, sc=GSC)
+        put('portao_principal', cx, cy, sc=GSC, camada=1, bloq='postes', reg=True); topo_sem_passagem('portao_principal', cx, cy, GSC, 0)
         for s in (-1, 1):
-            xa = cx + s * 125; xb = cx + s * 700
-            wall_h(min(xa, xb), max(xa, xb), cy + 25); put('torre_muralha', xb, cy + 25, sc=.65, camada=2, ero=8)
+            xa = cx + s * gw * .38; xb = cx + s * 700
+            wall_h(min(xa, xb), max(xa, xb), cy); put('torre_muralha', xb, cy, sc=.65, camada=2, ero=8)
+        dentro = 1 if cy < H / 2 else -1   # lado da cidade
+        occ[int(min(cy, cy + dentro * (gh / 2 + 120)) / S8):int(max(cy, cy + dentro * (gh / 2 + 120)) / S8) + 1, int((cx - gw * .62) / S8):int((cx + gw * .62) / S8) + 1] = True
     else:
-        put('portao_principal', cx, cy, sc=.72, k=1, camada=2, bloq='postes')
+        _, gw, gh = pim('portao_principal', 1, sc=GSC)
+        put('portao_principal', cx, cy, sc=GSC, k=1, camada=1, bloq='postes'); topo_sem_passagem('portao_principal', cx, cy, GSC, 1)
         for s in (-1, 1):
-            ya = cy + s * 125; yb = cy + s * 650
+            ya = cy + s * gh * .38; yb = cy + s * 650
             wall_v(cx, min(ya, yb), max(ya, yb)); put('torre_muralha', cx, yb, sc=.65, camada=2, ero=8)
+        dentro = 1 if cx < W / 2 else -1
+        occ[int((cy - gh * .62) / S8):int((cy + gh * .62) / S8) + 1, int(min(cx, cx + dentro * (gw / 2 + 120)) / S8):int(max(cx, cx + dentro * (gw / 2 + 120)) / S8) + 1] = True
 gate(3520, 470, True); gate(3528, 5900, True); gate(640, 3214, False); gate(6400, 3214, False)
 for t, x, y in (('Portão Norte', 3520, 180), ('Portão Sul', 3528, 6160), ('Portão Oeste', 330, 2950), ('Portão Leste', 6720, 2950)): lab(x, y, t)
 lab(3200, 4930, 'Rio Prata')
@@ -351,7 +366,7 @@ pos = []
 borda = np.argwhere((inav > 10) & (inav < 13) & (city > 0) & (court == 0))
 for i in rnd.sample(range(len(borda)), min(len(borda), 20000)):
     y, x = borda[i]
-    if all(abs(y - py) + abs(x - px) > 300 for py, px in pos) and not block[y - 30:y + 30, x - 30:x + 30].any(): pos.append((y, x))
+    if all(abs(y - py) + abs(x - px) > 300 for py, px in pos) and not block[y - 30:y + 30, x - 30:x + 30].any() and all(abs(x - gx) + abs(y - gy) > 330 for gx, gy in ((3520, 470), (3528, 5900), (640, 3214), (6400, 3214))): pos.append((y, x))   # nada de lampião em cima das torres do portão
 for (y, x) in pos: put('lampiao', x, y, sc=.4, camada=2, ero=8, reg=False)
 print('lampiões', len(pos))
 # carroças e caixotes perto do mercado e dos portões
@@ -374,10 +389,13 @@ NPC.append(['yorik', 900, 3420])
 GD = ['gd_h1', 'gd_h2', 'gd_h3', 'gd_h4']; g = 0
 def guarda(x, y, d):
     global g; NPC.append([GD[g % 4], x, y, {'guard': d}]); g += 1
+_, GW_, GH_ = pim('portao_principal', 0, sc=GSC)   # guardas no pé de cada torre do portão, do lado de dentro da cidade
 for (x, y) in ((3520, 470), (3528, 5900)):
-    guarda(x - 150, y + 120, 'down' if y < 1000 else 'up'); guarda(x + 150, y + 120, 'down' if y < 1000 else 'up')
+    d = 1 if y < H / 2 else -1
+    for s_ in (-1, 1): guarda(x + s_ * GW_ * .34, y + d * (GH_ * .42 + 26), 'down' if d > 0 else 'up')
 for (x, y) in ((640, 3214), (6400, 3214)):
-    guarda(x + 140, y - 150, 'down'); guarda(x + 140, y + 150, 'up')
+    d = 1 if x < W / 2 else -1
+    for s_ in (-1, 1): guarda(x + d * (GH_ * .42 + 26), y + s_ * GW_ * .34, 'down' if s_ < 0 else 'up')
 guarda(CAS[0] - 150, CAS[1] + CH_ / 2 + 120, 'down'); guarda(CAS[0] + 150, CAS[1] + CH_ / 2 + 120, 'down')
 guarda(CAS[0] - 150, CAS[1] + 330, 'down'); guarda(CAS[0] + 150, CAS[1] + 330, 'down')
 guarda(CAT[0] - 200, 2080, 'down'); guarda(CAT[0] + 200, 2080, 'down')
