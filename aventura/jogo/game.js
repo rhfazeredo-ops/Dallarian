@@ -36,7 +36,21 @@ Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_abert
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
-fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
+// Níveis reequilibrados (pedido do dono, dez/2026): o canto nordeste (Rakk'Gor e Lunária) vira terra de começo (1–9)
+// e o fim de jogo (50–60) fica no meio de Além. Monstros seguem o nível novo; missões dadas ali andam junto (lvShift).
+// Dungeons e chefes de mundo mantêm o nível deles.
+const LV_NOVO = { outono: '1-5', cristal: '3-7', cemiterio: '5-9', selva: '31-34', vidro: '33-36', recife: '35-38', mangue: '37-40',
+  ossos: '40-43', fungos: '43-46', abismo: '50-53', partidas: '54-57', trono: '57-60' };
+const LV_VILA = { rakkgor: 'outono', lunaria: 'cristal' };   // vila anda junto com o mapa vizinho
+function aplicarNiveis(w) {
+  for (const id in LV_NOVO) { const r = w.regions[id]; if (!r || !r.lvl) continue; r.lvShift = +LV_NOVO[id].split('-')[0] - +r.lvl.split('-')[0]; r.lvl = LV_NOVO[id]; }
+  for (const v in LV_VILA) if (w.regions[v]) w.regions[v].lvShift = w.regions[LV_VILA[v]].lvShift || 0;
+  const onde = {}; for (const id in w.regions) for (const n of w.regions[id].npcs || []) onde[n.id] = id;
+  for (const e of window.ESCONDIDOS || []) if (!onde[e.id]) onde[e.id] = e.region;
+  for (const q of QUESTS) { if (q.esp === 'main' || q.lvFixo) continue; const rg = w.regions[q.av] && w.regions[q.av].lvShift != null ? q.av : onde[q.giver], s = rg && w.regions[rg] && w.regions[rg].lvShift;
+    if (s) q.lv = Math.max(1, q.lv + s); }
+}
+fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; aplicarNiveis(w); { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
   for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
 const TILE = 2048, tiles = new Map();
 function tileImg(id, tx, ty) {
@@ -74,10 +88,13 @@ function toGame(cx, cy) { let gx = cx, gy = cy; if (rotated) { gx = cy; gy = inn
 // ---------------------------------------------------------------- save / state
 const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
 const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
-const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));   // elfo (o ARQ de verdade é declarado mais abaixo)
+const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));
+// vila onde cada raça nasce (pedido do dono): orc em Rakk'Gor, elfa noturna em Lunária, elfos do sol e sangrentos em Folháurea, humanos em Ribeira
+const CASA = !window.HERO ? 'aldeia' : window.HERO.cls === 'orc' ? 'rakkgor' : window.HERO.cls === 'druida' ? 'lunaria' : ARQ_SV ? 'folhaurea' : 'aldeia', LESTE = CASA === 'rakkgor' || CASA === 'lunaria';
+const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2440, y: 1600 } : CASA === 'lunaria' ? { region: 'lunaria', x: 2150, y: 2000 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
-    eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: [ARQ_SV ? 'folhaurea' : 'aldeia'], home: ARQ_SV ? 'folhaurea' : 'aldeia', hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
+    eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: LESTE ? [CASA, 'vila'] : [CASA], home: CASA, hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
 }
 let SV = freshSave();
 try { const raw = localStorage.getItem(SAVE_KEY); if (raw) SV = Object.assign(freshSave(), JSON.parse(raw)); } catch (e) {}
@@ -143,7 +160,8 @@ function lootMsg(id) { const I = ITEMS[id]; msg('Saque: [' + I.n + ']', QCOL[I.q
 // texto embaralhado, % de fluência, missões que pedem q.fl, pergaminhos de língua e as missões de aprender língua.
 const LINGUAS = false;
 // história principal: quem nasce entre os elfos (Folháurea) começa por lá — as 4 primeiras missões trocam (data16.js, HS_ELFO)
-if (ARQ_SV && window.HS_ELFO) { for (const q of HS_ELFO) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_dourado'; }
+if (LESTE && window.HS_LESTE) { for (const q of HS_LESTE) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } QUESTS.find(q => q.id === 'hs_1').giver = CASA === 'lunaria' ? 'aelyra' : 'thrakka'; const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_outono'; }
+else if (ARQ_SV && window.HS_ELFO) { for (const q of HS_ELFO) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_dourado'; }
 if (!LINGUAS) {
   const L = QUESTS.filter(q => q.obj.type === 'lang'), ids = new Set(L.map(q => q.id)), antes = id => { while (ids.has(id)) id = L.find(q => q.id === id).req; return id; };
   for (const q of QUESTS) if (ids.has(q.req)) q.req = antes(q.req);
@@ -203,6 +221,7 @@ function mobStats(k, lv, elite) {
 function mkMob(sp) {
   const D = MOBS[sp.k], [a, b] = regionRange(R);
   let lv = D.lv || (a + Math.floor(Math.random() * (b - a + 1)));
+  if (D.lv && R.lvShift && !D.world && !R.dg) lv = Math.max(1, D.lv + R.lvShift);   // monstro de nível fixo num mapa que mudou de nível
   if (D.rare) lv = b + 1;
   const elite = !!sp.elite && !D.boss && !D.rare; if (elite) lv += 1;
   const st = mobStats(sp.k, lv, elite);
@@ -1107,7 +1126,7 @@ function openBags(sel) {   // inventário: detalhe do item à esquerda, artefato
     det.querySelector('#swap').onclick = () => { save(); location.reload(); };
     det.querySelector('#reset').onclick = () => {
       det.querySelector('#reset').outerHTML = `<div class="tip">Apagar todo o progresso? <button class="btn gold" id="yes">Sim, recomeçar</button><button class="btn" id="no">Cancelar</button></div>`;
-      det.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start; enterRegion(s.region, s.x, s.y); };
+      det.querySelector('#yes').onclick = () => { SV = freshSave(); P.hp = maxHp(); P.mp = maxMp(); closePanel(); const s = inicioCasa(); enterRegion(s.region, s.x, s.y); };
       det.querySelector('#no').onclick = () => openBags(); }; };
   const marca = el => { body.querySelectorAll('.slot.sel').forEach(e => e.classList.remove('sel')); if (el) el.classList.add('sel'); };
   body.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
@@ -1248,29 +1267,46 @@ function openBigMap() {
   o.addEventListener('touchend', fim, { passive: false }); o.addEventListener('click', fim);
 }
 function closeBigMap() { const o = document.getElementById('bigmap'); if (o) o.remove(); }
-function openMap() {
-  const C = CONT();
-  const body = openPanel(C.n, `Níveis ${C.lv} · ★ objetivos · 🦅 grifos · 🏠 taverna · ⛵ navio · ◉ dungeon (verde = fácil, vermelho = difícil)`, '', C.cols >= 6 ? 'wide mapw' : 'wide');
-  const stars = questRegions(); let h = `<div class="mapg${C.cols >= 6 ? ' c6' : ''}${C.cols >= 9 ? ' c9' : ''}" style="grid-template-columns:repeat(${C.cols},1fr)${C.cols >= 9 ? `;width:min(100%,calc((88vh - 110px) / ${C.rows} * 1.667 * ${C.cols}));margin:0 auto` : ''}">`;   // continente grande (juntos): cabe inteiro na tela
-  for (let gy = 0; gy < C.rows; gy++) for (let gx = 0; gx < C.cols; gx++) {
-    const id = C.grid[gx + ',' + gy]; if (!id) { h += '<div></div>'; continue; }
-    const r = WORLD.regions[id], here = id === R.id;
-    const fl = Object.values(FLIGHTS).some(f => f.region === id), inn = Object.values(INNS).some(f => f.region === id);
-    const sh = r.npcs.some(n => NPCS[n.id] && NPCS[n.id].ship), dg = Object.values(window.DUNGEONS || {}).find(D => D.region === id);
-    h += `<div class="reg ${here ? 'here' : ''}" style="background-image:url(img/world/mini/${id}.png)">${stars.has(id) ? '<i>★</i>' : ''}<i style="left:3px;right:auto">${fl ? '🦅' : ''}${inn ? '🏠' : ''}${sh ? '⛵' : ''}${dg ? `<b style="color:${dgCor(dg)};text-shadow:0 0 4px ${dgCor(dg)}">◉</b>` : ''}</i>
-      ${here ? `<div class="me" style="left:${P.x / r.w * 100}%;top:${P.y / r.h * 100}%"></div>` : ''}<span>${esc(r.name)}${r.lvl ? ' <span class="qg">' + r.lvl + '</span>' : ''}</span></div>`;
-  }
+let MUNDO = null;   // tamanho do mapa pintado (data/mundo.json, gpt/mapa_mundo.py)
+function openMap() {   // mapa-múndi pintado: continente inteiro sem quadrados, nomes e níveis por cima, toque para aproximar
+  if (!MUNDO) { fetch('data/mundo.json').then(r => r.json()).then(m => { MUNDO = m; openMap(); }).catch(() => { MUNDO = { W: 2320, H: 1080, CW: 200, CH: 120, M: 60 }; openMap(); }); return; }
+  closeBigMap(); const C = CONT(), Mn = MUNDO, stars = questRegions(), o = document.createElement('div'); o.id = 'bigmap'; o.className = 'mundo';
+  const pct = (x, y) => `left:${x / Mn.W * 100}%;top:${y / Mn.H * 100}%`, marks = [];
+  for (const k in C.grid) { const id = C.grid[k], r = WORLD.regions[id]; if (!r) continue; const [gx, gy] = k.split(',').map(Number);
+    const cx = Mn.M + (gx + .5) * Mn.CW, cy = Mn.M + (gy + .5) * Mn.CH;
+    const fl = Object.values(FLIGHTS).some(f => f.region === id), inn = Object.values(INNS).some(f => f.region === id), dg = Object.values(window.DUNGEONS || {}).find(D => D.region === id);
+    let cor = '#bfb6cc', nv = '';
+    if (r.lvl) { const [a, b] = regionRange(r); cor = a > SV.lvl + 4 ? '#ff5a4a' : a > SV.lvl + 1 ? '#ffb040' : b < SV.lvl - 6 ? '#a8a0b4' : '#5ee070'; nv = `<em style="background:${cor}">${a}–${b}</em>`; }
+    const ic = (r.safe ? '<u>🏰</u>' : '') + (stars.has(id) ? '<u style="color:#ffd23a">★</u>' : '') + (fl ? '<u>🦅</u>' : '') + (dg ? `<u style="color:${dgCor(dg)}">◉</u>` : '');
+    marks.push(`<div class="mr ${r.safe ? 'vila' : ''} ${id === R.id ? 'aqui' : ''}" style="${pct(cx, cy)}"><b>${esc(r.name)}</b>${nv}${ic ? `<span>${ic}</span>` : ''}</div>`);
+    if (id === R.id) marks.push(`<div class="mpin" style="${pct(Mn.M + (gx + P.x / r.w) * Mn.CW, Mn.M + (gy + P.y / r.h) * Mn.CH)}"></div>`); }
+  o.innerHTML = `<div class="bm-top"><b>${esc(C.n)}</b><span>🟢 seu nível · 🟠 difícil · 🔴 perigoso · 🏰 vila · ★ missão · 🦅 voo · ◉ dungeon</span>
+    <button class="btn" id="mzoom">Aproximar</button><button class="btn" id="mlist">Chefes</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
+    <div class="bm-wrap mw"><div class="mmap" style="aspect-ratio:${Mn.W}/${Mn.H};background-image:url(img/world/mundo.webp)">${marks.join('')}</div></div>`;
+  box.appendChild(o);
+  const wrap = o.querySelector('.mw'), mapa = o.querySelector('.mmap'); let z = 1;
+  const zoom = (nz, fx = .5, fy = .5) => { z = nz; o.classList.toggle('z2', z > 1); o.querySelector('#mzoom').textContent = z > 1 ? 'Afastar' : 'Aproximar';
+    requestAnimationFrame(() => { wrap.scrollLeft = mapa.offsetWidth * fx - wrap.clientWidth / 2; wrap.scrollTop = mapa.offsetHeight * fy - wrap.clientHeight / 2; }); };
+  o.querySelector('#bmX').onclick = () => closeBigMap();
+  o.querySelector('#mzoom').onclick = () => { const me = o.querySelector('.mpin'); zoom(z > 1 ? 1 : 2.2, me ? parseFloat(me.style.left) / 100 : .5, me ? parseFloat(me.style.top) / 100 : .5); };
+  mapa.addEventListener('click', e => { if (z > 1) return; const b = mapa.getBoundingClientRect(); zoom(2.2, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); });
+  o.querySelector('#mlist').onclick = () => { closeBigMap(); openMapListas(); };
+  for (const ev of ['touchstart', 'mousedown']) o.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+}
+function openMapListas() {
+  const body = openPanel('Chefes de mundo e dungeons', CONT().n, '', 'wide');
   let wb = '';
   for (const id in WBOSS) { const W2 = WBOSS[id]; if (WORLD.regions[W2.region].cont !== R.cont) continue; const due = SV.resp['wb:' + id] || 0, left = due - Date.now();
     wb += `<div style="margin-top:4px"><span style="color:#ff8000">♛ ${esc(MOBS[id].n)}</span> <span class="qg">nv ${MOBS[id].lv} · ${esc(W2.area)}</span> — ${left > 0 ? `<span class="qg">volta em ${Math.ceil(left / 60000)} min</span>` : '<span style="color:#7fe07f">ativo agora</span>'}</div>`; }
   let dgs = ''; for (const id in (window.DUNGEONS || {})) { const D = DUNGEONS[id]; if (WORLD.regions[D.region].cont !== R.cont) continue;
     dgs += `<div style="margin-top:4px"><span style="color:${dgCor(D)}">◉ ${esc(D.n)}</span> <span class="qg">nv ${D.lv[0]}–${D.lv[1]} · ${esc(WORLD.regions[D.region].name)}</span></div>`; }
-  body.innerHTML = h + '</div>' + (wb ? `<div style="margin-top:8px"><b>Chefes de mundo</b>${wb}</div>` : '') + (dgs ? `<div style="margin-top:8px"><b>Dungeons</b>${dgs}</div>` : '');
+  body.innerHTML = (wb ? `<div><b>Chefes de mundo</b>${wb}</div>` : '') + (dgs ? `<div style="margin-top:8px"><b>Dungeons</b>${dgs}</div>` : '');
 }
 
 // ---------------------------------------------------------------- gryphon flights
 let flight = null;
-function flightCost(a, b) { const A = WORLD.regions[FLIGHTS[a].region].grid, B = WORLD.regions[FLIGHTS[b].region].grid; return 30 + 60 * (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1])); }
+function flightCost(a, b) { if (SV.lvl < 10) return 0;   // voo grátis para iniciante (quem nasce longe vai até a capital)
+  const A = WORLD.regions[FLIGHTS[a].region].grid, B = WORLD.regions[FLIGHTS[b].region].grid; return 30 + 60 * (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1])); }
 function openFlight(npc) {
   const here = NPCS[npc].flight;
   const body = openPanel(NPCS[npc].n, 'Rotas de grifo · Você tem ' + fmtMoney(SV.money), '');
@@ -2675,13 +2711,13 @@ function renderFlight() {
 function boot() {
   fixInv();
   if (!countItem('pedra_regresso')) addItem('pedra_regresso');
-  const start = SV.region && WORLD.regions[SV.region] ? { region: SV.region, x: SV.x, y: SV.y } : (ARQ_SV && WORLD.startElfo ? WORLD.startElfo : WORLD.start);
+  const start = SV.region && WORLD.regions[SV.region] ? { region: SV.region, x: SV.x, y: SV.y } : inicioCasa();
   if (!(start.x > 0)) { const r = WORLD.regions[start.region]; start.x = r.statue ? r.statue[0] : r.w / 2; start.y = (r.statue ? r.statue[1] : r.h / 2) + 440; }
   P.hp = SV.hp || maxHp(); P.mp = SV.mp ?? maxMp();
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (ORC ? 'guerreiro Gor' : DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. A Capitã Mirena procura você.', '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (ORC ? 'guerreiro Gor' : DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. ' + (NPCS[(QUESTS.find(q => q.id === 'hs_1') || {}).giver] ? NPCS[QUESTS.find(q => q.id === 'hs_1').giver].n + ' tem uma missão para você (! dourada).' : 'Fale com quem tem ! na cabeça.'), '#f4b840');
 }
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};

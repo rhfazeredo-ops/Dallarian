@@ -39,6 +39,7 @@
     valsanthar: { n: 'Taverna Chama Rubra', region: 'folhaurea', npc: 'lorien' },
     rakkgor:    { n: 'Toca do Grok', region: 'rakkgor', npc: 'grok' },
   });
+FLIGHTS.rakkgor = { n: "Rakk'Gor", region: 'rakkgor', npc: 'uzra' }; NPCS.uzra.flight = 'rakkgor';   // orc nasce aqui: precisa de wyvern
 
   // ---------------------------------------------------------------- items
   Object.assign(ITEMS, {

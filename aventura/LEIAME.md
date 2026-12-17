@@ -488,3 +488,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Chefe da DG volta: dentro da DG nada vai para SV.resp (antes o chefe ganhava respawn de 1e9 s e sumia para sempre); ao entrar na DG os SV.resp dela são apagados (conserta saves antigos).
 - (dez/2026) Baú dourado do chefe (`bauDG`): aparece onde o chefe morreu; ao chegar perto abre (arte aberta + coluna de saque) e solta o saque do chefe (artefato/relíquia + ouro).
 - (dez/2026) Limite de DG estilo WoW: `DG_LIM = 4` entradas em `DG_JANELA = 12 min` (SV.dgEnt, só conta entrando de fora); o painel da DG mostra "Entradas seguidas n/4".
+- (dez/2026) Cada raça nasce na sua vila (`CASA` em game.js): orc → Rakk'Gor, druida (elfa noturna) → Lunária, arqueiro/paladina/arcano → Folháurea, humanos → Ribeira.
+  Orc e druida têm começo próprio da história (`HS_LESTE` em data16.js): hs_1 com Thrakka/Aelyra, hs_2..4 com a Lyssa no Bosque do Outono Eterno, hs_5 manda voar
+  à capital (eles já conhecem a rota 'vila'; voo grátis até o nível 10). Rakk'Gor ganhou mestre de voo (Uzra). Boas-vindas dizem quem dá a primeira missão.
+- (dez/2026) Níveis reequilibrados (`LV_NOVO` em game.js, aplicado ao carregar o world.json): canto nordeste vira terra de começo
+  (Outono 1–5, Cristal 3–7, Cemitério 5–9); fim de jogo no meio de Além (Abismo 50–53, Terras Partidas 54–57, Trono 57–60).
+  `lvShift` move monstros de nível fixo e o nível das missões dadas ali (menos a história principal). Dungeons e chefes de mundo ficam com o nível deles.
+- (dez/2026) Mapa-múndi novo: `ferramentas/mapa_mundo.py` junta as miniaturas num continente pintado (litoral orgânico, mar com ondas, espuma, rosa dos ventos)
+  → img/world/mundo.webp + data/mundo.json. openMap() abre em tela cheia com nomes, nível colorido (verde/laranja/vermelho pelo seu nível), ícones e você;
+  "Aproximar" ou tocar no mapa amplia 2,2x; "Chefes" abre a lista de chefes de mundo e dungeons. Rodar o script de novo se mudar miniatura ou grid.
