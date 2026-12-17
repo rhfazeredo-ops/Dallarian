@@ -29,7 +29,7 @@
   // quem vende montaria e onde fica (game.js move ao carregar o world.json)
   window.NPC_MUDA = { rolan: ['aldeia', 2620, 1560], sylvara: ['lunaria', 2450, 1900], aerion: ['folhaurea', 2900, 1700],
     // Rakk'Gor: o clã em volta da fogueira (antes ficavam na borda oeste, fora da paliçada)
-    kharn: ['rakkgor', 2300, 1500], thrakka: ['rakkgor', 2880, 1170], grok: ['rakkgor', 2570, 1640], borga: ['rakkgor', 2470, 1395], moktal: ['rakkgor', 2370, 1225], uzra: ['rakkgor', 2010, 1330] };   // acampamento novo (gpt/rakkgor_acampamento.py)
+    kharn: ['rakkgor', 2300, 1500], thrakka: ['rakkgor', 2880, 1170], grok: ['rakkgor', 2570, 1640], borga: ['rakkgor', 2470, 1395], moktal: ['rakkgor', 2370, 1225], uzra: ['rakkgor', 2060, 1440, [2120, 1426]] };   // 4º item = onde fica o bicho de voo (mantícora)   // acampamento novo (gpt/rakkgor_acampamento.py)
   NPCS.rolan.hi = 'Bom dia, viajante! Os melhores cavalos de Aldren nascem aqui em Ribeira. Quer ver os meus?';
   NPCS.sylvara.hi = 'Os sabres de Lunária escolhem o cavaleiro, não o contrário. Vamos ver se algum deles gosta de você.';
   // falas dos Gor para o herói orc (ele é do clã, não um humano)

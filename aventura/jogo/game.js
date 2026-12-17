@@ -28,7 +28,7 @@ const ORC = !!(window.HERO && window.HERO.cls === 'orc');   // Guerreiro Gor (or
 const HSPR = ORC ? 'orc' : DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   // visual inicial desta classe (data17.js)
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
-  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', mantic: 'mantic', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
@@ -54,7 +54,7 @@ function aplicarNiveis(w) {
     if (s) q.lv = Math.max(1, q.lv + s); }
 }
 fetch('data/world.json').then(r => r.json()).then(w => { WORLD = w; aplicarNiveis(w);
-  for (const id in window.NPC_MUDA || {}) { const [rg, x, y] = NPC_MUDA[id]; for (const k in w.regions) w.regions[k].npcs = (w.regions[k].npcs || []).filter(n => n.id !== id); if (w.regions[rg]) w.regions[rg].npcs.push({ id, x, y }); }   // vendedores de montaria em cada vila (data22.js)
+  for (const id in window.NPC_MUDA || {}) { const [rg, x, y, gryph] = NPC_MUDA[id]; for (const k in w.regions) w.regions[k].npcs = (w.regions[k].npcs || []).filter(n => n.id !== id); if (w.regions[rg]) w.regions[rg].npcs.push(gryph ? { id, x, y, gryph } : { id, x, y }); }   // vendedores de montaria em cada vila (data22.js)
   { let k = 0; for (const id in w.regions) for (const s of w.regions[id].spawns || []) if (s.elite && k++ % 5 >= 3) s.elite = false; }   // menos elites (pedido do dono): fica 3 de cada 5
   for (const id in w.regions) loadImg('mini_' + id, 'img/world/mini/' + id + '.png'); boot(); });
 const TILE = 2048, tiles = new Map();
@@ -1041,7 +1041,7 @@ function openNpc(id) {
   if (shut && (N.shop || N.inn)) h += `<p class="red">${speak('Não fazemos negócio com estrangeiros.', rc)}</p><p class="qg">(Precisa ser Neutro com ${esc(FACTIONS[rc].n)}.)</p>`;
   if (N.shop && !shut) h += `<button class="btn" data-shop="1">🪙 Ver mercadorias</button>`;
   if (N.inn && !shut) h += SV.home === N.inn ? `<p class="qg">Esta taverna já é o seu lar.</p>` : `<button class="btn gold" data-home="1">🏠 Tornar esta taverna o meu lar</button>`;
-  if (N.flight) h += `<button class="btn gold" data-fly="1">🦅 Voar de grifo</button>`;
+  if (N.flight) h += `<button class="btn gold" data-fly="1">🦅 Voar de ${bichoVoo(R.id)}</button>`;
   if (N.ship && !WORLD.regions[N.ship]) h += `<button class="btn dis" disabled>⛵ Ilha Perdida — em breve</button><p class="qg">O Estrela-do-Mar está sendo preparado para procurar uma ilha que não aparece em nenhum mapa.</p>`;
   else if (N.ship) { const dest = WORLD.regions[N.ship], need = N.ship === 'amanhecer' ? 30 : 1;
     h += SV.lvl >= need ? `<button class="btn gold" data-sail="1">⛵ Zarpar para ${esc(WORLD.continents[dest.cont].n)} (${esc(dest.name)})</button>`
@@ -1331,7 +1331,7 @@ function flightCost(a, b) { if (SV.lvl < 10) return 0;   // voo grátis para ini
   const A = WORLD.regions[FLIGHTS[a].region].grid, B = WORLD.regions[FLIGHTS[b].region].grid; return 30 + 60 * (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1])); }
 function openFlight(npc) {
   const here = NPCS[npc].flight;
-  const body = openPanel(NPCS[npc].n, 'Rotas de grifo · Você tem ' + fmtMoney(SV.money), '');
+  const body = openPanel(NPCS[npc].n, 'Rotas de ' + bichoVoo(R.id) + ' · Você tem ' + fmtMoney(SV.money), '');
   let h = '<p>Para onde você quer voar?</p>';
   for (const id in FLIGHTS) {
     if (id === here || WORLD.regions[FLIGHTS[id].region].cont !== R.cont) continue; const known = SV.flights.includes(id), c = flightCost(here, id);
@@ -1342,14 +1342,17 @@ function openFlight(npc) {
   body.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const to = b.dataset.to, c = flightCost(here, to); if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; closePanel(); startFlight(here, to); });
   body.querySelector('#back').onclick = () => openNpc(npc);
 }
+// mantícora no norte (Rakk'Gor, Lunária e os campos de cima: linhas 0–2 do mapa) e grifo no resto (humanos e o sul dos elfos) — pedido do dono
+const voaMant = rg => { const r = WORLD.regions[rg]; return !!(r && r.grid && r.grid[1] <= 2); };
+const bichoVoo = rg => voaMant(rg) ? 'mantícora' : 'grifo';
 function worldPos(region, x, y) { const r = WORLD.regions[region]; return [r.grid[0] * WORLD.W + x, r.grid[1] * WORLD.H + y]; }
 function startFlight(a, b) {
   const A = npcSpot(FLIGHTS[a].npc), B = npcSpot(FLIGHTS[b].npc);
   const from = worldPos(A.region, A.gryph[0], A.gryph[1]), to = worldPos(B.region, B.gryph[0], B.gryph[1]);
   const C = CONT();
-  flight = { phase: 'up', t: 0, from, to, x: from[0], y: from[1], h: 0, ang: Math.atan2(to[1] - from[1], to[0] - from[0]), dest: b, cont: C, cell: null, load: null, flap: 0 };
+  flight = { mant: voaMant(A.region), phase: 'up', t: 0, from, to, x: from[0], y: from[1], h: 0, ang: Math.atan2(to[1] - from[1], to[0] - from[0]), dest: b, cont: C, cell: null, load: null, flap: 0 };
   flight.cell = cellAt(flight.x, flight.y); P.eat = null; P.cast = null; dismount(true);
-  msg('Você monta no grifo...', '#f4b840'); SND.play('wings'); save();
+  msg(voaMant(A.region) ? 'Você monta na mantícora...' : 'Você monta no grifo...', '#f4b840'); SND.play('wings'); save();
 }
 function cellAt(x, y) { return Math.floor(x / WORLD.W) + ',' + Math.floor(y / WORLD.H); }
 const FLY_SPEED = 560, UP_T = 1.6, DOWN_T = 1.8;
@@ -1376,7 +1379,7 @@ function endFlight() {
   const flight_dest = flight.dest, B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
   enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + 76); P.dir = 'down';
   const gN = npcs.find(o => o.id === FLIGHTS[flight_dest].npc); if (gN && gN.gryph) { P.x = gN.gryph[0] + 4; P.y = gN.gryph[1] + 76; }
-  msg('Bem-vindo a ' + n + '! O grifo descansa.', '#f4b840');
+  msg('Bem-vindo a ' + n + '! ' + (flight && flight.mant ? 'A mantícora descansa.' : 'O grifo descansa.'), '#f4b840');
 }
 
 // ---------------------------------------------------------------- ship crossing
@@ -2333,7 +2336,7 @@ function drawMob(m, cx, cy) {
 function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
   if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
-  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(IM.grifo2, 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
+  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(voaMant(R.id) && IM.mantic && IM.mantic.width ? IM.mantic : IM.grifo2, 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
   if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = 0;   // cavalo amarrado parado
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
     ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
@@ -2764,7 +2767,7 @@ function renderFlight() {
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 5; }   // planando
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
-  ctx.drawImage(IM.grifo2, fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(f.mant && IM.mantic && IM.mantic.width ? IM.mantic : IM.grifo2, fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;
   { const c = celOf(IM.idle); ctx.drawImage(IM.idle, 0, 0, c, c, -c / 2 + 1, -c / 2 - 4, c, c); }  // o herói atual vai montado, sentado no meio das costas (cobre o remendo) (a folha do grifo não tem mais o paladino desenhado)
   ctx.restore();
   for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;

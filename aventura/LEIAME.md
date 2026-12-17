@@ -544,3 +544,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   sobe e desce com tudo; a espada fica parada). No jogo P.anim = 'pisao'; dano, tremor e efeitos saem aos 230 ms (quando o pé bate).
   Rachaduras e cratera agora ficam NO CHÃO, por baixo de todo mundo (`drawChaoFx`): rachaduras retas e quebradas com borda clara e brilho quente que esfria; duram 2,4 s.
   Todo `P.st = 'attack'` zera P.anim (só a paladina e o Pisão usam folha extra).
+- (dez/2026) Mantícora de viagem: `ferramentas/manticora_voo.py ref/montarias/manticora_voo.png` → img/mantic.png (mesmo formato do grifo2, sela no centro).
+  Regra (`voaMant` em game.js): pontos de voo nas linhas 0–2 do mapa (Rakk'Gor, Lunária, Amanhecer, Sahrim… o norte) usam mantícora — parada ao lado do
+  mestre e no voo —; o resto (humanos e o sul dos elfos, Folháurea incluída) continua com o grifo. Textos dizem "mantícora"/"grifo" conforme o lugar.
+  Uzra (Rakk'Gor) ganhou lugar para o bicho: NPC_MUDA aceita um 4º item [x, y] da montaria de voo.
