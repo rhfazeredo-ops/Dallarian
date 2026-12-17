@@ -529,3 +529,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Paladina anda com o Escudo de Luz erguido (80% da velocidade); o escudo vira junto com ela.
 - (dez/2026) espadao agora gira o BRAÇO INTEIRO com a espada em volta do ombro (pivô a 38% do caminho centro→mão; o braço é a faixa do corpo
   entre o ombro e a mão; o pedaço perto do ombro fica duplicado no corpo para não abrir buraco). Ângulos -46°/+62°, rastro contínuo.
+- (dez/2026) espadao articulado: ombro (40% centro→mão) → cotovelo (72%) → punho (mão), cada junta com seu ângulo e atraso
+  (ombro puxa, cotovelo segue, punho estala no fim). Camadas com sobra no ombro e no cotovelo para não abrir buraco; rastro segue o caminho real da ponta.

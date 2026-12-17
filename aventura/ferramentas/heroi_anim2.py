@@ -93,33 +93,45 @@ for i in range(4):
         gx, gy = float(xs[np.argmin(dd)]), float(ys[np.argmin(dd)])          # empunhadura (ponta da lâmina mais perto do corpo)
         tx, ty = float(xs[np.argmax(dd)]), float(ys[np.argmax(dd)]); Ls = math.hypot(tx - gx, ty - gy); th = math.atan2(ty - gy, tx - gx)
         d = wrap(th - frente); sg = (1 if d > 0 else -1) if abs(d) > .25 else (1 if i in (0, 2) else -1)
-        # braço inteiro: do ombro até a mão vai junto com a espada (gira em volta do ombro)
+        # braço articulado: ombro → cotovelo → punho (corrente: o ombro puxa, o cotovelo segue e o punho estala no fim, como um chicote)
         vx_, vy_ = gx - C / 2, gy - C / 2; Lv = math.hypot(vx_, vy_) or 1
         tt = ((xx_ - C / 2) * vx_ + (yy_ - C / 2) * vy_) / Lv ** 2; pp = np.abs((xx_ - C / 2) * vy_ - (yy_ - C / 2) * vx_) / Lv
         braco = al & ~esp & (tt > .4) & (pp < .6 * Lv)
-        a_ = np.array(corpo[i]); so_esp = a_.copy(); so_esp[~(esp | braco)] = 0; so_corpo = a_.copy(); so_corpo[esp | (braco & (tt > .62))] = 0
-        gx, gy = C / 2 + vx_ * .38, C / 2 + vy_ * .38   # pivô = ombro
-        Ls = math.hypot(tx - gx, ty - gy); th = math.atan2(ty - gy, tx - gx)
-        IE, IC = Image.fromarray(so_esp), Image.fromarray(so_corpo)
-        GA = [0, -22, -40, -46, 34, 62, 38, 10]; TW = [0, -3, -6, -6, 6, 8, 4, 1]; AV = [0, -1, -2, -2, 7, 8, 4, 1]
-        def gira_em(im, ang, cx, cy):
-            K = 4; big = im.resize((C * K, C * K), Image.NEAREST).rotate(ang, resample=Image.BICUBIC, center=(cx * K, cy * K))
-            a2 = np.array(big.resize((C, C), Image.BOX)); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0); return Image.fromarray(a2)
+        a_ = np.array(corpo[i])
+        def camada(m):
+            o = a_.copy(); o[~m] = 0; return o
+        L_esp, L_ante, L_sup = camada(esp), camada(braco & (tt > .68)), camada(braco & (tt <= .78))   # pedaço repetido no cotovelo: não abre buraco
+        L_corpo = a_.copy(); L_corpo[esp | (braco & (tt > .6))] = 0   # o começo do braço fica no corpo para não abrir buraco no ombro
+        OMB = (C / 2 + vx_ * .4, C / 2 + vy_ * .4); COT = (C / 2 + vx_ * .72, C / 2 + vy_ * .72); PUN = (gx, gy)
+        AS_ = [0, -16, -30, -34, 18, 36, 24, 7]; AE_ = [0, -8, -15, -18, 9, 15, 8, 2]; AW_ = [0, -8, -14, -18, 16, 24, 12, 2]
+        TW = [0, -3, -6, -6, 6, 8, 4, 1]; AV = [0, -1, -2, -2, 7, 8, 4, 1]; K = 4
+        def rp(pt, c_, a):   # gira um ponto como o PIL (anti-horário na tela, graus)
+            r_ = math.radians(a); x, y = pt[0] - c_[0], pt[1] - c_[1]
+            return (c_[0] + x * math.cos(r_) + y * math.sin(r_), c_[1] - x * math.sin(r_) + y * math.cos(r_))
+        def big(arr): return Image.fromarray(arr).resize((C * K, C * K), Image.NEAREST)
+        BE, BA, BS, BC = big(L_esp), big(L_ante), big(L_sup), big(L_corpo)
+        def rot(im, a, c_): return im.rotate(a, resample=Image.BICUBIC, center=(c_[0] * K, c_[1] * K)) if a else im
+        def cadeia(q, aS, aE, aW): return rp(rp(rp(q, PUN, aW), COT, aE), OMB, aS)
+        MEIO = (gx + (tx - gx) * .62, gy + (ty - gy) * .62)
+        def braco_em(aS, aE, aW):
+            e = rot(BE, aW, PUN); fa = BA.copy(); fa.alpha_composite(e); fa = rot(fa, aE, COT); ar = BS.copy(); ar.alpha_composite(fa); return rot(ar, aS, OMB)
         for f in range(8):
-            c = Image.new('RGBA', (C, C)); dx, dy = fx * AV[f], fy * AV[f]
-            tw = math.radians(TW[f] * sg); ox, oy = gx - C / 2, gy - C / 2
-            g2x = C / 2 + ox * math.cos(-tw) - oy * math.sin(-tw) + dx; g2y = C / 2 + ox * math.sin(-tw) + oy * math.cos(-tw) + dy   # mão acompanha o tronco
-            if f in (4, 5, 6):   # rastro largo da lâmina
-                a0 = th - math.radians(GA[3] * sg) - math.radians(TW[3] * sg); a1 = th - math.radians(GA[f] * sg) - tw
-                K = 4; tr = Image.new('RGBA', (C * K, C * K)); de = ImageDraw.Draw(tr); alfa = {4: 1, 5: .7, 6: .3}[f]; nn = 70
-                for j in range(nn):
-                    u = j / (nn - 1); an = a0 + (a1 - a0) * u
-                    x0, y0 = (g2x + math.cos(an) * Ls * (.88 - .2 * u)) * K, (g2y + math.sin(an) * Ls * (.88 - .2 * u)) * K; x1, y1 = (g2x + math.cos(an) * Ls * 1.08) * K, (g2y + math.sin(an) * Ls * 1.08) * K
-                    de.line([(x0, y0), (x1, y1)], fill=(255, 250, 235, int(235 * alfa * u)) if u > .6 else (255, 190, 110, int(170 * alfa * u)), width=3 * K)
-                c.alpha_composite(tr.resize((C, C), Image.BOX))
-            c.alpha_composite(transf(IC, TW[f] * sg, 1, dx, dy))
-            e2 = transf(IE, TW[f] * sg, 1, dx, dy); c.alpha_composite(gira_em(e2, GA[f] * sg, g2x, g2y))
-            atk.alpha_composite(c, (f * C, i * C))
+            sgn = sg; ang = lambda L, u=1.0: (L[3] + (L[f] - L[3]) * u) * sgn
+            rastro = Image.new('RGBA', (C * K, C * K))
+            if f in (4, 5, 6):   # rastro: segue o caminho de verdade da ponta, do preparo até agora
+                de = ImageDraw.Draw(rastro); alfa = {4: 1, 5: .7, 6: .3}[f]; nn = 40; prev = None
+                for jj in range(nn + 1):
+                    u = jj / nn; aS, aE, aW = ang(AS_, u), ang(AE_, u), ang(AW_, u)
+                    pt, pm = cadeia((tx, ty), aS, aE, aW), cadeia(MEIO, aS, aE, aW)
+                    if prev:
+                        cor = (255, 250, 235, int(235 * alfa * u)) if u > .6 else (255, 190, 110, int(170 * alfa * u))
+                        de.polygon([(prev[0][0] * K, prev[0][1] * K), (pt[0] * K, pt[1] * K), (pm[0] * K, pm[1] * K), (prev[1][0] * K, prev[1][1] * K)], fill=cor)
+                    prev = (pt, pm)
+            c4 = BC.copy(); c4.alpha_composite(braco_em(AS_[f] * sgn, AE_[f] * sgn, AW_[f] * sgn))
+            a2 = np.array(c4.resize((C, C), Image.BOX)); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0)
+            ra = rastro.rotate(TW[f] * sgn, resample=Image.BICUBIC, center=(C * K / 2, C * K / 2), translate=(fx * AV[f] * K, fy * AV[f] * K)).resize((C, C), Image.BOX)
+            cel = Image.new('RGBA', (C, C)); cel.alpha_composite(ra); cel.alpha_composite(transf(Image.fromarray(a2), TW[f] * sgn, 1, fx * AV[f], fy * AV[f]))
+            atk.alpha_composite(cel, (f * C, i * C))
         continue
     if MODO in ('espada', 'martelo'):
         r, th = ponta(corpo[i], i); d = wrap(th - frente)
