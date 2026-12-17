@@ -641,3 +641,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - `data24.js`: 78 pergaminhos (heróis, raças, vilas, chefes, elites, mundo) (`PERGAMINHOS`), séries de 2 a 4 partes + curiosidades soltas. `onde` = região (brilha no chão, posição fixa pelo id) ou `'bau'` (60% de chance no baú amaldiçoado dos eventos).
 - Pegar → item `pg_<id>` (tipo `cronica`) na bolsa → "Ler" abre o texto, o item some e fica em Coleção → Lendas (`SV.pgAchou`, `SV.pgLido`).
 - Todos lidos → conquista "Guardião do Saber" (título) + Rédeas do Lobo Espectral do Saber (mt 16, `gpt/montaria_saber.py` recolore o Lobo da Neve). Ícone do item na bolsa: `img/pgi.png` (provisório).
+- Lobo Espectral do Saber agora usa a arte do dono (`aventura/ref/montarias/lobo_saber_dono.png`) → `gpt/montaria_saber_arte.py`: patas em diagonal alternadas + rabo balançando (3 poses), mesmo tamanho dos lobos (caixa do mt15), ícone `img/mtp.png` = cabeça.
+- Coleção: skins e montarias bloqueadas aparecem com a imagem de verdade (um pouco apagada) e um cadeado branco translúcido por cima (`LOCK_SVG`, classe `.lkw`). Montaria de conquista mostra "Conquista: <nome>".

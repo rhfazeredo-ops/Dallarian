@@ -2932,6 +2932,7 @@ function lerCronica(id, novo) {   // abre o pergaminho; ao ler pela primeira vez
   b.querySelector('#cr_ok').onclick = () => novo ? closePanel() : openColecao('cron');
   if (pri) { SND.play('quest'); checarConq(); } save();
 }
+const LOCK_SVG = '<svg class="lk" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="#fff"/><circle cx="12" cy="15" r="1.7" fill="#3a3348"/></svg>';
 function openColecao(aba = 'conq') {
   const nC = CONQ.filter(C => SV.conq[C.id]).length;
   const body = openPanel('🏆 Coleção', `${nC}/${CONQ.length} conquistas`, '', 'wide');
@@ -2954,21 +2955,22 @@ function openColecao(aba = 'conq') {
   if (aba === 'skin' && (VINI || VEXT.length)) { h += '<div class="qg" style="margin-bottom:4px">Visual do herói</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:8px">';
     const X0 = visExtra(), opts = (VINI ? [['inicial', 'Inicial', true, 0], ['lv30', 'Lendário (nível 30)', visual30(), 30]] : [['inicial', 'Original', true, 0]]).concat(VEXT.map(v => [v.id, v.n + (v.nv > 1 ? ' (nível ' + v.nv + ')' : ''), SV.lvl >= v.nv, v.nv]));
     for (const [id, n, ok, nv] of opts) { const usa = X0 ? X0.id === id : VINI ? (SV.visual === 'lv30' && visual30()) === (id === 'lv30') : id === 'inicial';
-      h += `<div style="background:#16121e;border:1px solid ${usa ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center"><canvas data-vis="${id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:brightness(0) opacity(.5)'}"></canvas>
+      h += `<div style="background:#16121e;border:1px solid ${usa ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center"><div class="lkw">${ok ? '' : LOCK_SVG}<canvas data-vis="${id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:saturate(.55) brightness(.8)'}"></canvas></div>
         <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${n}</div>${ok ? `<button class="btn ${usa ? 'gold' : ''}" data-uvis="${id}" style="margin-top:3px">${usa ? 'Usando' : 'Usar'}</button>` : `<div class="qg" style="font-size:12px">🔒 chegue ao nível ${nv}</div>`}</div>`; }
     h += '</div><div class="qg" style="margin-bottom:4px">Cores</div>'; }
   if (aba === 'skin') { h += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px">';
     for (const s of SKINS) { const ok = skinLivre(s), C = s.conq && CONQ.find(c => c.id === s.conq);
       h += `<div style="background:#16121e;border:1px solid ${SV.skin === s.id ? '#ffd84a' : '#2e2838'};border-radius:6px;padding:4px;text-align:center">
-        <canvas data-sk="${s.id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:brightness(0) opacity(.5)'}"></canvas>
+        <div class="lkw">${ok ? '' : LOCK_SVG}<canvas data-sk="${s.id}" width="80" height="80" style="width:80px;height:80px;image-rendering:pixelated;${ok ? '' : 'filter:saturate(.55) brightness(.8)'}"></canvas></div>
         <div style="color:${ok ? '#fbe4a0' : '#7a7088'}">${esc(s.n)}</div>${ok ? `<button class="btn ${SV.skin === s.id ? 'gold' : ''}" data-usk="${s.id}" style="margin-top:3px">${SV.skin === s.id ? 'Usando' : 'Usar'}</button>` : `<div class="qg" style="font-size:12px">🔒 ${esc(C ? C.n : '')}</div>`}</div>`; }
     h += '</div>'; }
   if (aba === 'mont') { const ms = Object.keys(ITEMS).filter(id => ITEMS[id].type === 'mount');
     for (const id of ms) { const I = ITEMS[id], tem = countItem(id) > 0, viu = SV.colM[id] || tem; let onde = '';
       for (const npc in SHOPS) if (SHOPS[npc].some(([x]) => x === id)) { const N = (window.NPC_MUDA || {})[npc]; onde = 'Vendido por ' + (NPCS[npc] ? NPCS[npc].n : npc) + (N && WORLD.regions[N[0]] ? ' em ' + WORLD.regions[N[0]].name : ''); }
+      { const Cq = CONQ.find(c => c.mount === id); if (Cq) onde = 'Conquista: ' + Cq.n; }
       h += `<div style="display:flex;gap:8px;align-items:center;padding:5px;margin-bottom:3px;background:#16121e;border-radius:5px;border:1px solid ${tem ? '#5a8a3a' : '#2e2838'}">
-        <div style="flex:none;width:76px;height:50px;border-radius:5px;background:#0e0b14 url(img/montarias.png) no-repeat;background-size:972px auto;background-position:-16px -${(I.mt * 4 + 2) * 108 + 29}px;image-rendering:pixelated;${tem ? '' : viu ? 'filter:grayscale(.6) brightness(.75)' : 'filter:grayscale(1) brightness(.4)'}"></div>
-        <div style="flex:1;min-width:0"><b style="color:${viu ? QCOL[I.q] : '#7a7088'};font-size:13px">${esc(I.n.replace(/^Rédeas d[oa]s? /, ''))}</b><div class="qg" style="font-size:12.5px">+${Math.round(I.spd * 100)}% de velocidade · nível ${I.req || 1}${!tem && onde ? '<br>' + esc(onde) : ''}</div></div>
+        <div class="lkw" style="flex:none;width:76px;height:50px;border-radius:5px;overflow:hidden">${tem ? '' : LOCK_SVG}<div style="width:76px;height:50px;background:#0e0b14 url(img/montarias.png) no-repeat;background-size:972px auto;background-position:-16px -${(I.mt * 4 + 2) * 108 + 29}px;image-rendering:pixelated;${tem ? '' : 'filter:saturate(.55) brightness(.8)'}"></div></div>
+        <div style="flex:1;min-width:0"><b style="color:${QCOL[I.q]};font-size:13px">${esc(I.n.replace(/^Rédeas d[oa]s? /, ''))}</b><div class="qg" style="font-size:12.5px">+${Math.round(I.spd * 100)}% de velocidade · nível ${I.req || 1}${!tem && onde ? '<br>' + esc(onde) : ''}</div></div>
         ${tem ? (bestMount() === id ? `<button class="btn gold" style="flex:none;width:auto;padding:6px 12px" disabled>✓ Selecionada</button>` : `<button class="btn" data-mt="${id}" style="flex:none;width:auto;padding:6px 12px"${SV.lvl >= (I.req || 0) ? '' : ' disabled'}>Selecionar</button>`) : '<span class="qg" style="flex:none">🔒</span>'}</div>`; }
     h += '<div class="qg" style="margin-bottom:4px">A selecionada é a que o botão de montaria chama.</div>';
     h += '<div class="qg">Mais montarias virão de chefes, conquistas e eventos.</div>'; }
