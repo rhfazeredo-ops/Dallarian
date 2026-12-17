@@ -121,7 +121,7 @@ SHOPS.tarel = SHOPS.rolan.slice();
 // ------------------------------------------------------------------ visual inicial dos heróis (dez/2026): roupa simples até o nível 30;
 // no nível 30 libera o visual atual (o mais bonito), que vira "skin" na Coleção. spr = prefixo das folhas (img/<spr>_idle/walk/attack), art = img/ui/<art>_corpo/_busto
 // skins extras de visual (mesmas animações do visual original): id, nome, folhas img/<spr>_*, arte img/ui/<art>_corpo/_busto, nível para liberar
-window.VISUAL_EXTRA = { orc: [{ id: 'ferro', n: 'Couraça de Ferro', spr: 'orcf', art: 'orc_ferro', nv: 1 }, { id: 'javali', n: 'Javali Dourado', spr: 'orcj', art: 'orc_ouro', nv: 30 }],
+window.VISUAL_EXTRA = { orc: [{ id: 'ferro', n: 'Couraça de Ferro', spr: 'orcf', art: 'orc_ferro', nv: 15 }, { id: 'javali', n: 'Javali Dourado', spr: 'orcj', art: 'orc_ouro', nv: 30 }],
   arcano: [{ id: 'sangue', n: 'Magistrado Rubro', spr: 'arc1', art: 'arcano_sangue', nv: 1 }],
   sacerdotisa: [{ id: 'sol', n: 'Arauta do Sol', spr: 'sac1', art: 'sacerdotisa_sol', nv: 1 }, { id: 'carmesim', n: 'Sacerdotisa Carmesim', spr: 'sac2', art: 'sacerdotisa_carmesim', nv: 1, cor: 'carmesim' }],
   paladina: [{ id: 'estrela', n: 'Guardiã da Estrela', spr: 'pla1', art: 'paladina_estrela', nv: 1 }] };

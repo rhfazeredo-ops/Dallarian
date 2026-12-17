@@ -594,3 +594,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   mob_lobo_gelo, mob_dg_lobo_inverno (bote, 88–94 px na célula 112). O Lobo Rei continua o mesmo.
 - (dez/2026) Música bem mais baixa (fundo): faixas mp3 TVOL .45→.16, música sintetizada .32→.12, vinheta (oneShot) .9→.35. Efeitos sonoros iguais.
 - (dez/2026) Montaria selecionada: Coleção → Montarias tem 'Selecionar' / '✓ Selecionada' (SV.mtSel). O botão de montaria (e bestMount) usa a selecionada; montar pela bolsa também a seleciona. Sem seleção válida, usa a mais rápida.
+- (dez/2026) Orc: Couraça de Ferro libera no nível 15 (Javali Dourado continua no 30; o jogo avisa ao subir).
