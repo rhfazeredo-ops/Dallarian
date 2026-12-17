@@ -782,7 +782,7 @@ function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' :
 function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
 function hurt(m, v, crit, col) {
   if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1) * dmgClasse(m))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
-  num(m.x + rnd(-5, 5), m.y - 34, (crit ? 'CRÍTICO -' : '-') + v, crit ? '#ff4040' : '#ffffff', crit)   // dano: branco; crítico: vermelho (pedido do dono, igual para todos); if (crit) PFXJ.add('impacts/crit-hit', m.x, m.y - 4, { max: .7 }); else if (Math.random() < .35) PFXJ.add('impacts/hit-spark', m.x + rnd(-6, 6), m.y - 6);
+  num(m.x + rnd(-5, 5), m.y - 34, (crit ? '-' + v + ' CRIT' : '-' + v), crit ? '#ff4040' : '#ffffff', crit)   // dano: branco; crítico: vermelho (pedido do dono, igual para todos); if (crit) PFXJ.add('impacts/crit-hit', m.x, m.y - 4, { max: .7 }); else if (Math.random() < .35) PFXJ.add('impacts/hit-spark', m.x + rnd(-6, 6), m.y - 6);
   if (m.hp <= 0) kill(m);
 }
 function rollCrit(v) { const c = Math.random() < critCh(); return [c ? v * critMul() : v, c]; }
@@ -2577,7 +2577,7 @@ function render() {
     if (f.kind === 'blast') { const k = f.t / .5; ctx.globalAlpha = 1 - k; ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * (.6 + .5 * k), f.r * .8 * (.6 + .5 * k), 0, 0, 7); ctx.fill(); ctx.fillStyle = '#fff8d0'; ctx.beginPath(); ctx.ellipse(f.x - cx, f.y - cy, f.r * .5 * (1 - k), f.r * .4 * (1 - k), 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
     if (f.kind === 'zap') { ctx.strokeStyle = '#fff4a0'; ctx.lineWidth = 2; ctx.beginPath(); let x = f.x - cx, y = 0; ctx.moveTo(x, y); while (y < f.y - cy) { y += 12; x += rnd(-6, 6); ctx.lineTo(x, y); } ctx.stroke(); }
   }
-  for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? 13 : 10);
+  for (const n of nums) txt(n.s, Math.round(n.x - cx), Math.round(n.y - cy - n.t * 22), n.c, 'center', n.big ? Math.round(17 + 5 * Math.max(0, 1 - n.t * 6)) : 10);   // crítico maior (e dá um pulinho ao aparecer)
   drawTopLayer(cx, cy); drawAlvo(cx, cy);
   drawMshots(cx, cy); drawBirds(cx, cy); drawDragao();
   renderNight(cx, cy);
