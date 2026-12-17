@@ -28,7 +28,7 @@ const ORC = !!(window.HERO && window.HERO.cls === 'orc');   // Guerreiro Gor (or
 const HSPR = ORC ? 'orc' : DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   // visual inicial desta classe (data17.js)
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
-  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', mantic: 'mantic', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
+  npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', mantic: 'mantic', hipo: 'hipo', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
 for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
@@ -1348,19 +1348,27 @@ function openFlight(npc) {
   body.querySelector('#back').onclick = () => openNpc(npc);
 }
 // mantícora no norte (Rakk'Gor, Lunária e os campos de cima: linhas 0–2 do mapa) e grifo no resto (humanos e o sul dos elfos) — pedido do dono
-const voaMant = rg => { const r = WORLD.regions[rg]; return !!(r && r.grid && r.grid[1] <= 2); };
-const bichoVoo = rg => voaMant(rg) ? 'mantícora' : 'grifo';
+// bicho de voo por região (pedido do dono): Gor e arredores = mantícora; elfos noturnos (Lunária) e arredores = hipogrifo; humanos e o resto = grifo
+const VOO_MANT = new Set(['rakkgor', 'trono', 'sahrim', 'ossos', 'vidro', 'caldeira', 'partidas', 'abismo', 'passo_brasas']), VOO_HIPO = new Set(['lunaria', 'cristal', 'fungos', 'recife', 'amanhecer', 'outono', 'mangue', 'selva', 'orla_esmeralda', 'cemiterio']);
+const voaTipo = rg => VOO_HIPO.has(rg) ? 'hipo' : VOO_MANT.has(rg) ? 'mant' : 'grifo';
+const voaMant = rg => voaTipo(rg) === 'mant';
+for (const k in FLIGHTS) { const N = NPCS[FLIGHTS[k].npc], tp = voaTipo(FLIGHTS[k].region); if (!N || tp === 'grifo') continue;   // mestre fala do bicho certo
+  const [um, vs] = tp === 'hipo' ? ['hipogrifo', 'hipogrifos'] : ['mantícora', 'mantícoras'];
+  if (N.t) N.t = N.t.replace(/Grifos|Wyverns?|Mantícoras/g, vs[0].toUpperCase() + vs.slice(1));
+  if (N.hi && tp === 'hipo') N.hi = N.hi.replace(/\bgrifos?\b/g, w => w === 'grifos' ? vs : um); }
+const voaImg = rg => { const t = voaTipo(rg), im = t === 'hipo' ? IM.hipo : t === 'mant' ? IM.mantic : null; return im && im.width ? im : IM.grifo2; };
+const bichoVoo = rg => ({ mant: 'mantícora', hipo: 'hipogrifo', grifo: 'grifo' })[voaTipo(rg)];
 // corpo do bicho parado (elipses [dx, dy, raio x, raio y]): ninguém sobe em cima dele
-const bichoCorpo = n => voaMant(R.id) ? [[0, -6, 40, 98]] : [[0, 4, 34, 44]];
-const POUSO_Y = rg => voaMant(rg) ? 118 : 76;   // onde o herói desce (na frente da cabeça)
+const bichoCorpo = n => ({ mant: [[0, -6, 40, 98]], hipo: [[0, 22, 30, 72]], grifo: [[0, 4, 34, 44]] })[voaTipo(R.id)];
+const POUSO_Y = rg => ({ mant: 118, hipo: 110, grifo: 76 })[voaTipo(rg)];   // onde o herói desce (na frente da cabeça)
 function worldPos(region, x, y) { const r = WORLD.regions[region]; return [r.grid[0] * WORLD.W + x, r.grid[1] * WORLD.H + y]; }
 function startFlight(a, b) {
   const A = npcSpot(FLIGHTS[a].npc), B = npcSpot(FLIGHTS[b].npc);
   const from = worldPos(A.region, A.gryph[0], A.gryph[1]), to = worldPos(B.region, B.gryph[0], B.gryph[1]);
   const C = CONT();
-  flight = { mant: voaMant(A.region), phase: 'up', t: 0, from, to, x: from[0], y: from[1], h: 0, ang: Math.atan2(to[1] - from[1], to[0] - from[0]), dest: b, cont: C, cell: null, load: null, flap: 0 };
+  flight = { mant: voaMant(A.region), tipo: voaTipo(A.region), phase: 'up', t: 0, from, to, x: from[0], y: from[1], h: 0, ang: Math.atan2(to[1] - from[1], to[0] - from[0]), dest: b, cont: C, cell: null, load: null, flap: 0 };
   flight.cell = cellAt(flight.x, flight.y); P.eat = null; P.cast = null; dismount(true);
-  msg(voaMant(A.region) ? 'Você monta na mantícora...' : 'Você monta no grifo...', '#f4b840'); SND.play('wings'); save();
+  msg(({ mant: 'Você monta na mantícora...', hipo: 'Você monta no hipogrifo...', grifo: 'Você monta no grifo...' })[voaTipo(A.region)], '#f4b840'); SND.play('wings'); save();
 }
 function cellAt(x, y) { return Math.floor(x / WORLD.W) + ',' + Math.floor(y / WORLD.H); }
 const FLY_SPEED = 560, UP_T = 1.6, DOWN_T = 1.8;
@@ -1387,7 +1395,7 @@ function endFlight() {
   const flight_dest = flight.dest, B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
   enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + POUSO_Y(B.region)); P.dir = 'down';
   const gN = npcs.find(o => o.id === FLIGHTS[flight_dest].npc); if (gN && gN.gryph) { P.x = gN.gryph[0] + 4; P.y = gN.gryph[1] + POUSO_Y(R.id); }
-  msg('Bem-vindo a ' + n + '! ' + (flight && flight.mant ? 'A mantícora descansa.' : 'O grifo descansa.'), '#f4b840');
+  msg('Bem-vindo a ' + n + '! ' + (flight && flight.tipo === 'hipo' ? 'O hipogrifo descansa.' : flight && flight.mant ? 'A mantícora descansa.' : 'O grifo descansa.'), '#f4b840');
 }
 
 // ---------------------------------------------------------------- ship crossing
@@ -2353,7 +2361,7 @@ function drawMob(m, cx, cy) {
 function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roofs (sprite only)
   const N = NPCS[n.id], x = Math.round(n.x - cx), y = Math.round(n.y - cy);
   if (n.say && !ghost) sayList.push({ x, y: y - (N ? 44 : 30), s: n.say });
-  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(voaMant(R.id) && IM.mantic && IM.mantic.width ? IM.mantic : IM.grifo2, 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
+  if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(voaImg(R.id), 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
   if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = 0;   // cavalo amarrado parado
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
     ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
@@ -2784,7 +2792,7 @@ function renderFlight() {
     if (f.phase === 'cruise' && (f.flap % 3.2) > 2.2) fr = 5; }   // planando
   const sc = 1 + .3 * h, bob = f.phase === 'cruise' ? Math.sin(f.flap * 3) * 2 : 0, G = 240;   // grifo maior (folha 2x com Scale2x, gpt/grifo_hd.py)
   ctx.save(); ctx.translate(cx, cy - 10 * h + bob); ctx.rotate(rot); ctx.scale(sc, sc); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';   // girando: suave para não escadinhar
-  ctx.drawImage(f.mant && IM.mantic && IM.mantic.width ? IM.mantic : IM.grifo2, fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(voaImg(f.tipo === 'hipo' ? 'lunaria' : f.mant ? 'rakkgor' : 'vila'), fr * 320, 0, 320, 320, -G / 2, -G / 2, G, G); ctx.imageSmoothingEnabled = false;
   { const c = celOf(IM.idle); ctx.drawImage(IM.idle, 0, 0, c, c, -c / 2 + 1, -c / 2 - 4, c, c); }  // o herói atual vai montado, sentado no meio das costas (cobre o remendo) (a folha do grifo não tem mais o paladino desenhado)
   ctx.restore();
   for (let i = 0; i < 6; i++) { const x2 = ((i * 331 - f.x * .5) % (VW + 300) + VW + 300) % (VW + 300) - 150, y2 = ((i * 151 - f.y * .5) % (VH + 200) + VH + 200) % (VH + 200) - 100;

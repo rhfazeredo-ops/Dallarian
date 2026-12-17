@@ -570,3 +570,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   e Sacerdotisa "Arauta do Sol" (`VMIN=20 heroi_ini.py ref/herois/sacerdotisa_sol_cima.png sac1 0.055 luz 825 1055`), depois `heroi_anim2.py <pre> magia`.
   heroi_ini.py aceita `VMIN` (tamanho mínimo da mancha verde tirada; 20 tira os vãos fechados do cajado/aro). Salão: `heroi_ini_hub2.py` (arcano sem VMIN por
   causa dos olhos verdes; depois tirados os pontinhos verdes que encostam na borda).
+- (dez/2026) Hipogrifo de viagem (elfos noturnos): `ferramentas/hipogrifo_voo.py ref/montarias/hipogrifo_voo1.png ref/montarias/hipogrifo_voo2.png` → img/hipo.png
+  (mesmo formato do grifo2/mantícora; a 2ª folha dá as asas descendo; o verde só sai da borda porque a sela é verde).
+  Regra nova (`voaTipo` em game.js, substitui a das linhas 0–2): `VOO_MANT` (Rakk'Gor, Trono, Sahrim, Ossos, Vidro, Caldeira, Partidas, Abismo, Passo das Brasas) = mantícora;
+  `VOO_HIPO` (Lunária, Cristal, Fungos, Recife, Amanhecer, Outono, Mangue, Selva, Orla, Cemitério) = hipogrifo; o resto (humanos) = grifo.
+  Hipogrifo: colisão elipse [0,22,30,72], pouso 110. O título/fala dos mestres desses lugares troca "Grifos" pelo bicho certo.
