@@ -548,3 +548,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Regra (`voaMant` em game.js): pontos de voo nas linhas 0–2 do mapa (Rakk'Gor, Lunária, Amanhecer, Sahrim… o norte) usam mantícora — parada ao lado do
   mestre e no voo —; o resto (humanos e o sul dos elfos, Folháurea incluída) continua com o grifo. Textos dizem "mantícora"/"grifo" conforme o lugar.
   Uzra (Rakk'Gor) ganhou lugar para o bicho: NPC_MUDA aceita um 4º item [x, y] da montaria de voo.
+- (dez/2026) Colisão do bicho de voo parado (`bichoCorpo`): mantícora = elipse que cobre corpo e cauda (40×98, centro 6 px acima do ponto);
+  grifo igual a antes. Vale para o herói e para os NPCs que andam. Pouso do herói na frente da cabeça (`POUSO_Y`: 118 mantícora, 76 grifo).

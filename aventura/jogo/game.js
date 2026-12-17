@@ -497,6 +497,9 @@ function updNpcs(dt) {
   }
   {   // ninguém atravessa ninguém: quem anda é empurrado para fora de quem está perto (quem está parado de propósito não sai do lugar)
     const RS = 34, viz = npcs.filter(n => !n.horses && Math.abs(n.x - P.x) < 900 && Math.abs(n.y - P.y) < 600);
+    for (const b of viz) if (b.gryph) for (const a of viz) if (a.cit && !a.fixo) for (const [ox, oy, ex, ey] of bichoCorpo(b)) {   // ninguém atravessa o grifo/mantícora
+      const gx = (a.x - b.gryph[0] - ox) / (ex + 10), gy = (a.y - b.gryph[1] - oy) / (ey + 10), gd = Math.hypot(gx, gy);
+      if (gd < 1 && gd > 0) { a.x = b.gryph[0] + ox + gx / gd * (ex + 10); a.y = b.gryph[1] + oy + gy / gd * (ey + 10); } }
     const solto = n => n.cit && !n.fixo && n.st !== 'chat' && n.st !== 'compra';
     for (let i = 0; i < viz.length; i++) for (let k = i + 1; k < viz.length; k++) {
       const a = viz[i], b = viz[k], dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > RS || Math.abs(dy) > RS || a.par === b) continue;
@@ -1345,6 +1348,9 @@ function openFlight(npc) {
 // mantícora no norte (Rakk'Gor, Lunária e os campos de cima: linhas 0–2 do mapa) e grifo no resto (humanos e o sul dos elfos) — pedido do dono
 const voaMant = rg => { const r = WORLD.regions[rg]; return !!(r && r.grid && r.grid[1] <= 2); };
 const bichoVoo = rg => voaMant(rg) ? 'mantícora' : 'grifo';
+// corpo do bicho parado (elipses [dx, dy, raio x, raio y]): ninguém sobe em cima dele
+const bichoCorpo = n => voaMant(R.id) ? [[0, -6, 40, 98]] : [[0, 4, 34, 44]];
+const POUSO_Y = rg => voaMant(rg) ? 118 : 76;   // onde o herói desce (na frente da cabeça)
 function worldPos(region, x, y) { const r = WORLD.regions[region]; return [r.grid[0] * WORLD.W + x, r.grid[1] * WORLD.H + y]; }
 function startFlight(a, b) {
   const A = npcSpot(FLIGHTS[a].npc), B = npcSpot(FLIGHTS[b].npc);
@@ -1377,8 +1383,8 @@ function updFlight(dt) {
 }
 function endFlight() {
   const flight_dest = flight.dest, B = npcSpot(FLIGHTS[flight.dest].npc), n = FLIGHTS[flight.dest].n; flight = null;
-  enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + 76); P.dir = 'down';
-  const gN = npcs.find(o => o.id === FLIGHTS[flight_dest].npc); if (gN && gN.gryph) { P.x = gN.gryph[0] + 4; P.y = gN.gryph[1] + 76; }
+  enterRegion(B.region, B.gryph[0] + 4, B.gryph[1] + POUSO_Y(B.region)); P.dir = 'down';
+  const gN = npcs.find(o => o.id === FLIGHTS[flight_dest].npc); if (gN && gN.gryph) { P.x = gN.gryph[0] + 4; P.y = gN.gryph[1] + POUSO_Y(R.id); }
   msg('Bem-vindo a ' + n + '! ' + (flight && flight.mant ? 'A mantícora descansa.' : 'O grifo descansa.'), '#f4b840');
 }
 
@@ -1638,8 +1644,8 @@ function update(dt) {
       if (hd < 1 && hd > 0) { P.x = h[0] - 10 + hx / hd * 46; P.y = h[1] + hy / hd * 18; }
     }
     if (n.gryph) { // the resting gryphon: an ellipse body (about 44 x 64 units)
-      const gx = (P.x - n.gryph[0]) / 34, gy = (P.y - n.gryph[1] - 4) / 44, gd = Math.hypot(gx, gy);
-      if (gd < 1 && gd > 0) { P.x = n.gryph[0] + gx / gd * 34; P.y = n.gryph[1] + 4 + gy / gd * 44; }
+      for (const [ox, oy, ex, ey] of bichoCorpo(n)) { const gx = (P.x - n.gryph[0] - ox) / ex, gy = (P.y - n.gryph[1] - oy) / ey, gd = Math.hypot(gx, gy);
+        if (gd < 1 && gd > 0) { P.x = n.gryph[0] + ox + gx / gd * ex; P.y = n.gryph[1] + oy + gy / gd * ey; } }
     }
   }
   const g = WORLD.gap, W = R.w, H = R.h;
