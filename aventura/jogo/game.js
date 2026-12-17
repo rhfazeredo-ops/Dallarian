@@ -719,7 +719,7 @@ function useItem(id) {
 }
 function dismount(quiet) { if (P.mt == null) return; P.mt = null; P.mtId = null; if (!quiet) SND.play('swing'); }
 function bestMount() { let b = null; for (const s of SV.inv) if (s && ITEMS[s.id].type === 'mount' && SV.lvl >= (ITEMS[s.id].req || 0) && (!b || ITEMS[s.id].spd > ITEMS[b].spd)) b = s.id; return b; }
-function toggleMount() { if (P.mt != null) return dismount(); const m = bestMount(); if (!m) return msg('Você não tem montaria. Cavalos em Ribeira, aves-do-sol em Folháurea e sabres em Lunária.', '#e8d27a'); useItem(m); }
+function toggleMount() { if (P.mt != null) return dismount(); const m = bestMount(); if (!m) return msg('Você não tem montaria. Cavalos em Ribeira, aves-do-sol em Folháurea, sabres em Lunária e lobos em Rakk\'Gor.', '#e8d27a'); useItem(m); }
 function stopEat() { if (P.eat) P.eat = null; if (P.cast) { P.cast = null; msg('Interrompido.', '#ff8a7a'); } }
 function gainXP(n, extra = 0) {
   if (SV.lvl >= LEVEL_CAP) return;
