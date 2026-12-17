@@ -619,7 +619,7 @@ function castShield() {
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.35 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h + ' vida', '#7fe07f');
-    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); PFXJ.add('holy/heal', P.x, P.y + 18, { seg: () => [P.x, P.y + 18] }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
+    fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); PFXJ.add('holy/heal', P.x, P.y + 18, carmesim() ? { pal: 'blood', seg: () => [P.x, P.y + 18] } : { seg: () => [P.x, P.y + 18] }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
   }
   if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('dourado');
@@ -689,7 +689,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     fxs.push({ kind: 'conefx', t: 0, x: P.x, y: P.y - 6, R: Rc, ang, half, sac: 1 });
     for (const m of alive()) { const dx = m.x - P.x, dy = (m.y - P.y) / .8, d = Math.hypot(dx, dy); if (d > Rc + MOBS[m.k].r) continue; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d > 26 && Math.abs(da) > half + MOBS[m.k].r / Math.max(d, 1)) continue;
-      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 });
+      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, SAC && carmesim() ? '#ff6a78' : '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 });
       if (T('sac_sol') && !m.dead && !MOBS[m.k].world) m.stun = Math.max(m.stun || 0, MOBS[m.k].boss ? .25 : .5); }
     SND.play('clarao'); return;
   }
@@ -1625,7 +1625,7 @@ function update(dt) {
       if (SAC) { const m = fireTarget(ALCANCE_LUZ);   // luz dourada que surge em cima do inimigo (sem projétil)
         const x1 = m ? m.x : P.x + fx * ALCANCE_LUZ * .6, y1 = m ? m.y - 12 : P.y + fy * ALCANCE_LUZ * .6 - 12, [ox, oy] = { down: [6, 4], up: [-6, -26], left: [-18, -10], right: [18, -10] }[P.dir];
         fxs.push({ kind: 'raioluz', t: 0, x0: P.x + ox, y0: P.y + oy, x1, y1 });   // raio de luz sai do cajado na direção em que ela olha
-        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); aoAcertar(m, v); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
+        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, SAC && carmesim() ? '#ff6a78' : '#ffe68a'); aoAcertar(m, v); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
           if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 34, c: '#ffd84a' }); } }
         else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
       else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) { shootFire('arrow'); if (T('arq_multi') && Math.random() < .1 * T('arq_multi')) setTimeout(() => shootFire('arrow', .12), 110); }
@@ -2502,7 +2502,8 @@ function render() {
   for (const s of shots) drawShot(s, cx, cy);
   PFXJ.draw(ctx, cx, cy, 'front');
   for (const m of mobs) if (m.root > 0 && !m.dead) drawNetOn(m, cx, cy);
-  for (const f of fxs) {
+  const CARM = SAC && carmesim();   // skin Sacerdotisa Carmesim: a luz dela fica carmesim (cor da pedra do cajado)
+  for (const f of fxs) { const CR = CARM && !f.verde && (f.kind === 'raioluz' || f.kind === 'luzinha' || f.kind === 'clarao' || (f.kind === 'conefx' && f.sac)), cc = (o, r) => CR ? r : o;
     if (f.kind === 'corteluz') {   // corte no chão: uma linha reta e longa de luz sagrada à frente, com brilho em volta, que vai sumindo
       const x0 = f.x - cx, y0 = f.y - cy + 8, L = 230, a = f.t < .12 ? 0 : Math.max(0, 1 - Math.max(0, f.t - .35) / .55);
       ctx.save();
@@ -2525,14 +2526,14 @@ function render() {
     if (f.kind === 'raioluz') {   // feixe dourado do cajado até o alvo: cresce rápido e some
       const k = Math.min(1, f.t / .08), a = Math.max(0, 1 - Math.max(0, f.t - .08) / .22), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = x0 + (f.x1 - f.x0) * k, y1 = y0 + (f.y1 - f.y0) * k;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      ctx.globalAlpha = .5 * a; ctx.strokeStyle = f.verde ? '#3fd030' : '#ffb820'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.globalAlpha = a; ctx.strokeStyle = f.verde ? '#d8ffc8' : '#fff4c0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x0, y0, 4 * a, 0, 7); ctx.fill(); ctx.restore(); }
+      ctx.globalAlpha = .5 * a; ctx.strokeStyle = f.verde ? '#3fd030' : cc('#ffb820', '#d01030'); ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.globalAlpha = a; ctx.strokeStyle = f.verde ? '#d8ffc8' : cc('#fff4c0', '#ff8a96'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.fillStyle = cc('#fffbe0', '#ffd0d6'); ctx.beginPath(); ctx.arc(x0, y0, 4 * a, 0, 7); ctx.fill(); ctx.restore(); }
     if (f.kind === 'luzinha') {   // luz dourada sobre o alvo: coluna fina que desce + estrela que abre e some
       const k = f.t / .5, x = Math.round(f.x - cx), y = Math.round(f.y - cy - 12), s = f.big ? 1.4 : 1; ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, 1 - k); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(x, y, (6 + 10 * k) * s, 0, 7); ctx.fill();
-      ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(x, y, (4 - 3 * k) * s, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = 2; const L = (10 + 18 * k) * s; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + k; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * L * .3, y + Math.sin(a) * L * .3); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
+      ctx.globalAlpha = Math.max(0, 1 - k); ctx.fillStyle = cc('#ffd84a', '#e8203c'); ctx.beginPath(); ctx.arc(x, y, (6 + 10 * k) * s, 0, 7); ctx.fill();
+      ctx.fillStyle = cc('#fffbe0', '#ffd0d6'); ctx.beginPath(); ctx.arc(x, y, (4 - 3 * k) * s, 0, 7); ctx.fill();
+      ctx.strokeStyle = cc('#fff4c0', '#ff8a96'); ctx.lineWidth = 2; const L = (10 + 18 * k) * s; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + k; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * L * .3, y + Math.sin(a) * L * .3); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); ctx.stroke(); }
       ctx.restore(); }
     if (f.kind === 'clarao' && f.verde) {   // Clarão Verde da druida: só um círculo de luz verde que se abre em volta dela
       const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy) - 6, rr = 18 + 46 * k; ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -2540,12 +2541,12 @@ function render() {
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#4fe040'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, rr + 6, 0, 7); ctx.stroke(); ctx.restore(); }
     else if (f.kind === 'clarao') {   // clarão de cura: anel de luz que se abre em volta dela + raios subindo
       const k = f.t / .7, x = Math.round(f.x - cx), y = Math.round(f.y - cy); ctx.save(); ctx.globalCompositeOperation = 'lighter'; if (f.verde) ctx.filter = 'hue-rotate(70deg) saturate(1.4)';
-      ctx.globalAlpha = .55 * (1 - k); ctx.fillStyle = '#fff0b0'; ctx.beginPath(); ctx.ellipse(x, y, 20 + 70 * k, (20 + 70 * k) * .8, 0, 0, 7); ctx.fill();
-      ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * .8, 0, 0, 7); ctx.stroke();
-      ctx.fillStyle = '#fff8d8'; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = 14 + 20 * k; ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + Math.sin(a) * rr * .8 - 40 * k) - 4, 2, 8); }
+      ctx.globalAlpha = .55 * (1 - k); ctx.fillStyle = cc('#fff0b0', '#ff5068'); ctx.beginPath(); ctx.ellipse(x, y, 20 + 70 * k, (20 + 70 * k) * .8, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1 - k; ctx.strokeStyle = cc('#ffd84a', '#e8203c'); ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, 30 + 80 * k, (30 + 80 * k) * .8, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = cc('#fff8d8', '#ffb0bc'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = 14 + 20 * k; ctx.fillRect(Math.round(x + Math.cos(a) * rr) - 1, Math.round(y + Math.sin(a) * rr * .8 - 40 * k) - 4, 2, 8); }
       ctx.restore(); }
-    if (f.kind === 'conefx') { const k = f.t / .45; ctx.save(); if (f.sac) ctx.globalCompositeOperation = 'lighter'; ctx.translate(f.x - cx, f.y - cy); ctx.scale(1, .8); ctx.globalAlpha = .8 * (1 - k); ctx.fillStyle = f.cor || '#ffd9a0'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.R * (.75 + .25 * k), f.ang - f.half, f.ang + f.half); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = f.ang - f.half + f.half * 2 * (i + .5) / 5, r0 = f.R * (.3 + .6 * k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 26), Math.sin(a) * (r0 + 26)); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
+    if (f.kind === 'conefx') { const k = f.t / .45; ctx.save(); if (f.sac) ctx.globalCompositeOperation = 'lighter'; ctx.translate(f.x - cx, f.y - cy); ctx.scale(1, .8); ctx.globalAlpha = .8 * (1 - k); ctx.fillStyle = f.cor || cc('#ffd9a0', '#e02844'); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, f.R * (.75 + .25 * k), f.ang - f.half, f.ang + f.half); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = cc('#fff4d8', '#ffa0ae'); ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { const a = f.ang - f.half + f.half * 2 * (i + .5) / 5, r0 = f.R * (.3 + .6 * k); ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a) * (r0 + 26), Math.sin(a) * (r0 + 26)); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1; }
     if (f.kind === 'risco') { const k = f.t / .35, ux = Math.cos(f.ang), uy = Math.sin(f.ang) * .8; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * (1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 6 * (1 - k) + 1; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(f.x - cx, f.y - cy); ctx.lineTo(f.x - cx - ux * f.L, f.y - cy - uy * f.L); ctx.stroke(); ctx.restore(); }
     if (f.kind === 'orcpisao') {   // Pisão Gor visto de cima: onda de choque, rachaduras saindo do pé, poeira e pedrinhas
@@ -2826,6 +2827,7 @@ SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st ||
 // visual do herói: 'inicial' (roupa simples) ou 'lv30' (liberado no nível 30)
 const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack, pisao: IM.pisao0, escudo: IM.escudo0, golpe: IM.golpe0 };
 const visExtra = () => VEXT.find(v => v.id === SV.visual && SV.lvl >= v.nv);
+const carmesim = () => { const X = visExtra(); return !!(X && X.cor === 'carmesim'); };
 const visual30 = () => SV.lvl >= 30;
 function aplicarVisual() { const X = visExtra(), ini = !X && VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = X ? IM[k + '_' + X.id] : ini ? IM[k + '0'] : VIS_B[k]; if (VIS_B.pisao) IM.pisao0 = X && IM['pisao_' + X.id] ? IM['pisao_' + X.id] : VIS_B.pisao;
   if (VIS_B.golpe) { IM.golpe0 = X && IM['golpe_' + X.id] ? IM['golpe_' + X.id] : VIS_B.golpe; IM.escudo0 = X ? IM['attack_' + X.id] : VIS_B.escudo; } }   // skin sem batida de escudo: usa o golpe de espada

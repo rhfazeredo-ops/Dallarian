@@ -575,3 +575,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Regra nova (`voaTipo` em game.js, substitui a das linhas 0–2): `VOO_MANT` (Rakk'Gor, Trono, Sahrim, Ossos, Vidro, Caldeira, Partidas, Abismo, Passo das Brasas) = mantícora;
   `VOO_HIPO` (Lunária, Cristal, Fungos, Recife, Amanhecer, Outono, Mangue, Selva, Orla, Cemitério) = hipogrifo; o resto (humanos) = grifo.
   Hipogrifo: colisão elipse [0,22,30,72], pouso 110. O título/fala dos mestres desses lugares troca "Grifos" pelo bicho certo.
+- (dez/2026) Sacerdotisa: skin "Sacerdotisa Carmesim" (livre): `VMIN=20 heroi_ini.py ref/herois/sacerdotisa_carmesim_cima.png sac2 0.055 carmesim 830 1035`
+  (modo carmesim = brilho vermelho na pedra do cajado) + `heroi_anim2.py sac2 magia`; salão `VMIN=0 heroi_ini_hub2.py ...` + tirar pixels esverdeados e despill.
+  `VISUAL_EXTRA` aceita `cor: 'carmesim'`: com ela, raio, luz no alvo, Clarão Sagrado e Clarão Restaurador usam cores carmesim (`cc(ouro, carmesim)` no laço dos fx),
+  números de dano em vermelho e o brilho de cura do pixelfx com pal 'blood'. (ctx.filter hue-rotate não serviu: no 'lighter' ficava rosa/amarelo.)
