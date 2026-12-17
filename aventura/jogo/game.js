@@ -228,7 +228,7 @@ function mobStats(k, lv, elite) {
 function mkMob(sp) {
   const D = MOBS[sp.k], [a, b] = regionRange(R);
   let lv = D.lv || (a + Math.floor(Math.random() * (b - a + 1)));
-  if (D.lv && R.lvShift && !D.world && !R.dg) lv = Math.max(1, D.lv + R.lvShift);   // monstro de nível fixo num mapa que mudou de nível
+  if (D.lv && R.lvShift && !D.world && !R.dg && !D.lvNovo) lv = Math.max(1, D.lv + R.lvShift);   // monstro de nível fixo num mapa que mudou de nível
   if (D.rare) lv = b + 1;
   const elite = !!sp.elite && !D.boss && !D.rare; if (elite) lv += 1;
   const st = mobStats(sp.k, lv, elite);

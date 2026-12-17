@@ -580,3 +580,13 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `VISUAL_EXTRA` aceita `cor: 'carmesim'`: com ela, raio, luz no alvo, Clarão Sagrado e Clarão Restaurador usam cores carmesim (`cc(ouro, carmesim)` no laço dos fx),
   números de dano em vermelho e o brilho de cura do pixelfx com pal 'blood'. (ctx.filter hue-rotate não serviu: no 'lighter' ficava rosa/amarelo.)
 - (dez/2026) Números de dano no inimigo: sempre branco (tamanho 10); crítico em vermelho, "-N CRIT", tamanho 17 com pulinho ao aparecer, para todas as classes e skins (`hurt` ignora a cor da magia).
+
+## Aventuras das terras novas — "O Sussurro da Fenda" (data23.js, dez/2026)
+- 14 cadeias novas (marca azul, mesmo motor do data15 `AV`), 126 missões: Outono (1–5), Cristal (3–7), Cemitério Afogado (5–9), Passo das Brasas (29–31),
+  Orla Esmeralda (30–32), Selva (31–34), Deserto de Vidro (33–36), Recife (35–38), Mangue (37–40), Vale dos Ossos (40–43), Fungos (43–46),
+  Abismo Arcano (50–53), Terras Partidas (54–57) e Trono da Tempestade (57–60, fim do arco). Cada uma com 2 NPCs, escoltado, bilhete, chefe próprio e prêmio épico.
+- Fio do leste: a Voz-Sem-Boca (olho violeta, "VSB") coleciona cristal, seiva, vozes, um ouvido (Fungos) e um exército (Ossos) para abrir a Fenda
+  nas Terras Partidas com o raio de Tyrvax; termina no Trono (Aerin, Ozren e Rhaz como aliados de história). Gancho: o Sem-Nome do outro lado.
+- As missões daqui têm `lvFixo` (nível já escrito no nível novo do mapa) e os chefes `lvNovo` (game.js não aplica o lvShift neles).
+- Arte provisória dos 14 chefes: `ferramentas/av_chefes.py avb_raizmae avb_coral ...` (o script agora lê data.js…data23.js e aceita ids para fazer só alguns).
+- Bases de inimigo: use ids de MOBS (ex.: `salteador` = encapuzado, `salteadora` = assassina); `bd_encapuzado`/`bd_assassina` não existem como MOBS.
