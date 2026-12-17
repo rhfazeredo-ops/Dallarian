@@ -360,3 +360,80 @@ for (const A of AVENTURAS) if (REGS.includes(A.reg) && A.chefe) MOBS[A.chefe[0]]
   window.HS_PROPS = [['campos', 'celeiro', pt('Garras na Terra')], ['trigais', 'altar', pt('O Ritual no Trigal')], ['savana', 'esqueleto', pt('Ossos de Dragão')],
     ['geleira', 'tumulo', pt('O Túmulo da Ordem')], ['costa', 'ninho', pt('O Ninho do Penhasco')]].filter(p => p[2]);
 })();
+
+// =====================================================================  LUNÁRIA NOVA E O COMEÇO DOS ELFOS NOTURNOS (dez/2026)
+// Lunária foi para o oeste (ao lado da Orla Esmeralda) com mapas novos de começo: Clareira da Lua Nova (1-4) e Bosque dos Vagalumes (4-8).
+// Onde ela era ficou a Ruínas da Vigia Lunar (5-9). A druida começa a história principal na Clareira (HS_LUNAR troca hs_1..hs_4).
+(function () {
+  NPCS.lyssa_lua = { n: 'Lyssa Pena-Rubra', t: 'Batedora Real', hi: 'Nunca vi árvores roxas. Nem uma sombra de dragão tão longe da capital.', sprite: 'lysa' }; NPC_IDS_EXTRA.lyssa_lua = 'lysa';
+  window.ESCONDIDOS.push({ id: 'lyssa_lua', region: 'clareira_lua', fx: .5, fy: .58 });
+  window.HS_LUNAR = (window.HS_LESTE || []).map(q => Object.assign({}, q, { av: 'clareira_lua', giver: q.giver === 'lyssa_outono' ? 'lyssa_lua' : q.giver }));
+  const H = id => window.HS_LUNAR.find(q => q.id === id);
+  if (H('hs_1')) Object.assign(H('hs_1'), { t: 'Sombra Sobre a Lua', obj: { type: 'talk', npc: 'lyssa_lua' }, txt: "Esta noite uma sombra enorme cobriu a lua, e de manhã a Clareira da Lua Nova tinha árvores queimadas. Uma batedora humana, Lyssa, chegou correndo atrás dessa sombra. Vá até ela na Clareira, a oeste da vila — quero saber o que está acontecendo." });
+  if (H('hs_2')) Object.assign(H('hs_2'), { t: 'Garras na Clareira', txt: "Examine o que sobrou da clareira queimada. Quero saber o tamanho do que estamos caçando." });
+  if (H('hs_4')) H('hs_4').txt = "O líder deles fugiu para o norte da clareira com uma carta. Pegue essa carta.";
+
+  const qi = (id, n, ic) => { ITEMS[id] = { n, ic, type: 'quest' }; };
+  // ------------------------------------------------------------------------------------------ CLAREIRA DA LUA NOVA (1-4)
+  qi('po_lunar', 'Pó de Luar', 'dr_po_brilhante');
+  AV('clareira_lua', { nome: 'A Lua Que Não Nasceu', lv: [1, 4], escoltados: { filhote_nim: ['Nim', 'cid_l2'] }, conq: ['A Lua Nova Brilha', 'Filho da Lua Nova'], premio: ['Lágrima da Lua Nova', 'orbe_ametista'],
+    npcs: { sacerdotisa_ilun: ['Ilun', 'Sacerdotisa da Lua', 'A lua nova não nasceu esta noite. Pela primeira vez em mil anos.', 'n90_e3', .42, .55],
+            guarda_veyra: ['Veyra', 'Sentinela da Clareira', 'Sentinela de Lunária. Fale baixo: a floresta está nervosa.', 'cid_l1', .68, .35] },
+    inimigos: { av_fagulha_lua: ['elemental', 'Fagulha Sem Lua'], av_lobo_noite: ['lobo', 'Lobo da Noite Escura'], av_ladrao_luar: ['salteador', 'Ladrão de Luar'] },
+    notas: { nota_lua1: ['Bilhete Prateado', "Raspem o pó de luar das pedras da clareira antes do amanhecer. Sem luar nas pedras, a lua nova não acha o caminho e as sentinelas ficam cegas à noite. O comprador paga em ouro e não diz o nome. Só pede que se fale baixo perto das árvores."] },
+    chefe: ['avb_mancha_lua', 'lobo', 'Mancha-de-Lua, o Lobo Cego', [['investida', 'Bote no Escuro'], ['leque', 'Garras Prateadas'], ['pulo', 'Uivo Sem Lua']], 220],
+    falas: ['A lua sempre nasce. Sempre.', 'Sente o frio? É a floresta com medo.', 'Minha mãe me ensinou a cantar para a lua nova.'],
+    passos: [
+      ['sacerdotisa_ilun', 'Fagulhas Sem Lua', "As fagulhas de mana ficam loucas sem a luz da lua. Elas estão queimando as flores da clareira. Acalme algumas — à força, se precisar.", ['mata', 'av_fagulha_lua', 5, [.45, .48]], "Sem luar, a magia da clareira fica sem rumo. Isso não é natural.", { diz: ['Cuidado, elas queimam!'] }],
+      ['sacerdotisa_ilun', 'Pedras Apagadas', "As pedras-lua em volta da clareira guardam o luar do mês inteiro. Veja se estão brilhando.", ['pistas', [[.36, .4, "A pedra está fosca. Alguém raspou a superfície com faca."], [.5, .3, "Outra pedra raspada. No chão, um pó prateado derramado."], [.6, .45, "Marcas de bota humana, indo para o sul."]]], "Alguém roubou o luar das pedras. E sem luar, a lua nova não acha o caminho.", { diz: ['Quem faria isso?'] }],
+      ['sacerdotisa_ilun', 'A Sentinela', "A Veyra vigia o norte da clareira. Pergunte se ela viu alguém estranho.", ['fala', 'guarda_veyra'], "Vi luzes de lanterna humana ontem, no sul. Três ou quatro homens com sacos. Pensei que fossem caçadores perdidos.", { diz: ['As sentinelas veem tudo... quase tudo.'] }],
+      ['guarda_veyra', 'Ladrões de Luar', "Os ladrões acampam no sul. Pegue o que eles roubaram — e o que estiverem escrevendo.", ['nota', 'nota_lua1', 'av_ladrao_luar', [.5, .78], ['av_ladrao_luar', 3]], "Alguém está comprando o luar de Lunária. E pede que se fale baixo perto das árvores... como se as árvores pudessem ouvir.", { diz: ['Humanos aqui? Que ousadia.'] }],
+      ['guarda_veyra', 'Pó de Luar', "Os lobos da noite comeram o pó que os ladrões derrubaram e agora brilham no escuro. Traga o pó de volta.", ['coleta', 'po_lunar', 'av_lobo_noite', 5, .6, [.3, .6]], "Com isto, a Ilun pode devolver o luar às pedras.", { diz: ['Olhos brilhando no escuro... são eles!'] }],
+      ['sacerdotisa_ilun', 'Acender as Pedras', "Espalhe o pó de luar sobre as pedras-lua, uma por uma, enquanto eu canto.", ['usar', 'Espalhar', '✨', 'Pedras acesas', [[.36, .4, "A pedra bebe o pó e acende azul-prateado."], [.5, .3, "Outra pedra acende. A clareira inteira fica clara como dia."], [.6, .45, "A última pedra acende — e lá longe, um uivo de raiva."]], ['av_lobo_noite', 3]], "As pedras brilham. Mas o uivo... o Mancha-de-Lua acordou.", { diz: ['Que lindo...'] }],
+      ['sacerdotisa_ilun', 'O Filhote Perdido', "O pequeno Nim, filho de uma sentinela, saiu atrás dos lobos para ver o Mancha-de-Lua. Traga-o de volta antes que o lobo o ache!", ['escolta', 'filhote_nim', [.72, .2], [.44, .56], [['av_lobo_noite', 3], ['av_fagulha_lua', 2]]], "O Nim jura que o Mancha-de-Lua não é mau: ele está cego, porque comeu o pó de luar demais. Só enxerga a luz.", { diz: ['Segura minha mão, Nim!'] }],
+      ['sacerdotisa_ilun', 'Mancha-de-Lua', "O lobo cego vem atrás da luz das pedras. Se ele quebrar as pedras, a lua nova não nasce nunca mais. Pare-o.", ['chefe', 'avb_mancha_lua', [.52, .32], ['av_lobo_noite', 2]], "O Mancha-de-Lua caiu... e, antes de fechar os olhos, olhou para o céu e parou de rosnar.", { diz: ['Pela lua!'] }],
+      ['sacerdotisa_ilun', 'A Lua Nova Brilha', "Fique comigo esta noite e olhe o céu.", ['fala', 'sacerdotisa_ilun'], "Olhe: a lua nova nasceu. Pequena, fininha, mas nasceu. Leve esta lágrima de cristal — ela guarda um pouco do luar de hoje. E fique de olho: quem comprou o luar ainda está por aí. Ouvi dizer que no Bosque dos Vagalumes as luzes também estão sumindo.", { diz: ['Viu? Ela sempre nasce.'] }],
+    ] });
+
+  // ------------------------------------------------------------------------------------------ BOSQUE DOS VAGALUMES (4-8)
+  qi('lanterna_vaga', 'Vagalume Preso', 'dr_nuvem_presa');
+  AV('vagalumes', { nome: 'As Luzes Que Fogem', lv: [4, 8], escoltados: { velho_aerith: ['Aerith', 'n90_e4'] }, conq: ['O Bosque Acende', 'Guardião dos Vagalumes'], premio: ['Lanterna de Vagalumes', 'talisma_ametista'],
+    npcs: { druida_sael: ['Saelen', 'Druida do Bosque', 'Os vagalumes estão sumindo. Sem eles, o bosque esquece o caminho de casa.', 'cid_l2', .4, .62],
+            cacadora_mira: ['Mira', 'Caçadora Lunar', 'Tem alguma coisa nas árvores. Ela não faz barulho.', 'n90_e3', .7, .55] },
+    inimigos: { av_aranha_teia: ['aranha', 'Tecelã de Luzes'], av_cogumelo_eco: ['cogumelo_cristal', 'Cogumelo Que Ecoa'], av_cacador_luz: ['salteadora', 'Caçadora de Luzes'] },
+    notas: { nota_vaga1: ['Lista de Encomenda', "Vagalumes do bosque lunar: 500, presos em vidro. Luar das pedras da Lua Nova: 3 sacos. Entregar tudo ao homem de capuz na estrada do sul, para os Cervos. Ele diz que com luz roubada se acende uma lanterna que enxerga o outro lado. Que outro lado?"] },
+    chefe: ['avb_tecela_luz', 'aranha', 'A Tecelã de Mil Luzes', [['chuva', 'Chuva de Teia'], ['leque', 'Ferrões Brilhantes'], ['investida', 'Salto da Tecelã']], 280],
+    falas: ['Quando eu era pequeno, o bosque inteiro piscava.', 'Ouve? Nenhum grilo. Nada.', 'A lua nova voltou. Agora as luzes também vão voltar.'],
+    passos: [
+      ['druida_sael', 'Teias Brilhantes', "As aranhas estão tecendo teias que prendem os vagalumes. Corte o caminho delas perto do riacho.", ['mata', 'av_aranha_teia', 6, [.45, .5]], "As teias brilham com os vagalumes presos dentro. Parece uma rede de pesca.", { diz: ['As teias estão por toda parte!'] }],
+      ['druida_sael', 'Vagalumes Presos', "Solte os vagalumes presos nas teias. Cada um que volta acende um pedaço do bosque.", ['usar', 'Soltar', '🕸️', 'Vagalumes soltos', [[.5, .4, "Uma nuvem de luzinhas sobe da teia rasgada."], [.58, .48, "Mais vagalumes livres. O riacho volta a brilhar."], [.42, .36, "Os últimos sobem dançando. O bosque suspira."]], ['av_aranha_teia', 3]], "Mas tem vagalume preso em vidro também. Isso não é coisa de aranha.", { diz: ['Olha como eles voam!'] }],
+      ['druida_sael', 'A Caçadora', "A Mira caça no leste do bosque. Ela viu alguém andando com potes de vidro.", ['fala', 'cacadora_mira'], "Potes de vidro, sim. Mulheres de capuz, rápidas, com adagas. Elas pegam vagalumes à noite e somem para o sul.", { diz: ['Elfas caçadoras não erram.'] }],
+      ['cacadora_mira', 'Caçadoras de Luzes', "Embosque as caçadoras de luzes e pegue o que elas carregam.", ['nota', 'nota_vaga1', 'av_cacador_luz', [.72, .7], ['av_cacador_luz', 3]], "Uma lanterna que enxerga o outro lado... e um homem de capuz. Isso é maior que roubo de vagalumes.", { diz: ['Adagas! Cuidado!'] }],
+      ['cacadora_mira', 'Potes de Vidro', "Os cogumelos que ecoam guardaram os potes que as caçadoras esconderam. Quebre os cogumelos e traga os vagalumes presos.", ['coleta', 'lanterna_vaga', 'av_cogumelo_eco', 5, .55, [.6, .3]], "Cada pote solta um vagalume. Eles voltam direto para a árvore mais velha do bosque.", { diz: ['Os cogumelos estão chiando!'] }],
+      ['druida_sael', 'O Ancião da Árvore', "O velho Aerith mora na árvore mais velha do bosque e não sai de lá há anos. A Tecelã cercou a árvore. Traga-o para cá!", ['escolta', 'velho_aerith', [.3, .2], [.42, .6], [['av_aranha_teia', 3], ['av_cogumelo_eco', 2]]], "O Aerith disse que a Tecelã é uma aranha antiga que come luz. Alguém a acordou dando vagalumes para ela — de propósito.", { diz: ['Devagar, Aerith. Eu te protejo.'] }],
+      ['druida_sael', 'Vigília dos Vagalumes', "Vou chamar todos os vagalumes de volta com uma canção. As aranhas vão tentar impedir. Segure firme!", ['vigilia', [.45, .45], 30, ['av_aranha_teia', 'av_cogumelo_eco'], "Os vagalumes voltaram em nuvens, e o bosque inteiro piscou de novo."], "A canção funcionou. Agora só falta ela.", { diz: ['Não deixe chegar perto do Saelen!'] }],
+      ['druida_sael', 'A Tecelã de Mil Luzes', "A Tecelã desceu da árvore velha. Sem ela, nenhuma luz vai ser roubada de novo.", ['chefe', 'avb_tecela_luz', [.3, .22], ['av_aranha_teia', 3]], "A Tecelã caiu, e mil vagalumes saíram de dentro dela, iluminando o bosque como um céu de estrelas no chão.", { diz: ['Mire nas pernas!'] }],
+      ['druida_sael', 'O Bosque Acende', "Venha ver.", ['fala', 'druida_sael'], "O bosque está piscando como antes. Leve esta lanterna: os vagalumes escolheram morar nela. E o homem de capuz? A Mira seguiu o rastro até o Bosque dos Cervos, ao sul. Ele levava luz roubada para algum lugar muito longe — para a capital dos humanos, talvez. Quando estiver pronto, siga a estrada do sul.", { diz: ['Que coisa mais bonita.'] }],
+    ] });
+
+  // ------------------------------------------------------------------------------------------ RUÍNAS DA VIGIA LUNAR (5-9) — onde era a Lunária
+  qi('pedra_vigia', 'Pedra de Vigia', 'dr_coroa_partida');
+  AV('vigia_lunar', { nome: 'A Vigia Abandonada', lv: [5, 9], escoltados: { batedor_kog: ['Kog', 'cid_g3'] }, conq: ['A Vigia Acende', 'Vigia do Nordeste'], premio: ['Farol da Vigia', 'broche_safira'],
+    npcs: { anciao_vel: ['Velaran', 'Último Vigia Lunar', 'Meu povo foi para o oeste. Eu fiquei. Alguém tem que vigiar a fronteira.', 'thalion', .45, .6],
+            gor_drak: ['Drak', 'Batedor Gor', 'Elfo teimoso. Mas a fronteira dele é a nossa também.', 'cid_g1', .7, .7] },
+    inimigos: { av_lobo_ruina: ['lobo_sombrio', 'Lobo das Ruínas'], av_cristal_vivo: ['elemental_cristal', 'Cristal da Vigia Desperto'], av_saqueador_ruina2: ['salteador', 'Saqueador de Ruínas'] },
+    notas: { nota_vigia1: ['Mapa dos Saqueadores', "A vila dos elfos foi embora para o oeste. As casas estão vazias e a torre tem pedras de vigia que valem ouro. Quem quebrar o farol da torre ganha o dobro: o comprador de capuz quer a fronteira do nordeste no escuro."] },
+    chefe: ['avb_guardiao_vigia', 'colosso_cristal', 'O Guardião da Vigia', [['pulo', 'Pisada de Cristal'], ['chuva', 'Estilhaços'], ['leque', 'Facho do Farol']], 200],
+    falas: ['Esta vila tinha cantoria toda noite.', 'Os Gor e os elfos sempre dividiram esta fronteira.', 'Um farol apagado é um convite.'],
+    passos: [
+      ['anciao_vel', 'Lobos nas Casas Vazias', "Desde que a vila mudou para o oeste, os lobos fizeram ninho nas casas vazias. Afaste-os.", ['mata', 'av_lobo_ruina', 6, [.45, .5]], "Eles estavam famintos. Alguém espantou a caça da floresta.", { diz: ['Cuidado nas esquinas!'] }],
+      ['anciao_vel', 'Saqueadores', "Gente de fora está arrancando as pedras de vigia das casas. Pegue o que eles levam.", ['nota', 'nota_vigia1', 'av_saqueador_ruina2', [.6, .35], ['av_saqueador_ruina2', 3]], "O comprador de capuz quer a fronteira no escuro. Sem o farol, ninguém vê o que vem do leste.", { diz: ['Ladrões de casa vazia!'] }],
+      ['anciao_vel', 'O Batedor Gor', "O Drak, batedor de Rakk'Gor, ronda as ruínas. Os Gor e nós sempre vigiamos juntos esta fronteira.", ['fala', 'gor_drak'], "O farol da torre apagou há três noites. Meu irmão Kog foi ver e não voltou. Me ajuda a achar ele, elfo-amigo.", { diz: ['Um Gor pedindo ajuda a um elfo. Os tempos mudaram.'] }],
+      ['gor_drak', 'Pegadas do Kog', "Siga as pegadas do Kog até a torre.", ['rastro', [[.55, .3, "Pegada grande de bota Gor e um machado caído."], [.62, .22, "Sangue seco e marcas de arraste."], [.7, .15, "Kog, preso numa jaula de cristal que brota do chão!"]]], "Os cristais da vigia acordaram e prenderam ele!", { diz: ['Pegadas Gor! É ele!'] }],
+      ['gor_drak', 'Pedras de Vigia', "Os cristais vivos guardam as pedras de vigia que caíram da torre. Traga as pedras de volta.", ['coleta', 'pedra_vigia', 'av_cristal_vivo', 4, .55, [.65, .25]], "Com as pedras, dá para quebrar a jaula e reacender o farol.", { diz: ['Cristal que anda... que coisa.'] }],
+      ['gor_drak', 'Soltar o Kog', "Quebre a jaula e leve o Kog para longe da torre. Os cristais vão atrás.", ['escolta', 'batedor_kog', [.7, .16], [.45, .58], [['av_cristal_vivo', 3], ['av_lobo_ruina', 2]]], "O Kog diz que o farol apagou porque o guardião da torre ficou louco — alguém arrancou o coração de luz dele.", { diz: ['Corre, Kog!'] }],
+      ['anciao_vel', 'O Guardião da Vigia', "O guardião de cristal da torre perdeu o coração de luz e ataca tudo. Derrube-o para reacender o farol.", ['chefe', 'avb_guardiao_vigia', [.72, .18], ['av_cristal_vivo', 2]], "O Guardião caiu de joelhos. No peito dele, as pedras de vigia encaixaram sozinhas, e o farol da torre acendeu de novo.", { diz: ['Pela fronteira!'] }],
+      ['anciao_vel', 'A Vigia Acende', "Venha ver o farol.", ['fala', 'anciao_vel'], "A luz voltou. Daqui eu enxergo até o Bosque do Outono. Leve este broche: é o farol em miniatura. Os elfos foram para o oeste, mas a vigia continua aqui. E agora, com os Gor do nosso lado.", { diz: ['Olha só essa luz.'] }],
+    ] });
+  ITEMS.av_clareira_lua && (ITEMS.av_clareira_lua.q = 'e');
+})();

@@ -13,7 +13,8 @@ TIPO = {'picos': ('neve', 'neve'), 'floresta': ('cervos', 'floresta'), 'bosque':
         # antigas Terras de Além-Mar (refazer_alem.py, dez/2026)
         'mangue': ('charco', 'charco'), 'fungos': ('cervos', 'sombrio'), 'cristal': ('sombrio', 'neve'), 'recife': ('lago', 'praia'),
         'partidas': ('desfiladeiro', 'canion'), 'outono': ('outono', 'outono'), 'vidro': ('savana', 'seco'), 'ossos': ('ruinas', 'seco'),
-        'abismo': ('sombrio', 'cinza'), 'trono': ('ruinas', 'canion'), 'cemiterio': ('charco', 'sombrio')}   # selva/caldeira: refeitos ao juntar os continentes (dez/2026)
+        'abismo': ('sombrio', 'cinza'), 'trono': ('ruinas', 'canion'), 'cemiterio': ('charco', 'sombrio'),
+        'orla_esmeralda': ('cervos', 'floresta'), 'cervos': ('cervos', 'floresta')}   # ganharam saída para a Lunária nova (lunaria_nova.py)   # selva/caldeira: refeitos ao juntar os continentes (dez/2026)
 w = json.load(open('../px/world/world.json'))
 for rid in (sys.argv[1:] or TIPO):
     R = w['regions'][rid]; tipo, bio = TIPO[rid]; seed = sum(map(ord, rid)) + 7

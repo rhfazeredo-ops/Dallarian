@@ -617,3 +617,13 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   em img/mt/mt<N>.png (célula 192, desenhada 1:1, mesma posição/tamanho da folha antiga medida no montarias.png). `drawMt` usa a HD e cai na antiga se faltar.
   Montaria nova: gerar a linha no montarias.png como antes e rodar montarias_hd.py (acrescentar a fonte lá).
 - (dez/2026) HUD: retrato do herói maior (48 px), botões de menu/bolsa mais afastados (y 14 e 43), ícone do botão de montaria redondo.
+
+## Lunária no oeste + começo dos elfos noturnos (dez/2026, pedido do dono: vilas iniciais de cada raça longe umas das outras)
+- `ferramentas/plantas/lunaria_nova.py`: Lunária (mesmos NPCs) foi para a grade (3,0), ao lado da Orla Esmeralda (saída L), com mapas novos de começo:
+  Clareira da Lua Nova (2,0) 1-4 → S Bosque dos Vagalumes (2,1) 4-8 → S Bosque dos Cervos (ganhou saída N). Onde ela era (9,0) virou Ruínas da Vigia Lunar (5-9),
+  ligando Cristal (O) e Outono (S). Orla e Cervos redesenhados com `refazer_antigos.py orla_esmeralda cervos`. Depois: city/roadgrid.py, audit/passagens.py,
+  tiles só das 6 regiões, lights.py, mapa_mundo.py.
+- Druida: `HS_LUNAR` (data23.js) troca hs_1..hs_4 para a Clareira (Lyssa = lyssa_lua); nasce na praça (estátua + 110). LV_VILA não liga mais Lunária ao Cristal.
+- Aventuras novas: Clareira "A Lua Que Não Nasceu", Vagalumes "As Luzes Que Fogem", Vigia Lunar "A Vigia Abandonada" (chefes avb_mancha_lua, avb_tecela_luz, avb_guardiao_vigia).
+- Hipogrifo também na Clareira, Vagalumes e Vigia Lunar (VOO_HIPO).
+- Falta: arte da vila (casas, poço da lua etc.) no estilo dos elfos noturnos — peças do dono, como em Rakk'Gor.

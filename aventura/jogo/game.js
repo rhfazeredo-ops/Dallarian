@@ -47,7 +47,7 @@ let WORLD = null;
 // Dungeons e chefes de mundo mantêm o nível deles.
 const LV_NOVO = { outono: '1-5', cristal: '3-7', cemiterio: '5-9', selva: '31-34', vidro: '33-36', recife: '35-38', mangue: '37-40',
   ossos: '40-43', fungos: '43-46', abismo: '50-53', partidas: '54-57', trono: '57-60' };
-const LV_VILA = { rakkgor: 'outono', lunaria: 'cristal' };   // vila anda junto com o mapa vizinho
+const LV_VILA = { rakkgor: 'outono' };   // Lunária mudou para o oeste (dez/2026): não anda mais com a Floresta de Cristal   // vila anda junto com o mapa vizinho
 function aplicarNiveis(w) {
   for (const id in LV_NOVO) { const r = w.regions[id]; if (!r || !r.lvl) continue; r.lvShift = +LV_NOVO[id].split('-')[0] - +r.lvl.split('-')[0]; r.lvl = LV_NOVO[id]; }
   for (const v in LV_VILA) if (w.regions[v]) w.regions[v].lvShift = w.regions[LV_VILA[v]].lvShift || 0;
@@ -99,7 +99,7 @@ const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
 const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));
 // vila onde cada raça nasce (pedido do dono): orc em Rakk'Gor, elfa noturna em Lunária, elfos do sol e sangrentos em Folháurea, humanos em Ribeira
 const CASA = !window.HERO ? 'aldeia' : window.HERO.cls === 'orc' ? 'rakkgor' : window.HERO.cls === 'druida' ? 'lunaria' : ARQ_SV ? 'folhaurea' : 'aldeia', LESTE = CASA === 'rakkgor' || CASA === 'lunaria';
-const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2640, y: 1580 } : CASA === 'lunaria' ? { region: 'lunaria', x: 2150, y: 2000 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
+const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2640, y: 1580 } : CASA === 'lunaria' ? { region: 'lunaria', x: (WORLD.regions.lunaria.statue || [2400, 1440])[0], y: (WORLD.regions.lunaria.statue || [2400, 1440])[1] + 110 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
     eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: LESTE ? [CASA, 'vila'] : [CASA], home: CASA, hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
@@ -168,7 +168,7 @@ function lootMsg(id) { const I = ITEMS[id]; msg('Saque: [' + I.n + ']', QCOL[I.q
 // texto embaralhado, % de fluência, missões que pedem q.fl, pergaminhos de língua e as missões de aprender língua.
 const LINGUAS = false;
 // história principal: quem nasce entre os elfos (Folháurea) começa por lá — as 4 primeiras missões trocam (data16.js, HS_ELFO)
-if (LESTE && window.HS_LESTE) { for (const q of HS_LESTE) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } QUESTS.find(q => q.id === 'hs_1').giver = CASA === 'lunaria' ? 'aelyra' : 'thrakka'; const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_outono'; }
+if (LESTE && window.HS_LESTE) { for (const q of (CASA === 'lunaria' && window.HS_LUNAR ? HS_LUNAR : HS_LESTE)) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } QUESTS.find(q => q.id === 'hs_1').giver = CASA === 'lunaria' ? 'aelyra' : 'thrakka'; const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = CASA === 'lunaria' ? 'lyssa_lua' : 'lyssa_outono'; }
 else if (ARQ_SV && window.HS_ELFO) { for (const q of HS_ELFO) { const i = QUESTS.findIndex(o => o.id === q.id); if (i >= 0) QUESTS[i] = q; } const q5 = QUESTS.find(q => q.id === 'hs_5'); if (q5) q5.giver = 'lyssa_dourado'; }
 if (!LINGUAS) {
   const L = QUESTS.filter(q => q.obj.type === 'lang'), ids = new Set(L.map(q => q.id)), antes = id => { while (ids.has(id)) id = L.find(q => q.id === id).req; return id; };
@@ -1353,7 +1353,7 @@ function openFlight(npc) {
 }
 // mantícora no norte (Rakk'Gor, Lunária e os campos de cima: linhas 0–2 do mapa) e grifo no resto (humanos e o sul dos elfos) — pedido do dono
 // bicho de voo por região (pedido do dono): Gor e arredores = mantícora; elfos noturnos (Lunária) e arredores = hipogrifo; humanos e o resto = grifo
-const VOO_MANT = new Set(['rakkgor', 'trono', 'sahrim', 'ossos', 'vidro', 'caldeira', 'partidas', 'abismo', 'passo_brasas']), VOO_HIPO = new Set(['lunaria', 'cristal', 'fungos', 'recife', 'amanhecer', 'outono', 'mangue', 'selva', 'orla_esmeralda', 'cemiterio']);
+const VOO_MANT = new Set(['rakkgor', 'trono', 'sahrim', 'ossos', 'vidro', 'caldeira', 'partidas', 'abismo', 'passo_brasas']), VOO_HIPO = new Set(['lunaria', 'clareira_lua', 'vagalumes', 'vigia_lunar', 'cristal', 'fungos', 'recife', 'amanhecer', 'outono', 'mangue', 'selva', 'orla_esmeralda', 'cemiterio']);
 const voaTipo = rg => VOO_HIPO.has(rg) ? 'hipo' : VOO_MANT.has(rg) ? 'mant' : 'grifo';
 const voaMant = rg => voaTipo(rg) === 'mant';
 for (const k in FLIGHTS) { const N = NPCS[FLIGHTS[k].npc], tp = voaTipo(FLIGHTS[k].region); if (!N || tp === 'grifo') continue;   // mestre fala do bicho certo
