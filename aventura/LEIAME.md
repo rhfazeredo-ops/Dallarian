@@ -511,3 +511,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   com aberturas nas estradas e torres de vigia, salão do chefe, cabanas, tendas, fogueira do clã (chamas vivas + luz laranja em game.js), arena com entrada,
   totem, estandarte, tambores, ossos e armas. Refaz mask/top/statue/label no world.json; depois `tiles.py` só da região (top + one) e mapa_mundo.py.
   NPCs do clã reposicionados em NPC_MUDA (data22.js); orc nasce em 2640,1580 (abaixo da fogueira).
+- (dez/2026) NPCs não se atravessam: em todo mapa (antes só na capital) quem anda é empurrado para fora de quem está a menos de 34 px
+  (NPC de missão/vendedor parado não sai do lugar; par conversando fica junto), e ao andar desviam pelo lado de quem está na frente.

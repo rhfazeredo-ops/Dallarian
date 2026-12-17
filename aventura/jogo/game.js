@@ -464,6 +464,8 @@ function updNpcs(dt) {
       if (d <= sp) { n.x = tg[0]; n.y = tg[1]; n.ri++; continue; }
       let ux = dx / d, uy = dy / d;
       if (Math.hypot(n.x + ux * sp - P.x, n.y + uy * sp - P.y) < 34) { const sd = (P.x - n.x) * uy - (P.y - n.y) * ux > 0 ? -1 : 1; ux = -uy * sd; uy = dx / d * sd; }   // desvia do herói em vez de parar
+      else { const tr = npcs.find(q => q !== n && Math.abs(q.x - n.x - ux * 18) < 30 && Math.abs(q.y - n.y - uy * 18) < 30 && Math.hypot(q.x - n.x - ux * 18, q.y - n.y - uy * 18) < 30);
+        if (tr) { const sd = (tr.x - n.x) * uy - (tr.y - n.y) * ux > 0 ? -1 : 1; const vx = -uy * sd, vy = ux * sd; ux = ux * .4 + vx; uy = uy * .4 + vy; const m = Math.hypot(ux, uy); ux /= m; uy /= m; } }   // desvia de outro NPC
       n.x += ux * sp; n.y += uy * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; continue;
     }
     if (n.st === 'compra') { if (n.t <= 0) { if (n.vai) { n.vai.par = null; n.vai.reserva = null; n.vai.seq = null; } n.vai = null; n.st = 'idle'; n.t = 1; } continue; }
@@ -475,7 +477,10 @@ function updNpcs(dt) {
         else { n.st = 'idle'; n.t = rnd(2, 6); }
         continue;
       }
-      const bx = n.x, by = n.y; n.x += dx / d * sp * dt; n.y += dy / d * sp * dt; collideCircle(n, 10);
+      let ux = dx / d, uy = dy / d; const nx = n.x + ux * sp * dt * 8, ny = n.y + uy * sp * dt * 8;
+      const tr = npcs.find(q => q !== n && q !== n.pal && Math.abs(q.x - nx) < 34 && Math.abs(q.y - ny) < 34 && Math.hypot(q.x - nx, q.y - ny) < 34 && Math.hypot(q.x - n.x, q.y - n.y) > 4);
+      if (tr) { const sd = (tr.x - n.x) * uy - (tr.y - n.y) * ux > 0 ? -1 : 1; const vx = -uy * sd, vy = ux * sd; ux = (ux * .35 + vx) / 1.06; uy = (uy * .35 + vy) / 1.06; }   // desvia de quem está na frente
+      const bx = n.x, by = n.y; n.x += ux * sp * dt; n.y += uy * sp * dt; collideCircle(n, 10);
       if (!roadAt(n.x, n.y) || Math.hypot(n.x - P.x, n.y - P.y) < 30) { n.x = bx; n.y = by; n.t -= dt * 4; }   // fica na rua e não entra no herói
       if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
       n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
@@ -487,12 +492,18 @@ function updNpcs(dt) {
         n.st = 'idle'; n.t = R.vivo ? .3 : rnd(3, 8); n.pal = null; n.seq = null; if (R.vivo) { n.still = false; n.chatCd = gt + rnd(45, 100); } }
     }
   }
-  if (R.vivo) {   // gente andando não se amontoa: empurra de leve quem está colado
-    const viz = npcs.filter(n => n.cit && !n.fixo && n.st !== 'chat' && n.st !== 'compra' && n.st !== 'meet' && Math.abs(n.x - P.x) < 900 && Math.abs(n.y - P.y) < 600);
+  {   // ninguém atravessa ninguém: quem anda é empurrado para fora de quem está perto (quem está parado de propósito não sai do lugar)
+    const RS = 34, viz = npcs.filter(n => !n.horses && Math.abs(n.x - P.x) < 900 && Math.abs(n.y - P.y) < 600);
+    const solto = n => n.cit && !n.fixo && n.st !== 'chat' && n.st !== 'compra';
     for (let i = 0; i < viz.length; i++) for (let k = i + 1; k < viz.length; k++) {
-      const a = viz[i], b = viz[k], dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > 26 || Math.abs(dy) > 26) continue;
-      const d = Math.hypot(dx, dy) || .01, f = (26 - d) / 2 * Math.min(1, dt * 6); if (f <= 0) continue;
-      a.x -= dx / d * f; a.y -= dy / d * f; b.x += dx / d * f; b.y += dy / d * f;
+      const a = viz[i], b = viz[k], dx = b.x - a.x, dy = b.y - a.y; if (Math.abs(dx) > RS || Math.abs(dy) > RS || a.par === b) continue;
+      const d = Math.hypot(dx, dy) || .01; if (d >= RS) continue;
+      const ma = solto(a), mb = solto(b); if (!ma && !mb) continue;
+      const f = (RS - d) * Math.min(1, dt * 8), wa = ma && mb ? .5 : ma ? 1 : 0, wb = 1 - wa;
+      const ax = a.x, ay = a.y, bx = b.x, by = b.y;
+      a.x -= dx / d * f * wa; a.y -= dy / d * f * wa; b.x += dx / d * f * wb; b.y += dy / d * f * wb;
+      if (wa) { collideCircle(a, 10); if (R.road && R.id !== 'rakkgor' && !roadAt(a.x, a.y)) { a.x = ax; a.y = ay; } }
+      if (wb) { collideCircle(b, 10); if (R.road && R.id !== 'rakkgor' && !roadAt(b.x, b.y)) { b.x = bx; b.y = by; } }
     }
   }
 }
