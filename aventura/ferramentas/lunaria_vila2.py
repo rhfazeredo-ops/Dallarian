@@ -198,6 +198,9 @@ for npc in R['npcs']:
 R['statue'] = [CX - 60, CY + 300]
 R['labels'] = [{'k': 'label', 'x': CX, 'y': CY - 150, 't': 'Poço da Lua'}, {'k': 'label', 'x': AX, 'y': AY - 120, 't': 'Acampamento das Sentinelas'}, {'k': 'label', 'x': LX, 'y': LY - 190, 't': 'Lago da Lua'}]
 R['acamp'] = [AX, AY]
+# colisões redondas antigas (troncos/enfeites do mapa original): fora as que ficavam dentro da vila nova e em cima das rochas que sumiram (eram invisíveis)
+R['cols'] = [c for c in orig['cols'] if c[0] == 'r' or not (math.hypot((c[0] - CX) / RX, (c[1] - CY) / RY) < 1.06 or (0 <= int(c[1]) < H_ and 0 <= int(c[0]) < W_ and rocha_px[int(c[1]), int(c[0])]))]
+print('cols', len(orig['cols']), '->', len(R['cols']))
 wt = unpack(R['water']); wt[:] = False; wt |= lago_g; R['water']['data'] = pack(wt); R['water']['kind'] = 'agua'
 top_mask = np.array(top)[..., 3] > 100
 R['mask']['data'] = pack(mask); R['road']['data'] = pack(road)
