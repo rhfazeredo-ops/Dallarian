@@ -485,3 +485,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   → img/bau_<comum|maldito|dourado>_<fechado|aberto>.png, img/dg_entrada/raide/saida.png e props_dg.js (DG_PORTA: tamanho e centro da porta escura).
   drawPortal desenha a arte (base em p.y+34) com brilho da cor da dificuldade pulsando na porta, fagulhas subindo e tochas acesas na masmorra comum.
   Baú amaldiçoado do evento usa bau_maldito fechado/aberto. Baús comum e dourado já recortados, ainda sem uso.
+- (dez/2026) Chefe da DG volta: dentro da DG nada vai para SV.resp (antes o chefe ganhava respawn de 1e9 s e sumia para sempre); ao entrar na DG os SV.resp dela são apagados (conserta saves antigos).
+- (dez/2026) Baú dourado do chefe (`bauDG`): aparece onde o chefe morreu; ao chegar perto abre (arte aberta + coluna de saque) e solta o saque do chefe (artefato/relíquia + ouro).
+- (dez/2026) Limite de DG estilo WoW: `DG_LIM = 4` entradas em `DG_JANELA = 12 min` (SV.dgEnt, só conta entrando de fora); o painel da DG mostra "Entradas seguidas n/4".

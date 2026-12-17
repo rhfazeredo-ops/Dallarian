@@ -32,7 +32,7 @@ for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
-Object.assign(imgList, { bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
+Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_aberto', bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
@@ -232,6 +232,8 @@ function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typ
   const sps = R.safe ? [] : R.spawns.map((sp, i) => ({ ...sp, key: R.id + ':' + i }));
   for (const id in WBOSS) if (WBOSS[id].region === R.id) { const [fx, fy] = freeSpot(WBOSS[id].x, WBOSS[id].y, 30); sps.push({ k: id, x: fx, y: fy, key: 'wb:' + id }); }
   mobs = sps.map(mkMob); const now = Date.now();
+  if (R.dg) { for (const k in SV.resp) if (k.startsWith(R.id + ':')) delete SV.resp[k]; }   // na dungeon tudo volta ao entrar de novo (o chefe também)
+  bauDG = null;
   for (const m of mobs) { const due = SV.resp[m.sp.key]; if (due && due > now) { m.dead = 99; m.hp = 0; m.resp = (due - now) / 1000; } }
   teles.length = 0;
   if (R.safe && !silent && SV.lvl < LEVEL_CAP) { msg('Você está numa cidade: descansando (XP descansado acumula).', '#8cc8ff'); }
@@ -755,14 +757,20 @@ function kill(m) {
   if (m.sp.ev) m.resp = 1e9;
   if (R.dg) m.resp = 1e9;   // dentro da dungeon nada renasce até sair e entrar de novo
   if (m.avq && (m.onda || qst(m.avq) !== 'a' || MOBS[m.k].boss)) m.resp = 1e9;   // bando da aventura só volta enquanto a missão está ativa
-  else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
+  else if ((D.world || D.boss || D.rare || m.elite) && m.sp.key && !R.dg) SV.resp[m.sp.key] = Date.now() + m.resp * 1000;
   if (D.dgBoss) { const G = DUNGEONS[D.dgBoss]; SV.dgDone = SV.dgDone || {}; const nova = !SV.dgDone[D.dgBoss]; SV.dgDone[D.dgBoss] = true;
     if (nova) msg(`${G.n} concluída! Agora ela fica no menu Dungeons.`, '#7fe07f');
     if (G.raid) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: G.n + ' concluída' }; SND.play('done'); tremor = 1.2;
-      const falta = G.reliquias.filter(a => !hasItem(a)), prim = !SV.raidRel; SV.raidRel = (SV.raidRel || 0) + 1;
-      if (prim || Math.random() < .08) { const pool = falta.length ? falta : G.reliquias, a = pool[Math.floor(Math.random() * pool.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.l }); } } }
-    const lista = G.raid ? null : SV.dgDifAtual === 'dificil' && G.artefatosH ? G.artefatosH : G.artefatos;
-    if (lista && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = lista[Math.floor(Math.random() * lista.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: m.x, y: m.y, c: QCOL.e }); } }
+    }
+    const bx = m.x, by = m.y + 20;
+    bauDG = { x: bx, y: by, aberto: false, abrir: () => {   // baú dourado do chefe: o saque sai quando o herói chega nele
+      if (G.raid) { const falta = G.reliquias.filter(a => !hasItem(a)), prim = !SV.raidRel; SV.raidRel = (SV.raidRel || 0) + 1;
+        if (prim || Math.random() < .08) { const pool = falta.length ? falta : G.reliquias, a = pool[Math.floor(Math.random() * pool.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: bx, y: by, c: QCOL.l }); } } }
+      const lista = G.raid ? null : SV.dgDifAtual === 'dificil' && G.artefatosH ? G.artefatosH : G.artefatos;
+      if (lista && Math.random() < (SV.dgDifAtual === 'dificil' ? .6 : .35)) { const a = lista[Math.floor(Math.random() * lista.length)]; if (addItem(a)) { lootMsg(a); SND.play('epic'); fxs.push({ kind: 'loot', t: 0, x: bx, y: by, c: QCOL.e }); } }
+      const ouro = Math.round(rnd(20, 40) * m.lv * (G.raid ? 3 : 1)); earn(ouro, false); num(bx, by - 40, '+' + plainMoney(ouro), '#e8d27a'); SND.play('coin');
+      PFXJ.add('pickups/loot-beam', bx, by, { pal: 'gold', max: 1.6 }); save(); } };
+    PFXJ.add('spawn/summon-rise', bx, by, { pal: 'gold', max: 1 });
     portais.push({ id: '__sair', x: m.x, y: m.y + 110 }); save(); }
   if (D.world || D.boss || D.rare) setTimeout(() => { if (!(SND.oneShot && SND.oneShot('music/victory_bell.mp3'))) SND.play('vitoria'); }, 250);   // sino de vitória (sem música ligada: fanfarra sintetizada)   // fanfarra de vitória ao derrubar chefe ou raro
   if (D.world) { banner = { t: 0, text: D.n.split(',')[0] + ' caiu!', sub: 'Chefe de mundo derrotado — volta em ' + Math.round(RS.world / 60) + ' min' }; SND.play('done'); teles.length = 0; }
@@ -1403,6 +1411,7 @@ function endEvent(ok, why) {
   EV.done = ok ? 6 : .01;
 }
 function updEvent(dt) {
+  if (bauDG && !bauDG.aberto && !P.dead && Math.hypot(P.x - bauDG.x, P.y - bauDG.y) < 46) { bauDG.aberto = true; bauDG.abrir(); }
   if (R.safe || flight) { EV = null; return; }
   if (!EV) { evCd -= dt; if (evCd <= 0) { evCd = 200 + Math.random() * 180; startEvent(); } return; }
   EV.t += dt; if (EV.vic && EV.vic.say) { EV.vic.say.t -= dt; if (EV.vic.say.t <= 0) EV.vic.say = null; }
@@ -1429,6 +1438,10 @@ function updEvent(dt) {
   }
 }
 function evEnts(ents, cx, cy) {
+  if (bauDG) { const B = bauDG; ents.push({ y: B.y, d: () => { const im = IM[B.aberto ? 'bauD1' : 'bauD0']; if (!im || !im.complete || !im.width) return;
+    const x = Math.round(B.x - cx), y = Math.round(B.y - cy), w = 52, h = Math.round(im.height * w / im.width);
+    if (!B.aberto) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .2 * Math.sin(gt * 4); const g2 = ctx.createRadialGradient(x, y - 10, 2, x, y - 10, 40); g2.addColorStop(0, '#ffd84a'); g2.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g2; ctx.fillRect(x - 40, y - 50, 80, 80); ctx.restore(); }
+    ctx.drawImage(im, x - w / 2, y + 8 - h, w, h); if (!B.aberto) txt('Tesouro do chefe', x, y - h, '#ffd84a', 'center', 9); } }); }
   if (!EV) return;
   if (EV.vic) { const V = EV.vic; ents.push({ y: V.y, d: () => {
     drawNpc(V, cx, cy, gt); const x = Math.round(V.x - cx), y = Math.round(V.y - cy);
@@ -2019,12 +2032,17 @@ function openDungeon(id) {
   else if (!dgPode(id)) h += `<div style="margin-top:6px;color:#3d7bff">Para abrir: fale com ${esc(NPCS[D.npc].n)} (${esc(NPCS[D.npc].t)}), que está em algum lugar deste mapa (! azul).</div>`;
   else h += `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn gold" id="dgIn">Entrar · Normal</button>${dgFeita(id) ? '<button class="btn" id="dgHard" style="border-color:#ff6a4a;color:#ff9a7a">Difícil</button>' : '<span class="qg">Difícil: complete o Normal uma vez</span>'}</div><div class="qg" style="margin-top:3px">Difícil: inimigos com +60% de vida e +35% de dano · +50% de XP · 60% de chance de artefato${SV.dgHard[id] ? ' · ✔ já completada' : ''}</div>`;
   if (D.artefatos && !D.raid) h += `<div style="margin-top:8px"><b>Conjunto (só do chefe): ${D.artefatos.filter(hasItem).length}/5</b><br>${dgConjunto(D)}</div>${textoConjunto(ITEMS[D.artefatos[0]].set)}${D.artefatosH ? `<div style="margin-top:8px"><b style="color:${QCOL.l}">Lendários (Difícil): ${D.artefatosH.filter(hasItem).length}/5</b><br>${dgConjunto(D, D.artefatosH)}</div>${textoConjunto(ITEMS[D.artefatosH[0]].set)}` : ''}`;
+  if (D.pronta && dgPode(id)) { const n = dgEntradas().length, ms = dgEspera(); h += `<div style="margin-top:8px;color:${ms > 0 ? '#ff8a7a' : '#bfb6cc'}">Entradas seguidas: <b>${n}/${DG_LIM}</b>${ms > 0 ? ` — descanse ${Math.ceil(ms / 60000)} min para entrar de novo` : ' (depois de 4, espere 12 min)'}</div>`; }
   body.innerHTML = h + '</div></div>';
   const b = body.querySelector('#dgIn'); if (b) b.onclick = () => { closePanel(); entrarDG(id); };
   const bh = body.querySelector('#dgHard'); if (bh) bh.onclick = () => { closePanel(); entrarDG(id, 'dificil'); };
 }
+const DG_LIM = 4, DG_JANELA = 12 * 60 * 1000;   // como no WoW: até 4 entradas seguidas, depois espera (pedido do dono: 10–15 min)
+function dgEntradas() { const now = Date.now(); SV.dgEnt = (SV.dgEnt || []).filter(t => now - t < DG_JANELA); return SV.dgEnt; }
+function dgEspera() { const e = dgEntradas(); return e.length < DG_LIM ? 0 : e[0] + DG_JANELA - Date.now(); }
 function entrarDG(id, dif = 'normal') {
-  const D = DUNGEONS[id], rg = WORLD.regions['dg_' + id]; if (!rg) return msg('Esta dungeon ainda não está pronta.', '#ff8080'); SV.dgDifAtual = dif; SV.dgMorreu = 0;
+  const D = DUNGEONS[id], rg = WORLD.regions['dg_' + id]; if (!rg) return msg('Esta dungeon ainda não está pronta.', '#ff8080');
+  if (!R.dg) { const ms = dgEspera(); if (ms > 0) { SND.play('block'); return msg(`Você já fez ${DG_LIM} dungeons seguidas. Descanse ${Math.ceil(ms / 60000)} min para entrar de novo.`, '#ff8a7a'); } SV.dgEnt.push(Date.now()); } SV.dgDifAtual = dif; SV.dgMorreu = 0;
   if (!R.dg) SV.dgVolta = { region: R.id, x: P.x, y: P.y + 80 };
   enterRegion('dg_' + id, rg.saida[0], rg.saida[1]); msg(`Você entrou em ${D.n}${dif === 'dificil' ? ' (DIFÍCIL)' : ''}. ${D.chefe} espera no fundo.`, dif === 'dificil' ? '#ff6a4a' : dgCor(D)); save();
 }
@@ -2540,6 +2558,7 @@ function drawMinimap() {
   g.beginPath(); g.moveTo(0, -px * .06); g.lineTo(px * .042, px * .045); g.lineTo(0, px * .022); g.lineTo(-px * .042, px * .045); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
 let pfRk = '';
+let bauDG = null;   // baú dourado que aparece quando o chefe da DG morre
 function hudFrame() {
   buildHudButtons();
   const show = !!R && !flight && !sail && loadedN >= toLoad;
