@@ -12,6 +12,19 @@
     orc: { n: 'Guerreiro Gor', art: 'orc', desc: 'Orc vermelho dos Gor. Espadão de perto, Pisão Gor que racha o chão, causa dano e atordoa quem está em volta, e Golpe Sedento, um golpe pesado que devolve parte da vida.', ok: true },
     arcano: { n: 'Mago Arcano', art: 'arcano', desc: 'Elfo sangrento. Tiro Arcano de longe, 3 Mísseis Arcanos que juntos valem uma Bola de Fogo e o Teleporte Arcano para escapar.', ok: true },
   };
+  // papel, distância, dificuldade (1-3), barras (ataque, defesa, magia) e as 3 habilidades (ícone da tira hab2, nome)
+  const INFO = {
+    paladino: ['Tanque', 'Corpo a corpo', 1, [3, 5, 3], [['pal_golpe', 'Golpe de Martelo'], ['pal_martelo', 'Martelo de Luz'], ['pal_escudo', 'Escudo de Luz']]],
+    maga: ['Dano', 'Distância', 2, [5, 2, 5], [['mag_seta', 'Seta de Fogo'], ['mag_bola', 'Bola de Fogo'], ['mag_escudo', 'Escudo de Fogo']]],
+    arqueiro: ['Dano', 'Distância', 2, [4, 2, 2], [['arq_flecha', 'Flecha'], ['arq_rede', 'Rede Mágica'], ['arq_dourado', 'Disparo Dourado']]],
+    paladina: ['Tanque', 'Corpo a corpo', 2, [3, 5, 2], [['pld_golpe', 'Golpe de Espada'], ['pld_corte', 'Corte de Luz'], ['pld_escudo', 'Escudo de Luz']]],
+    sacerdotisa: ['Cura', 'Distância', 1, [3, 3, 5], [['sac_luz', 'Luz Dourada'], ['sac_clarao', 'Clarão Sagrado'], ['sac_cura', 'Clarão Restaurador']]],
+    druida: ['Cura', 'Distância', 2, [3, 3, 4], [['dru_magia', 'Magia Verde'], ['dru_brotar', 'Brotar'], ['dru_cura', 'Clarão Verde']]],
+    orc: ['Dano', 'Corpo a corpo', 1, [5, 4, 1], [['orc_golpe', 'Espadão'], ['orc_pisao', 'Pisão Gor'], ['orc_sede', 'Golpe Sedento']]],
+    arcano: ['Dano', 'Distância', 3, [4, 2, 5], [['arc_tiro', 'Tiro Arcano'], ['arc_misseis', 'Mísseis Arcanos'], ['arc_teleporte', 'Teleporte']]],
+  };
+  const ROLE_COR = { Tanque: '#6cb6ff', Dano: '#ff8a5a', Cura: '#7fe07f' };
+  const icone = (id, s, arc) => { const T = window.HAB_TIRAS || {}; for (const t in T) { const i = T[t].indexOf(id); if (i >= 0) return `<i class="ski" style="width:${s}px;height:${s}px;background-image:url(img/${t}.png);background-size:${T[t].length * s}px ${s}px;background-position:-${i * s}px 0${arc ? ';filter:hue-rotate(255deg) saturate(1.3)' : ''}"></i>`; } return `<i class="ski" style="width:${s}px;height:${s}px"></i>`; };
   const clsOf = h => CLASSES[h.cls] || CLASSES.paladino;
   const read = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -80,14 +93,14 @@
       const px = ox + 655 * k, py = oy + 590 * k, hh = VH * .66;
       im.style.left = px + 'px'; im.style.top = (py - hh) + 'px'; im.style.height = hh + 'px';
       glow.style.left = px + 'px'; glow.style.top = (py - 6) + 'px'; glow.style.width = (hh * .9) + 'px'; glow.style.height = (hh * .28) + 'px';
-      const np = F.querySelector('.np2'); if (np) np.style.left = px + 'px';
+      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.min(px, lim - w / 2) + 'px'; }
     };
     place();
   }
 
   function title() {
     place = null; F.className = 'scr-title';
-    F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div>${LOGO}<p class="tag">Um mundo inteiro cabe no seu bolso</p>
+    F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div><div class="stars"></div>${LOGO}<p class="tag"><i></i>Um mundo inteiro cabe no seu bolso<i></i></p>
       <div class="menu"><button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn blue" id="cfg">Configurações</button></div><div class="ver">versão de teste</div>`;
     particles('vaga');
     F.querySelector('#go').onclick = () => { music(); heroes.length ? list() : create(); };
@@ -111,7 +124,7 @@
     F.className = 'scr-hall';
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
-      <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><img src="${bust(x)}" alt=""><div><b>${esc(x.name)}</b><span>${clsOf(x).n} · Nível ${lvlOf(x)}</span></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
+      <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><span class="pt"><img src="${bust(x)}" alt=""><em>${lvlOf(x)}</em></span><div><b>${esc(x.name)}</b><span>${clsOf(x).n}</span><small style="color:${ROLE_COR[(INFO[x.cls] || INFO.paladino)[0]]}">${(INFO[x.cls] || INFO.paladino)[0]} · ${(INFO[x.cls] || INFO.paladino)[1]}</small></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói">✕</i>' : ''}</button>`).join('')}</div>
       ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida', 'orc'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back">‹ Voltar</button>`;
     particles('brasa'); pedestal(h.cls, saveOf(h));
@@ -137,9 +150,12 @@
       const feito = has(cls);
       F.className = 'scr-hall';
       F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
-        <div class="np2"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · ${RACA[cls]}</span></div>
-        <div class="side2"><h3>Escolha seu herói</h3><div class="ccls">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${c.ok ? '' : 'lock'}" data-c="${k}">${c.art ? `<img src="img/ui/${artOf(k)}_busto.png" alt="">` : '<i></i>'}<div><b>${NOME[k] || c.n}</b><span>${c.ok ? c.n + (has(k) ? ' · já criado' : '') : 'em breve'}</span></div></button>`).join('')}</div>
-        <p class="desc">${CLASSES[cls].desc}</p><div class="err" id="err"></div><button class="fbtn red big" id="mk">${feito ? 'Já criado' : 'Criar ' + NOME[cls]}</button></div>
+        <div class="np2 big"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · ${RACA[cls]}</span><p>${CLASSES[cls].desc}</p></div>
+        <div class="side2 cria"><h3>Escolha seu herói</h3><div class="cgrid">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${has(k) ? 'feito' : ''}" data-c="${k}" title="${NOME[k]}"><img src="img/ui/${artOf(k)}_busto.png" alt="">${has(k) ? '<em>✓</em>' : ''}</button>`).join('')}</div>
+        ${(() => { const I = INFO[cls]; return `<div class="ficha"><div class="tags"><b style="color:${ROLE_COR[I[0]]};box-shadow:inset 0 0 0 1px ${ROLE_COR[I[0]]}">${I[0]}</b><b>${I[1]}</b><b class="dif" title="Dificuldade">${[1, 2, 3].map(k => `<u class="${k <= I[2] ? 'on' : ''}"></u>`).join('')}</b></div>
+          ${['Ataque', 'Defesa', 'Magia'].map((n, i) => `<div class="bar"><span>${n}</span><i><u style="width:${I[3][i] * 20}%"></u></i></div>`).join('')}
+          <div class="skills">${I[4].map(([ic, n]) => `<div>${icone(ic, 24, cls === 'arcano')}<span>${n}</span></div>`).join('')}</div></div>`; })()}
+        <div class="err" id="err"></div><button class="fbtn red big" id="mk">${feito ? 'Jogar com ' + NOME[cls] : 'Criar ' + NOME[cls]}</button></div>
         <button class="fbtn back" id="back">‹ Voltar</button>`;
       particles('brasa'); pedestal(cls);
       F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
