@@ -650,3 +650,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Barra de XP nova: 7 px com moldura dourada, roxo brilhante com ponta acesa, descanso listrado azul, marcas a cada 5% e plaquinha central
   "Nv N · % · xp/próximo · Zz descansado". Menu → ⚙️ Configurações: sliders 70–150% para o tamanho dos botões de ação (ataque, habilidades,
   poções, montaria, falar/pegar — crescem a partir do canto) e do joystick (`UIC`, salvo em `localStorage.pa_ui`, vale para todos os heróis).
+- Ícones dos pergaminhos com a arte do dono (`ref/pergaminhos_dono.png` → `gpt/pergaminho_icones.py` → tira `pgi`: pg_item enrolado na bolsa, pg_aberto na aba Lendas e na leitura).

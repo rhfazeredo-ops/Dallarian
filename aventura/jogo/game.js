@@ -2943,7 +2943,7 @@ function openDiario() {
 function lerCronica(id, novo) {   // abre o pergaminho; ao ler pela primeira vez ele vai para Coleção → Crônicas
   const G = (window.PERGAMINHOS || []).find(x => x.id === id); if (!G) return;
   SV.pgLido = SV.pgLido || {}; const pri = !SV.pgLido[id]; SV.pgLido[id] = SV.pgLido[id] || Date.now();
-  const b = openPanel('📜 ' + G.t, G.serie ? `${G.serie} · parte ${G.parte} de ${G.total}` : 'Lendas de Dallarian', `<div class="qbook"><p style="font-style:italic;line-height:1.55">${esc(G.txt)}</p></div>
+  const b = openPanel(G.t, G.serie ? `${G.serie} · parte ${G.parte} de ${G.total}` : 'Lendas de Dallarian', `<div class="qbook" style="display:flex;gap:10px;align-items:flex-start"><i style="flex:none;width:64px;height:64px;image-rendering:pixelated;${icCss('pg_aberto', 64)}"></i><p style="font-style:italic;line-height:1.55;margin:0">${esc(G.txt)}</p></div>
     <div class="qg" style="text-align:center;margin-top:6px">${pri ? 'Guardado em Coleção → Lendas.' : ''} ${Object.keys(SV.pgLido).length}/${PERGAMINHOS.length} pergaminhos lidos</div><button class="btn" id="cr_ok">Fechar</button>`);
   b.querySelector('#cr_ok').onclick = () => novo ? closePanel() : openColecao('cron');
   if (pri) { SND.play('quest'); checarConq(); } save();
@@ -2958,7 +2958,7 @@ function openColecao(aba = 'conq') {
     h += `<div class="qg" style="margin-bottom:6px">Pergaminhos achados no chão do mundo e nos baús dos eventos. ${nL}/${L.length} lidos — leia todos para ganhar o título Guardião do Saber e o Lobo Espectral do Saber.</div>`;
     const grupos = []; for (const G of L) { const k = G.serie || '__solto'; let gr = grupos.find(x => x.k === k); if (!gr) grupos.push(gr = { k, n: G.serie || 'Curiosidades de Dallarian', l: [] }); gr.l.push(G); }
     for (const gr of grupos) { h += `<div style="margin:6px 0 3px;color:#ffd84a;font:700 13px Cinzel,serif">${esc(gr.n)} <span class="qg">(${gr.l.filter(G => lid[G.id]).length}/${gr.l.length})</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px">`;
-      for (const G of gr.l) h += lid[G.id] ? `<button class="btn" data-cr="${G.id}" style="margin:0;font-size:12.5px">📜 ${gr.k !== '__solto' ? G.parte + '. ' : ''}${esc(G.t)}</button>`
+      for (const G of gr.l) h += lid[G.id] ? `<button class="btn" data-cr="${G.id}" style="margin:0;font-size:12.5px;display:flex;align-items:center;gap:5px;text-align:left"><i style="flex:none;width:24px;height:24px;${icCss('pg_aberto', 24)}"></i>${gr.k !== '__solto' ? G.parte + '. ' : ''}${esc(G.t)}</button>`
         : `<div class="btn dis" style="margin:0;font-size:12.5px">${ach[G.id] ? '🎒 Na bolsa — leia!' : '❔ ' + (G.onde === 'bau' ? 'Em algum baú amaldiçoado' : 'Em ' + esc((WORLD.regions[G.onde] || {}).name || '???'))}</div>`;
       h += '</div>'; } }
   if (aba === 'conq') for (const C of CONQ) { const ok = SV.conq[C.id], p = C.prog && !ok ? C.prog() : null;
