@@ -2371,7 +2371,10 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
   const DS = MT ? Math.round(C2 * 1.25) : Math.round(C2 * ((S.sc && S.sc[k]) || S.scBase || 1));   // todos do tamanho do herói; só os Gor um pouco maiores (S.sc, dono dez/2026)   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
-  ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
+  const HK = /^(aldric|seraphine|lyssa|thorgar)_/.exec(n.id), HI = HK && aliImg(HK[1]);   // heróis da história usam a folha própria deles também como NPC
+  if (HI && HI.idle.complete && HI.idle.width) { const c = celOf(HI.idle), I = n.moving && HI.walk.width ? HI.walk : HI.idle, f = n.moving ? Math.floor(n.an * 12) % 12 : Math.floor(t * 6) % 6;
+    ctx.drawImage(I, f * c, row * c, c, c, x - c / 2, y - c / 2, c, c); }
+  else ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
