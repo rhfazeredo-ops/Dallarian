@@ -2466,6 +2466,22 @@ function drawAura(m, x, y, D, sx0, sy0, C) {
   const pulse = (Math.sin(gt * 4 + (m.sx || 0)) + 1) / 2;
   ctx.globalAlpha = .55 + .45 * pulse; ctx.drawImage(gl, sx0, sy0, C, C, x, y, C, C); ctx.globalAlpha = 1;
 }
+// passada de perna (dono, dez/2026): NPCs e inimigos bípedes ganham os dois pés alternando por baixo do corpo, como os heróis
+const PES_DIR = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
+function drawPes(x, y, dir, ph, s, cor, R) {   // x,y = centro do corpo; s = escala do pé; R = quanto o pé sai do corpo; cor = [bota, cano]
+  const [fx, fy] = PES_DIR[dir] || [0, 1], px = -fy, py = fx, lat = 4 * s, ang = Math.atan2(fy, fx);
+  for (const k of [-1, 1]) {
+    const st = Math.sin(ph) * k, a = st * R + 1.5 * s, X = x + px * lat * k + fx * a, Y = y + py * lat * k + fy * a + (st > 0 ? -1 : 0);
+    ctx.save(); ctx.translate(Math.round(X), Math.round(Y)); ctx.rotate(ang - Math.PI / 2);
+    const w = Math.max(3, Math.round(4 * s)), h = Math.max(4, Math.round(6 * s));
+    ctx.fillStyle = '#1a1014'; ctx.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2);
+    ctx.fillStyle = cor[0]; ctx.fillRect(-w / 2, -h / 2 + 1, w, h - 1); ctx.fillStyle = cor[1]; ctx.fillRect(-w / 2, -h / 2 - 0, w, Math.max(1, Math.round(h * .3)));
+    ctx.restore();
+  }
+}
+const BIPEDE = /^(bd_|salteador|brutamontes|esqueleto|golem|yeti|hs_(cultista|iniciado|oraculo|draconato|cavaleiro|arauto|guardiao)|rd_(cultista|oraculo|draconato|guardiao)|dg_kobold|av_cacador|kobold|cultista|bandido|boss_rei_vorath|rare_yeti|dg_esqueleto|av_salteador|av_bandido|av_cultista|av_guarda)/;
+function pesMob(D, k) { if (D._bip === undefined) D._bip = BIPEDE.test(k) || BIPEDE.test(D.img ? D.img.replace(/^mob_/, '') : '') || !!D.bipede; return D._bip; }
+function corPes(k) { return /esqueleto/.test(k) ? ['#d8d0bc', '#f0ead8'] : /golem/.test(k) ? ['#6a6a74', '#8a8a94'] : /kobold/.test(k) ? ['#6a4a2a', '#8a6a3a'] : /draconato|dragon/.test(k) ? ['#3a5a3a', '#5a7a4a'] : ['#4a3020', '#6a4428']; }
 function drawMob(m, cx, cy) {
   const D = MOBS[m.k], A = MA[m.st], ri = ROWS.indexOf(m.dir), C = D.cell, img = IM[D.img];
   let f = Math.floor(m.t * A.fps); f = m.st === 'attack' ? Math.min(f, A.n - 1) : f % A.n;
@@ -2474,6 +2490,7 @@ function drawMob(m, cx, cy) {
   const ES = D.esc || 1, CS = Math.round(C * ES), sx = Math.round(m.x - cx), sy = Math.round(m.y - cy), x = sx - CS / 2 + tre, y = sy - CS / 2 - (jk ? jy : -jy);
   ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(sx + 3, sy + 5, D.r * 1.4 * (1 - jk * .35), D.r * (1 - jk * .35), 0, 0, Math.PI * 2); ctx.fill();
   if (m.dead) ctx.globalAlpha = Math.max(0, 1 - m.dead / .6);
+  if (m.st === 'walk' && !m.dead && !jk && pesMob(D, m.k)) drawPes(sx, sy - 2, m.dir, m.t * 8, Math.max(1.1, D.r / 10) * ES, corPes(m.k), D.r * 1.6 * ES);
   ctx.drawImage(img, f * C, (A.row + ri) * C, C, C, x, y, CS, CS);
   if (m.stun > 0 && !m.dead) { ctx.fillStyle = '#ffe070'; for (let k = 0; k < 3; k++) { const a = gt * 5 + k * 2.094, px = sx + Math.cos(a) * 14, py = sy - D.r - 14 + Math.sin(a) * 4; ctx.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? 1.6 : 4, aa = j * .628; ctx.lineTo(px + Math.cos(aa) * rr, py + Math.sin(aa) * rr); } ctx.fill(); } }
   if (!m.dead && ES === 1) drawAura(m, x, y, D, f * C, (A.row + ri) * C, C);
@@ -2501,7 +2518,8 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const HK = /^(aldric|seraphine|lyssa|thorgar)_/.exec(n.id), HI = (HK && aliImg(HK[1])) || (n.hs && folhaHeroi(n.hs));   // heróis da história usam a folha própria deles também como NPC
   if (HI && HI.idle.complete && HI.idle.width) { const c = celOf(HI.idle), I = n.moving && HI.walk.width ? HI.walk : HI.idle, f = n.moving ? Math.floor(n.an * 12) % 12 : Math.floor(t * 6) % 6;
     ctx.drawImage(I, f * c, row * c, c, c, x - c / 2, y - c / 2, c, c); }
-  else ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
+  else { if (n.moving && !MT && !ghost) drawPes(x, y - 4, n.dir || 'down', n.an * 9, DS / 110, ['#5a3a24', '#7a5232'], 15 * DS / 110);
+    ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS); }
   if (!N || ghost) return;
   txt(N.n, x, y - 34, '#7fe07f', 'center', 8);
   const mk = npcMark(n.id);
