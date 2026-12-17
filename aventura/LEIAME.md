@@ -647,3 +647,6 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (giro/escala bicúbico + redução BOX misturavam cores). Agora `heroi_anim2.py` usa `transf`/`nitido` só com vizinho mais próximo (grade 4x, pega a amostra
   opaca mais perto do centro de cada pixel) e `montarias_hd.py` faz a ginga só com deslocamento de pixel inteiro. Refeitos walk/attack/golpe/escudo/pisão de
   todos os heróis e aliados e todas as montarias HD (mt0–16): 96–99% das cores do andar agora são as mesmas do parado. Monstros já usavam vizinho mais próximo.
+- (dez/2026) Barra de XP nova: 7 px com moldura dourada, roxo brilhante com ponta acesa, descanso listrado azul, marcas a cada 5% e plaquinha central
+  "Nv N · % · xp/próximo · Zz descansado". Menu → ⚙️ Configurações: sliders 70–150% para o tamanho dos botões de ação (ataque, habilidades,
+  poções, montaria, falar/pegar — crescem a partir do canto) e do joystick (`UIC`, salvo em `localStorage.pa_ui`, vale para todos os heróis).

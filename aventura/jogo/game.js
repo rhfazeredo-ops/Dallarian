@@ -969,7 +969,7 @@ function inputVec() {
   if (busy()) return [0, 0];   // paladina anda com o escudo erguido (pedido do dono)
   let dx = 0, dy = 0;
   if (keys['a'] || keys['arrowleft']) dx--; if (keys['d'] || keys['arrowright']) dx++; if (keys['w'] || keys['arrowup']) dy--; if (keys['s'] || keys['arrowdown']) dy++;
-  if (joy.id !== null) { const jx = joy.x - joy.ox, jy = joy.y - joy.oy, m = Math.hypot(jx, jy); if (m > 4) { dx = jx / Math.max(m, 28); dy = jy / Math.max(m, 22); } }
+  if (joy.id !== null) { const jx = joy.x - joy.ox, jy = joy.y - joy.oy, m = Math.hypot(jx, jy); if (m > 4) { dx = jx / Math.max(m, 28 * UIC.jy); dy = jy / Math.max(m, 22 * UIC.jy); } }
   const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } return [dx, dy];
 }
 
@@ -2617,7 +2617,14 @@ function render() {
   renderHUD();
 }
 // ---------------------------------------------------------------- HUD — crisp DOM overlay authored in game units, scaled by S
+// tamanho dos botões de ação e do joystick (Menu → Configurações; vale para todos os heróis deste celular)
+let UIC = { bt: 1, jy: 1 }; try { Object.assign(UIC, JSON.parse(localStorage.getItem('pa_ui') || '{}')); } catch (e) {}
+const salvarUI = () => { try { localStorage.setItem('pa_ui', JSON.stringify(UIC)); } catch (e) {} hudBuilt = ''; };
 function btns() {
+  const k = UIC.bt, A = o => ({ x: VW - (VW - o.x) * k, y: VH - (VH - o.y) * k, r: o.r * k });   // cresce a partir do canto de baixo à direita
+  const B = btnsBase(); for (const n of ['atk', 'hm', 'sh', 'pot', 'mpot', 'mnt', 'act']) B[n] = A(B[n]); return B;
+}
+function btnsBase() {
   return {
     atk: { x: VW - 36, y: VH - 42, r: 23 }, hm: { x: VW - 84, y: VH - 24, r: 15 }, sh: { x: VW - 78, y: VH - 72, r: 15 },
     pot: { x: VW - 30, y: VH - 96, r: 11 }, mpot: { x: VW - 58, y: VH - 112, r: 11 }, mnt: { x: VW - 118, y: VH - 68, r: 11 }, act: { x: VW - 128, y: VH - 28, r: 16 },
@@ -2654,7 +2661,7 @@ const $h = id => document.getElementById(id);
 const hset = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; if (k === 'text') el.textContent = v; else if (k === 'html') el.innerHTML = v; else el.style[k] = v; } };
 let hudBuilt = '';
 function buildHudButtons() {
-  const B = btns(), key = VW + 'x' + VH; if (hudBuilt === key) return; hudBuilt = key;
+  const B = btns(), key = VW + 'x' + VH + 'x' + UIC.bt; if (hudBuilt === key) return; hudBuilt = key;
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
@@ -2666,17 +2673,26 @@ function buildHudButtons() {
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
     <div class="sk act" id="sk-act" style="${place(B.act)}"><span id="actl">Falar</span></div>`;
 }
+function openConfig() {
+  const lin = (k, t, d) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><b>${t}</b><span class="qg" id="cv_${k}">${Math.round(UIC[k] * 100)}%</span></div>
+    <div class="qg" style="font-size:11.5px">${d}</div><input type="range" id="cr_${k}" min="70" max="150" step="5" value="${Math.round(UIC[k] * 100)}" style="width:100%;accent-color:#e2b24c;height:28px"></div>`;
+  const b = openPanel('⚙️ Configurações', 'Ajuste do seu jeito — vale para todos os heróis', lin('bt', 'Tamanho dos botões', 'Ataque, habilidades, poções de vida e mana, montaria e o botão de falar/pegar.')
+    + lin('jy', 'Tamanho do joystick', 'O controle de andar do canto esquerdo.') + `<div style="display:flex;gap:6px"><button class="btn" id="cf_rs">Voltar ao padrão</button><button class="btn gold" id="cf_ok">Pronto</button></div>`);
+  for (const k of ['bt', 'jy']) b.querySelector('#cr_' + k).oninput = e => { UIC[k] = +e.target.value / 100; b.querySelector('#cv_' + k).textContent = e.target.value + '%'; salvarUI(); buildHudButtons(); };
+  b.querySelector('#cf_rs').onclick = () => { UIC = { bt: 1, jy: 1 }; salvarUI(); buildHudButtons(); openConfig(); };
+  b.querySelector('#cf_ok').onclick = () => { SND.play('click'); openMenu(); };
+}
 function openMenu() {
   const body = openPanel('Menu', '', '');
   body.innerHTML = `<div class="menu">
     <button class="btn" data-k="map">🗺️ Mapa</button><button class="btn" data-k="bag">🎒 Bolsa</button>
     <button class="btn" data-k="log">📜 Missões</button><button class="btn" data-k="dgs">◉ Dungeons</button><button class="btn" data-k="col">🏆 Coleção</button><button class="btn" data-k="dia">📖 Diário</button><button class="btn" data-k="tal">⭐ Talentos${talentPoints() - spentPoints() > 0 ? ' <b class="red">(' + (talentPoints() - spentPoints()) + ')</b>' : ''}</button>
-    <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button>
+    <button class="btn" data-k="snd">${SV.audio[0] ? '🔊 Som: ligado' : SV.audio[1] ? '🔉 Só efeitos' : '🔇 Som: desligado'}</button><button class="btn" data-k="full">⛶ Tela cheia</button><button class="btn" data-k="cfg">⚙️ Configurações</button>
     <button class="btn gold" data-k="hero">Trocar de herói</button></div>`;
   body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k; SND.play('click');
     if (k === 'map') openMap(); else if (k === 'bag') openBags(); else if (k === 'log') openLog(); else if (k === 'tal') openTalents(); else if (k === 'dgs') openDungeons(); else if (k === 'col') openColecao(); else if (k === 'dia') openDiario();
-    else if (k === 'snd') { cycleAudio(); openMenu(); } else if (k === 'cols') { window.SHOW_COLS = !window.SHOW_COLS; closePanel(); } else if (k === 'full') { tryFull(); closePanel(); } else if (k === 'hero') { save(); location.reload(); }
+    else if (k === 'snd') { cycleAudio(); openMenu(); } else if (k === 'cols') { window.SHOW_COLS = !window.SHOW_COLS; closePanel(); } else if (k === 'full') { tryFull(); closePanel(); } else if (k === 'cfg') openConfig(); else if (k === 'hero') { save(); location.reload(); }
   });
 }
 function drawPortraitHero() {
@@ -2780,8 +2796,8 @@ function hudFrame() {
   if (SV.lvl < LEVEL_CAP) {
     const nx = xpNext(SV.lvl), a = SV.xp / nx, b = Math.min(1, (SV.xp + SV.rest) / nx);
     hset($h('xpf'), 'width', (a * 100).toFixed(2) + '%'); hset($h('xpr'), 'left', (a * 100).toFixed(2) + '%'); hset($h('xpr'), 'width', ((b - a) * 100).toFixed(2) + '%');
-    hset($h('xpt'), 'text', `${Math.floor(a * 100)}%` + (SV.rest >= 1 ? ' · Zz' : ''));
-  } else { hset($h('xpf'), 'width', '100%'); hset($h('xpt'), 'text', 'Máx.'); }
+    hset($h('xpt'), 'html', `<b>Nv ${SV.lvl}</b> ${(a * 100).toFixed(1)}% <span>${Math.floor(SV.xp)} / ${nx}</span>` + (SV.rest >= 1 ? ' <i>Zz descansado</i>' : ''));
+  } else { hset($h('xpf'), 'width', '100%'); hset($h('xpt'), 'html', `<b>Nv ${SV.lvl}</b> nível máximo`); }
   // messages, banner, cast, death, joystick, hint
   hset($h('msgs'), 'html', msgs.slice(-3).map(mm => `<div style="color:${mm.c};opacity:${Math.max(0, Math.min(1, (5 - mm.t) * 2)).toFixed(2)}">${esc(mm.s)}</div>`).join(''));
   const bo = banner.t < 3.2 ? Math.max(0, Math.min(1, banner.t * 3, (3.2 - banner.t) * 2)) : 0;
@@ -2790,10 +2806,10 @@ function hudFrame() {
   hset($h('cast'), 'display', P.cast ? 'block' : 'none');
   if (P.cast) { hset($h('cast').querySelector('i'), 'width', (100 * P.cast.t / P.cast.dur).toFixed(1) + '%'); hset($h('cast').querySelector('span'), 'text', P.cast.what); }
   hset($h('dead'), 'display', P.dead ? 'block' : 'none');
-  const J = $h('joy'), JR = 44, JK = 28, jIdle = joy.id === null;   // joystick maior com moldura; parado fica fantasma no canto
-  hset(J, 'display', jIdle && (P.dead || panelOpen()) ? 'none' : 'block'); hset(J, 'className', jIdle ? 'idle' : '');
-  { const ox = jIdle ? 70 : joy.ox, oy = jIdle ? VH - 74 : joy.oy; hset(J, 'left', (ox - JR) + 'px'); hset(J, 'top', (oy - JR) + 'px');
-    const jx = jIdle ? 0 : joy.x - joy.ox, jy = jIdle ? 0 : joy.y - joy.oy, mm = Math.hypot(jx, jy), kk = mm > JK ? JK / mm : 1; hset(J.firstChild, 'transform', `translate(${(jx * kk).toFixed(1)}px,${(jy * kk).toFixed(1)}px)`); }
+  const J = $h('joy'), JR = 44 * UIC.jy, JK = 28 * UIC.jy, jIdle = joy.id === null;   // joystick maior com moldura; parado fica fantasma no canto
+  hset(J, 'display', jIdle && (P.dead || panelOpen()) ? 'none' : 'block'); hset(J, 'className', jIdle ? 'idle' : ''); hset(J, 'zoom', String(UIC.jy));
+  { const ox = jIdle ? 26 + JR : joy.ox, oy = jIdle ? VH - 30 - JR : joy.oy; hset(J, 'left', (ox - JR) / UIC.jy + 'px'); hset(J, 'top', (oy - JR) / UIC.jy + 'px');
+    const jx = jIdle ? 0 : joy.x - joy.ox, jy = jIdle ? 0 : joy.y - joy.oy, mm = Math.hypot(jx, jy), kk = mm > JK ? JK / mm : 1; hset(J.firstChild, 'transform', `translate(${(jx * kk / UIC.jy).toFixed(1)}px,${(jy * kk / UIC.jy).toFixed(1)}px)`); }
   hset($h('hint'), 'display', joy.id === null && !P.dead && SV.lvl === 1 && !Object.keys(SV.quests).length ? 'block' : 'none');
 }
 function renderHUD() {
