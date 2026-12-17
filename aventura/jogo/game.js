@@ -2915,8 +2915,9 @@ function hudFrame() {
   const free = slotCount() - SV.inv.filter(Boolean).length; hset($h('bagc'), 'text', String(free)); hset($h('bagc'), 'color', free ? '#fbe4a0' : '#ff7a5c');
   const tp = talentPoints() - spentPoints(); hset($h('talc'), 'text', tp > 0 ? String(tp) : ''); hset($h('talc'), 'display', tp > 0 ? 'block' : 'none');
   // quest tracker
-  const fq = focoQ(), qs = QUESTS.filter(q => qst(q.id) === 'a').sort((a, b) => (b === fq) - (a === fq) || qReady(b) - qReady(a)).slice(0, 3);
-  hset($h('trk'), 'html', qs.map(q => `<div class="tq${qReady(q) ? ' ok' : ''}${q === fq ? ' foco' : ''}" data-q="${q.id}"><div class="tt">${q === fq ? '➤ ' : ''}${qReady(q) ? '✔ ' : ''}${speak(q.t, qRace(q))}</div><div class="to">${qReady(q) ? 'Volte para ' + esc(NPCS[qTurnIn(q)].n) : '- ' + esc(objText(q))}</div></div>`).join(''));
+  const pm = proxMain(), fq = (SV.foco === '__prox' && pm) || focoQ() || pm, qs = QUESTS.filter(q => qst(q.id) === 'a').sort((a, b) => (b === fq) - (a === fq) || qReady(b) - qReady(a)).slice(0, pm ? 2 : 3);
+  const pmH = pm ? (() => { const sp = npcSpot(pm.giver), rg = sp && WORLD.regions[sp.region]; return `<div class="tq${pm === fq ? ' foco' : ''}" data-q="__prox"><div class="tt" style="color:#ffd23a">${pm === fq ? '➤ ' : ''}História: ${esc(pm.t)}</div><div class="to">${pm.lvOk ? '- Fale com ' + esc(NPCS[pm.giver].n) + (rg && sp.region !== R.id ? ' em ' + esc(rg.name) : '') : '- Chegue ao nível ' + (pm.real.lv - 2)}</div></div>`; })() : '';
+  hset($h('trk'), 'html', (pm === fq ? pmH : '') + qs.map(q => `<div class="tq${qReady(q) ? ' ok' : ''}${q === fq ? ' foco' : ''}" data-q="${q.id}"><div class="tt">${q === fq ? '➤ ' : ''}${qReady(q) ? '✔ ' : ''}${speak(q.t, qRace(q))}</div><div class="to">${qReady(q) ? 'Volte para ' + esc(NPCS[qTurnIn(q)].n) : '- ' + esc(objText(q))}</div></div>`).join('') + (pm && pm !== fq ? pmH : ''));
   // actions
   const cdv = (s) => s.left > 0 ? `conic-gradient(rgba(8,6,14,.72) ${(100 * s.left / (s.cd * cdMul())).toFixed(1)}%, transparent 0)` : 'none';
   for (const [id, s] of [['hm', SK.hammer], ['sh', SK.shield]]) {
@@ -3353,9 +3354,15 @@ function rotaAte(dest, so) {
   if (so) return passos; return primeira ? { x: SAIDA_PT(R, primeira.side)[0], y: SAIDA_PT(R, primeira.side)[1], para: WORLD.regions[primeira.to].name } : null;
 }
 let alvoT = 0, alvoCache = null;
+function proxMain() {   // próxima missão da história quando nenhuma está ativa: o herói sempre sabe com quem falar (dono, dez/2026)
+  if (QUESTS.some(q => q.esp === 'main' && qst(q.id) === 'a')) return null;
+  const L = QUESTS.filter(q => q.esp === 'main' && !SV.quests[q.id] && (!q.req || qst(q.req) === 'd') && qFluent(q) && NPCS[q.giver]);
+  const q = L.find(q => q.req) || L[0]; if (!q) return null;   // continuação da história que o herói já começou vem antes de um começo novo
+  return { id: '__prox', t: q.t, giver: q.giver, real: q, lvOk: SV.lvl >= q.lv - 2, obj: { type: 'talk', npc: q.giver } };
+}
 function alvoAgora() {   // ponto NESTA região para onde a seta aponta: o objetivo, a saída a tomar, ou o portal da dungeon
   alvoT -= 1 / 60; if (alvoT > 0 && alvoCache !== undefined) return alvoCache; alvoT = .25;
-  const q = focoQ(), A = alvoQ(q); alvoCache = null; if (!A || !R) return null;
+  const pm = proxMain(), q = (SV.foco === '__prox' && pm) || focoQ() || pm, A = alvoQ(q); alvoCache = null; if (!A || !R) return null;
   if (A.region === R.id) alvoCache = { x: A.x, y: A.y, r: A.r, nome: A.nome, q };
   else if (R.dg) alvoCache = { x: R.saida[0], y: R.saida[1] - 90, r: 0, nome: 'Saída da dungeon', q };
   else { const rt = rotaAte(A.region); if (rt) alvoCache = { x: rt.x, y: rt.y, r: 0, nome: 'Vá para ' + rt.para, q, saida: 1 }; }
@@ -3377,7 +3384,7 @@ function drawAlvo(cx, cy) {
 }
 function tocarTracker(x, y) {   // toque na missão do lado direito: escolhe/rastreia
   for (const el of document.querySelectorAll('#trk .tq')) { const b = el.getBoundingClientRect(); if (x >= b.left - 6 && x <= b.right + 6 && y >= b.top - 4 && y <= b.bottom + 4) {
-    SV.foco = el.dataset.q; alvoT = 0; const q = QBY[SV.foco], A = alvoQ(q); msg(A ? `Rastreando: ${q.t}${A.region !== R.id ? ' — em ' + WORLD.regions[A.region].name : ''}` : `Rastreando: ${q.t}`, '#ffd23a'); SND.play('quest'); save(); return true; } }
+    SV.foco = el.dataset.q; alvoT = 0; const q = SV.foco === '__prox' ? proxMain() : QBY[SV.foco]; if (!q) return true; const A = alvoQ(q); msg(A ? `Rastreando: ${q.t}${A.region !== R.id ? ' — em ' + WORLD.regions[A.region].name : ''}` : `Rastreando: ${q.t}`, '#ffd23a'); SND.play('quest'); save(); return true; } }
   return false;
 }
 document.addEventListener('pointerdown', e => { const el = e.target && e.target.closest && e.target.closest('#trk .tq'); if (!el || !R) return; e.preventDefault(); e.stopPropagation(); const b = el.getBoundingClientRect(); tocarTracker(b.left + 2, b.top + 2); }, true);

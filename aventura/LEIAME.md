@@ -688,3 +688,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Guarda nunca fica dentro d'água/parede (`arrumarNpcs`).
 - Mapa grande da região: nomes menores (9,5 px) e sem encavalar — quem bate em outro sobe/desce um pouco ou some.
 - (dez/2026) Talentos: a explicação do talento tocado aparece na LATERAL direita (`.tlado/.tdir`, como no inventário), com o botão Aprender; o talento escolhido fica com borda dourada.
+- (dez/2026, dono) Sem missão principal ativa, o rastreador mostra a PRÓXIMA da história (`proxMain`: a continuação da cadeia começada vem antes de um começo novo): "História: <missão> — Fale com <NPC> em <região>" (ou "Chegue ao nível N") e a seta dourada aponta o caminho; tocar nela rastreia (`SV.foco="__prox"`).
