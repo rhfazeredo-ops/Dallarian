@@ -673,3 +673,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026, dono) Heróis jogáveis e skins NUNCA aparecem no mundo: tirados os NPCs com folha de herói (aventureiros/sentinelas `hs`); sentinelas de Lunária usam folhas de elfos da lua.
 - Vendedores de montaria da raça da vila: Ribeira = Rolan (humano, cavalos); Rakk'Gor = Kharn (Gor, lobos); Folháurea = Sylvara (elfa do sol, aves-do-sol, no lugar do Aerion,
   que saiu); Lunária = Shalanis Garra-da-Lua (elfa noturna `n90_e3`, sabres) na fogueira do acampamento. `NPC_FIXO` = NPCs que não são empurrados para a rua (settleOnRoads/arrumarNpcs).
+- (dez/2026, dono) NPCs de loja/quest e bichos de voo SEMPRE acessíveis: `arrumarNpcs` calcula o alcance do herói (`calcAlcance`, inundação em células de 24 px a partir de onde
+  ele entrou) e põe cada NPC num lugar `npcOk` = chão livre, fora de telhado/copa, fora da água, FORA DA RUA (na beira) e alcançável; grifo/hipogrifo/mantícora com `grifoOk`
+  (corpo todo fora da rua, busca até 1800 px); estábulo move dono + cavalos juntos. Vendedores não vão mais para o meio da rua (settleOnRoads). Auditoria em todas as regiões
+  (fora dungeons): 0 problemas, exceto o capitão Ivo no cais do porto (só tem cais por perto; fica livre e alcançável).

@@ -318,13 +318,34 @@ function roadPath(a, b) {   // BFS on the street grid; returns waypoints, straig
 // NPCs e grifos que caíram embaixo de telhado, dentro de casa ou colados em parede vão para o chão livre mais perto
 function chaoLimpo(x, y, rad) { if (x < 60 || y < 60 || x > R.w - 60 || y > R.h - 60 || blockedAt(x, y, rad) || waterAt(R, x, y)) return false;
   for (const [dx, dy] of [[0, 0], [0, -30], [0, -50], [-rad, -15], [rad, -15], [0, 14]]) if (underTop(x + dx, y + dy)) return false; return true; }
-function lugarLivre(x, y, ok) { if (ok(x, y)) return [x, y]; for (let d = 12; d < 700; d += 12) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, X = Math.round(x + Math.cos(a) * d), Y = Math.round(y + Math.sin(a) * d); if (ok(X, Y)) return [X, Y]; } return [x, y]; }
-const grifoOk = (x, y) => chaoLimpo(x, y, 40) && chaoLimpo(x, y - 30, 30) && chaoLimpo(x - 60, y + 14, 18) && chaoLimpo(x + 4, y + 76, 14);
+function lugarLivre(x, y, ok, max = 700) { if (ok(x, y)) return [x, y]; for (let d = 12; d < max; d += 12) for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, X = Math.round(x + Math.cos(a) * d), Y = Math.round(y + Math.sin(a) * d); if (ok(X, Y)) return [X, Y]; } return [x, y]; }
+// NPCs de loja/quest e bichos de voo sempre acessíveis (dono, dez/2026): nada embaixo de telhado/copa, em cima de casa, asset, água ou estrada,
+// e o herói tem de conseguir chegar até eles (alcance calculado por inundação a partir de onde o herói entrou)
+let ALC = null;
+function calcAlcance() {
+  const C = 24, W = Math.ceil(R.w / C), H = Math.ceil(R.h / C), A = new Uint8Array(W * H), V = new Uint8Array(W * H), q = [];
+  const livre = (cx, cy) => { const i = cy * W + cx; if (!V[i]) { const x = cx * C + C / 2, y = cy * C + C / 2; V[i] = (x > 30 && y > 30 && x < R.w - 30 && y < R.h - 30 && !blockedAt(x, y, 9) && !waterAt(R, x, y)) ? 1 : 2; } return V[i] === 1; };
+  let sx = Math.floor(P.x / C), sy = Math.floor(P.y / C);
+  if (!(sx >= 0 && sy >= 0 && sx < W && sy < H && livre(sx, sy))) { const p = R.statue || [R.w / 2, R.h / 2], [x, y] = lugarLivre(p[0], p[1], (a, b) => chaoLimpo(a, b, 10)); sx = Math.floor(x / C); sy = Math.floor(y / C); }
+  if (sx < 0 || sy < 0 || sx >= W || sy >= H) return ALC = null;
+  A[sy * W + sx] = 1; q.push(sx, sy);
+  for (let h = 0; h < q.length; h += 2) { const x = q[h], y = q[h + 1];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || A[Y * W + X] || !livre(X, Y)) continue; A[Y * W + X] = 1; q.push(X, Y); } }
+  return ALC = { C, W, H, A };
+}
+const alcanca = (x, y) => { if (!ALC) return true; const cx = Math.floor(x / ALC.C), cy = Math.floor(y / ALC.C); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = cx + dx, Y = cy + dy; if (X >= 0 && Y >= 0 && X < ALC.W && Y < ALC.H && ALC.A[Y * ALC.W + X]) return true; } return false; };
+const foraDaRua = (x, y, r = 14) => !R.road || ![[0, 0], [r, 0], [-r, 0], [0, -r], [0, r * .6]].some(([dx, dy]) => roadAt(x + dx, y + dy));
+const npcOk = (x, y) => chaoLimpo(x, y, 20) && foraDaRua(x, y) && alcanca(x, y + 22);
+const grifoOk = (x, y) => chaoLimpo(x, y, 40) && chaoLimpo(x, y - 30, 30) && chaoLimpo(x - 60, y + 14, 18) && chaoLimpo(x + 4, y + 76, 14)
+  && foraDaRua(x, y, 44) && foraDaRua(x, y - 40, 30) && foraDaRua(x - 60, y + 14, 14) && alcanca(x - 60, y + 40);
 function arrumarNpcs() {
+  calcAlcance();
   for (const n of npcs) {
-    if (n.gryph) { const [gx, gy] = lugarLivre(n.gryph[0], n.gryph[1], grifoOk); n.gryph = [gx, gy]; n.x = n.hx = gx - 60; n.y = n.hy = gy + 14; }
-    else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => !blockedAt(a, b, 12) && !underTop(a, b - 6)); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja
-    else if (!n.patrol && !n.cit && !n.soldier && !n.horses && !(window.NPC_FIXO || []).includes(n.id)) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20)); n.x = n.hx = x; n.y = n.hy = y; }
+    if (n.gryph) { const [gx, gy] = lugarLivre(n.gryph[0], n.gryph[1], grifoOk, 1800); n.gryph = [gx, gy]; n.x = n.hx = gx - 60; n.y = n.hy = gy + 14; }
+    else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, npcOk); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja (na calçada, fora da rua e do telhado)
+    else if (n.horses) { const H = n.horses.map(h => [h[0] - n.x, h[1] - n.y]), ok = (a, b) => npcOk(a, b) && H.every(([dx, dy]) => chaoLimpo(a + dx, b + dy, 16) && foraDaRua(a + dx, b + dy, 30));   // estábulo: dono e cavalos juntos
+      const [x, y] = lugarLivre(n.x, n.y, ok); n.horses.forEach((h, i) => { h[0] = x + H[i][0]; h[1] = y + H[i][1]; }); n.x = n.hx = x; n.y = n.hy = y; }
+    else if (!n.patrol && !n.cit && !n.soldier) { let [x, y] = lugarLivre(n.x, n.y, npcOk, 1000); if (!npcOk(x, y)) [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20) && alcanca(a, b + 22)); n.x = n.hx = x; n.y = n.hy = y; }   // sem lugar fora da rua (cais): pelo menos livre e alcançável
   }
 }
 function settleOnRoads() {   // nobody stands on roofs, flower beds or water: vendors, guards and patrols go to the street
@@ -337,7 +358,7 @@ function settleOnRoads() {   // nobody stands on roofs, flower beds or water: ve
       n.x = uniq[0][0]; n.y = uniq[0][1];
       if (uniq.length < 2) { n.patrol = null; n.stat = true; n.dir = 'down'; } else { n.patrol = uniq; n.pi = 1; n.pd = 1; }
     } else if (n.gryph || n.horses || n.porta) { taken.push([n.x, n.y]);   // vendedor na porta da loja: fica onde foi posto   // mestre dos grifos e estábulo: lugar escolhido a dedo (na estrada, ao lado do bicho)
-    } else if (!n.cit && !(window.NPC_FIXO || []).includes(n.id)) {
+    } else if (false) {   // (antigo: vendedores iam para o meio da rua; agora ficam na beira — arrumarNpcs)
       let p = null;
       for (const [ox, oy] of [[0, 0], [40, 0], [-40, 0], [0, 40], [0, -40], [60, 40], [-60, 40], [60, -40], [-60, -40], [90, 0], [-90, 0]]) {   // no two people on the same spot
         const q = nearestRoad(n.x + ox, n.y + oy, 14, 2) || nearestRoad(n.x + ox, n.y + oy, 14, 1) || nearestRoad(n.x + ox, n.y + oy, 14);
