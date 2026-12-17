@@ -474,3 +474,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Letras abaixo de 11px subiram; texto do mundo 1–1,5 maior e com contorno mais grosso; balões de fala maiores.
   Números com rótulo: "+25 vida", "+40 mana", "-13 vida" (dano em você), "-42" e "CRÍTICO -258" (dano no inimigo), "+3 prata"; placa "Lobo Cinzento · Nv 4 · Elite";
   "iLvl" virou "Nível do item". A função publicar-aventura agora envia .woff2 (fonte) e .txt.
+- (dez/2026) HUD: retrato redondo do herói (img/ui/<arte>_busto.png — visual inicial ou nível 30, com o filtro da skin) no canto de cima à esquerda,
+  nível num círculo dourado no canto inferior direito do retrato, barras de vida/mana grudadas ao lado (`#pf .por`, `pfRk` em hudFrame).

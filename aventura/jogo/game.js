@@ -2452,7 +2452,7 @@ const SVG = {
 const svg = (k, s = 18) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${SVG[k]}</svg>`;
 const HUD = document.createElement('div'); HUD.id = 'hud'; box.insertBefore(HUD, UI);
 HUD.innerHTML = `
-<div id="pf"><div class="lv" id="pflv">1</div><div class="bars"><div class="hb"><i id="pfhp"></i><span id="pfhpt"></span></div><div class="mb"><i id="pfmp"></i></div></div><canvas id="pfc" width="40" height="40" hidden></canvas></div>
+<div id="pf"><div class="por"><img id="pfimg" alt=""></div><div class="lv" id="pflv">1</div><div class="bars"><div class="hb"><i id="pfhp"></i><span id="pfhpt"></span></div><div class="mb"><i id="pfmp"></i></div></div><canvas id="pfc" width="40" height="40" hidden></canvas></div>
 <div id="buffs"></div>
 <div id="tf"><div class="tn"><b id="tflv">1</b><span id="tfn"></span></div><div class="hb"><i id="tfhp"></i></div><div class="cls" id="tfcls"></div><canvas id="tfc" width="40" height="40" hidden></canvas></div>
 <div id="mm"><canvas id="mmc"></canvas><div class="ring"></div><div id="mmclk"></div></div><div id="mmz"></div>
@@ -2530,6 +2530,7 @@ function drawMinimap() {
   g.save(); g.translate(px / 2, px / 2); g.rotate(a); g.fillStyle = '#ffd23a'; g.strokeStyle = '#0d0b12'; g.lineWidth = px * .015;
   g.beginPath(); g.moveTo(0, -px * .06); g.lineTo(px * .042, px * .045); g.lineTo(0, px * .022); g.lineTo(-px * .042, px * .045); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
+let pfRk = '';
 function hudFrame() {
   buildHudButtons();
   const show = !!R && !flight && !sail && loadedN >= toLoad;
@@ -2537,6 +2538,8 @@ function hudFrame() {
   hset(HUD, 'width', VW + 'px'); hset(HUD, 'height', VH + 'px'); hset(HUD, 'transform', `scale(${S})`);
   // player
   hset($h('pflv'), 'text', String(SV.lvl));
+  { const ini = VINI && IM.idle === IM.idle0, rk = (ini ? VINI.art : window.HERO.cls) + '|' + SV.skin;   // retrato do herói no canto (troca com o visual e a skin)
+    if (rk !== pfRk) { pfRk = rk; const pi = $h('pfimg'); pi.src = 'img/ui/' + rk.split('|')[0] + '_busto.png'; pi.style.filter = SV.skin !== 'padrao' ? (skinFiltro() || 'none') : 'none'; } }
   hset($h('pfhp'), 'width', (100 * Math.max(0, P.hp) / maxHp()).toFixed(1) + '%'); hset($h('pfhpt'), 'text', `${Math.ceil(Math.max(0, P.hp))} / ${maxHp()}`);
   hset($h('pfmp'), 'width', (100 * P.mp / maxMp()).toFixed(1) + '%');
   hset($h('pf'), 'className', (P.invul > 0 ? 'invul' : '') + (P.hp < maxHp() * .3 ? ' low' : ''));
