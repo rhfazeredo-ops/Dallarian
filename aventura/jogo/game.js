@@ -345,6 +345,8 @@ function arrumarNpcs() {
     else if (n.porta) { const [x, y] = lugarLivre(n.x, n.y, npcOk); n.x = n.hx = x; n.y = n.hy = y; }   // vendedor na porta da loja (na calçada, fora da rua e do telhado)
     else if (n.horses) { const H = n.horses.map(h => [h[0] - n.x, h[1] - n.y]), ok = (a, b) => npcOk(a, b) && H.every(([dx, dy]) => chaoLimpo(a + dx, b + dy, 16) && foraDaRua(a + dx, b + dy, 30));   // estábulo: dono e cavalos juntos
       const [x, y] = lugarLivre(n.x, n.y, ok); n.horses.forEach((h, i) => { h[0] = x + H[i][0]; h[1] = y + H[i][1]; }); n.x = n.hx = x; n.y = n.hy = y; }
+    else if ((n.soldier || n.guard || n.patrol === null) && (waterAt(R, n.x, n.y) || blockedAt(n.x, n.y, 12))) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 16)); n.x = n.hx = x; n.y = n.hy = y; }   // guarda nunca dentro d'água nem dentro de parede
+    else if (!n.patrol && !n.cit && !n.soldier && (window.NPC_FIXO || []).includes(n.id)) { const [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20) && alcanca(a, b + 22)); n.x = n.hx = x; n.y = n.hy = y; }   // posto a dedo numa praça calçada (pode pisar no calçamento)
     else if (!n.patrol && !n.cit && !n.soldier) { let [x, y] = lugarLivre(n.x, n.y, npcOk, 1000); if (!npcOk(x, y)) [x, y] = lugarLivre(n.x, n.y, (a, b) => chaoLimpo(a, b, 20) && alcanca(a, b + 22)); n.x = n.hx = x; n.y = n.hy = y; }   // sem lugar fora da rua (cais): pelo menos livre e alcançável
   }
 }
@@ -875,7 +877,7 @@ function kill(m) {
   save();
 }
 function playerHit(m, dmg) {
-  if (P.dead || P.fantasma) return; stopEat();
+  if (P.dead || P.fantasma || emConversa()) return; stopEat();   // conversando com NPC ninguém bate (dono, dez/2026)
   if (P.invul > 0) { num(P.x, P.y - 40, 'IMUNE', '#fff8d8'); SND.play('block'); return; }
   if (P.escudo && m) { const [fx, fy] = FWDV[P.escudo.dir], dx = m.x - P.x, dy = m.y - P.y; if ((dx * fx + dy * fy) / (Math.hypot(dx, dy) || 1) > .15) { num(P.x, P.y - 40, 'BLOQUEIO', '#ffe6a0'); SND.play('block'); return; } }
   if (T('pld_bloqueio') && Math.random() < .05 * T('pld_bloqueio')) { num(P.x, P.y - 40, 'APAROU', '#ffe6a0'); SND.play('block'); return; }
@@ -900,7 +902,10 @@ const temAnjo = r => !!r.dg || (!r.statue && !r.safe && Array.isArray(r.grid)); 
 function lugarAnjo() {   // estátua do mapa atual (cidade = estátua da praça; dungeon = logo depois da entrada; mapas selvagens alternados)
   if (R.statue) return { x: R.statue[0], y: R.statue[1] + 46, cidade: true };
   if (!temAnjo(R)) return null;
-  const [x, y] = R.dg ? portalSpot(R.saida[0] + 200, R.saida[1] + 40) : portalSpot(R.w / 2 + 260, R.h / 2 - 160); return { x, y };
+  if (R._anjo) return R._anjo;
+  let [x, y] = R.dg ? portalSpot(R.saida[0] + 200, R.saida[1] + 40) : portalSpot(R.w / 2 + 260, R.h / 2 - 160);
+  if (!R.dg) [x, y] = lugarLivre(x, y, (a, b) => chaoLimpo(a, b, 34) && chaoLimpo(a, b - 40, 24) && foraDaRua(a, b, 46) && foraDaRua(a, b - 40, 30), 1200);   // estátua na beira da estrada, nunca no meio (dono, dez/2026)
+  return R._anjo = { x, y };
 }
 function virarFantasma() {
   SV.corpo = { region: R.id, x: Math.round(P.x), y: Math.round(P.y) }; P.dead = 0; P.fantasma = true; P.hp = maxHp(); P.target = null;
@@ -1069,7 +1074,9 @@ function rewardHtml(q) {
   if (q.lng) parts.push(`<span style="color:#8cc8ff">+${q.lng[1]}% ${esc(FACTIONS[q.lng[0]].lang)}</span>`);
   return 'Recompensa: ' + parts.join(' · ');
 }
-function openNpc(id) {
+let conversaNpc = null;   // painel aberto a partir de um NPC (conversa, loja, quest): enquanto ele estiver aberto, monstro não bate, não puxa briga e não nasce perto
+const emConversa = () => !!(conversaNpc && panel && document.body.contains(panel));
+function openNpc(id) { conversaNpc = id;
   const N = NPCS[id];
   if (N.flight && !SV.flights.includes(N.flight)) { SV.flights.push(N.flight); msg('Nova rota de voo descoberta: ' + FLIGHTS[N.flight].n + '!', '#f4b840'); save(); }
   const rc = npcRace(N), body = openPanel(N.n, N.t, '');
@@ -1324,6 +1331,13 @@ function openBigMap() {
     <button class="btn" id="bmCont">Continente</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
     <div class="bm-wrap"><div class="bm-map" style="aspect-ratio:${r.w}/${r.h};background-image:url(${(IM['mini_' + r.id] || {}).src || 'img/world/mini/' + r.id + '.png'})">${marks.join('')}</div></div>`;
   box.appendChild(o);
+  requestAnimationFrame(() => {   // nomes sem encavalar (dono, dez/2026): saídas primeiro, depois os lugares; quem bate em outro tenta subir/descer um pouco, senão some
+    const keep = [], els = [...o.querySelectorAll('.bm-exit'), ...o.querySelectorAll('.bm-lab')];
+    const bate = (r) => keep.some(k => r.left < k.right + 2 && r.right > k.left - 2 && r.top < k.bottom && r.bottom > k.top);
+    for (const el of els) { let ok = false;
+      for (const dy of [0, -9, 9, -16, 16]) { el.style.marginTop = dy + 'px'; const r = el.getBoundingClientRect(); if (!bate(r)) { keep.push(r); ok = true; break; } }
+      if (!ok) { el.style.marginTop = '0'; el.style.display = 'none'; } }
+  });
   // qualquer toque fecha (no X, no mapa ou fora); só o botão Continente abre o mapa do continente. touchend + click: funciona em qualquer celular
   const t0 = performance.now(); let feito = false;
   const fim = e => { if (feito || performance.now() - t0 < 300) return; feito = true; e.preventDefault(); e.stopPropagation();
@@ -1715,7 +1729,8 @@ function update(dt) {
   nearby = findNearby();
   for (const m of mobs) {
     const D = MOBS[m.k]; m.flash = Math.max(0, m.flash - dt); m.cd -= dt; m.t += dt; m.show = Math.max(0, m.show - dt);
-    if (m.dead) { m.dead += dt; m.resp -= dt; if (m.resp <= 0) { Object.assign(m, mkMob(m.sp)); if (D.world) { msg(D.n + ' despertou!', '#ff9a3a'); SND.play('horn'); } } continue; }
+    if (m.dead) { m.dead += dt; m.resp -= dt; if (m.resp <= 0 && emConversa() && Math.hypot(m.sp.x - P.x, m.sp.y - P.y) < 700) m.resp = 2;   // não nasce monstro perto de quem está conversando
+      if (m.resp <= 0) { Object.assign(m, mkMob(m.sp)); if (D.world) { msg(D.n + ' despertou!', '#ff9a3a'); SND.play('horn'); } } continue; }
     const ddx = P.x - m.x, ddy = P.y - m.y, dist = Math.hypot(ddx, ddy), home = Math.hypot(m.x - m.sx, m.y - m.sy);
     if (m.evade) {
       const hx = m.sx - m.x, hy = m.sy - m.y, hd = Math.hypot(hx, hy);
@@ -1737,7 +1752,7 @@ function update(dt) {
       continue;
     }
     const grey = m.lv - SV.lvl <= -4;
-    if (!m.agg && !P.dead && !P.fantasma && !grey && dist < D.aggro) m.agg = true;
+    if (!m.agg && !P.dead && !P.fantasma && !grey && dist < D.aggro && !emConversa()) m.agg = true;
     if (m.agg && (home > (D.world || D.epico ? 900 : D.boss && R.dg ? 600 : 380) || P.dead || P.fantasma)) { m.evade = true; m.agg = false; if (P.target === m) P.target = null; continue; }
     if (D.choca && m.agg) { m.ct = (m.ct ?? 3) - dt; if (m.ct <= 0) { m.ct = 7; const n = mobs.filter(o => o.mae === m && !o.dead).length; if (n < D.choca[1] / 2) { const [px, py] = portalSpot(m.x + rnd(-50, 50), m.y + rnd(30, 60)); const f = mkMob({ k: D.choca[0], x: px, y: py }); f.agg = true; f.onda = 1; f.mae = m; mobs.push(f); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 20, c: '#c060ff' }); SND.play('roar'); } } }
     let vx = 0, vy = 0;

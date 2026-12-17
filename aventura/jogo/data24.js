@@ -127,3 +127,5 @@
   NPC_IDS_EXTRA.shalanis = 'n90_e3'; (window.NPC_FIXO = window.NPC_FIXO || []).push('shalanis');   // fica onde eu pus (entre as tendas, fora dos telhados)
   Object.assign(NPC_MUDA, { sylvara: ['folhaurea', 2900, 1700], aerion: ['__nenhum', 0, 0], shalanis: ['lunaria', 2010, 1960] });
 })();
+
+(window.NPC_FIXO = window.NPC_FIXO || []).push('aldric_vila');   // pátio do castelo, logo depois do portão (dono, dez/2026)

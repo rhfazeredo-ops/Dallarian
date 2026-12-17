@@ -68,7 +68,7 @@ DUNGEONS.covil = { n: 'Covil de Nyxaros', lv: [30, 32], region: 'cinzas', x: 240
   const N = {   // id: [nome, título, fala, sprite, região, x, y]
     hs_elisa: ['Elisa', 'Mensageira de Ribeira', 'Você viu a fumaça? Ninguém está falando de outra coisa.', 'mirena', 'aldeia', 2480, 1500],
     lyssa_campos: ['Lyssa Pena-Rubra', 'Batedora Real', 'Eu sigo essa sombra há três semanas. Ela nunca pousa duas vezes no mesmo lugar.', 'lysa', 'campos', .68, .62],
-    aldric_vila: ['Comandante Aldric Valmont', 'Guarda de Aldren', 'Fale baixo. Nem todos no palácio querem ouvir o que você tem a dizer.', 'gd_h3', 'vila', 5130, 1560],
+    aldric_vila: ['Comandante Aldric Valmont', 'Guarda de Aldren', 'Fale baixo. Nem todos no palácio querem ouvir o que você tem a dizer.', 'gd_h3', 'vila', 5350, 1520],
     maelor_vila: ['Conselheiro Maelor', 'Conselheiro do Rei', 'Dragões? Meu jovem, dragões são histórias de ninar.', 'corvin', 'vila', 5820, 1330],
     lyssa_floresta: ['Lyssa Pena-Rubra', 'Batedora Real', 'Ela pousou aqui. Olhe o tamanho disso.', 'lysa', 'floresta', .3, .45],
     hs_dimas: ['Dimas', 'Cultista Arrependido', 'Eu só queria pertencer a alguma coisa...', 'dimas', 'trigais', .3, .7],

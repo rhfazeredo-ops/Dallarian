@@ -680,3 +680,10 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Acampamento das Sentinelas aberto: 3 tendas em arco + a 4ª no canto de baixo (a da lateral direita saiu), 1 banco, nada de enfeite solto dentro (`reservar`); Shalanis no lado leste, livre, de frente para a trilha (testado: herói chega e aparece "Falar").
 - (dez/2026) Lunária: tiradas 429 colisões redondas invisíveis (R.cols) que sobraram do mapa original dentro da vila nova e onde ficavam as rochas — eram o "bloqueio invisível" na frente da Shalanis.
 - (dez/2026) Passada de perna: `drawPes` desenha os dois pés alternando por baixo do corpo nos NPCs que andam (civis, aventureiros, vendedores) e nos inimigos bípedes quando andam (`BIPEDE`: salteadores/bandidos, esqueletos, golens, yetis, kobolds, cultistas/oráculos/draconatos/cavaleiros da história e da raide; ou `MOBS[k].bipede=true`). Cor das botas por tipo (`corPes`).
+- (dez/2026, dono) Conversando com NPC (painel aberto por `openNpc`, `emConversa()`): monstro não bate (`playerHit`), não puxa briga e não renasce a menos de 700 px.
+- Estátua de reviver dos mapas selvagens (`lugarAnjo`): procura chão livre FORA da estrada (até 1200 px), guardada em `R._anjo`. 41 mapas conferidos.
+- Hipogrifo de viagem (`gpt/hipogrifo_voo.py`): mesma escala em todos os quadros e nenhum quadro cortado na borda da célula (antes a pose de asas descendo saía cortada embaixo e as asas abertas dos lados).
+- Capital (`city/castelo_portao.py`, mexe direto no vila.png/top/world.json e recorta os tiles): portão do castelo 25% maior (passagem mais larga), bandeiras que boiavam no fosso tiradas;
+  guardas que estavam dentro d'água foram para os cantos da ponte levadiça; Comandante Aldric no pátio, logo depois do portão (`NPC_FIXO` = pode ficar em praça calçada).
+  Guarda nunca fica dentro d'água/parede (`arrumarNpcs`).
+- Mapa grande da região: nomes menores (9,5 px) e sem encavalar — quem bate em outro sobe/desce um pouco ou some.
