@@ -360,9 +360,22 @@ function spawnRoadPatrol() {
   npcs.push({ id, x: a[0], y: a[1], patrol: [a, c, b], soldier: true, pi: 1, pd: 1, dir: 'down', st: 'idle', t: 0, an: 0 });
 }
 // ---------------------------------------------------------------- aventureiros (NPCs 90° armados do dono): andam pelas cidades e pelo mundo
+function spawnLua(L) {   // Lunária: aventureiros e sentinelas são elfos noturnos (folhas dos heróis druida e da arqueira Lyssa), nada de elfo do sol
+  const FOL = ['dru0', 'dru', 'ali_lyssa', 'dru0', 'ali_lyssa', 'dru'];
+  for (let i = 0; i < 6; i++) for (let k = 0; k < 80; k++) {
+    const p = nearestRoad(rnd(R.w * .3, R.w * .7), rnd(R.h * .3, R.h * .7), 10, 1); if (!p) continue; const o = { x: p[0], y: p[1] };
+    collideCircle(o, 14); if (npcs.some(q => Math.hypot(q.x - o.x, q.y - o.y) < 140)) continue;
+    npcs.push({ id: 'n90_l2_00', hs: FOL[i], cit: true, avent: true, viaj: false, x: o.x, y: o.y, hx: o.x, hy: o.y, dir: 'down', st: 'idle', t: rnd(0, 4), an: 0 }); break;
+  }
+  const A = R.acamp; if (A) [[0, -60], [-150, 70], [150, 70], [0, 150]].forEach(([dx, dy], i) => {   // sentinelas paradas no acampamento, de olho na fogueira
+    npcs.push({ id: 'n90_l2_01', hs: i % 2 ? 'ali_lyssa' : 'dru0', cit: true, still: true, fixo: true, x: A[0] + dx, y: A[1] + dy, hx: A[0] + dx, hy: A[1] + dy, dir: dy < 0 ? 'down' : dy > 100 ? 'up' : dx < 0 ? 'right' : 'left', st: 'idle', t: rnd(0, 4), an: 0 });
+  });
+}
 function spawnAventureiros() {
   const A = window.AVENTUREIROS; if (!A || R.dg || /^dg_/.test(R.id)) return;
-  const L = TOWN_LIFE[R.id], rc = L && L.race, pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
+  const L = TOWN_LIFE[R.id], rc = L && L.race;
+  if (rc === 'lua') { spawnLua(L); return; }
+  const pool = R.vivo ? A.h.concat(A.e, A.g) : rc === 'sanvari' ? A.e : rc === 'gor' ? A.g : L ? A.h.concat(A.h, A.e) : A.h.concat(A.e, A.g);
   const N = R.vivo ? 12 : L ? 4 : 2;
   for (let i = 0; i < N; i++) for (let k = 0; k < 80; k++) {
     let o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : { x: rnd(160, R.w - 160), y: rnd(160, R.h - 160) };   // no acampamento Gor todo mundo fica dentro da clareira
@@ -380,7 +393,7 @@ function spawnTownLife() {
       const still = i % 7 === 3;
       npcs.push({ id: L.ids[(i * 2 + k) % L.ids.length], cit: true, still, viaj: !still && (i + k) % 2 === 0, x: p[0] + rnd(-10, 10), y: p[1] + rnd(-10, 10), hx: p[0], hy: p[1], dir: ['down', 'left', 'right', 'up'][(i + k) % 4], st: 'idle', t: rnd(0, 6), an: 0 }); }
   });
-  const ids = [], REP = R.vivo ? 0 : 1; for (let rep = 0; rep < REP; rep++) L.ids.slice(0, 8).forEach((sid, i) => ids.push([sid, i + rep * 7, i % 3 === 1]));   // vilarejo: poucos civis (no máximo 8); cidade grande usa as casas   // 2x: andando, parada ou conversando (espalhados)
+  const ids = [], REP = R.vivo ? 0 : 1; for (let rep = 0; rep < REP; rep++) L.ids.slice(0, L.max || 8).forEach((sid, i) => ids.push([sid, i + rep * 7, i % 3 === 1]));   // vilarejo: poucos civis (no máximo 8); cidade grande usa as casas   // 2x: andando, parada ou conversando (espalhados)
   ids.forEach(([sid, i, still]) => {
     for (let k = 0; k < 120; k++) {
       const o = R.id === 'rakkgor' ? { x: 2640 + rnd(-330, 330), y: 1400 + rnd(-240, 240) } : R.vivo ? { x: cx + rnd(-3000, 3000), y: cy + rnd(-3000, 2600) } : R.plan ? { x: cx + rnd(-2000, 2000), y: cy + rnd(-1750, 1750) } : { x: cx + rnd(-900, 900), y: cy + rnd(-600, 600) };
@@ -474,7 +487,7 @@ function updNpcs(dt) {
       let ux = dx / d, uy = dy / d;
       if (Math.hypot(n.x + ux * sp - P.x, n.y + uy * sp - P.y) < 34) { const sd = (P.x - n.x) * uy - (P.y - n.y) * ux > 0 ? -1 : 1; ux = -uy * sd; uy = dx / d * sd; }   // desvia do herói em vez de parar
       else { const tr = npcs.find(q => q !== n && Math.abs(q.x - n.x - ux * 18) < 30 && Math.abs(q.y - n.y - uy * 18) < 30 && Math.hypot(q.x - n.x - ux * 18, q.y - n.y - uy * 18) < 30);
-        if (tr) { const sd = (tr.x - n.x) * uy - (tr.y - n.y) * ux > 0 ? -1 : 1; const vx = -uy * sd, vy = ux * sd; ux = ux * .4 + vx; uy = uy * .4 + vy; const m = Math.hypot(ux, uy); ux /= m; uy /= m; } }   // desvia de outro NPC
+      if (tr) { const sd = (tr.x - n.x) * uy - (tr.y - n.y) * ux > 0 ? -1 : 1; const vx = -uy * sd, vy = ux * sd; ux = ux * .4 + vx; uy = uy * .4 + vy; const m = Math.hypot(ux, uy); ux /= m; uy /= m; } }   // desvia de outro NPC
       n.x += ux * sp; n.y += uy * sp; n.dir = dirTo(dx, dy); n.moving = true; n.an += dt; continue;
     }
     if (n.st === 'compra') { if (n.t <= 0) { if (n.vai) { n.vai.par = null; n.vai.reserva = null; n.vai.seq = null; } n.vai = null; n.st = 'idle'; n.t = 1; } continue; }
@@ -487,10 +500,11 @@ function updNpcs(dt) {
         continue;
       }
       let ux = dx / d, uy = dy / d; const nx = n.x + ux * sp * dt * 8, ny = n.y + uy * sp * dt * 8;
-      const tr = npcs.find(q => q !== n && q !== n.pal && Math.abs(q.x - nx) < 34 && Math.abs(q.y - ny) < 34 && Math.hypot(q.x - nx, q.y - ny) < 34 && Math.hypot(q.x - n.x, q.y - n.y) > 4);
+      const tr0 = npcs.find(q => q !== n && q !== n.pal && Math.abs(q.x - nx) < 34 && Math.abs(q.y - ny) < 34 && Math.hypot(q.x - nx, q.y - ny) < 34 && Math.hypot(q.x - n.x, q.y - n.y) > 4);
+      const tr = tr0 || (Math.hypot(P.x - nx, P.y - ny) < 50 ? P : null);
       if (tr) { const sd = (tr.x - n.x) * uy - (tr.y - n.y) * ux > 0 ? -1 : 1; const vx = -uy * sd, vy = ux * sd; ux = (ux * .35 + vx) / 1.06; uy = (uy * .35 + vy) / 1.06; }   // desvia de quem está na frente
       const bx = n.x, by = n.y; n.x += ux * sp * dt; n.y += uy * sp * dt; collideCircle(n, 10);
-      if (!roadAt(n.x, n.y) || Math.hypot(n.x - P.x, n.y - P.y) < 30) { n.x = bx; n.y = by; n.t -= dt * 4; }   // fica na rua e não entra no herói
+      if (!roadAt(n.x, n.y) || Math.hypot(n.x - P.x, n.y - P.y) < 40) { n.x = bx; n.y = by; n.t -= dt * 4; }   // fica na rua e não entra no herói
       if (Math.hypot(n.x - bx, n.y - by) < sp * dt * .3) n.t -= dt * 3;   // stuck: give up sooner
       n.dir = dirTo(dx, dy); n.moving = true; n.an += dt;
     } else if (n.st === 'chat') {
@@ -1658,7 +1672,7 @@ function update(dt) {
   collideCircle(P, R_PL);
   for (const m of alive()) { const ex = P.x - m.x, ey = P.y - m.y, d = Math.hypot(ex, ey), mn = MOBS[m.k].r * .8 + R_PL; if (d < mn && d > 0) { P.x = m.x + ex / d * mn; P.y = m.y + ey / d * mn; } }
   for (const n of npcs) {
-    const mt = n.id.startsWith('mt_'), rx = mt ? 42 : 26, ry = mt ? 42 : P.y < n.y ? 40 : 22, ex = P.x - n.x, ey = P.y - n.y, dd = Math.hypot(ex / rx, ey / ry);
+    const mt = n.id.startsWith('mt_'), rx = mt ? 42 : n.hs ? 32 : 28, ry = mt ? 42 : P.y < n.y ? 40 : 26, ex = P.x - n.x, ey = P.y - n.y, dd = Math.hypot(ex / rx, ey / ry);
     if (dd < 1 && dd > 0) { P.x = n.x + ex / dd; P.y = n.y + ey / dd; }
     if (n.horses) for (const h of n.horses) {   // cavalos amarrados do estábulo: elipse deitada
       const hx = (P.x - h[0] + 10) / 46, hy = (P.y - h[1]) / 18, hd = Math.hypot(hx, hy);
@@ -2392,7 +2406,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
   const DS = MT ? Math.round(C2 * 1.25) : Math.round(C2 * ((S.sc && S.sc[k]) || S.scBase || 1));   // todos do tamanho do herói; só os Gor um pouco maiores (S.sc, dono dez/2026)   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
-  const HK = /^(aldric|seraphine|lyssa|thorgar)_/.exec(n.id), HI = HK && aliImg(HK[1]);   // heróis da história usam a folha própria deles também como NPC
+  const HK = /^(aldric|seraphine|lyssa|thorgar)_/.exec(n.id), HI = (HK && aliImg(HK[1])) || (n.hs && folhaHeroi(n.hs));   // heróis da história usam a folha própria deles também como NPC
   if (HI && HI.idle.complete && HI.idle.width) { const c = celOf(HI.idle), I = n.moving && HI.walk.width ? HI.walk : HI.idle, f = n.moving ? Math.floor(n.an * 12) % 12 : Math.floor(t * 6) % 6;
     ctx.drawImage(I, f * c, row * c, c, c, x - c / 2, y - c / 2, c, c); }
   else ctx.drawImage(MT ? IM.mounts : IM.npcs, (k % S.per) * C2 * 6 + fr * C2, Math.floor(k / S.per) * C2 * 4 + row * C2, C2, C2, x - DS / 2, y - DS / 2 - 4, DS, DS);
@@ -3106,6 +3120,8 @@ function aliQuem() {
 let aliT = 0;
 // folhas próprias dos heróis (img/ali_<k>_idle/walk/attack, feitas com gpt/heroi_ini.py + heroi_anim2.py); sem folha, usa o desenho de NPC
 const ALI_IM = {}, ALI_FOLHA = ['aldric', 'seraphine', 'lyssa', 'thorgar'];
+const FH_IM = {};   // NPCs desenhados com a folha de um herói (ex.: sentinelas e aventureiros elfos noturnos de Lunária)
+function folhaHeroi(p) { if (!FH_IM[p]) { FH_IM[p] = {}; for (const s of ['idle', 'walk']) { const i = new Image(); i.src = 'img/' + p + '_' + s + '.png'; FH_IM[p][s] = i; } } return FH_IM[p]; }
 function aliImg(k) { if (!ALI_FOLHA.includes(k)) return null; if (!ALI_IM[k]) { ALI_IM[k] = {}; for (const s of ['idle', 'walk', 'attack']) { const i = new Image(); i.src = 'img/ali_' + k + '_' + s + '.png'; ALI_IM[k][s] = i; } } return ALI_IM[k]; }
 function aliDraw(A, cx, cy) { const I = aliImg(A.k); if (!I || !I.idle.complete || !I.idle.width) return false;
   const st = A.atk > 0 ? 'attack' : A.st === 'walk' ? 'walk' : 'idle', SH = I[st].complete && I[st].width ? I[st] : I.idle, c = celOf(SH), r = Math.max(0, ROWS.indexOf(A.dir));

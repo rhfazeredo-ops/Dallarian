@@ -93,7 +93,7 @@
       const px = ox + 655 * k, py = oy + 590 * k, hh = VH * .66;
       im.style.left = px + 'px'; im.style.top = (py - hh) + 'px'; im.style.height = hh + 'px';
       glow.style.left = px + 'px'; glow.style.top = (py - 6) + 'px'; glow.style.width = (hh * .9) + 'px'; glow.style.height = (hh * .28) + 'px';
-      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.max(72 + w / 2, Math.min(px, lim - w / 2)) + 'px'; }   // entre o botão de voltar e o painel
+      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.max(20 + w / 2, Math.min(px, lim - w / 2)) + 'px'; }   // entre o botão de voltar e o painel
     };
     place();
   }

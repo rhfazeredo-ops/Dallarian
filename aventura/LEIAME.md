@@ -652,3 +652,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   poções, montaria, falar/pegar — crescem a partir do canto) e do joystick (`UIC`, salvo em `localStorage.pa_ui`, vale para todos os heróis).
 - Ícones dos pergaminhos com a arte do dono (`ref/pergaminhos_dono.png` → `gpt/pergaminho_icones.py` → tira `pgi`: pg_item enrolado na bolsa, pg_aberto na aba Lendas e na leitura).
 - (dez/2026) Seta de voltar das telas de herói: maior (40 px), mais longe da borda (fora da área de gesto do Android), área de toque +14 px, responde no `pointerup` com trava de 450 ms (o clique fantasma não volta duas telas). Helper `voltar(fn)` no front.js.
+- (dez/2026) LUNÁRIA 2 (`gpt/lunaria_vila2.py`, parte de px/world/lunaria_orig*): tiradas TODAS as rochas cinzentas do mapa (platôs que bloqueavam o caminho viraram chão de floresta);
+  clareira maior (RX 1250/RY 830) com trilhas curvas de pedra-lua (anel em volta da praça + espigões até cada porta, pedras irregulares voronoi) no lugar da cruz reta;
+  Poço da Lua no centro, Templo ao norte, Salão do Luar (estalagem-árvore), 6 casas-folha, Acampamento das Sentinelas (4 tendas em roda da fogueira, `R.acamp`),
+  Lago da Lua com ponte, poleiro do hipogrifo, torres e arcos nas entradas; só 8 lanternas (uma por porta); decoração menor; construções bloqueiam 92% (herói não sobe nas casas).
+  Referências (inspiração, sem copiar): vilas kaldorei — poço da lua central, cidade na ilha do lago com pontes, aldeia druida à beira do lago.
+- Gente de Lunária: `TOWN_LIFE.lunaria.race='lua'` → `spawnLua()`: 14 civis elfos da lua (folhas n90_l2/e3/e4, 14% menores), 6 aventureiros e 4 sentinelas no acampamento
+  desenhados com as folhas dos heróis elfos noturnos (`n.hs` = dru0/dru/ali_lyssa, `folhaHeroi()`); nada de elfo do sol. Sylvara foi para o acampamento.
+- Colisão com NPCs maior (28/32 x 26) e os NPCs que andam desviam do herói (50 px) em vez de passar por cima.
+- Tela de herói: seta de voltar foi para o canto de cima à esquerda (a placa do título anda para o lado).

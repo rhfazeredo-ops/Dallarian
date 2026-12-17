@@ -107,3 +107,9 @@
     desc: 'Um lobo feito de luz e tinta antiga, que só aparece para quem leu todos os pergaminhos de Dallarian. Corre em silêncio e nunca se perde.' };
   ITEMS.redea_lobo_saber = lobo;
 })();
+
+// ---------------------------------------------------------------- Lunária 2 (dez/2026): só elfos da lua, civis um pouco menores e mais gente
+(function () {
+  const L = window.TOWN_LIFE && TOWN_LIFE.lunaria; if (L) { L.race = 'lua'; L.max = 14; }
+  const S = window.NPC_SHEET; if (S && S.sc) for (const id in S.ids) if (/^n90_(l2_|e3$|e4$)/.test(id)) { const k = S.ids[id]; S.sc[k] = (S.sc[k] || 1) * .86; }
+})();
