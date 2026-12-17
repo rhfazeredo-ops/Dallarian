@@ -33,6 +33,7 @@ for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
+for (const k of ['altar', 'esqueleto', 'celeiro', 'tumulo', 'portao', 'ninho']) imgList['hsp_' + k] = 'hsp_' + k;   // cenário da história (data23.js)
 Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_aberto', bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });
@@ -1028,7 +1029,7 @@ function qname(id) { const I = ITEMS[id]; return `<span style="color:${QCOL[I.q 
 function statsLine(I) { return [I.hp && `+${I.hp} vida`, I.dmg && `+${I.dmg} dano`, I.mp && `+${I.mp} mana`].filter(Boolean).join(' · '); }
 function rewardHtml(q) {
   const parts = [`<span style="color:#c89cff">${qXP(q)} XP</span>`, fmtMoney(qMoney(q))];
-  if (q.art) parts.push(qname(q.art)); (q.give || []).forEach(([id, n]) => parts.push(`${n}× ${qname(id)}`));
+  if (q.art) parts.push(qname(q.art)); if (q.leva) parts.push(qname(q.leva)); (q.give || []).forEach(([id, n]) => parts.push(`${n}× ${qname(id)}`));
   if (q.rep && REPUTACAO) parts.push(`<span style="color:#7fe07f">+${q.rep[1]} reputação (${esc(FACTIONS[q.rep[0]].race)})</span>`);
   if (q.lng) parts.push(`<span style="color:#8cc8ff">+${q.lng[1]}% ${esc(FACTIONS[q.lng[0]].lang)}</span>`);
   return 'Recompensa: ' + parts.join(' · ');
@@ -1074,11 +1075,12 @@ function questDialog(npc, q, mode) {
     const E = q.escolha;
     body.innerHTML = `<div class="qbook"><h3>${speak(q.t, rc)}</h3><h4>${E ? 'Sua escolha' : 'Conclusão'}</h4><p>${speak(q.end, rc)}</p><h4>Recompensas</h4><p class="rw">${rewardHtml(q).replace(/^Recompensa: /, '')}</p></div>${E ? E.map((e, i) => `<button class="btn gold" data-esc="${i}">${esc(e[0])}</button>`).join('') : '<button class="btn gold" id="fin">Concluir missão</button>'}<button class="btn" id="back">Voltar</button>`;
     const fin = (ei) => {
-      const need = (q.art ? 1 : 0) + (q.give || []).length; if (freeSlots() < need) return msg('Libere espaço na bolsa para as recompensas.', '#ff8a7a');
+      const need = (q.art ? 1 : 0) + (q.give || []).length + (q.leva ? 1 : 0); if (freeSlots() < need) return msg('Libere espaço na bolsa para as recompensas.', '#ff8a7a');
       if ((q.obj.type === 'loot' || q.obj.type === 'collect') && ITEMS[q.obj.item].type !== 'nota') removeItem(q.obj.item, q.obj.n);
       SV.quests[q.id] = { st: 'd', at: Date.now(), n: ((SV.quests[q.id] || {}).n || 0) + 1 }; SND.play('done'); gainXP(q.rpt && (SV.quests[q.id].n > 1) ? Math.round(qXP(q) * .4) : qXP(q)); earn(q.rpt ? Math.round(qMoney(q) * .5) : qMoney(q));
       if (q.rep) addRep(q.rep[0], q.rep[1]); if (q.lng) addLang(q.lng[0], q.lng[1]);
       if (q.art) { addItem(q.art); lootMsg(q.art); } (q.give || []).forEach(([id, n]) => addItem(id, n));
+      for (const it of q.tira || []) { const c = countItem(it); if (c) removeItem(it, c); } if (q.leva && !countItem(q.leva)) { addItem(q.leva); lootMsg(q.leva); }   // item que a história faz você carregar
       msg('Missão concluída: ' + q.t, '#f4b840');
       if (E) { SV.escolhas = SV.escolhas || {}; SV.escolhas[q.id] = ei; save(); const b2 = openPanel(speak(q.t, rc), esc(NPCS[npc].n), `<div class="qbook"><h4>${esc(E[ei][0])}</h4><p>${speak(E[ei][1], rc)}</p></div><button class="btn" id="ok">Continuar</button>`); b2.querySelector('#ok').onclick = () => openNpc(npc); return; }
       save(); openNpc(npc);
@@ -2083,6 +2085,9 @@ const dgCor = D => diffColor(Math.round((D.lv[0] + D.lv[1]) / 2));   // verde = 
 function drawPortal(p, cx, cy) {   // entrada desenhada pelo dono (masmorra / raide / saída) com brilho da dificuldade pulsando na porta
   const D = p.id === '__sair' ? { n: 'Saída', lv: [0, 0] } : DUNGEONS[p.id], x = Math.round(p.x - cx), y = Math.round(p.y - cy), col = p.id === '__sair' ? '#7fd0ff' : dgCor(D), t = gt;
   const tipo = p.id === '__sair' ? 'saida' : D.raid ? 'raide' : 'entrada', im = IM[{ saida: 'dgS', raide: 'dgR', entrada: 'dgE' }[tipo]], inf = window.DG_PORTA && DG_PORTA[tipo];
+  if (p.id === 'covil' && IM.hsp_portao && IM.hsp_portao.width) { const P2 = IM.hsp_portao, pul = .5 + .5 * Math.sin(t * 2.4);   // Portão do Covil: boca de dragão (arte do dono)
+    ctx.drawImage(P2, x - P2.width / 2, y - P2.height / 2); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .35 + .25 * pul;
+    const gr = ctx.createRadialGradient(x, y + 10, 2, x, y + 10, 70); gr.addColorStop(0, '#ff7a20'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y + 10, 70, 0, 7); ctx.fill(); ctx.restore(); return; }
   if (!im || !im.complete || !im.width || !inf) return;
   const x0 = x - inf.w / 2, y0 = y + 34 - inf.h, [px, py, pw, ph] = inf.porta;
   ctx.save(); ctx.globalAlpha = .3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 4, y + 30, inf.w * .45, 14, 0, 0, 7); ctx.fill(); ctx.restore();
@@ -2271,6 +2276,11 @@ function drawShot(s, cx, cy) {
   ctx.globalAlpha = 1; const r = big ? 10 : ARC ? 7 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
   for (const [c, k] of [[PAL[0], 1], [PAL[1], .75], [PAL[2], .45], [PAL[3], .2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), Math.max(1, r * k + (k < 1 ? 0 : fl)), 0, 7); ctx.fill(); }
 }
+function drawHsProps(cx, cy) {   // marcos da história principal no chão (celeiro queimado, altar do culto, esqueleto de dragão, túmulo, ninho)
+  for (const [rg, nome, f] of window.HS_PROPS || []) { if (rg !== R.id) continue; const im = IM['hsp_' + nome]; if (!im || !im.width) continue;
+    const [x, y] = avPt(f); ctx.drawImage(im, Math.round(x - cx - im.width / 2), Math.round(y - cy - im.height / 2));
+    if (nome === 'altar' || nome === 'celeiro' || nome === 'ninho') { const fl = .5 + .5 * Math.sin(gt * 3 + x); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .18 + .1 * fl;
+      const gr = ctx.createRadialGradient(x - cx, y - cy, 2, x - cx, y - cy, im.width * .5); gr.addColorStop(0, '#ff8a30'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(x - cx - im.width / 2, y - cy - im.height / 2, im.width, im.height); ctx.restore(); } } }
 function drawChaoFx(cx, cy) {   // marcas no chão (por baixo de todo mundo): cratera e rachaduras do Pisão Gor
   for (const f of fxs) { if (f.kind !== 'orcpisao') continue;
     const X = f.x - cx, Y = f.y - cy, fo = Math.min(1, Math.max(0, (2.4 - f.t) / .8)), cresce = Math.min(1, f.t / .16), quente = Math.max(0, 1 - f.t / 1.3);
@@ -2477,7 +2487,7 @@ function render() {
     ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(x, y, z.r * k, z.r * .8 * k, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.stroke();
   }
-  drawChaoFx(cx, cy);
+  drawHsProps(cx, cy); drawChaoFx(cx, cy);
   const ents = [];
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;

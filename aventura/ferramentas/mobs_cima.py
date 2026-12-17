@@ -20,6 +20,9 @@ FOLHAS = {
   'raid': ('ref_ui/raid_mobs_cima.png', 4, 2, [('rd_dragonete', 'bote', 62, 112, False), ('rd_cuspidor', 'tiro', 64, 112, False), ('rd_draconato', 'corte', 58, 112, True), ('rd_guardiao', 'pancada', 86, 144, True),
               ('rd_ovo', 'magia', 54, 112, False), ('rd_oraculo', 'magia', 62, 112, False), ('rd_serpe', 'bote', 70, 112, False), ('rd_cultista', 'pancada', 54, 112, True)]),
   'lobos': ('ref_ui/lobos_cima.png', 2, 2, [('lobo', 'bote', 88, 112, False), ('lobo_sombrio', 'bote', 90, 112, False), ('lobo_gelo', 'bote', 90, 112, False), ('dg_lobo_inverno', 'bote', 94, 112, False)]),
+  'historia': ('ref_ui/historia_mobs_cima.png', 3, 2, [('hs_cultista', 'corte', 60, 112, True), ('hs_iniciado', 'pancada', 64, 112, True), ('hs_oraculo', 'magia', 64, 112, True),
+              ('hs_draconato', 'estocada', 66, 112, True), ('hs_dragonete', 'bote', 78, 112, False), ('hs_cavaleiro', 'corte', 64, 112, True)]),
+  'chefes_historia': ('ref_ui/historia_chefes_cima.png', 2, 1, [('hs_arauto', 'magia', 140, 208, True), ('hs_guardiao', 'pancada', 150, 208, True)]),
   'bosque': ('ref_ui/bosque_cima.png', 2, 2, [('enguia', 'bote', 62, 112, False), ('elemental', 'magia', 36, 112, False), ('serpe_ancia', 'bote', 130, 160, False), None]),
 }
 FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]

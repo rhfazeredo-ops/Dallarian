@@ -325,3 +325,38 @@ for (const A of AVENTURAS) if (REGS.includes(A.reg) && A.chefe) MOBS[A.chefe[0]]
     const al = LESTE[reg].filter(k => !(reg === 'partidas' && k === 'aerin' && q.obj.type === 'wave'));   // a Aerin ainda está presa na onda das Partidas
     poe(q, al); }
 })();
+
+// =====================================================================  ARTE DA HISTÓRIA PRINCIPAL (dez/2026, arte do dono)
+// Inimigos e chefes: gpt/mobs_cima.py historia / chefes_historia. Ícones: gpt/itens_historia.py (tira hsi). Cenário: gpt/props_historia.py (img/hsp_*).
+(function () {
+  const M = (k, o) => { if (MOBS[k]) Object.assign(MOBS[k], o); };
+  M('hs_cultista', { img: 'mob_hs_cultista', cell: 112 }); M('hs_iniciado', { img: 'mob_hs_iniciado', cell: 112 }); M('hs_sacerdote', { img: 'mob_hs_oraculo', cell: 112 });
+  M('hs_draconato', { img: 'mob_hs_draconato', cell: 112 }); M('hs_dragonete', { img: 'mob_hs_dragonete', cell: 112 }); M('hs_cavaleiro', { img: 'mob_hs_cavaleiro', cell: 112 });
+  M('hs_arauto', { img: 'mob_hs_arauto', cell: 208, esc: 1 }); M('hs_guardiao_lanca', { img: 'mob_hs_guardiao', cell: 208, esc: 1 });
+  // ícones novos
+  if (ITEMS.hs_osso) ITEMS.hs_osso.ic = 'hsi_osso';
+  for (const id of ['nota_hs1', 'nota_hs2']) if (ITEMS[id]) ITEMS[id].ic = 'hsi_ordem';
+  const REL = { rel_nyx_0: 'hsi_coroa_eclipse', rel_nyx_1: 'hsi_garra', rel_nyx_2: 'hsi_coracao', rel_nyx_5: 'hsi_olho' };
+  for (const id in REL) if (ITEMS[id]) ITEMS[id].ic = REL[id];
+  // itens que o herói carrega por um trecho da história (q.leva: ganha ao concluir; some ao concluir a missão "ate")
+  const IT = {
+    hs_escama: ['Escama Negra de Dragão', 'hsi_escama', 'Arrancada das cinzas da fazenda. Maior que um escudo, fria como pedra. Mostre-a na capital.'],
+    hs_po: ['Saco de Pó de Sombra', 'hsi_po', 'Tirado do ritual no trigal. Gruda nos dedos e esfria a pele.'],
+    hs_bussola: ['Bússola de Osso', 'hsi_bussola', 'Feita pela Seraphine com os ossos do dragão antigo. O ponteiro aponta para onde Nyxaros esteve.'],
+    hs_vento: ['Vento Engarrafado', 'hsi_vento', 'Achado no laboratório do culto. O redemoinho dentro do vidro não para nunca.'],
+    hs_ovo: ['Ovo de Dragão Rachado', 'hsi_ovo', 'Do ninho do penhasco. Ainda está quente. Alguma coisa se mexe lá dentro.'],
+    hs_coroa_velmor: ['Coroa Partida de Velmor', 'hsi_coroa_velmor', 'A tranca do Eclipse, quebrada pelo Arauto. Mesmo partida, ainda pesa como uma promessa.'],
+    hs_lanca: ['Lança Rubra', 'hsi_lanca', 'A arma da Ordem dos Matadores de Dragões. Esquenta na mão quando Nyxaros está perto.'],
+    hs_selo: ['Selo do Covil', 'hsi_selo', 'Abre o Portão do Covil nos Cumes de Cinza.'],
+    hs_pena: ['Pena da Lyssa', 'hsi_pena', 'A pena vermelha que a Lyssa usava na trança. "Para você lembrar de quem caçou dragão com você."'] };
+  for (const id in IT) { const [n, ic, desc] = IT[id]; ITEMS[id] = { n, ic, type: 'quest', desc, soul: 1 }; }
+  const LEVA = [['Garras na Terra', 'hs_escama', 'O Conselheiro do Rei'], ['O Ritual no Trigal', 'hs_po', 'O Cultista Arrependido'], ['A Bússola de Osso', 'hs_bussola', 'O Laboratório da Asa'],
+    ['O Laboratório da Asa', 'hs_vento', 'Fogo no Pântano'], ['O Ninho do Penhasco', 'hs_ovo', 'Traição no Conselho'], ['Tarde Demais', 'hs_coroa_velmor', 'O Último Matador de Dragões'],
+    ['A Lança Rubra', 'hs_lanca', 'O Herói de Aldren'], ['O Portão do Covil', 'hs_selo', 'O Herói de Aldren'], ['O Herói de Aldren', 'hs_pena', null]];
+  const qt = t => QUESTS.find(q => q.esp === 'main' && q.t === t);
+  for (const [de, it, ate] of LEVA) { const q = qt(de); if (q) q.leva = it; const a = ate && qt(ate); if (a) (a.tira = a.tira || []).push(it); }
+  // cenário da história: aparece no ponto da missão (sempre lá, como marco do lugar)
+  const pt = (t) => { const q = qt(t); if (!q || !q.obj) return null; if (q.obj.pts) return q.obj.pts[0].slice(0, 2); if (q.spawns) return q.spawns[0][2]; return null; };
+  window.HS_PROPS = [['campos', 'celeiro', pt('Garras na Terra')], ['trigais', 'altar', pt('O Ritual no Trigal')], ['savana', 'esqueleto', pt('Ossos de Dragão')],
+    ['geleira', 'tumulo', pt('O Túmulo da Ordem')], ['costa', 'ninho', pt('O Ninho do Penhasco')]].filter(p => p[2]);
+})();

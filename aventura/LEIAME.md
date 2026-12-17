@@ -604,3 +604,11 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `VMIN=20 ... ali_lyssa 0.095 arco` + arco; `ali_thorgar 0.084 martelo` + martelo. No jogo `aliDraw` usa img/ali_<k>_* (lista `ALI_FOLHA`) com nome em cima;
   sem folha cai no desenho de NPC. Atacar/curar liga `A.atk` (anima o ataque).
 - (dez/2026) NPCs da história aldric_*/seraphine_*/lyssa_*/thorgar_* desenhados com a folha própria do herói (aliImg) em drawNpc.
+- (dez/2026) Arte da história principal (arte do dono, ref/historia_*.png):
+  · inimigos `mobs_cima.py historia` (mob_hs_cultista/iniciado/oraculo/draconato/dragonete/cavaleiro) e chefes `mobs_cima.py chefes_historia` (mob_hs_arauto, mob_hs_guardiao, célula 208);
+    os MOBS hs_* trocam de img no fim do data23.js (a raid continua com a arte rd_*).
+  · ícones `itens_historia.py ref/historia_itens.png` → tira img/hsi.png (ids hsi_*; HAB_TIRAS.hsi). Relíquias do Eclipse e notas da história usam os novos.
+  · itens que a história faz carregar: `q.leva` (ganha ao concluir) e `q.tira` (some ao concluir outra): escama, pó de sombra, bússola de osso, vento engarrafado,
+    ovo, coroa de Velmor, Lança Rubra, Selo do Covil; no fim fica a Pena da Lyssa de lembrança.
+  · cenário `props_historia.py ref/historia_props.png` → img/hsp_*: celeiro queimado (Campos), altar do culto (Trigais), esqueleto de dragão (Savana),
+    túmulo da Ordem (Geleira), ninho (Costa) no ponto da missão (`HS_PROPS`, drawHsProps no chão); o portal da raid covil virou a boca de dragão (hsp_portao).
