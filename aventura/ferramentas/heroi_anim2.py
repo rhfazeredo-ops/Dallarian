@@ -7,7 +7,7 @@ Lê o corpo parado do quadro 0 de img/<prefixo>_idle.png (4 direções: baixo, e
   da ponta da arma, acompanhamento e volta. Martelo ganha estrela de impacto. magia/arco = usa o ataque antigo (com o brilho
   da mão/orbe) guardado em gpt/base_atk/ e acrescenta corpo: inclina, encolhe no preparo e dá o tranco no disparo.
 Os giros são feitos 4x maiores (suave) e reduzidos de volta com alfa duro, para não tremer os pixels."""
-import sys, os, math, shutil, numpy as np
+import sys, os, math, shutil, numpy as np, cv2
 from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import pes
@@ -111,6 +111,26 @@ for i in range(4):
         def big(arr): return Image.fromarray(arr).resize((C * K, C * K), Image.NEAREST)
         BE, BA, BS, BC = big(L_esp), big(L_ante), big(L_sup), big(L_corpo)
         def rot(im, a, c_): return im.rotate(a, resample=Image.BICUBIC, center=(c_[0] * K, c_[1] * K)) if a else im
+        # dobra suave (como pele num esqueleto): cada ponto do braço gira um pouco em cada junta conforme a distância dela;
+        # o braço curva no cotovelo e no ombro em vez de se partir em pedaços. A espada fica rígida (peso total).
+        def ss(e0, e1, x): x = np.clip((x - e0) / (e1 - e0), 0, 1); return x * x * (3 - 2 * x)
+        def Fw(x, y, aS, aE, aW):
+            t_ = ((x - C / 2) * vx_ + (y - C / 2) * vy_) / Lv ** 2; p_ = np.abs((x - C / 2) * vy_ - (y - C / 2) * vx_) / Lv
+            fall = np.where(t_ > 1.0, 1.0, 1 - ss(.5 * Lv, .85 * Lv, p_))
+            ws, we, ww = ss(.3, .5, t_) * fall, ss(.58, .8, t_) * fall, ss(.86, 1.0, t_) * fall
+            for (cx_, cy_), a, w in ((PUN, aW, ww), (COT, aE, we), (OMB, aS, ws)):
+                r_ = np.radians(a) * w; dx, dy = x - cx_, y - cy_; c_, s_ = np.cos(r_), np.sin(r_)
+                x, y = cx_ + dx * c_ + dy * s_, cy_ - dx * s_ + dy * c_
+            return x, y
+        S8 = 8; src8 = np.array(Image.fromarray(a_).resize((C * S8, C * S8), Image.NEAREST)); ys8, xs8 = np.nonzero(src8[..., 3] > 0)
+        cor8 = src8[ys8, xs8]; PX, PY = (xs8 + .5) / S8, (ys8 + .5) / S8
+        t8 = ((PX - C / 2) * vx_ + (PY - C / 2) * vy_) / Lv ** 2; ordem = np.argsort(t8, kind='stable')   # braço por cima do corpo
+        PX, PY, cor8 = PX[ordem], PY[ordem], cor8[ordem]
+        def dobrar(aS, aE, aW):   # espalha cada pixel para onde a dobra leva (8 amostras por pixel: não fura)
+            qx, qy = Fw(PX, PY, aS, aE, aW); ix, iy = (qx * K).astype(int), (qy * K).astype(int)
+            ok = (ix >= 0) & (iy >= 0) & (ix < C * K) & (iy < C * K); out = np.zeros((C * K, C * K, 4), np.uint8); out[iy[ok], ix[ok]] = cor8[ok]
+            o = Image.fromarray(out).resize((C, C), Image.BOX); a3 = np.array(o).astype(np.float32); al_ = a3[..., 3:] / 255
+            rgb = a3[..., :3] / np.maximum(al_, 1e-3); return np.dstack([np.clip(rgb, 0, 255), np.where(al_[..., 0] > .45, 255, 0)]).astype(np.uint8)
         def cadeia(q, aS, aE, aW): return rp(rp(rp(q, PUN, aW), COT, aE), OMB, aS)
         MEIO = (gx + (tx - gx) * .62, gy + (ty - gy) * .62)
         def braco_em(aS, aE, aW):
@@ -127,8 +147,7 @@ for i in range(4):
                         cor = (255, 250, 235, int(235 * alfa * u)) if u > .6 else (255, 190, 110, int(170 * alfa * u))
                         de.polygon([(prev[0][0] * K, prev[0][1] * K), (pt[0] * K, pt[1] * K), (pm[0] * K, pm[1] * K), (prev[1][0] * K, prev[1][1] * K)], fill=cor)
                     prev = (pt, pm)
-            c4 = BC.copy(); c4.alpha_composite(braco_em(AS_[f] * sgn, AE_[f] * sgn, AW_[f] * sgn))
-            a2 = np.array(c4.resize((C, C), Image.BOX)); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0)
+            a2 = dobrar(AS_[f] * sgn, AE_[f] * sgn, AW_[f] * sgn)
             ra = rastro.rotate(TW[f] * sgn, resample=Image.BICUBIC, center=(C * K / 2, C * K / 2), translate=(fx * AV[f] * K, fy * AV[f] * K)).resize((C, C), Image.BOX)
             cel = Image.new('RGBA', (C, C)); cel.alpha_composite(ra); cel.alpha_composite(transf(Image.fromarray(a2), TW[f] * sgn, 1, fx * AV[f], fy * AV[f]))
             atk.alpha_composite(cel, (f * C, i * C))
