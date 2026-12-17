@@ -38,7 +38,7 @@ if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + 
 if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });
 if (window.HERO && window.HERO.cls === 'orc') imgList.pisao0 = 'orc_pisao';
 const VEXT = (window.HERO && window.VISUAL_EXTRA && VISUAL_EXTRA[window.HERO.cls]) || [];   // skins extras de visual (data17.js)
-for (const v of VEXT) { for (const k of ['idle', 'walk', 'attack']) imgList[k + '_' + v.id] = v.spr + '_' + k; if (imgList.pisao0) imgList['pisao_' + v.id] = v.spr + '_pisao'; }   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
+for (const v of VEXT) { for (const k of ['idle', 'walk', 'attack']) imgList[k + '_' + v.id] = v.spr + '_' + k; if (imgList.pisao0) imgList['pisao_' + v.id] = v.spr + '_pisao'; if (imgList.golpe0) imgList['golpe_' + v.id] = v.spr + '_golpe'; }   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
 // Níveis reequilibrados (pedido do dono, dez/2026): o canto nordeste (Rakk'Gor e Lunária) vira terra de começo (1–9)
@@ -2290,7 +2290,7 @@ function drawPlayer(x, y) {
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
-  { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || IM.attack === IM.attack0) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
+  { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || IM.attack === IM.attack0 || visExtra()) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
   ctx.globalAlpha = 1; ctx.filter = 'none';
   if (SV.titulo && !P.dead) txt('<' + SV.titulo + '>', Math.round(x), Math.round(y - 50 - (mt ? 14 : 0)), '#ffd84a', 'center', 8);
   if (P.escudo) {   // escudo de energia na frente da paladina
@@ -2816,10 +2816,11 @@ function boot() {
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
 // visual do herói: 'inicial' (roupa simples) ou 'lv30' (liberado no nível 30)
-const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack, pisao: IM.pisao0 };
+const VIS_B = { idle: IM.idle, walk: IM.walk, attack: IM.attack, pisao: IM.pisao0, escudo: IM.escudo0, golpe: IM.golpe0 };
 const visExtra = () => VEXT.find(v => v.id === SV.visual && SV.lvl >= v.nv);
 const visual30 = () => SV.lvl >= 30;
-function aplicarVisual() { const X = visExtra(), ini = !X && VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = X ? IM[k + '_' + X.id] : ini ? IM[k + '0'] : VIS_B[k]; if (VIS_B.pisao) IM.pisao0 = X && IM['pisao_' + X.id] ? IM['pisao_' + X.id] : VIS_B.pisao; }
+function aplicarVisual() { const X = visExtra(), ini = !X && VINI && IM.idle0 && !(SV.visual === 'lv30' && visual30()); for (const k of ['idle', 'walk', 'attack']) IM[k] = X ? IM[k + '_' + X.id] : ini ? IM[k + '0'] : VIS_B[k]; if (VIS_B.pisao) IM.pisao0 = X && IM['pisao_' + X.id] ? IM['pisao_' + X.id] : VIS_B.pisao;
+  if (VIS_B.golpe) { IM.golpe0 = X && IM['golpe_' + X.id] ? IM['golpe_' + X.id] : VIS_B.golpe; IM.escudo0 = X ? IM['attack_' + X.id] : VIS_B.escudo; } }   // skin sem batida de escudo: usa o golpe de espada
 SV.visual = SV.visual || 'inicial'; aplicarVisual();
 SV.skin = SV.skin || 'padrao'; SV.titulo = SV.titulo || ''; SV.dgDifAtual = SV.dgDifAtual || 'normal';
 const SKINS = [

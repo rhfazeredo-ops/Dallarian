@@ -562,3 +562,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Orc: Original, Couraça de Ferro (livre), Javali Dourado (nível 30, avisa ao subir). Coleção → Skins lista todas.
 - (dez/2026) Paladino: vistas de cima novas do dono com o martelo nas duas mãos: inicial `heroi_ini.py ref/herois/paladino_ini_cima2.png pal0 0.0555 martelo`,
   nível 30 `heroi_ini.py ref/herois/paladino_cima2.png paladino 0.0555 martelo`; depois `heroi_anim2.py pal0 martelo` e `heroi_anim2.py paladino martelo`.
+- (dez/2026) Paladina: skin "Guardiã da Estrela" (VISUAL_EXTRA.paladina, livre): `CELULA=160 heroi_ini.py ref/herois/paladina_estrela_cima.png pla1 0.062 martelo`
+  + `LAMINA=longe heroi_anim2.py pla1 espadao` + `LAMINA=longe heroi_anim2.py pla1 golpe`; salão `heroi_ini_hub2.py ref/herois/paladina_estrela_arte.png paladina_estrela`
+  (sem VMIN: mantém os olhos verdes). O escudo dela é azul/dourado (não cinza), então não há batida de escudo: o golpe normal usa a espada.
+  Skins extras trocam também golpe0/escudo0 (`aplicarVisual`).
