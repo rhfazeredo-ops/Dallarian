@@ -35,7 +35,8 @@ let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
 Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_aberto', bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
-if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });   // paladina: batida de escudo e golpe vertical do Corte de Luz
+if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });
+if (window.HERO && window.HERO.cls === 'orc') imgList.pisao0 = 'orc_pisao';   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
 // Níveis reequilibrados (pedido do dono, dez/2026): o canto nordeste (Rakk'Gor e Lunária) vira terra de começo (1–9)
@@ -593,7 +594,7 @@ function castShield() {
     SK.shield.left = SK.shield.cd * .8 * cdMul(); P.escudo = { t: 0, dur: 2.5 + .5 * T('muralha'), dir: P.dir }; SND.play('escudoluz'); return;
   }
   if (ORC) {   // Golpe Sedento: um golpe pesado à frente que devolve parte da vida (mais um pouco por inimigo atingido)
-    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     let best = P.target && !P.target.dead && Math.hypot(P.target.x - P.x, P.target.y - P.y) < 160 ? P.target : null, bd = 140; if (!best) for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }
     if (best) P.dir = dirTo(best.x - P.x, best.y - P.y);
     const [fx, fy] = FWDV[P.dir]; let n = 0;
@@ -606,17 +607,17 @@ function castShield() {
     SND.play('espada'); SND.play('cura'); return;
   }
   if (DRU) {   // Clarão Verde: luz da natureza em volta dela que cura uma parte da vida
-    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.32 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h + ' vida', '#7fe07f');
     fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y, verde: 1 }); PFXJ.add('nature/healing-bloom', P.x, P.y + 16, { max: 2 }); SND.play('curaverde'); if (T('dru_casca')) P.casca = 6; return;
   }
   if (SAC) {   // Clarão Restaurador: um clarão de luz em volta dela que cura
-    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     const h = Math.round(maxHp() * (.35 + .08 * T('muralha') + (T('egide') ? .2 : 0)) * spellPow()); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h + ' vida', '#7fe07f');
     fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); PFXJ.add('holy/heal', P.x, P.y + 18, { seg: () => [P.x, P.y + 18] }); SND.play('cura'); if (T('sac_fervor')) P.fervor = 6; return;
   }
   if (ARQ) {   // Disparo Energético Dourado: atravessa tudo em linha
-    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('dourado');
+    SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true; shootFire('gold'); SND.play('dourado');
     if (T('egide')) { const h = Math.round(maxHp() * .25); P.hp = Math.min(maxHp(), P.hp + h); num(P.x, P.y - 44, '+' + h + ' vida', '#7fe07f'); }
     return;
   }
@@ -661,22 +662,23 @@ function shootFire(kind, abre = 0, lado = 0, espera = 0) {
 }
 function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
   if (ORC) {   // Pisão Gor: bate no chão; o chão racha em volta, causa dano e atordoa um pouco quem estiver perto
-    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const Rp = 115 * grSize();
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = 'pisao'; P.t = 0; P.hitDone = true; const Rp = 115 * grSize();
+    setTimeout(() => { if (P.dead || P.fantasma) return;   // o pé desce no quadro 4: aí treme, racha e acerta
     for (const m of alive()) { const d = Math.hypot(m.x - P.x, (m.y - P.y) / .85); if (d > Rp + MOBS[m.k].r) continue;
       const [v, c] = rollCrit((32 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffb050');
       if (!m.dead) { const D = MOBS[m.k]; m.stun = Math.max(m.stun || 0, (D.world ? .35 : D.boss ? .6 : 1.3) + (D.world ? .1 : .3) * T('orc_tremor')); } }
     fxs.push({ kind: 'orcpisao', t: 0, x: P.x, y: P.y + 16, R: Rp }); tremor = Math.max(tremor, .4);
     for (const m of alive()) if (m.stun > 0 && !m.estrelas) { m.estrelas = 1; PFXJ.add('status/stunned', m.x, m.y - 14, { seg: () => [m.x, m.y - MOBS[m.k].r * .6 - 10], loop: () => m.stun > 0 && !m.dead, fade: .2 }); setTimeout(() => { m.estrelas = 0; }, 400); }
-    SND.play('boom'); return;
+    SND.play('boom'); }, 230); return;
   }
   if (DRU) {   // Brotar: duas plantas nascem do lado dela (esquerda e direita) e atacam o inimigo mais perto por alguns segundos
-    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     for (const lado of T('dru_planta') ? [-1, 1, 0] : [-1, 1]) { let x = P.x - fy * 46 * lado + (lado === 0 ? fx * 50 : 0), y = P.y + fx * 40 * lado + (lado === 0 ? fy * 46 : 0); if (blockedAt(x, y, 8) || waterAt(R, x, y)) { x = P.x + lado * 30; y = P.y + 18; }
       plantas.push({ x, y, t: 0, dur: 5 + T('muralha'), cd: .3 + (lado > 0 ? .2 : 0), dir: 'down', st: 'idle', at: 0 }); fxs.push({ kind: 'blast', t: 0, x, y, r: 26, c: '#6fe060' }); PFXJ.add('spawn/summon-rise', x, y + 12, { pal: 'leaf', max: 1.6 }); }
     SND.play('brotar'); return;
   }
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
-    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true;
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     const m0 = fireTarget(200); if (m0) { const ax = m0.x - P.x, ay = m0.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
     const [fx, fy] = FWDV[P.dir], ang = m0 ? Math.atan2((m0.y - P.y) / .8, m0.x - P.x) : Math.atan2(fy / .8, fx), Rc = 200 * grSize(), half = .62;
     fxs.push({ kind: 'conefx', t: 0, x: P.x, y: P.y - 6, R: Rc, ang, half, sac: 1 });
@@ -690,7 +692,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = 'golpe'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     fxs.push({ kind: 'corteluz', t: 0, x: P.x, y: P.y - 8, fx, fy, hit: new Set() }); SND.play('corteluz'); return;
   }
-  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]].concat(T('arc_ressoar') ? [[-.55, 0, .27]] : [])) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play(ARC ? 'misseis' : MAGA ? 'bolafogo' : 'rede'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('martelo'); }
+  if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]].concat(T('arc_ressoar') ? [[-.55, 0, .27]] : [])) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play(ARC ? 'misseis' : MAGA ? 'bolafogo' : 'rede'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('martelo'); }
 function bestPotion(kind) { const ids = kind === 'hp' ? ['pocao3', 'pocao2', 'pocao'] : ['mana3', 'mana2', 'mana1']; return ids.find(id => countItem(id) && SV.lvl >= ITEMS[id].req); }
 function useItem(id) {
   const I = ITEMS[id]; if (!I || P.dead) return;
@@ -1591,7 +1593,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0, dur: GRB.dur + T('pal_eco') }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'orcpisao' && f.t > 1.1) || (f.kind === 'orcsede' && f.t > .5) || (f.kind === 'sangue' && f.t > .75) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'orcpisao' && f.t > 2.4) || (f.kind === 'orcsede' && f.t > .5) || (f.kind === 'sangue' && f.t > .75) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > (grounds[i].dur || GRB.dur)) grounds.splice(i, 1);
   P.t += dt;
@@ -2239,6 +2241,25 @@ function drawShot(s, cx, cy) {
   ctx.globalAlpha = 1; const r = big ? 10 : ARC ? 7 : 5, fl = Math.sin(gt * 30) > 0 ? 1 : 0;
   for (const [c, k] of [[PAL[0], 1], [PAL[1], .75], [PAL[2], .45], [PAL[3], .2]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), Math.max(1, r * k + (k < 1 ? 0 : fl)), 0, 7); ctx.fill(); }
 }
+function drawChaoFx(cx, cy) {   // marcas no chão (por baixo de todo mundo): cratera e rachaduras do Pisão Gor
+  for (const f of fxs) { if (f.kind !== 'orcpisao') continue;
+    const X = f.x - cx, Y = f.y - cy, fo = Math.min(1, Math.max(0, (2.4 - f.t) / .8)), cresce = Math.min(1, f.t / .16), quente = Math.max(0, 1 - f.t / 1.3);
+    if (!f.rach) { f.rach = [];
+      const galho = (x, y, a, L, w, prof) => { const pts = [[x, y]]; let r = 0, aa = a; while (r < L) { const st = rnd(5, 9); r += st; aa += (Math.random() < .5 ? -1 : 1) * rnd(.15, .5); aa += (a - aa) * .45; x += Math.cos(aa) * st; y += Math.sin(aa) * st * .8; pts.push([x, y]);
+          if (prof < 1 && r > L * .35 && Math.random() < .12) galho(x, y, aa + rnd(.6, 1) * (Math.random() < .5 ? -1 : 1), L * rnd(.2, .35), w * .55, prof + 1); }
+        f.rach.push({ pts, w }); };
+      for (let j = 0; j < 8; j++) { const a = j / 8 * 6.283 + rnd(-.25, .25); galho(Math.cos(a) * 22, Math.sin(a) * 17, a, f.R * rnd(.38, .62), 3.6 - (j % 2) * 1.2, 0); } }
+    ctx.save(); ctx.globalAlpha = fo;
+    const g2 = ctx.createRadialGradient(X, Y, 2, X, Y, 34); g2.addColorStop(0, 'rgba(20,10,4,.75)'); g2.addColorStop(.7, 'rgba(60,34,16,.45)'); g2.addColorStop(1, 'rgba(60,34,16,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(X, Y, 34, 27, 0, 0, 7); ctx.fill();   // cratera do pé
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const c of f.rach) { const n = Math.max(2, Math.ceil(c.pts.length * cresce)), pts = c.pts.slice(0, n);
+      const linha = () => { ctx.beginPath(); pts.forEach(([a, b], j) => j ? ctx.lineTo(X + a, Y + b) : ctx.moveTo(X + a, Y + b)); ctx.stroke(); };
+      ctx.strokeStyle = 'rgba(255,236,200,.35)'; ctx.lineWidth = c.w + 2.5; linha();   // borda clara de terra levantada
+      ctx.strokeStyle = 'rgba(16,8,4,.9)'; ctx.lineWidth = c.w; linha();
+      if (quente > 0) { ctx.strokeStyle = `rgba(255,${150 + 80 * quente | 0},70,${quente})`; ctx.lineWidth = Math.max(1, c.w * .45); linha(); } }   // brilho quente dentro da rachadura
+    ctx.restore(); }
+}
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
   const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
@@ -2249,7 +2270,7 @@ function drawPlayer(x, y) {
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
-  { const SH = st === 'attack' && P.anim && IM.attack === IM.attack0 && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
+  { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || IM.attack === IM.attack0) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
   ctx.globalAlpha = 1; ctx.filter = 'none';
   if (SV.titulo && !P.dead) txt('<' + SV.titulo + '>', Math.round(x), Math.round(y - 50 - (mt ? 14 : 0)), '#ffd84a', 'center', 8);
   if (P.escudo) {   // escudo de energia na frente da paladina
@@ -2423,6 +2444,7 @@ function render() {
     ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(x, y, z.r * k, z.r * .8 * k, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.stroke();
   }
+  drawChaoFx(cx, cy);
   const ents = [];
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;
@@ -2499,13 +2521,9 @@ function render() {
     if (f.kind === 'risco') { const k = f.t / .35, ux = Math.cos(f.ang), uy = Math.sin(f.ang) * .8; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7 * (1 - k); ctx.strokeStyle = f.c; ctx.lineWidth = 6 * (1 - k) + 1; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(f.x - cx, f.y - cy); ctx.lineTo(f.x - cx - ux * f.L, f.y - cy - uy * f.L); ctx.stroke(); ctx.restore(); }
     if (f.kind === 'orcpisao') {   // Pisão Gor visto de cima: onda de choque, rachaduras saindo do pé, poeira e pedrinhas
-      const X = f.x - cx, Y = f.y - cy, k = Math.min(1, f.t / .3), fo = Math.max(0, 1 - f.t / 1.1);
-      if (!f.rach) { f.rach = []; for (let j = 0; j < 10; j++) { const a = j / 10 * 6.283 + rnd(-.2, .2), L = f.R * rnd(.4, .7), pts = [[Math.cos(a) * 28, Math.sin(a) * 22]]; let r = 28, aa = a; while (r < L) { r += rnd(10, 18); aa += rnd(-.35, .35); pts.push([Math.cos(aa) * r, Math.sin(aa) * r * .8]); } f.rach.push(pts); }
-        f.ped = Array.from({ length: 14 }, () => ({ a: rnd(0, 6.283), v: rnd(.5, 1.1), s: rnd(2, 4) })); }
+      const X = f.x - cx, Y = f.y - cy, k = Math.min(1, f.t / .3), fo = Math.max(0, 1 - f.t / 1.1);   // (rachaduras: drawChaoFx, no chão)
+      if (!f.ped) f.ped = Array.from({ length: 16 }, () => ({ a: rnd(0, 6.283), v: rnd(.5, 1.1), s: rnd(2, 4) }));
       ctx.save(); ctx.globalAlpha = fo; ctx.lineCap = 'round';
-      for (const pts of f.rach) { const n = Math.max(2, Math.ceil(pts.length * Math.min(1, f.t / .18)));
-        ctx.strokeStyle = 'rgba(42,22,10,.75)'; ctx.lineWidth = 3; ctx.beginPath(); pts.slice(0, n).forEach(([a, b], j) => j ? ctx.lineTo(X + a, Y + b) : ctx.moveTo(X + a, Y + b)); ctx.stroke();
-        ctx.strokeStyle = `rgba(255,${140 + 60 * fo | 0},60,${.8 * fo})`; ctx.lineWidth = 1.5; ctx.stroke(); }
       if (f.t < .45) { const r = f.R * (.15 + .9 * k), a1 = 1 - f.t / .45; ctx.globalAlpha = a1; ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 6 * a1 + 1; ctx.beginPath(); ctx.ellipse(X, Y, r, r * .8, 0, 0, 7); ctx.stroke();
         ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = 3 * a1; ctx.beginPath(); ctx.ellipse(X, Y, r * .9, r * .72, 0, 0, 7); ctx.stroke();
         if (f.t < .12) { ctx.globalAlpha = 1 - f.t / .12; ctx.fillStyle = '#fff0c0'; ctx.beginPath(); ctx.ellipse(X, Y, 30, 24, 0, 0, 7); ctx.fill(); } }

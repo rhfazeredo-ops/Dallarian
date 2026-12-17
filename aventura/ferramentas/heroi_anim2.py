@@ -77,6 +77,26 @@ def ponta(im, i):
     return d[k], math.atan2(ys[k] - C / 2, xs[k] - C / 2)
 def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 atk = Image.new('RGBA', (C * 8, C * 4))
+if MODO == 'pisao':   # Pisão: ergue o pé da frente (fica maior, perto da câmera), o corpo sobe e desce com tudo; a espada fica parada
+    SC_ = [1, 1.03, 1.07, 1.09, .92, .95, .98, 1]; DY_ = [0, -1, -3, -4, 1, 1, 0, 0]; PE_ = [0, 1.15, 1.35, 1.45, 1.0, 1.0, .95, 0]
+    def bota(k, ang):   # bota vista de cima: sola escura, couro, biqueira clara, contorno grosso
+        w, h = 13 * k, 19 * k; B = Image.new('RGBA', (64, 64)); d_ = ImageDraw.Draw(B); cx_, cy_ = 32, 32
+        d_.ellipse([cx_ - w / 2 - 1.5, cy_ - h / 2 - 1.5, cx_ + w / 2 + 1.5, cy_ + h / 2 + 1.5], fill=(26, 14, 8, 255))
+        d_.ellipse([cx_ - w / 2, cy_ - h / 2, cx_ + w / 2, cy_ + h / 2], fill=(88, 54, 30, 255))
+        d_.ellipse([cx_ - w * .32, cy_ + h * .05, cx_ + w * .32, cy_ + h * .45], fill=(132, 92, 56, 255))   # biqueira (frente = +y)
+        d_.rectangle([cx_ - w / 2 + 1, cy_ - h * .2, cx_ + w / 2 - 1, cy_ - h * .1], fill=(60, 36, 20, 255))   # tira
+        return B.rotate(ang, resample=Image.NEAREST)
+    for i in range(4):
+        fx, fy = FW[i]; ang = {0: 0, 1: -90, 2: 90, 3: 180}[i]
+        for f in range(8):
+            c = Image.new('RGBA', (C, C)); k = PE_[f]; dist = C * (.15 if f in (4, 5, 6) else .19); x = C / 2 + fx * dist; y = C / 2 + fy * dist
+            if k and f not in (1, 2, 3): b_ = bota(k, ang); c.alpha_composite(b_, (int(x - 32), int(y - 32)))
+            if k and f in (1, 2, 3):
+                sh = Image.new('RGBA', (C, C)); ImageDraw.Draw(sh).ellipse([x - 8, y - 5, x + 8, y + 5], fill=(0, 0, 0, 80)); c.alpha_composite(sh)
+            c.alpha_composite(transf(corpo[i], 0, SC_[f], 0, DY_[f]))
+            if k and f in (1, 2, 3): b_ = bota(k, ang); c.alpha_composite(b_, (int(x - 32), int(y - 32 + DY_[f] - 3 * f)))
+            atk.alpha_composite(c, (f * C, i * C))
+    atk.save(f'{IMG}/{PRE}_pisao.png'); print('ok pisao', PRE); sys.exit()
 for i in range(4):
     fx, fy = FW[i]; frente = math.atan2(fy, fx)
     if MODO in ('espadao', 'golpe'):   # espadão: separa a lâmina do corpo e gira só a arma em volta da mão (corte largo), corpo torce pouco

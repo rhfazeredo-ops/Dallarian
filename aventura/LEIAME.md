@@ -540,3 +540,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   · golpe vertical do Corte de Luz (pla0_golpe): `LAMINA=longe heroi_anim2.py pla0 golpe` — ergue a espada por cima da cabeça (para trás, encurtada
     como vista de cima), junta luz dourada na ponta e desce à frente com uma lâmina de energia.
   No jogo: golpe normal alterna espada/escudo ao acaso (`P.anim`), a habilidade usa o golpe vertical. Só no visual inicial (o de nível 30 segue igual).
+- (dez/2026) Pisão Gor com o pé: `heroi_anim2.py orc pisao` → img/orc_pisao.png (o orc ergue a bota da frente — maior, perto da câmera, com sombra —,
+  sobe e desce com tudo; a espada fica parada). No jogo P.anim = 'pisao'; dano, tremor e efeitos saem aos 230 ms (quando o pé bate).
+  Rachaduras e cratera agora ficam NO CHÃO, por baixo de todo mundo (`drawChaoFx`): rachaduras retas e quebradas com borda clara e brilho quente que esfria; duram 2,4 s.
+  Todo `P.st = 'attack'` zera P.anim (só a paladina e o Pisão usam folha extra).
