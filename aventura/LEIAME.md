@@ -566,3 +566,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   + `LAMINA=longe heroi_anim2.py pla1 espadao` + `LAMINA=longe heroi_anim2.py pla1 golpe`; salão `heroi_ini_hub2.py ref/herois/paladina_estrela_arte.png paladina_estrela`
   (sem VMIN: mantém os olhos verdes). O escudo dela é azul/dourado (não cinza), então não há batida de escudo: o golpe normal usa a espada.
   Skins extras trocam também golpe0/escudo0 (`aplicarVisual`).
+- (dez/2026) Skins livres novas: Arcano "Magistrado Rubro" (`VMIN=20 heroi_ini.py ref/herois/arcano_sangue_cima.png arc1 0.0492 magia 490 530 965 775`)
+  e Sacerdotisa "Arauta do Sol" (`VMIN=20 heroi_ini.py ref/herois/sacerdotisa_sol_cima.png sac1 0.055 luz 825 1055`), depois `heroi_anim2.py <pre> magia`.
+  heroi_ini.py aceita `VMIN` (tamanho mínimo da mancha verde tirada; 20 tira os vãos fechados do cajado/aro). Salão: `heroi_ini_hub2.py` (arcano sem VMIN por
+  causa dos olhos verdes; depois tirados os pontinhos verdes que encostam na borda).

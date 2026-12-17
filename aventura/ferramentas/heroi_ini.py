@@ -13,7 +13,7 @@ CORES = [(255, 120, 20, 80), (255, 180, 60, 150), (255, 245, 200, 230)] if MODO 
 a = np.array(Image.open(REF).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
-t = ndimage.sum(verde, lab, range(1, n + 1)); fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > 5000)[0]))
+t = ndimage.sum(verde, lab, range(1, n + 1)); fundo = np.isin(lab, [i for i in bid if i] + list(1 + np.nonzero(t > int(os.environ.get('VMIN', 5000)))[0]))   # VMIN=20: tira também os buracos verdes fechados (vãos de cajado, aro)
 fig = ~fundo; borda = ndimage.binary_dilation(fundo, iterations=2) & fig
 gfix = np.where(borda, np.minimum(g, np.maximum(r, b)), g); RGBA = np.dstack([r, gfix, b, fig * 255]).astype(np.uint8)
 lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); m = np.isin(lf, 1 + np.nonzero(tf > 2000)[0])

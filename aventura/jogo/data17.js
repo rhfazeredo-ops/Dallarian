@@ -122,5 +122,7 @@ SHOPS.tarel = SHOPS.rolan.slice();
 // no nível 30 libera o visual atual (o mais bonito), que vira "skin" na Coleção. spr = prefixo das folhas (img/<spr>_idle/walk/attack), art = img/ui/<art>_corpo/_busto
 // skins extras de visual (mesmas animações do visual original): id, nome, folhas img/<spr>_*, arte img/ui/<art>_corpo/_busto, nível para liberar
 window.VISUAL_EXTRA = { orc: [{ id: 'ferro', n: 'Couraça de Ferro', spr: 'orcf', art: 'orc_ferro', nv: 1 }, { id: 'javali', n: 'Javali Dourado', spr: 'orcj', art: 'orc_ouro', nv: 30 }],
+  arcano: [{ id: 'sangue', n: 'Magistrado Rubro', spr: 'arc1', art: 'arcano_sangue', nv: 1 }],
+  sacerdotisa: [{ id: 'sol', n: 'Arauta do Sol', spr: 'sac1', art: 'sacerdotisa_sol', nv: 1 }],
   paladina: [{ id: 'estrela', n: 'Guardiã da Estrela', spr: 'pla1', art: 'paladina_estrela', nv: 1 }] };
 window.VISUAL_INI = { sacerdotisa: { spr: 'sac0', art: 'sacerdotisa_ini' }, druida: { spr: 'dru0', art: 'druida_ini' }, paladino: { spr: 'pal0', art: 'paladino_ini' }, arcano: { spr: 'arc0', art: 'arcano_ini' }, paladina: { spr: 'pla0', art: 'paladina_ini' }, arqueiro: { spr: 'arq0', art: 'arqueiro_ini' }, maga: { spr: 'mag0', art: 'maga_ini' } };
