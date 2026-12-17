@@ -518,3 +518,12 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   O aves_sol.py agora serve para qualquer montaria vista de cima (argumentos). Rolan (humano) trocou o desenho de orc pelo de caçador humano.
 - (dez/2026) Morte: caveira pulsando no minimapa onde está o corpo (presa na borda se estiver longe) e 💀 no mapa-múndi; chegando a 48 px do corpo
   o espírito revive sozinho (efeito de cura) e a caveira some. A estátua continua revivendo na hora (enfraquecido).
+- (dez/2026) Folhas de herói com célula própria: game.js lê a célula da altura da folha (`celOf`), heroi_ini.py aceita `CELULA=176`.
+  Orc maior: `CELULA=176 heroi_ini.py ref/herois/orc_cima3.png orc 0.0605` (ombros 51). Paladina inicial: `CELULA=160 ... pla0 0.0651`.
+- (dez/2026) heroi_anim2.py modo `espadao`: separa a lâmina (aço cinza, peça mais comprida e fina — o aro do escudo não conta) e gira só a arma em volta
+  da mão (preparo -56°, corte +75°) com rastro largo; o corpo torce pouco. Usado no orc e na pla0 (pld continua `espada`: a lâmina não é cinza).
+- (dez/2026) Orc: tirados os efeitos pixelfx de visão lateral (sword-slash, heavy-cleave, ground-slam, quake, life-steal saíam de lado/tortos).
+  Golpe básico alcança mais (92) e solta faísca no inimigo; Golpe Sedento = meia-lua vermelha à frente (fx 'orcsede') + gotas de vida voando do inimigo
+  ('sangue') + cura; Pisão = onda de choque, rachaduras, poeira e pedrinhas vistas de cima ('orcpisao'). Corpo a corpo e tiros miram primeiro o P.target.
+- (dez/2026) Arcano: setas arcanas miram primeiro quem você já ataca; abertura proporcional à distância (colado = reto na cara, longe = barriguinha pequena).
+- (dez/2026) Paladina anda com o Escudo de Luz erguido (80% da velocidade); o escudo vira junto com ela.

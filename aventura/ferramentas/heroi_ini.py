@@ -7,7 +7,7 @@ import sys, math, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
-C = 128; REF, PRE, F = sys.argv[1], sys.argv[2], float(sys.argv[3]); MODO = sys.argv[4] if len(sys.argv) > 4 else 'martelo'
+import os; C = int(os.environ.get('CELULA', 128)); REF, PRE, F = sys.argv[1], sys.argv[2], float(sys.argv[3]); MODO = sys.argv[4] if len(sys.argv) > 4 else 'martelo'
 ORB = [(int(sys.argv[i]), int(sys.argv[i + 1])) for i in range(5, len(sys.argv) - 1, 2)] if MODO in ('magia', 'fogo', 'luz') else None
 CORES = [(255, 120, 20, 80), (255, 180, 60, 150), (255, 245, 200, 230)] if MODO == 'fogo' else [(255, 200, 60, 70), (255, 225, 120, 140), (255, 250, 220, 230)] if MODO == 'luz' else [(150, 60, 255, 80), (200, 120, 255, 150), (250, 220, 255, 230)]
 a = np.array(Image.open(REF).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]

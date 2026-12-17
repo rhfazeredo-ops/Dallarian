@@ -79,6 +79,42 @@ def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 atk = Image.new('RGBA', (C * 8, C * 4))
 for i in range(4):
     fx, fy = FW[i]; frente = math.atan2(fy, fx)
+    if MODO == 'espadao':   # espadão: separa a lâmina do corpo e gira só a arma em volta da mão (corte largo), corpo torce pouco
+        a0_ = np.array(corpo[i]).astype(int); al = a0_[..., 3] > 0; sat = a0_[..., :3].max(2) - a0_[..., :3].min(2); val = a0_[..., :3].max(2)
+        yy_, xx_ = np.mgrid[0:C, 0:C]; cand = al & (sat < 40) & (val > 50) & (np.hypot(xx_ - C / 2, yy_ - C / 2) > C * .14)   # lâmina = aço cinza longe do centro
+        lab, n_ = ndimage.label(ndimage.binary_closing(cand, iterations=2)); melhor, ms = 1, -1
+        for q in range(1, n_ + 1):   # a lâmina é a peça mais comprida e fina (o escudo também tem aro de metal)
+            yq, xq = np.nonzero(lab == q)
+            if len(xq) < 25: continue
+            sc_ = (np.ptp(xq) ** 2 + np.ptp(yq) ** 2) / len(xq)
+            if sc_ > ms: ms, melhor = sc_, q
+        esp = ndimage.binary_dilation(lab == melhor, iterations=2) & al
+        ys, xs = np.nonzero(esp); dd = np.hypot(xs - C / 2, ys - C / 2)
+        gx, gy = float(xs[np.argmin(dd)]), float(ys[np.argmin(dd)])          # empunhadura (ponta da lâmina mais perto do corpo)
+        tx, ty = float(xs[np.argmax(dd)]), float(ys[np.argmax(dd)]); Ls = math.hypot(tx - gx, ty - gy); th = math.atan2(ty - gy, tx - gx)
+        d = wrap(th - frente); sg = (1 if d > 0 else -1) if abs(d) > .25 else (1 if i in (0, 2) else -1)
+        a_ = np.array(corpo[i]); so_esp = a_.copy(); so_esp[~esp] = 0; so_corpo = a_.copy(); so_corpo[esp] = 0
+        IE, IC = Image.fromarray(so_esp), Image.fromarray(so_corpo)
+        GA = [0, -28, -50, -56, 40, 75, 45, 12]; TW = [0, -3, -6, -6, 6, 8, 4, 1]; AV = [0, -1, -2, -2, 7, 8, 4, 1]
+        def gira_em(im, ang, cx, cy):
+            K = 4; big = im.resize((C * K, C * K), Image.NEAREST).rotate(ang, resample=Image.BICUBIC, center=(cx * K, cy * K))
+            a2 = np.array(big.resize((C, C), Image.BOX)); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0); return Image.fromarray(a2)
+        for f in range(8):
+            c = Image.new('RGBA', (C, C)); dx, dy = fx * AV[f], fy * AV[f]
+            tw = math.radians(TW[f] * sg); ox, oy = gx - C / 2, gy - C / 2
+            g2x = C / 2 + ox * math.cos(-tw) - oy * math.sin(-tw) + dx; g2y = C / 2 + ox * math.sin(-tw) + oy * math.cos(-tw) + dy   # mão acompanha o tronco
+            if f in (4, 5, 6):   # rastro largo da lâmina
+                a0 = th - math.radians(GA[3] * sg) - math.radians(TW[3] * sg); a1 = th - math.radians(GA[f] * sg) - tw
+                K = 4; tr = Image.new('RGBA', (C * K, C * K)); de = ImageDraw.Draw(tr); alfa = {4: 1, 5: .7, 6: .3}[f]; nn = 30
+                for j in range(nn):
+                    u = j / (nn - 1); an = a0 + (a1 - a0) * u
+                    x0, y0 = (g2x + math.cos(an) * Ls * (.85 - .25 * u)) * K, (g2y + math.sin(an) * Ls * (.85 - .25 * u)) * K; x1, y1 = (g2x + math.cos(an) * Ls * 1.08) * K, (g2y + math.sin(an) * Ls * 1.08) * K
+                    de.line([(x0, y0), (x1, y1)], fill=(255, 250, 235, int(235 * alfa * u)) if u > .6 else (255, 190, 110, int(170 * alfa * u)), width=3 * K)
+                c.alpha_composite(tr.resize((C, C), Image.BOX))
+            c.alpha_composite(transf(IC, TW[f] * sg, 1, dx, dy))
+            e2 = transf(IE, TW[f] * sg, 1, dx, dy); c.alpha_composite(gira_em(e2, GA[f] * sg, g2x, g2y))
+            atk.alpha_composite(c, (f * C, i * C))
+        continue
     if MODO in ('espada', 'martelo'):
         r, th = ponta(corpo[i], i); d = wrap(th - frente)
         sg = (1 if d > 0 else -1) if abs(d) > .35 else (1 if i in (0, 2) else -1)
