@@ -8,8 +8,8 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import build, pes
 import os; C = int(os.environ.get('CELULA', 128)); REF, PRE, F = sys.argv[1], sys.argv[2], float(sys.argv[3]); MODO = sys.argv[4] if len(sys.argv) > 4 else 'martelo'
-ORB = [(int(sys.argv[i]), int(sys.argv[i + 1])) for i in range(5, len(sys.argv) - 1, 2)] if MODO in ('magia', 'fogo', 'luz', 'carmesim') else None
-CORES = [(200, 10, 40, 80), (240, 40, 60, 150), (255, 200, 210, 230)] if MODO == 'carmesim' else [(255, 120, 20, 80), (255, 180, 60, 150), (255, 245, 200, 230)] if MODO == 'fogo' else [(255, 200, 60, 70), (255, 225, 120, 140), (255, 250, 220, 230)] if MODO == 'luz' else [(150, 60, 255, 80), (200, 120, 255, 150), (250, 220, 255, 230)]
+ORB = [(int(sys.argv[i]), int(sys.argv[i + 1])) for i in range(5, len(sys.argv) - 1, 2)] if MODO in ('magia', 'fogo', 'luz', 'carmesim', 'natureza') else None
+CORES = [(60, 200, 60, 70), (120, 240, 110, 140), (225, 255, 210, 230)] if MODO == 'natureza' else [(200, 10, 40, 80), (240, 40, 60, 150), (255, 200, 210, 230)] if MODO == 'carmesim' else [(255, 120, 20, 80), (255, 180, 60, 150), (255, 245, 200, 230)] if MODO == 'fogo' else [(255, 200, 60, 70), (255, 225, 120, 140), (255, 250, 220, 230)] if MODO == 'luz' else [(150, 60, 255, 80), (200, 120, 255, 150), (250, 220, 255, 230)]
 a = np.array(Image.open(REF).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
 verde = (g > 190) & (r < 90) & (b < 90) & (g - r > 120)
 lab, n = ndimage.label(verde); bid = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))

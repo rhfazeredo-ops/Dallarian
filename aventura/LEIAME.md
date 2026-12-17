@@ -599,3 +599,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   frase de chegada `oi`). Novos: Lyssa (arco), Thorgar (machado, dps) na história principal (Emboscada, Tarde Demais, Lança Rubra, Exército da Asa e raid);
   arco do leste: Aerin (cura), Rhaz (tanque Gor), Ozren (magia), Sola (arco Sanvari) — entram nas lutas de chefe e defesas das 14 aventuras (fim do data23.js).
   NPCs `ali_*` só existem como aliados (sprites lysa, thorvald, sylvaris, thrakka, orivaldo, cid_s3).
+- (dez/2026) Sprites próprios dos heróis aliados da história principal (arte do dono `ref/herois/aliados_historia_cima.png`, cortada em ali_<k>_cima.png):
+  `heroi_ini.py ali_aldric 0.085 martelo` + `LAMINA=longe heroi_anim2.py ali_aldric espadao`; `ali_seraphine 0.077 natureza 223 602` (modo natureza = brilho verde) + magia;
+  `VMIN=20 ... ali_lyssa 0.095 arco` + arco; `ali_thorgar 0.084 martelo` + martelo. No jogo `aliDraw` usa img/ali_<k>_* (lista `ALI_FOLHA`) com nome em cima;
+  sem folha cai no desenho de NPC. Atacar/curar liga `A.atk` (anima o ataque).

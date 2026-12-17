@@ -2487,7 +2487,7 @@ function render() {
   evEnts(ents, cx, cy);
   if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
   for (const p of plantas) ents.push({ y: p.y, d: () => drawPlanta(p, cx, cy) });
-  for (const A of ALI) ents.push({ y: A.y, d: () => { if (A.morto) ctx.globalAlpha = .45; drawNpc(A, cx, cy, gt); ctx.globalAlpha = 1; const x = Math.round(A.x - cx), y = Math.round(A.y - cy) - 58;
+  for (const A of ALI) ents.push({ y: A.y, d: () => { if (A.morto) ctx.globalAlpha = .45; if (!aliDraw(A, cx, cy)) drawNpc(A, cx, cy, gt); ctx.globalAlpha = 1; const x = Math.round(A.x - cx), y = Math.round(A.y - cy) - 58;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 21, y - 1, 42, 6); ctx.fillStyle = A.papel === 'tanque' ? '#5fa0ff' : '#5fd05f'; ctx.fillRect(x - 20, y, Math.round(40 * Math.max(0, A.hp) / A.mhp), 4);
     if (A.morto) txt('caído', x, y - 4, '#ff8a7a', 'center', 8); } });
   if (escN && escN.region === R.id) ents.push({ y: escN.y, d: () => { drawNpc(escN, cx, cy, gt); const x = Math.round(escN.x - cx), y = Math.round(escN.y - cy) - 58;
@@ -3042,9 +3042,17 @@ function aliQuem() {
   const s = new Set(); for (const q of QUESTS) if (q.aliados && q.av === R.id && qst(q.id) === 'a') q.aliados.forEach(a => s.add(a)); return [...s];
 }
 let aliT = 0;
+// folhas próprias dos heróis (img/ali_<k>_idle/walk/attack, feitas com gpt/heroi_ini.py + heroi_anim2.py); sem folha, usa o desenho de NPC
+const ALI_IM = {}, ALI_FOLHA = ['aldric', 'seraphine', 'lyssa', 'thorgar'];
+function aliImg(k) { if (!ALI_FOLHA.includes(k)) return null; if (!ALI_IM[k]) { ALI_IM[k] = {}; for (const s of ['idle', 'walk', 'attack']) { const i = new Image(); i.src = 'img/ali_' + k + '_' + s + '.png'; ALI_IM[k][s] = i; } } return ALI_IM[k]; }
+function aliDraw(A, cx, cy) { const I = aliImg(A.k); if (!I || !I.idle.complete || !I.idle.width) return false;
+  const st = A.atk > 0 ? 'attack' : A.st === 'walk' ? 'walk' : 'idle', SH = I[st].complete && I[st].width ? I[st] : I.idle, c = celOf(SH), r = Math.max(0, ROWS.indexOf(A.dir));
+  const f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], st === 'attack' ? .5 - A.atk : A.t), x = Math.round(A.x - cx), y = Math.round(A.y - cy);
+  ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 12, 9, 0, 0, 7); ctx.fill();
+  ctx.drawImage(SH, f * c, r * c, c, c, x - c / 2, y - c / 2, c, c); txt(NPCS[A.id].n, x, y - 36, '#9fe0ff', 'center', 9); return true; }
 function aliHit(A, v, m) { if (A.morto) return; v = Math.max(1, Math.round(v * (A.papel === 'tanque' ? .5 : 1))); A.hp -= v; num(A.x, A.y - 46, v, '#ff8a7a');
   if (A.hp <= 0) { A.hp = 0; A.morto = 8; A.st = 'idle'; A.say = { text: A.papel === 'tanque' ? 'Não... aguenta você!' : 'Eu... não consigo...', t: 3 }; msg(`${NPCS[A.id].n} caiu! Ele se levanta quando a luta acabar.`, '#ff8a7a'); for (const o of mobs) if (o.alvo === A) o.alvo = null; } }
-function aliBate(A, m, v, cor) { if (m.dead || m.evade) return; m.hp -= v; m.flash = .12; m.show = 4; m.agg = true; num(m.x + rnd(-5, 5), m.y - 26, v, cor); if (m.hp <= 0) kill(m); }
+function aliBate(A, m, v, cor) { if (m.dead || m.evade) return; A.atk = .5; m.hp -= v; m.flash = .12; m.show = 4; m.agg = true; num(m.x + rnd(-5, 5), m.y - 26, v, cor); if (m.hp <= 0) kill(m); }
 function aliUpd(dt) {
   aliT -= dt;
   if (aliT <= 0) { aliT = .5; const quem = aliQuem();
@@ -3055,7 +3063,7 @@ function aliUpd(dt) {
   const SLOT = [[45, 25], [-45, 25], [62, -22], [-62, -22]];
   ALI.forEach((A, i) => A.slot = SLOT[i % 4]);
   for (const A of ALI) {
-    A.t += dt; A.an += dt; A.cd -= dt; A.cd2 -= dt; A.tau -= dt; if (A.say) { A.say.t -= dt; if (A.say.t <= 0) A.say = null; }
+    A.t += dt; A.an += dt; A.atk = Math.max(0, (A.atk || 0) - dt); A.cd -= dt; A.cd2 -= dt; A.tau -= dt; if (A.say) { A.say.t -= dt; if (A.say.t <= 0) A.say = null; }
     A.fala -= dt; if (A.fala <= 0) { A.fala = rnd(25, 45); A.say = { text: A.falas[Math.floor(Math.random() * A.falas.length)], t: 5 }; }
     if (A.morto) { if (!inim.length) { A.morto -= dt; if (A.morto <= 0) { A.morto = 0; A.hp = A.mhp * .5; A.say = { text: 'Ainda estou de pé.', t: 3 }; } } continue; }
     if (!inim.length) A.hp = Math.min(A.mhp, A.hp + A.mhp * .05 * dt);
@@ -3069,7 +3077,7 @@ function aliUpd(dt) {
       gx = P.x - 70; gy = P.y + 40;
       if (A.cd <= 0) { const tq = ALI.find(a => a.papel === 'tanque' && !a.morto), op = [[P, P.hp / maxHp()], ...(tq ? [[tq, tq.hp / tq.mhp]] : [])].filter(([, f]) => f < .9).sort((a, b) => a[1] - b[1]);
         if (op.length && !P.dead) { const [o] = op[0], v = Math.round(o === P ? maxHp() * .16 : o.mhp * .12); if (o === P) P.hp = Math.min(maxHp(), P.hp + v); else o.hp = Math.min(o.mhp, o.hp + v);
-          num(o.x, o.y - 50, '+' + v + ' vida', '#7fe07f'); fxs.push({ kind: 'clarao', t: 0, x: o.x, y: o.y }); SND.play('cura'); A.cd = 2.2; A.say = A.say || (Math.random() < .15 ? { text: o === P ? 'Segura firme!' : NPCS[tq.id].n + ', aguenta!', t: 2 } : null); } }
+          num(o.x, o.y - 50, '+' + v + ' vida', '#7fe07f'); fxs.push({ kind: 'clarao', t: 0, x: o.x, y: o.y }); SND.play('cura'); A.cd = 2.2; A.atk = .5; A.say = A.say || (Math.random() < .15 ? { text: o === P ? 'Segura firme!' : NPCS[tq.id].n + ', aguenta!', t: 2 } : null); } }
       const m = P.target && !P.target.dead && Math.hypot(P.target.x - A.x, P.target.y - A.y) < 320 ? P.target : null;
       if (m && A.cd2 <= 0) { A.cd2 = 1.8; fxs.push({ kind: 'raioluz', t: 0, x0: A.x, y0: A.y - 20, x1: m.x, y1: m.y - 10 }); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y }); aliBate(A, m, Math.round((6 + SV.lvl * 2.5) * rnd(.9, 1.1)), '#b8ff9a'); }
     }
