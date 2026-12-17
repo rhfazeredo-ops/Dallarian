@@ -689,7 +689,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     fxs.push({ kind: 'conefx', t: 0, x: P.x, y: P.y - 6, R: Rc, ang, half, sac: 1 });
     for (const m of alive()) { const dx = m.x - P.x, dy = (m.y - P.y) / .8, d = Math.hypot(dx, dy); if (d > Rc + MOBS[m.k].r) continue; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d > 26 && Math.abs(da) > half + MOBS[m.k].r / Math.max(d, 1)) continue;
-      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, SAC && carmesim() ? '#ff6a78' : '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 });
+      const [v, c] = rollCrit((34 + 7 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c, '#ffe68a'); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y, big: 1 });
       if (T('sac_sol') && !m.dead && !MOBS[m.k].world) m.stun = Math.max(m.stun || 0, MOBS[m.k].boss ? .25 : .5); }
     SND.play('clarao'); return;
   }
@@ -782,7 +782,7 @@ function dirTo(dx, dy) { return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' :
 function diffColor(lv) { const d = lv - SV.lvl; return d >= 4 ? '#ff4a3a' : d >= 2 ? '#ff9a3a' : d >= -1 ? '#ffe14a' : d >= -3 ? '#6fdc5a' : '#9a93a8'; }
 function hurt(m, v, crit, col) {
   if (m.dead || m.evade) return; v = Math.max(1, Math.round(v * (fraco() ? .75 : 1) * dmgClasse(m))); m.hp -= v; m.flash = .15; m.show = 4; m.agg = true; P.target = m; SND.play(crit ? 'crit' : 'hit');
-  num(m.x + rnd(-5, 5), m.y - 34, (crit ? 'CRÍTICO -' : '-') + v, col || (crit ? '#ffd23a' : '#fbe4a0'), crit); if (crit) PFXJ.add('impacts/crit-hit', m.x, m.y - 4, { max: .7 }); else if (Math.random() < .35) PFXJ.add('impacts/hit-spark', m.x + rnd(-6, 6), m.y - 6);
+  num(m.x + rnd(-5, 5), m.y - 34, (crit ? 'CRÍTICO -' : '-') + v, crit ? '#ff4040' : '#ffffff', crit)   // dano: branco; crítico: vermelho (pedido do dono, igual para todos); if (crit) PFXJ.add('impacts/crit-hit', m.x, m.y - 4, { max: .7 }); else if (Math.random() < .35) PFXJ.add('impacts/hit-spark', m.x + rnd(-6, 6), m.y - 6);
   if (m.hp <= 0) kill(m);
 }
 function rollCrit(v) { const c = Math.random() < critCh(); return [c ? v * critMul() : v, c]; }
@@ -1625,7 +1625,7 @@ function update(dt) {
       if (SAC) { const m = fireTarget(ALCANCE_LUZ);   // luz dourada que surge em cima do inimigo (sem projétil)
         const x1 = m ? m.x : P.x + fx * ALCANCE_LUZ * .6, y1 = m ? m.y - 12 : P.y + fy * ALCANCE_LUZ * .6 - 12, [ox, oy] = { down: [6, 4], up: [-6, -26], left: [-18, -10], right: [18, -10] }[P.dir];
         fxs.push({ kind: 'raioluz', t: 0, x0: P.x + ox, y0: P.y + oy, x1, y1 });   // raio de luz sai do cajado na direção em que ela olha
-        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, SAC && carmesim() ? '#ff6a78' : '#ffe68a'); aoAcertar(m, v); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
+        if (m) { const [v, c] = rollCrit(atkDmg() * rnd(.9, 1.1)); hurt(m, v, c, '#ffe68a'); aoAcertar(m, v); fxs.push({ kind: 'luzinha', t: 0, x: m.x, y: m.y });
           if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'blast', t: 0, x: m.x, y: m.y, r: 34, c: '#ffd84a' }); } }
         else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
       else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) { shootFire('arrow'); if (T('arq_multi') && Math.random() < .1 * T('arq_multi')) setTimeout(() => shootFire('arrow', .12), 110); }

@@ -579,3 +579,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   (modo carmesim = brilho vermelho na pedra do cajado) + `heroi_anim2.py sac2 magia`; salão `VMIN=0 heroi_ini_hub2.py ...` + tirar pixels esverdeados e despill.
   `VISUAL_EXTRA` aceita `cor: 'carmesim'`: com ela, raio, luz no alvo, Clarão Sagrado e Clarão Restaurador usam cores carmesim (`cc(ouro, carmesim)` no laço dos fx),
   números de dano em vermelho e o brilho de cura do pixelfx com pal 'blood'. (ctx.filter hue-rotate não serviu: no 'lighter' ficava rosa/amarelo.)
+- (dez/2026) Números de dano no inimigo: sempre branco; crítico em vermelho ("CRÍTICO -N"), para todas as classes e skins (`hurt` ignora a cor da magia).
