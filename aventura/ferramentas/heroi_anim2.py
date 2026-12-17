@@ -1,0 +1,119 @@
+"""Animações novas de andar e bater para qualquer herói visto de cima (dez/2026).
+Uso: python3 gpt/heroi_anim2.py <prefixo> <espada|martelo|magia|arco>
+Lê o corpo parado do quadro 0 de img/<prefixo>_idle.png (4 direções: baixo, esquerda, direita, cima) e refaz:
+- walk (12 quadros = uma passada inteira, 2 passos): pés alternando de forma contínua por baixo do corpo, ombros girando
+  ao contrário do pé (dá a ideia do braço balançando), ginga de lado e leve sobe-desce (escala).
+- attack (8 quadros, acerto no 4): espada/martelo = preparo (gira para trás e recua), golpe rápido (gira e avança) com rastro
+  da ponta da arma, acompanhamento e volta. Martelo ganha estrela de impacto. magia/arco = usa o ataque antigo (com o brilho
+  da mão/orbe) guardado em gpt/base_atk/ e acrescenta corpo: inclina, encolhe no preparo e dá o tranco no disparo.
+Os giros são feitos 4x maiores (suave) e reduzidos de volta com alfa duro, para não tremer os pixels."""
+import sys, os, math, shutil, numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+sys.path.insert(0, 'gpt'); import pes
+PRE, MODO = sys.argv[1], sys.argv[2]; IMG = 'dist/img'
+idle = Image.open(f'{IMG}/{PRE}_idle.png').convert('RGBA'); C = idle.height // 4
+FW = [(0, 1), (-1, 0), (1, 0), (0, -1)]
+corpo = [idle.crop((0, r * C, C, r * C + C)) for r in range(4)]
+os.makedirs('gpt/base_atk', exist_ok=True)
+if MODO in ('magia', 'arco'):
+    base = f'gpt/base_atk/{PRE}_attack.png'
+    if not os.path.exists(base): shutil.copy(f'{IMG}/{PRE}_attack.png', base)
+    atk_old = Image.open(base).convert('RGBA')
+
+def transf(im, ang=0.0, sc=1.0, dx=0.0, dy=0.0):
+    """Gira (graus, anti-horário), escala e desloca uma célula CxC em volta do centro, sem serrilhar."""
+    if not ang and sc == 1 and not dx and not dy: return im.copy()
+    K = 4; big = im.resize((C * K, C * K), Image.NEAREST)
+    a = np.array(big).astype(np.float32); al = a[..., 3:] / 255; pre = np.dstack([a[..., :3] * al, a[..., 3:]]).astype(np.uint8)
+    big = Image.fromarray(pre, 'RGBA').rotate(ang, resample=Image.BICUBIC, center=(C * K / 2, C * K / 2),
+                                              translate=(dx * K, dy * K)) if (ang or dx or dy) else Image.fromarray(pre, 'RGBA')
+    if sc != 1:
+        n = round(C * K * sc); z = big.resize((n, n), Image.BICUBIC); big = Image.new('RGBA', (C * K, C * K)); big.paste(z, ((C * K - n) // 2, (C * K - n) // 2))
+    small = np.array(big.resize((C, C), Image.BOX)).astype(np.float32); al = small[..., 3:] / 255
+    rgb = small[..., :3] / np.maximum(al, 1e-3); out = np.dstack([np.clip(rgb, 0, 255), np.where(al[..., 0] > .5, 255, 0)]).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
+
+# ---------- pés contínuos ----------
+P = pes.pe(cal=(96, 54, 28), bot=(140, 84, 44)); LAT = 5
+def alcance(i):
+    m = ndimage.binary_erosion(np.array(corpo[i])[..., 3] > 0, iterations=2); fx, fy = FW[i]; px, py = -fy, fx; rr = []
+    for l in (-LAT, LAT):
+        par = []
+        for sg in (1, -1):
+            best = 0
+            for t in range(1, 60):
+                x = round(C / 2 + px * l + fx * t * sg); y = round(C / 2 + py * l + fy * t * sg)
+                if 0 <= x < C and 0 <= y < C and m[y, x]: best = t
+            par.append(min(best, 20))
+        rr.append(par)
+    return rr
+REACH = [alcance(i) for i in range(4)]
+def pes_em(i, fase):
+    L = Image.new('RGBA', (C, C)); fx, fy = FW[i]; px, py = -fy, fx; p = P.rotate(pes.ROTA[i], resample=Image.NEAREST, expand=True)
+    for k, l in enumerate((-LAT, LAT)):
+        s = math.sin(fase + (0 if k == 0 else math.pi)); fr, bk = REACH[i][k]
+        t = s * (fr - 1) if s > 0 else s * max(0, bk - 4)   # frente: só a ponta sai; trás: o calcanhar fica quase todo escondido
+        x = C / 2 + px * l + fx * t; y = C / 2 + py * l + fy * t
+        L.alpha_composite(p, (int(round(x - p.width / 2)), int(round(y - p.height / 2))))
+    return L
+
+walk = Image.new('RGBA', (C * 12, C * 4))
+for i in range(4):
+    fx, fy = FW[i]; px, py = -fy, fx
+    for f in range(12):
+        fa = f / 12 * 2 * math.pi; s = math.sin(fa)
+        gir = 4.0 * s * (1 if i in (0, 3) else 1)          # ombros girando com o passo
+        ging = 1.2 * s                                     # peso indo para o pé de apoio
+        sc = 1 + .018 * math.cos(2 * fa)                   # sobe no meio do passo, desce no apoio
+        c = Image.new('RGBA', (C, C)); c.alpha_composite(pes_em(i, fa))
+        c.alpha_composite(transf(corpo[i], gir, sc, px * ging + fx * .6 * math.cos(2 * fa), py * ging + fy * .6 * math.cos(2 * fa)))
+        walk.alpha_composite(c, (f * C, i * C))
+
+# ---------- ataque ----------
+def ponta(im, i):
+    """Ponto da arma mais longe do centro (raio e ângulo na tela)."""
+    al = np.array(im)[..., 3] > 0; ys, xs = np.nonzero(al); d = np.hypot(xs - C / 2, ys - C / 2); k = np.argmax(d)
+    return d[k], math.atan2(ys[k] - C / 2, xs[k] - C / 2)
+def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
+atk = Image.new('RGBA', (C * 8, C * 4))
+for i in range(4):
+    fx, fy = FW[i]; frente = math.atan2(fy, fx)
+    if MODO in ('espada', 'martelo'):
+        r, th = ponta(corpo[i], i); d = wrap(th - frente)
+        sg = (1 if d > 0 else -1) if abs(d) > .35 else (1 if i in (0, 2) else -1)
+        GI = [0, -14, -30, -34, 30, 40, 18, 5]; AV = [0, -2, -4, -4, 8, 9, 5, 2]; SC = [1, 1, .985, .97, 1.05, 1.035, 1.01, 1]
+        lim = max(.25, min(1, (C / 2 - 3 - r) / 9)); AV = [v * lim for v in AV]   # arma comprida: avança menos para não sair da célula
+        quad = []
+        for f in range(8):
+            quad.append(transf(corpo[i], GI[f] * sg, SC[f], fx * AV[f], fy * AV[f]))
+        for f in range(8):
+            c = Image.new('RGBA', (C, C))
+            if f in (4, 5, 6):   # rastro da ponta da arma, do preparo até aqui
+                a0 = th - math.radians(GI[3] * sg); a1 = th - math.radians(GI[f] * sg)
+                cx, cy = C / 2 + fx * AV[f], C / 2 + fy * AV[f]; n = 24; alfa = {4: 1, 5: .65, 6: .3}[f]
+                K = 4; t = Image.new('RGBA', (C * K, C * K)); dd = ImageDraw.Draw(t)
+                for j in range(n):
+                    u = j / (n - 1); a = a0 + (a1 - a0) * u; w = 2 * K
+                    rr0, rr1 = r * (.92 - .22 * u), min(r * .98, C / 2 - 2)
+                    x0, y0 = (cx + math.cos(a) * rr0) * K, (cy + math.sin(a) * rr0) * K; x1, y1 = (cx + math.cos(a) * rr1) * K, (cy + math.sin(a) * rr1) * K
+                    cor = (255, 250, 225, int(200 * alfa * u)) if u > .6 else (255, 214, 120, int(160 * alfa * u))
+                    dd.line([(x0, y0), (x1, y1)], fill=cor, width=int(w))
+                c.alpha_composite(t.resize((C, C), Image.BOX))
+            c.alpha_composite(quad[f])
+            if MODO == 'martelo' and f == 4:   # estrela de impacto na ponta do martelo
+                a = th - math.radians(GI[4] * sg); x0, y0 = C / 2 + fx * AV[4] + math.cos(a) * r * .9, C / 2 + fy * AV[4] + math.sin(a) * r * .9
+                dd = ImageDraw.Draw(c)
+                for k in range(8):
+                    an = k * math.pi / 4; L = 10 if k % 2 == 0 else 5
+                    dd.line([(x0, y0), (x0 + math.cos(an) * L, y0 + math.sin(an) * L)], fill=(255, 236, 150, 255), width=2)
+                dd.ellipse([x0 - 3, y0 - 3, x0 + 3, y0 + 3], fill=(255, 255, 255, 255))
+            atk.alpha_composite(c, (f * C, i * C))
+    else:   # magia / arco: corpo por cima do ataque antigo
+        if MODO == 'magia': GI = [0, -3, -6, -7, 6, 5, 2, 0]; AV = [0, -1, -2, -2, 2, 2, 1, 0]; SC = [1, 1, .985, .97, 1.05, 1.03, 1.01, 1]
+        else: GI = [0, -2, -4, -5, 3, 2, 1, 0]; AV = [0, -1, -2, -3, 2, 1, 0, 0]; SC = [1, 1, .99, .985, 1.02, 1.01, 1, 1]
+        sg = 1 if i in (0, 2) else -1
+        for f in range(8):
+            q = atk_old.crop((f * C, i * C, f * C + C, i * C + C))
+            atk.alpha_composite(transf(q, GI[f] * sg, SC[f], fx * AV[f], fy * AV[f]), (f * C, i * C))
+walk.save(f'{IMG}/{PRE}_walk.png'); atk.save(f'{IMG}/{PRE}_attack.png'); print('ok', PRE, MODO, C)

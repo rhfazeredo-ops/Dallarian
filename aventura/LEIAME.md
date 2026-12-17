@@ -462,3 +462,15 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Vistas de cima novas do dono → `heroi_ini.py` com F medido para ombros de 41 px (orc 44): orc `ref/herois/orc_cima3.png orc 0.0524 martelo`,
   maga `maga_ini_cima2.png mag0 0.0568 fogo 492 545 985 850`, arcano `arcano_ini_cima2.png arc0 0.0492 magia 490 530`, arqueiro `arqueiro_ini_cima2.png arq0 0.0569 arco`.
 - (dez/2026) FX do orc: golpe básico melee/sword-slash (brasa) na direção do golpe; Pisão Gor = ground-slam + nature/quake + status/stunned em cima de quem ficou atordoado (some quando o atordoamento acaba; sem os círculos antigos); Golpe Sedento = heavy-cleave vermelho + shadow/life-steal (até 2 inimigos) + cura vermelha.
+- (dez/2026) Sacerdotisa ganhou visual inicial (capuz branco, cajado de sol): `heroi_ini.py ref/herois/sacerdotisa_ini_cima.png sac0 0.0568 luz 830 1045` (modo luz = brilho dourado na ponta)
+  + `heroi_ini_hub.py ref/herois/sacerdotisa_ini_arte.png sacerdotisa_ini`; `VISUAL_INI.sacerdotisa = {spr:'sac0'}`. O visual antigo (sac) virou o de nível 30.
+  Paladina com pose nova: `heroi_ini.py ref/herois/paladina_ini_cima2.png pla0 0.0651`.
+- (dez/2026) Animações novas para TODOS os heróis: `ferramentas/heroi_anim2.py <prefixo> <espada|martelo|magia|arco>` lê o quadro 0 do idle e refaz walk
+  (12 quadros = uma passada inteira: pés contínuos por baixo do corpo, ombros girando, ginga e sobe-desce; PA_WALK2 a 12 fps) e attack
+  (espada/martelo: preparo, golpe com rastro da ponta da arma, acompanhamento; magia/arco: o ataque antigo + inclinar, encolher e tranco).
+  magia/arco usam o ataque original guardado em `ferramentas/base_atk/` (gpt/base_atk) — se refizer o herói com heroi_ini.py, apagar o arquivo dele lá antes.
+  Rodado: pla0/pld/orc espada; paladino/pal0 martelo; sac/sac0/dru/dru0/arc/arc0/maga/mag0 magia; arq/arq0 arco.
+- (dez/2026) Textos mais legíveis (pedido do dono): fonte Nunito (local em `fonts/`, sem depender do Google) no lugar da Pixelify/Alegreya; Cinzel só nos títulos.
+  Letras abaixo de 11px subiram; texto do mundo 1–1,5 maior e com contorno mais grosso; balões de fala maiores.
+  Números com rótulo: "+25 vida", "+40 mana", "-13 vida" (dano em você), "-42" e "CRÍTICO -258" (dano no inimigo), "+3 prata"; placa "Lobo Cinzento · Nv 4 · Elite";
+  "iLvl" virou "Nível do item". A função publicar-aventura agora envia .woff2 (fonte) e .txt.
