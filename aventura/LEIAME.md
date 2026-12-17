@@ -651,3 +651,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   "Nv N · % · xp/próximo · Zz descansado". Menu → ⚙️ Configurações: sliders 70–150% para o tamanho dos botões de ação (ataque, habilidades,
   poções, montaria, falar/pegar — crescem a partir do canto) e do joystick (`UIC`, salvo em `localStorage.pa_ui`, vale para todos os heróis).
 - Ícones dos pergaminhos com a arte do dono (`ref/pergaminhos_dono.png` → `gpt/pergaminho_icones.py` → tira `pgi`: pg_item enrolado na bolsa, pg_aberto na aba Lendas e na leitura).
+- (dez/2026) Seta de voltar das telas de herói: maior (40 px), mais longe da borda (fora da área de gesto do Android), área de toque +14 px, responde no `pointerup` com trava de 450 ms (o clique fantasma não volta duas telas). Helper `voltar(fn)` no front.js.

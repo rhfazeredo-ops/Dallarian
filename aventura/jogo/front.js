@@ -93,7 +93,7 @@
       const px = ox + 655 * k, py = oy + 590 * k, hh = VH * .66;
       im.style.left = px + 'px'; im.style.top = (py - hh) + 'px'; im.style.height = hh + 'px';
       glow.style.left = px + 'px'; glow.style.top = (py - 6) + 'px'; glow.style.width = (hh * .9) + 'px'; glow.style.height = (hh * .28) + 'px';
-      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.max(56 + w / 2, Math.min(px, lim - w / 2)) + 'px'; }   // entre o botão de voltar e o painel
+      const np = F.querySelector('.np2'); if (np) { const sd = F.querySelector('.side2'), lim = (sd ? sd.offsetLeft : VW) - 8, w = np.offsetWidth; np.style.left = Math.max(72 + w / 2, Math.min(px, lim - w / 2)) + 'px'; }   // entre o botão de voltar e o painel
     };
     place();
   }
@@ -114,9 +114,14 @@
       <button class="fbtn blue" id="full">Tela cheia</button><button class="fbtn" id="back">‹ Voltar</button></div>`;
     F.querySelector('#snd').onclick = () => { const n = a[0] && a[1] ? [0, 1] : !a[0] && a[1] ? [0, 0] : [1, 1]; write('pa_audio', n); if (typeof SND !== 'undefined') SND.setPrefs(!!n[0], !!n[1]); settings(); };
     F.querySelector('#full').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
-    F.querySelector('#back').onclick = title;
+    voltar(title);
   }
   const bust = h => `img/ui/${artOf(h.cls, saveOf(h)) || 'paladino'}_busto.png`;
+  function voltar(fn) {   // seta de voltar: responde ao soltar o dedo (no celular o clique às vezes se perdia) e não dispara duas vezes
+    const b = F.querySelector('#back'); if (!b) return; let ok = false;
+    const go = e => { if (ok || performance.now() - (window._voltouEm || 0) < 450) return; ok = true; window._voltouEm = performance.now(); e.preventDefault(); fn(); };
+    b.addEventListener('pointerup', go); b.onclick = go;
+  }
   function list() {
     if (!heroes.find(h => h.id === sel)) sel = heroes[0] && heroes[0].id;
     if (!heroes.length) return create();
@@ -130,7 +135,7 @@
     particles('brasa'); pedestal(h.cls, saveOf(h));
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
     const nb = F.querySelector('#new'); if (nb) nb.onclick = create;
-    F.querySelector('#back').onclick = title;
+    voltar(title);
     F.querySelector('#enter').onclick = () => enter(h);
     F.querySelector('#del').onclick = (e) => {
       e.stopPropagation();
@@ -159,7 +164,7 @@
         <button class="fbtn back" id="back" title="Voltar" aria-label="Voltar"></button>`;
       particles('brasa'); pedestal(cls);
       F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
-      F.querySelector('#back').onclick = () => heroes.length ? list() : title();
+      voltar(() => heroes.length ? list() : title());
       F.querySelector('#mk').onclick = () => {
         if (has(cls)) { sel = heroes.find(h => h.cls === cls).id; write('pa_last', sel); return list(); }
         const id = 'h' + Date.now().toString(36); heroes.push({ id, name: NOME[cls], cls }); write(HKEY, heroes); sel = id; write('pa_last', id); list();

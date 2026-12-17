@@ -422,11 +422,11 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 #front .np2.big p{font-size:9.8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* voltar = botão redondo com setinha */
-#front .fbtn.back{left:12px;bottom:10px;width:34px;height:34px;padding:0;border-radius:50%;font-size:0;
+#front .fbtn.back{left:20px;bottom:16px;width:40px;height:40px;z-index:6;touch-action:manipulation;padding:0;border-radius:50%;font-size:0;
   background:radial-gradient(circle at 40% 35%,#4a3a62,#1d1528 75%);box-shadow:0 0 0 1.5px #e2b24c,0 0 0 3px #0b0810,0 3px 8px rgba(0,0,0,.6)}
 #front .fbtn.back::before{display:block;content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -2px;transform:rotate(45deg);
   background:none;border-left:3px solid #ffe9a8;border-bottom:3px solid #ffe9a8;box-shadow:none;opacity:1;border-radius:1px}
-#front .fbtn.back::after{display:none}
+#front .fbtn.back::after{display:block;content:'';position:absolute;inset:-14px;border-radius:50%;background:none;box-shadow:none;border:0}
 .lkw{position:relative;display:inline-block}.lkw .lk{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);opacity:.6;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}#xp{left:0;right:0;bottom:0;height:7px;background:linear-gradient(#0b0812,#1c1428);border-top:1px solid #120c1a;box-shadow:0 -1px 0 #6a5226,inset 0 1px 0 rgba(255,222,150,.12);overflow:hidden}
 #xp i{top:1px;bottom:1px}
 #xpf{background:linear-gradient(#e6c8ff 0%,#b07af6 35%,#7c3fd6 70%,#4e1f96 100%);box-shadow:0 0 6px rgba(176,122,246,.7);transition:width .35s}
