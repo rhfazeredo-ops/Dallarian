@@ -683,7 +683,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
   if (SAC) {   // Clarão Sagrado: um leque de luz lançado à frente (cone), acerta todos dentro
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
     const m0 = fireTarget(200); if (m0) { const ax = m0.x - P.x, ay = m0.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); }
-    const [fx, fy] = FWDV[P.dir], ang = m0 ? Math.atan2((m0.y - P.y) / .8, m0.x - P.x) : Math.atan2(fy / .8, fx), Rc = 200 * grSize(), half = .62;
+    const [fx, fy] = FWDV[P.dir], ang = m0 ? Math.atan2((m0.y - P.y) / .8, m0.x - P.x) : Math.atan2(fy / .8, fx), Rc = 168 * grSize(), half = .54;   // cone um pouco menor (pedido do dono)
     fxs.push({ kind: 'conefx', t: 0, x: P.x, y: P.y - 6, R: Rc, ang, half, sac: 1 });
     for (const m of alive()) { const dx = m.x - P.x, dy = (m.y - P.y) / .8, d = Math.hypot(dx, dy); if (d > Rc + MOBS[m.k].r) continue; let da = Math.atan2(dy, dx) - ang; da = Math.atan2(Math.sin(da), Math.cos(da));
       if (d > 26 && Math.abs(da) > half + MOBS[m.k].r / Math.max(d, 1)) continue;
@@ -2235,8 +2235,17 @@ function drawShot(s, cx, cy) {
       ctx.fillStyle = '#d6dde6'; ctx.fillRect(Math.round(x - 2), Math.round(y - 2), 4, 4);
       ctx.fillStyle = '#e8505c'; ctx.fillRect(Math.round(x - ux * 14 - 2), Math.round(y - uy * 14 - 2), 4, 4);
     } else if (s.kind === 'gold') {
-      for (let i = 8; i >= 0; i--) { ctx.globalAlpha = (1 - i / 9) * .8; ctx.fillStyle = i > 4 ? '#cf9a35' : '#ffd84a'; const q = Math.round(6 * grSize() * (1 - i / 12)); ctx.fillRect(Math.round(x - ux * i * 9 - q), Math.round(y - uy * i * 9 - q), q * 2, q * 2); }
-      ctx.globalAlpha = 1; ctx.fillStyle = '#fff6c8'; ctx.fillRect(Math.round(x - 3), Math.round(y - 3), 6, 6);
+      // flecha dourada de luz: haste, ponta, penas, com brilho e um rastro curto
+      const k = Math.min(1.25, grSize()), L = 30 * k, px = -uy, py = ux;
+      ctx.save(); ctx.lineCap = 'round';
+      for (let i = 5; i >= 1; i--) { ctx.globalAlpha = .16 * (1 - i / 6); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.moveTo(x - ux * (L + i * 9), y - uy * (L + i * 9)); ctx.lineTo(x - ux * (L + i * 9 - 9), y - uy * (L + i * 9 - 9)); ctx.stroke(); }
+      ctx.globalAlpha = .35; ctx.strokeStyle = '#ffe680'; ctx.lineWidth = 7 * k; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x, y); ctx.stroke();   // brilho
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#a8701c'; ctx.lineWidth = 3.2 * k; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x - ux * 6, y - uy * 6); ctx.stroke();
+      ctx.strokeStyle = '#ffe07a'; ctx.lineWidth = 1.6 * k; ctx.stroke();   // haste
+      ctx.fillStyle = '#7a4a10'; ctx.beginPath(); ctx.moveTo(x + ux * 5 * k, y + uy * 5 * k); ctx.lineTo(x - ux * 8 * k + px * 5 * k, y - uy * 8 * k + py * 5 * k); ctx.lineTo(x - ux * 8 * k - px * 5 * k, y - uy * 8 * k - py * 5 * k); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.moveTo(x + ux * 3.5 * k, y + uy * 3.5 * k); ctx.lineTo(x - ux * 6.5 * k + px * 3.4 * k, y - uy * 6.5 * k + py * 3.4 * k); ctx.lineTo(x - ux * 6.5 * k - px * 3.4 * k, y - uy * 6.5 * k - py * 3.4 * k); ctx.closePath(); ctx.fill();   // ponta
+      for (const sd of [1, -1]) { ctx.fillStyle = '#ffd04a'; ctx.beginPath(); ctx.moveTo(x - ux * (L - 9 * k), y - uy * (L - 9 * k)); ctx.lineTo(x - ux * (L + 1) + px * sd * 5 * k, y - uy * (L + 1) + py * sd * 5 * k); ctx.lineTo(x - ux * (L - 2 * k), y - uy * (L - 2 * k)); ctx.closePath(); ctx.fill(); }   // penas
+      ctx.restore();
     } else {
       const r = 6 + Math.min(8, s.t * 30); ctx.strokeStyle = '#9cf07a'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.moveTo(x - r * .7, y - r * .7); ctx.lineTo(x + r * .7, y + r * .7); ctx.moveTo(x + r * .7, y - r * .7); ctx.lineTo(x - r * .7, y + r * .7); ctx.stroke();

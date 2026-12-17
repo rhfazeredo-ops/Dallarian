@@ -550,3 +550,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Uzra (Rakk'Gor) ganhou lugar para o bicho: NPC_MUDA aceita um 4º item [x, y] da montaria de voo.
 - (dez/2026) Colisão do bicho de voo parado (`bichoCorpo`): mantícora = elipse que cobre corpo e cauda (40×98, centro 6 px acima do ponto);
   grifo igual a antes. Vale para o herói e para os NPCs que andam. Pouso do herói na frente da cabeça (`POUSO_Y`: 118 mantícora, 76 grifo).
+- (dez/2026) Arqueiro: o tiro dourado ('gold') agora é desenhado como flecha de luz (haste, ponta, penas, brilho e rastro curto), tamanho de flecha normal.
+  Sacerdotisa: Clarão Sagrado em cone um pouco menor (raio 168, meia-abertura .54).
+- (dez/2026) Tamanho de TODOS os NPCs não-Gor (aventureiros, moradores, vendedores) medido pela área do corpo = 32, a média dos heróis
+  (os aventureiros estavam ~28, menores). Gor continuam iguais ao herói orc.
