@@ -93,9 +93,15 @@ for i in range(4):
         gx, gy = float(xs[np.argmin(dd)]), float(ys[np.argmin(dd)])          # empunhadura (ponta da lâmina mais perto do corpo)
         tx, ty = float(xs[np.argmax(dd)]), float(ys[np.argmax(dd)]); Ls = math.hypot(tx - gx, ty - gy); th = math.atan2(ty - gy, tx - gx)
         d = wrap(th - frente); sg = (1 if d > 0 else -1) if abs(d) > .25 else (1 if i in (0, 2) else -1)
-        a_ = np.array(corpo[i]); so_esp = a_.copy(); so_esp[~esp] = 0; so_corpo = a_.copy(); so_corpo[esp] = 0
+        # braço inteiro: do ombro até a mão vai junto com a espada (gira em volta do ombro)
+        vx_, vy_ = gx - C / 2, gy - C / 2; Lv = math.hypot(vx_, vy_) or 1
+        tt = ((xx_ - C / 2) * vx_ + (yy_ - C / 2) * vy_) / Lv ** 2; pp = np.abs((xx_ - C / 2) * vy_ - (yy_ - C / 2) * vx_) / Lv
+        braco = al & ~esp & (tt > .4) & (pp < .6 * Lv)
+        a_ = np.array(corpo[i]); so_esp = a_.copy(); so_esp[~(esp | braco)] = 0; so_corpo = a_.copy(); so_corpo[esp | (braco & (tt > .62))] = 0
+        gx, gy = C / 2 + vx_ * .38, C / 2 + vy_ * .38   # pivô = ombro
+        Ls = math.hypot(tx - gx, ty - gy); th = math.atan2(ty - gy, tx - gx)
         IE, IC = Image.fromarray(so_esp), Image.fromarray(so_corpo)
-        GA = [0, -28, -50, -56, 40, 75, 45, 12]; TW = [0, -3, -6, -6, 6, 8, 4, 1]; AV = [0, -1, -2, -2, 7, 8, 4, 1]
+        GA = [0, -22, -40, -46, 34, 62, 38, 10]; TW = [0, -3, -6, -6, 6, 8, 4, 1]; AV = [0, -1, -2, -2, 7, 8, 4, 1]
         def gira_em(im, ang, cx, cy):
             K = 4; big = im.resize((C * K, C * K), Image.NEAREST).rotate(ang, resample=Image.BICUBIC, center=(cx * K, cy * K))
             a2 = np.array(big.resize((C, C), Image.BOX)); a2[..., 3] = np.where(a2[..., 3] > 110, 255, 0); return Image.fromarray(a2)
@@ -105,10 +111,10 @@ for i in range(4):
             g2x = C / 2 + ox * math.cos(-tw) - oy * math.sin(-tw) + dx; g2y = C / 2 + ox * math.sin(-tw) + oy * math.cos(-tw) + dy   # mão acompanha o tronco
             if f in (4, 5, 6):   # rastro largo da lâmina
                 a0 = th - math.radians(GA[3] * sg) - math.radians(TW[3] * sg); a1 = th - math.radians(GA[f] * sg) - tw
-                K = 4; tr = Image.new('RGBA', (C * K, C * K)); de = ImageDraw.Draw(tr); alfa = {4: 1, 5: .7, 6: .3}[f]; nn = 30
+                K = 4; tr = Image.new('RGBA', (C * K, C * K)); de = ImageDraw.Draw(tr); alfa = {4: 1, 5: .7, 6: .3}[f]; nn = 70
                 for j in range(nn):
                     u = j / (nn - 1); an = a0 + (a1 - a0) * u
-                    x0, y0 = (g2x + math.cos(an) * Ls * (.85 - .25 * u)) * K, (g2y + math.sin(an) * Ls * (.85 - .25 * u)) * K; x1, y1 = (g2x + math.cos(an) * Ls * 1.08) * K, (g2y + math.sin(an) * Ls * 1.08) * K
+                    x0, y0 = (g2x + math.cos(an) * Ls * (.88 - .2 * u)) * K, (g2y + math.sin(an) * Ls * (.88 - .2 * u)) * K; x1, y1 = (g2x + math.cos(an) * Ls * 1.08) * K, (g2y + math.sin(an) * Ls * 1.08) * K
                     de.line([(x0, y0), (x1, y1)], fill=(255, 250, 235, int(235 * alfa * u)) if u > .6 else (255, 190, 110, int(170 * alfa * u)), width=3 * K)
                 c.alpha_composite(tr.resize((C, C), Image.BOX))
             c.alpha_composite(transf(IC, TW[f] * sg, 1, dx, dy))
