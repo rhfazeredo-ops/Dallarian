@@ -1293,6 +1293,7 @@ function openMap() {   // mapa-múndi pintado: continente inteiro sem quadrados,
     if (r.lvl) { const [a, b] = regionRange(r); cor = a > SV.lvl + 4 ? '#ff5a4a' : a > SV.lvl + 1 ? '#ffb040' : b < SV.lvl - 6 ? '#a8a0b4' : '#5ee070'; nv = `<em>nv ${a}–${b}</em>`; }
     const ic = (r.safe ? '<u>🏰</u>' : '') + (stars.has(id) ? '<u>★</u>' : '') + (fl ? '<u>🦅</u>' : '') + (dg ? '<u>◉</u>' : '');
     marks.push(`<div class="mr ${r.safe ? 'vila' : ''} ${id === R.id ? 'aqui' : ''}" style="${pct(cx, cy)}"><b>${esc(r.name)}</b>${nv}${ic ? `<span>${ic}</span>` : ''}</div>`);
+    if (SV.corpo && SV.corpo.region === id) marks.push(`<div class="mcorpo" style="${pct(Mn.M + (gx + SV.corpo.x / r.w) * Mn.CW, Mn.M + (gy + SV.corpo.y / r.h) * Mn.CH)}">💀</div>`);
     if (id === R.id) marks.push(`<div class="mpin" style="${pct(Mn.M + (gx + P.x / r.w) * Mn.CW, Mn.M + (gy + P.y / r.h) * Mn.CH)}"></div>`); }
   o.innerHTML = `<div class="bm-top"><b>${esc(C.n)}</b><span>🏰 vila · ★ missão · 🦅 voo · ◉ dungeon</span>
     <button class="btn" id="mzoom">Aproximar</button><button class="btn" id="mlist">Chefes</button><button class="bm-x" id="bmX" aria-label="Fechar">✕</button></div>
@@ -1461,6 +1462,7 @@ function endEvent(ok, why) {
   EV.done = ok ? 6 : .01;
 }
 function updEvent(dt) {
+  if (P.fantasma && SV.corpo && SV.corpo.region === R.id && Math.hypot(SV.corpo.x - P.x, SV.corpo.y - P.y) < 48) { reviver(false); PFXJ.add('holy/heal', P.x, P.y - 10, { max: .8 }); }   // chegou no corpo: revive e a caveira some
   if (bauDG && !bauDG.aberto && !P.dead && Math.hypot(P.x - bauDG.x, P.y - bauDG.y) < 46) { bauDG.aberto = true; bauDG.abrir(); }
   if (R.safe || flight) { EV = null; return; }
   if (!EV) { evCd -= dt; if (evCd <= 0) { evCd = 200 + Math.random() * 180; startEvent(); } return; }
@@ -2597,7 +2599,12 @@ function drawMinimap() {
     else dot(n.x, n.y, '#7fe07f', 1.3); }
   if (EV && !EV.done) dot(EV.x, EV.y, '#ffd23a', 3.2);
   if (anjo && !anjo.cidade) dot(anjo.x, anjo.y, '#e8e0c8', 2.6);
-  if (SV.corpo && SV.corpo.region === R.id) dot(SV.corpo.x, SV.corpo.y, '#bfe0ff', 3);
+  if (SV.corpo && SV.corpo.region === R.id) {   // caveira onde você morreu (fica na borda do minimapa se estiver longe)
+    let X = (SV.corpo.x - ox) * k, Y = (SV.corpo.y - oy) * k; const s = Math.max(5, px * .075), pul = 1 + .12 * Math.sin(gt * 5);
+    X = Math.max(s + 1, Math.min(px - s - 1, X)); Y = Math.max(s + 1, Math.min(px - s - 1, Y));
+    g.save(); g.translate(X, Y); g.scale(pul, pul); g.fillStyle = '#0d0b12'; g.beginPath(); g.arc(0, -s * .15, s + 1.4, 0, 7); g.fill(); g.fillRect(-s * .62 - 1.4, s * .2, s * 1.24 + 2.8, s * .75 + 1.4);
+    g.fillStyle = '#f2ecdc'; g.beginPath(); g.arc(0, -s * .15, s, 0, 7); g.fill(); g.fillRect(-s * .62, s * .2, s * 1.24, s * .75);
+    g.fillStyle = '#0d0b12'; g.beginPath(); g.arc(-s * .4, -s * .1, s * .28, 0, 7); g.arc(s * .4, -s * .1, s * .28, 0, 7); g.fill(); g.fillRect(-s * .08, s * .35, s * .16, s * .4); g.restore(); }
   for (const p of portais) dot(p.x, p.y, p.id === '__sair' ? '#7fd0ff' : dgCor(DUNGEONS[p.id]), 3.4);
   for (const ex2 of R.exits) { const p = { W: [20, R.h / 2], E: [R.w - 20, R.h / 2], N: [R.w / 2, 20], S: [R.w / 2, R.h - 20] }[ex2.side]; dot(p[0], p[1], '#f4b840', 2); }
   { const A = alvoAgora(); if (A) { let X = (A.x - ox) * k, Y = (A.y - oy) * k; const fora = X < 6 || Y < 6 || X > px - 6 || Y > px - 6;

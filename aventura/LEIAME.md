@@ -516,3 +516,5 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Lobos de guerra Gor (montaria só de Rakk'Gor, com o Kharn Presa-Velha, Mestre dos Lobos): Cinzento e Ruivo (8.000, nv 10), Negro (25.000, nv 20),
   da Neve (80.000, nv 30). `ferramentas/aves_sol.py ref/montarias/lobos_gor.png 12 mtl lobo_cinzento,lobo_negro,lobo_ruivo,lobo_neve 72 .42` → mt 12..15.
   O aves_sol.py agora serve para qualquer montaria vista de cima (argumentos). Rolan (humano) trocou o desenho de orc pelo de caçador humano.
+- (dez/2026) Morte: caveira pulsando no minimapa onde está o corpo (presa na borda se estiver longe) e 💀 no mapa-múndi; chegando a 48 px do corpo
+  o espírito revive sozinho (efeito de cura) e a caveira some. A estátua continua revivendo na hora (enfraquecido).
