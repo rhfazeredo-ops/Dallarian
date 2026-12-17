@@ -21,18 +21,20 @@ if MODO in ('magia', 'arco'):
     if not os.path.exists(base): shutil.copy(f'{IMG}/{PRE}_attack.png', base)
     atk_old = Image.open(base).convert('RGBA')
 
+def nitido(out, K):   # reduz uma grade Kx para 1x escolhendo, em cada bloco, a amostra opaca mais perto do centro (sem misturar cores)
+    H = out.shape[0] // K; b = out.reshape(H, K, H, K, 4).transpose(0, 2, 1, 3, 4).reshape(H, H, K * K, 4)
+    d = [((i // K) - (K - 1) / 2) ** 2 + ((i % K) - (K - 1) / 2) ** 2 for i in range(K * K)]; ordem = np.argsort(d, kind='stable'); b = b[:, :, ordem]
+    op = b[..., 3] > 127; pri = np.argmax(op, axis=2); res = np.take_along_axis(b, pri[..., None, None], axis=2)[:, :, 0].copy()
+    res[..., 3] = np.where(op.mean(axis=2) > .45, 255, 0); return res.astype(np.uint8)
 def transf(im, ang=0.0, sc=1.0, dx=0.0, dy=0.0):
-    """Gira (graus, anti-horário), escala e desloca uma célula CxC em volta do centro, sem serrilhar."""
+    """Gira (graus, anti-horário), escala e desloca uma célula CxC em volta do centro. Tudo em vizinho mais próximo (amostra o centro de
+    cada pixel numa grade 4x): o pixel art fica nítido, sem as cores borradas que a mistura bicúbica deixava (pedido do dono, dez/2026)."""
     if not ang and sc == 1 and not dx and not dy: return im.copy()
     K = 4; big = im.resize((C * K, C * K), Image.NEAREST)
-    a = np.array(big).astype(np.float32); al = a[..., 3:] / 255; pre = np.dstack([a[..., :3] * al, a[..., 3:]]).astype(np.uint8)
-    big = Image.fromarray(pre, 'RGBA').rotate(ang, resample=Image.BICUBIC, center=(C * K / 2, C * K / 2),
-                                              translate=(dx * K, dy * K)) if (ang or dx or dy) else Image.fromarray(pre, 'RGBA')
+    if ang or dx or dy: big = big.rotate(ang, resample=Image.NEAREST, center=(C * K / 2, C * K / 2), translate=(round(dx * K), round(dy * K)))
     if sc != 1:
-        n = round(C * K * sc); z = big.resize((n, n), Image.BICUBIC); big = Image.new('RGBA', (C * K, C * K)); big.paste(z, ((C * K - n) // 2, (C * K - n) // 2))
-    small = np.array(big.resize((C, C), Image.BOX)).astype(np.float32); al = small[..., 3:] / 255
-    rgb = small[..., :3] / np.maximum(al, 1e-3); out = np.dstack([np.clip(rgb, 0, 255), np.where(al[..., 0] > .5, 255, 0)]).astype(np.uint8)
-    return Image.fromarray(out, 'RGBA')
+        n = round(C * K * sc); z = big.resize((n, n), Image.NEAREST); big = Image.new('RGBA', (C * K, C * K)); big.paste(z, ((C * K - n) // 2, (C * K - n) // 2))
+    a = np.array(big)[K // 2::K, K // 2::K].copy(); a[..., 3] = np.where(a[..., 3] > 127, 255, 0); return Image.fromarray(a, 'RGBA')
 
 # ---------- pés contínuos ----------
 P = pes.pe(cal=(96, 54, 28), bot=(140, 84, 44)); LAT = 5
@@ -130,7 +132,7 @@ for i in range(4):
             return (c_[0] + x * math.cos(r_) + y * math.sin(r_), c_[1] - x * math.sin(r_) + y * math.cos(r_))
         def big(arr): return Image.fromarray(arr).resize((C * K, C * K), Image.NEAREST)
         BE, BA, BS, BC = big(L_esp), big(L_ante), big(L_sup), big(L_corpo)
-        def rot(im, a, c_): return im.rotate(a, resample=Image.BICUBIC, center=(c_[0] * K, c_[1] * K)) if a else im
+        def rot(im, a, c_): return im.rotate(a, resample=Image.NEAREST, center=(c_[0] * K, c_[1] * K)) if a else im
         # dobra suave (como pele num esqueleto): cada ponto do braço gira um pouco em cada junta conforme a distância dela;
         # o braço curva no cotovelo e no ombro em vez de se partir em pedaços. A espada fica rígida (peso total).
         def ss(e0, e1, x): x = np.clip((x - e0) / (e1 - e0), 0, 1); return x * x * (3 - 2 * x)
@@ -150,8 +152,7 @@ for i in range(4):
         def dobrar(aS, aE, aW, kb=1.0):   # espalha cada pixel para onde a dobra leva (8 amostras por pixel: não fura)
             qx, qy = Fw(PX, PY, aS, aE, aW, kb); ix, iy = (qx * K).astype(int), (qy * K).astype(int)
             ok = (ix >= 0) & (iy >= 0) & (ix < C * K) & (iy < C * K); out = np.zeros((C * K, C * K, 4), np.uint8); out[iy[ok], ix[ok]] = cor8[ok]
-            o = Image.fromarray(out).resize((C, C), Image.BOX); a3 = np.array(o).astype(np.float32); al_ = a3[..., 3:] / 255
-            rgb = a3[..., :3] / np.maximum(al_, 1e-3); return np.dstack([np.clip(rgb, 0, 255), np.where(al_[..., 0] > .45, 255, 0)]).astype(np.uint8)
+            return nitido(out, K)
         def cadeia(q, aS, aE, aW): return rp(rp(rp(q, PUN, aW), COT, aE), OMB, aS)
         MEIO = (gx + (tx - gx) * .62, gy + (ty - gy) * .62)
         def braco_em(aS, aE, aW):

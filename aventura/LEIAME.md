@@ -643,3 +643,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Todos lidos → conquista "Guardião do Saber" (título) + Rédeas do Lobo Espectral do Saber (mt 16, `gpt/montaria_saber.py` recolore o Lobo da Neve). Ícone do item na bolsa: `img/pgi.png` (provisório).
 - Lobo Espectral do Saber agora usa a arte do dono (`aventura/ref/montarias/lobo_saber_dono.png`) → `gpt/montaria_saber_arte.py`: patas em diagonal alternadas + rabo balançando (3 poses), mesmo tamanho dos lobos (caixa do mt15), ícone `img/mtp.png` = cabeça.
 - Coleção: skins e montarias bloqueadas aparecem com a imagem de verdade (um pouco apagada) e um cadeado branco translúcido por cima (`LOCK_SVG`, classe `.lkw`). Montaria de conquista mostra "Conquista: <nome>".
+- (dez/2026) NITIDEZ (pedido do dono: nada borrado). Achado: os quadros de andar/atacar dos heróis e a passada das montarias saíam ~20% mais borrados que o parado
+  (giro/escala bicúbico + redução BOX misturavam cores). Agora `heroi_anim2.py` usa `transf`/`nitido` só com vizinho mais próximo (grade 4x, pega a amostra
+  opaca mais perto do centro de cada pixel) e `montarias_hd.py` faz a ginga só com deslocamento de pixel inteiro. Refeitos walk/attack/golpe/escudo/pisão de
+  todos os heróis e aliados e todas as montarias HD (mt0–16): 96–99% das cores do andar agora são as mesmas do parado. Monstros já usavam vizinho mais próximo.

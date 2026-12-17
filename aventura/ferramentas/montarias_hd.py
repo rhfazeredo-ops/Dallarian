@@ -35,10 +35,10 @@ def poe(im, box):   # mesma caixa da folha antiga, 1,5x
     x0, y0, x1, y1 = [v * K for v in box]; h = y1 - y0; f = h / im.height; w = round(im.width * f)
     q = np.array(im.resize((max(1, w), max(1, round(h))), Image.LANCZOS)); q[..., 3] = np.where(q[..., 3] > 110, 255, 0)
     cel = Image.new('RGBA', (C, C)); cel.alpha_composite(Image.fromarray(q), (round((x0 + x1) / 2 - w / 2), round(y0))); return cel
-def mexe(cel, ri, f):
+def mexe(cel, ri, f):   # ginga só com deslocamento de pixel inteiro (sem girar/reamostrar: girar borrava a passada)
     fa = f / 8 * 2 * math.pi; s = math.sin(fa); fx, fy = [(0, 1), (-1, 0), (1, 0), (0, -1)][ri]
-    big = cel.resize((C * 2, C * 2), Image.BICUBIC).rotate(2.2 * s, resample=Image.BICUBIC, center=(C, C), translate=((fx * 1.4 * math.cos(2 * fa) - fy * 1.0 * s) * 2, (fy * 1.4 * math.cos(2 * fa) + fx * 1.0 * s) * 2))
-    a = np.array(big.resize((C, C), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 120, 255, 0); return Image.fromarray(a)
+    dx = round(fx * 1.4 * math.cos(2 * fa) - fy * 1.0 * s); dy = round(fy * 1.4 * math.cos(2 * fa) + fx * 1.0 * s) - round(abs(s))
+    out = Image.new('RGBA', (C, C)); out.alpha_composite(cel, (dx, dy)) if dx >= 0 and dy >= 0 else out.paste(cel, (dx, dy), cel); return out
 ROT = [0, -90, 90, 180]; PASSO = [1, 1, 0, 0, 2, 2, 0, 0]
 def folha(mt, poses):
     box = velho(mt); cels = [poe(p, box) for p in poses]; out = Image.new('RGBA', (C * 9, C * 4))
