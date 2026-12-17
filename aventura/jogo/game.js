@@ -965,7 +965,7 @@ function inputVec() {
   if (busy()) return [0, 0];   // paladina anda com o escudo erguido (pedido do dono)
   let dx = 0, dy = 0;
   if (keys['a'] || keys['arrowleft']) dx--; if (keys['d'] || keys['arrowright']) dx++; if (keys['w'] || keys['arrowup']) dy--; if (keys['s'] || keys['arrowdown']) dy++;
-  if (joy.id !== null) { const jx = joy.x - joy.ox, jy = joy.y - joy.oy, m = Math.hypot(jx, jy); if (m > 4) { dx = jx / Math.max(m, 22); dy = jy / Math.max(m, 22); } }
+  if (joy.id !== null) { const jx = joy.x - joy.ox, jy = joy.y - joy.oy, m = Math.hypot(jx, jy); if (m > 4) { dx = jx / Math.max(m, 28); dy = jy / Math.max(m, 22); } }
   const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; } return [dx, dy];
 }
 
@@ -2779,8 +2779,10 @@ function hudFrame() {
   hset($h('cast'), 'display', P.cast ? 'block' : 'none');
   if (P.cast) { hset($h('cast').querySelector('i'), 'width', (100 * P.cast.t / P.cast.dur).toFixed(1) + '%'); hset($h('cast').querySelector('span'), 'text', P.cast.what); }
   hset($h('dead'), 'display', P.dead ? 'block' : 'none');
-  const J = $h('joy'); hset(J, 'display', joy.id !== null ? 'block' : 'none');
-  if (joy.id !== null) { hset(J, 'left', (joy.ox - 26) + 'px'); hset(J, 'top', (joy.oy - 26) + 'px'); const jx = joy.x - joy.ox, jy = joy.y - joy.oy, mm = Math.hypot(jx, jy), kk = mm > 20 ? 20 / mm : 1; hset(J.firstChild, 'transform', `translate(${(jx * kk).toFixed(1)}px,${(jy * kk).toFixed(1)}px)`); }
+  const J = $h('joy'), JR = 44, JK = 28, jIdle = joy.id === null;   // joystick maior com moldura; parado fica fantasma no canto
+  hset(J, 'display', jIdle && (P.dead || panelOpen()) ? 'none' : 'block'); hset(J, 'className', jIdle ? 'idle' : '');
+  { const ox = jIdle ? 70 : joy.ox, oy = jIdle ? VH - 74 : joy.oy; hset(J, 'left', (ox - JR) + 'px'); hset(J, 'top', (oy - JR) + 'px');
+    const jx = jIdle ? 0 : joy.x - joy.ox, jy = jIdle ? 0 : joy.y - joy.oy, mm = Math.hypot(jx, jy), kk = mm > JK ? JK / mm : 1; hset(J.firstChild, 'transform', `translate(${(jx * kk).toFixed(1)}px,${(jy * kk).toFixed(1)}px)`); }
   hset($h('hint'), 'display', joy.id === null && !P.dead && SV.lvl === 1 && !Object.keys(SV.quests).length ? 'block' : 'none');
 }
 function renderHUD() {

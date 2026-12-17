@@ -612,3 +612,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
     ovo, coroa de Velmor, Lança Rubra, Selo do Covil; no fim fica a Pena da Lyssa de lembrança.
   · cenário `props_historia.py ref/historia_props.png` → img/hsp_*: celeiro queimado (Campos), altar do culto (Trigais), esqueleto de dragão (Savana),
     túmulo da Ordem (Geleira), ninho (Costa) no ponto da missão (`HS_PROPS`, drawHsProps no chão); o portal da raid covil virou a boca de dragão (hsp_portao).
+- (dez/2026) Botões novos (só CSS, fim do <style> do index.html): .btn com moldura dourada, relevo, brilho e aperto; .btn.gold dourado; menu/bolsa (.mic) com aro dourado; joystick maior (raio 44, curso 28) com aro, marcas e bola dourada, que fica 'fantasma' no canto de baixo à esquerda quando ninguém toca.
