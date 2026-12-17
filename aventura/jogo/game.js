@@ -721,6 +721,7 @@ function useItem(id) {
     if (P.mt != null && P.mtId === id) return dismount();
     if (mobs.some(m => m.agg && !m.dead)) return msg('Não dá para montar em combate!', '#ff8a7a');
     if (flight || sail) return;
+    SV.mtSel = id;   // a última montada fica selecionada no botão
     P.cast = { t: 0, dur: 1.5, what: 'Montando: ' + I.n.replace('Rédeas do ', '').replace('Rédeas da ', ''), mount: id };
   } else if (I.type === 'hearth') {
     const left = SV.hearthAt - Date.now();
@@ -730,7 +731,8 @@ function useItem(id) {
   }
 }
 function dismount(quiet) { if (P.mt == null) return; P.mt = null; P.mtId = null; if (!quiet) SND.play('swing'); }
-function bestMount() { let b = null; for (const s of SV.inv) if (s && ITEMS[s.id].type === 'mount' && SV.lvl >= (ITEMS[s.id].req || 0) && (!b || ITEMS[s.id].spd > ITEMS[b].spd)) b = s.id; return b; }
+function bestMount() { const sel = SV.mtSel; if (sel && ITEMS[sel] && countItem(sel) > 0 && SV.lvl >= (ITEMS[sel].req || 0)) return sel;   // a escolhida em Coleção → Montarias
+  let b = null; for (const s of SV.inv) if (s && ITEMS[s.id].type === 'mount' && SV.lvl >= (ITEMS[s.id].req || 0) && (!b || ITEMS[s.id].spd > ITEMS[b].spd)) b = s.id; return b; }
 function toggleMount() { if (P.mt != null) return dismount(); const m = bestMount(); if (!m) return msg('Você não tem montaria. Cavalos em Ribeira, aves-do-sol em Folháurea, sabres em Lunária e lobos em Rakk\'Gor.', '#e8d27a'); useItem(m); }
 function stopEat() { if (P.eat) P.eat = null; if (P.cast) { P.cast = null; msg('Interrompido.', '#ff8a7a'); } }
 function gainXP(n, extra = 0) {
@@ -2924,7 +2926,8 @@ function openColecao(aba = 'conq') {
       h += `<div style="display:flex;gap:8px;align-items:center;padding:5px;margin-bottom:3px;background:#16121e;border-radius:5px;border:1px solid ${tem ? '#5a8a3a' : '#2e2838'}">
         <div style="flex:none;width:76px;height:50px;border-radius:5px;background:#0e0b14 url(img/montarias.png) no-repeat;background-size:972px auto;background-position:-16px -${(I.mt * 4 + 2) * 108 + 29}px;image-rendering:pixelated;${tem ? '' : viu ? 'filter:grayscale(.6) brightness(.75)' : 'filter:grayscale(1) brightness(.4)'}"></div>
         <div style="flex:1;min-width:0"><b style="color:${viu ? QCOL[I.q] : '#7a7088'};font-size:13px">${esc(I.n.replace(/^Rédeas d[oa]s? /, ''))}</b><div class="qg" style="font-size:12.5px">+${Math.round(I.spd * 100)}% de velocidade · nível ${I.req || 1}${!tem && onde ? '<br>' + esc(onde) : ''}</div></div>
-        ${tem ? `<button class="btn ${P.mtId === id ? 'gold' : ''}" data-mt="${id}" style="flex:none;width:auto;padding:6px 12px">${P.mtId === id ? 'Desmontar' : 'Montar'}</button>` : '<span class="qg" style="flex:none">🔒</span>'}</div>`; }
+        ${tem ? (bestMount() === id ? `<button class="btn gold" style="flex:none;width:auto;padding:6px 12px" disabled>✓ Selecionada</button>` : `<button class="btn" data-mt="${id}" style="flex:none;width:auto;padding:6px 12px"${SV.lvl >= (I.req || 0) ? '' : ' disabled'}>Selecionar</button>`) : '<span class="qg" style="flex:none">🔒</span>'}</div>`; }
+    h += '<div class="qg" style="margin-bottom:4px">A selecionada é a que o botão de montaria chama.</div>';
     h += '<div class="qg">Mais montarias virão de chefes, conquistas e eventos.</div>'; }
   body.innerHTML = h;
   body.querySelectorAll('[data-ab]').forEach(b => b.onclick = () => { SND.play('click'); openColecao(b.dataset.ab); });
@@ -2932,7 +2935,7 @@ function openColecao(aba = 'conq') {
   body.querySelectorAll('[data-usk]').forEach(b => b.onclick = () => { SV.skin = b.dataset.usk; save(); openColecao('skin'); });
   body.querySelectorAll('[data-uvis]').forEach(b => b.onclick = () => { SV.visual = b.dataset.uvis; aplicarVisual(); save(); openColecao('skin'); });
   body.querySelectorAll('canvas[data-vis]').forEach(c => { const g = c.getContext('2d'), im = IM['idle_' + c.dataset.vis] || (c.dataset.vis === 'lv30' || !VINI ? VIS_B.idle : IM.idle0); g.imageSmoothingEnabled = false; if (im && im.complete) { const c = celOf(im); g.drawImage(im, 0, 0, c, c, -24 - (c - 128) / 2, -24 - (c - 128) / 2, c, c); } });
-  body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { const id = b.dataset.mt; closePanel(); if (P.mtId === id) dismount(); else useItem(id); });
+  body.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { SV.mtSel = b.dataset.mt; save(); msg('Montaria selecionada: ' + ITEMS[SV.mtSel].n.replace(/^Rédeas d[oa]s? /, '') + '.', '#ffd84a'); openColecao('mont'); });
   body.querySelectorAll('canvas[data-sk]').forEach(c => { const g = c.getContext('2d'), s = SKINS.find(x => x.id === c.dataset.sk); g.imageSmoothingEnabled = false; if (!IM.idle.complete) return; g.filter = s.f || 'none'; const k = celOf(IM.idle) / 128; g.drawImage(IM.idle, 24 * k + (k - 1) * 40, 24 * k + (k - 1) * 40, 80, 80, 0, 0, 80, 80); });
 }
 for (const s of SV.inv) if (s && ITEMS[s.id] && ITEMS[s.id].type === 'mount') SV.colM[s.id] = 1;
