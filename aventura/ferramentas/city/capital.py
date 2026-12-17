@@ -249,6 +249,11 @@ def topo_sem_passagem(nm, cx, cy, sc, k):   # na camada de cima só torres e o t
     else: faixa = np.zeros((h, w), bool); faixa[int(h * .27):int(h * .73), :] = True; col = azul[int(h * .35):int(h * .65), :].mean(0) > .5; telhado = np.repeat(col[None, :], h, 0)
     telhado = cv2.dilate(telhado.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
     a[faixa & ~telhado, 3] = 0; top.alpha_composite(Image.fromarray(a), (X, Y))
+def redesenha_portao(cx, cy, k):   # o muro entra por baixo das torres: o portão é desenhado de novo por cima dele (chão e camada de cima)
+    o, w, h = pim('portao_principal', k, sc=GSC); X, Y = int(cx - w / 2), int(cy - h / 2)
+    a = np.array(o.resize((w, h), Image.LANCZOS)); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); base.alpha_composite(Image.fromarray(a), (X, Y))
+    ys, xs = np.nonzero(a[..., 3] > 0); tm = top.crop((X, Y, X + w, Y + h)); ta = np.array(tm); ta[ys, xs, 3] = 0; top.paste(Image.fromarray(ta), (X, Y))   # tira o muro da camada de cima onde o portão está
+    topo_sem_passagem('portao_principal', cx, cy, GSC, k)
 def gate(cx, cy, vert):
     if vert:   # estrada passa na vertical (portão norte/sul)
         _, gw, gh = pim('portao_principal', 0, sc=GSC)
@@ -256,6 +261,7 @@ def gate(cx, cy, vert):
         for s in (-1, 1):
             xa = cx + s * gw * .38; xb = cx + s * 700
             wall_h(min(xa, xb), max(xa, xb), cy); put('torre_muralha', xb, cy, sc=.65, camada=2, ero=8)
+        redesenha_portao(cx, cy, 0)
         dentro = 1 if cy < H / 2 else -1   # lado da cidade
         occ[int(min(cy, cy + dentro * (gh / 2 + 120)) / S8):int(max(cy, cy + dentro * (gh / 2 + 120)) / S8) + 1, int((cx - gw * .62) / S8):int((cx + gw * .62) / S8) + 1] = True
     else:
@@ -264,6 +270,7 @@ def gate(cx, cy, vert):
         for s in (-1, 1):
             ya = cy + s * gh * .38; yb = cy + s * 650
             wall_v(cx, min(ya, yb), max(ya, yb)); put('torre_muralha', cx, yb, sc=.65, camada=2, ero=8)
+        redesenha_portao(cx, cy, 1)
         dentro = 1 if cx < W / 2 else -1
         occ[int((cy - gh * .62) / S8):int((cy + gh * .62) / S8) + 1, int(min(cx, cx + dentro * (gw / 2 + 120)) / S8):int(max(cx, cx + dentro * (gw / 2 + 120)) / S8) + 1] = True
 gate(3520, 470, True); gate(3528, 5900, True); gate(640, 3214, False); gate(6400, 3214, False)

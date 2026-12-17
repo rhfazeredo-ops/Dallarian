@@ -695,3 +695,4 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `city/castelo_portao2.py <vila.png> <vila_top.png> <world.json>` (castelo: portão 30% maior com a base no fosso, fosso contínuo por baixo de uma ponte levadiça que atravessa
   o fosso inteiro, passagem fora da camada de cima, bandeiras do fosso fora, guardas no pé da ponte e dos lados do portão, Comandante Aldric no pátio).
   Guardas nunca ficam dentro d'água, de parede ou embaixo de copa/telhado (`arrumarNpcs`).
+- (dez/2026) Portões da capital: o muro passa POR BAIXO das torres (`redesenha_portao` desenha o portão de novo por cima do muro, no chão e na camada de cima).
