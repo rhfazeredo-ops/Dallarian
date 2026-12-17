@@ -35,6 +35,7 @@ let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
 Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_aberto', bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
+if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });   // paladina: batida de escudo e golpe vertical do Corte de Luz
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
 // Níveis reequilibrados (pedido do dono, dez/2026): o canto nordeste (Rakk'Gor e Lunária) vira terra de começo (1–9)
@@ -584,7 +585,7 @@ function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
   else if (!MAGA && !ARQ) { let best = P.target && !P.target.dead && Math.hypot(P.target.x - P.x, P.target.y - P.y) < 150 ? P.target : null, bd = best ? -1 : 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
-    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD || ORC ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.anim = PLD && Math.random() < .5 ? 'escudo' : null; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD || ORC ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
@@ -686,7 +687,7 @@ function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend
     SND.play('clarao'); return;
   }
   if (PLD) {   // Corte de Luz: ergue a espada e desce na vertical; uma lâmina de luz sagrada corre um pouco à frente
-    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
+    SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = 'golpe'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     fxs.push({ kind: 'corteluz', t: 0, x: P.x, y: P.y - 8, fx, fy, hit: new Set() }); SND.play('corteluz'); return;
   }
   if (MAGA || ARQ) { SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.t = 0; P.hitDone = true; if (ARC) { for (const [a, l, e] of [[-1.3, -1, 0], [.55, 0, .09], [1.3, 1, .18]].concat(T('arc_ressoar') ? [[-.55, 0, .27]] : [])) shootFire('amis', a, l, e); } else shootFire(MAGA ? 'fball' : 'net'); SND.play(ARC ? 'misseis' : MAGA ? 'bolafogo' : 'rede'); return; } SK.hammer.left = SK.hammer.cd * cdMul(); fxs.push({ kind: 'ham', x: P.x, y: P.y, t: 0, landed: false }); SND.play('martelo'); }
@@ -2248,7 +2249,7 @@ function drawPlayer(x, y) {
     ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
-  { const c = celOf(IM[st]); ctx.drawImage(IM[st], f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
+  { const SH = st === 'attack' && P.anim && IM.attack === IM.attack0 && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
   ctx.globalAlpha = 1; ctx.filter = 'none';
   if (SV.titulo && !P.dead) txt('<' + SV.titulo + '>', Math.round(x), Math.round(y - 50 - (mt ? 14 : 0)), '#ffd84a', 'center', 8);
   if (P.escudo) {   // escudo de energia na frente da paladina

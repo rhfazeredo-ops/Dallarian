@@ -79,14 +79,14 @@ def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 atk = Image.new('RGBA', (C * 8, C * 4))
 for i in range(4):
     fx, fy = FW[i]; frente = math.atan2(fy, fx)
-    if MODO == 'espadao':   # espadão: separa a lâmina do corpo e gira só a arma em volta da mão (corte largo), corpo torce pouco
+    if MODO in ('espadao', 'golpe'):   # espadão: separa a lâmina do corpo e gira só a arma em volta da mão (corte largo), corpo torce pouco
         a0_ = np.array(corpo[i]).astype(int); al = a0_[..., 3] > 0; sat = a0_[..., :3].max(2) - a0_[..., :3].min(2); val = a0_[..., :3].max(2)
         yy_, xx_ = np.mgrid[0:C, 0:C]; cand = al & (sat < 40) & (val > 50) & (np.hypot(xx_ - C / 2, yy_ - C / 2) > C * .14)   # lâmina = aço cinza longe do centro
         lab, n_ = ndimage.label(ndimage.binary_closing(cand, iterations=2)); melhor, ms = 1, -1
         for q in range(1, n_ + 1):   # a lâmina é a peça mais comprida e fina (o escudo também tem aro de metal)
             yq, xq = np.nonzero(lab == q)
             if len(xq) < 25: continue
-            sc_ = (np.ptp(xq) ** 2 + np.ptp(yq) ** 2) / len(xq)
+            sc_ = np.hypot(xq - C / 2, yq - C / 2).max() if os.environ.get('LAMINA') == 'longe' else (np.ptp(xq) ** 2 + np.ptp(yq) ** 2) / len(xq)   # LAMINA=longe: a peça que vai mais longe (espada, não o aro do escudo)
             if sc_ > ms: ms, melhor = sc_, q
         esp = ndimage.binary_dilation(lab == melhor, iterations=2) & al
         ys, xs = np.nonzero(esp); dd = np.hypot(xs - C / 2, ys - C / 2)
@@ -114,8 +114,9 @@ for i in range(4):
         # dobra suave (como pele num esqueleto): cada ponto do braço gira um pouco em cada junta conforme a distância dela;
         # o braço curva no cotovelo e no ombro em vez de se partir em pedaços. A espada fica rígida (peso total).
         def ss(e0, e1, x): x = np.clip((x - e0) / (e1 - e0), 0, 1); return x * x * (3 - 2 * x)
-        def Fw(x, y, aS, aE, aW):
+        def Fw(x, y, aS, aE, aW, kb=1.0):
             t_ = ((x - C / 2) * vx_ + (y - C / 2) * vy_) / Lv ** 2; p_ = np.abs((x - C / 2) * vy_ - (y - C / 2) * vx_) / Lv
+            if kb != 1: lam = t_ > 1.0; x = np.where(lam, gx + (x - gx) * kb, x); y = np.where(lam, gy + (y - gy) * kb, y)   # espada erguida: vista de cima fica mais curta
             fall = np.where(t_ > 1.0, 1.0, 1 - ss(.5 * Lv, .85 * Lv, p_))
             ws, we, ww = ss(.3, .5, t_) * fall, ss(.58, .8, t_) * fall, ss(.86, 1.0, t_) * fall
             for (cx_, cy_), a, w in ((PUN, aW, ww), (COT, aE, we), (OMB, aS, ws)):
@@ -126,8 +127,8 @@ for i in range(4):
         cor8 = src8[ys8, xs8]; PX, PY = (xs8 + .5) / S8, (ys8 + .5) / S8
         t8 = ((PX - C / 2) * vx_ + (PY - C / 2) * vy_) / Lv ** 2; ordem = np.argsort(t8, kind='stable')   # braço por cima do corpo
         PX, PY, cor8 = PX[ordem], PY[ordem], cor8[ordem]
-        def dobrar(aS, aE, aW):   # espalha cada pixel para onde a dobra leva (8 amostras por pixel: não fura)
-            qx, qy = Fw(PX, PY, aS, aE, aW); ix, iy = (qx * K).astype(int), (qy * K).astype(int)
+        def dobrar(aS, aE, aW, kb=1.0):   # espalha cada pixel para onde a dobra leva (8 amostras por pixel: não fura)
+            qx, qy = Fw(PX, PY, aS, aE, aW, kb); ix, iy = (qx * K).astype(int), (qy * K).astype(int)
             ok = (ix >= 0) & (iy >= 0) & (ix < C * K) & (iy < C * K); out = np.zeros((C * K, C * K, 4), np.uint8); out[iy[ok], ix[ok]] = cor8[ok]
             o = Image.fromarray(out).resize((C, C), Image.BOX); a3 = np.array(o).astype(np.float32); al_ = a3[..., 3:] / 255
             rgb = a3[..., :3] / np.maximum(al_, 1e-3); return np.dstack([np.clip(rgb, 0, 255), np.where(al_[..., 0] > .45, 255, 0)]).astype(np.uint8)
@@ -135,6 +136,25 @@ for i in range(4):
         MEIO = (gx + (tx - gx) * .62, gy + (ty - gy) * .62)
         def braco_em(aS, aE, aW):
             e = rot(BE, aW, PUN); fa = BA.copy(); fa.alpha_composite(e); fa = rot(fa, aE, COT); ar = BS.copy(); ar.alpha_composite(fa); return rot(ar, aS, OMB)
+        if MODO == 'golpe':   # golpe vertical: ergue a espada por cima da cabeça (para trás), junta luz e desce cortando à frente
+            def dg(T): return -math.degrees(wrap(T - th))
+            tras, fren = dg(frente + math.pi * .92 * (1 if sg > 0 else -1) * 0 + math.pi), dg(frente)
+            PR = [(0, 0), (tras, .4), (tras, .9), (tras, 1), (fren, .9), (fren, 1.05), (fren, .5), (fren, .15)]; KB = [1, .85, .55, .5, 1, 1, 1, 1]
+            for f in range(8):
+                A, k_ = PR[f]; aS, aE, aW = A * .6 * k_, A * .25 * k_, A * .15 * k_
+                a2 = dobrar(aS, aE, aW, KB[f]); luz = Image.new('RGBA', (C * K, C * K)); de = ImageDraw.Draw(luz)
+                tip = cadeia((gx + (tx - gx) * KB[f], gy + (ty - gy) * KB[f]), aS, aE, aW); pun = cadeia((gx, gy), aS, aE, aW)
+                if f in (2, 3):   # luz juntando na ponta da espada erguida
+                    for rr, al_ in ((22, 50), (14, 110), (8, 200), (4, 255)):
+                        rr = rr * (1.25 if f == 3 else 1); de.ellipse([(tip[0] - rr) * K, (tip[1] - rr) * K, (tip[0] + rr) * K, (tip[1] + rr) * K], fill=(255, 226, 120, al_))
+                if f in (4, 5, 6):   # lâmina de energia divina descendo à frente
+                    al_ = {4: 1, 5: .75, 6: .35}[f]; ex, ey = pun[0] + fx * Ls * 1.6, pun[1] + fy * Ls * 1.6
+                    for w_, cor in ((16, (255, 200, 80, int(90 * al_))), (9, (255, 230, 140, int(170 * al_))), (4, (255, 252, 230, int(255 * al_)))):
+                        de.line([(pun[0] * K, pun[1] * K), (ex * K, ey * K)], fill=cor, width=w_ * K)
+                cel = Image.new('RGBA', (C, C)); AVg = [0, -2, -3, -3, 6, 7, 3, 1][f]
+                cel.alpha_composite(transf(Image.fromarray(a2), 0, 1, fx * AVg, fy * AVg)); cel.alpha_composite(luz.resize((C, C), Image.BOX), (int(round(fx * AVg)), int(round(fy * AVg))))
+                atk.alpha_composite(cel, (f * C, i * C))
+            continue
         for f in range(8):
             sgn = sg; ang = lambda L, u=1.0: (L[3] + (L[f] - L[3]) * u) * sgn
             rastro = Image.new('RGBA', (C * K, C * K))
@@ -189,4 +209,5 @@ for i in range(4):
         for f in range(8):
             q = atk_old.crop((f * C, i * C, f * C + C, i * C + C))
             atk.alpha_composite(transf(q, GI[f] * sg, SC[f], fx * AV[f], fy * AV[f]), (f * C, i * C))
-walk.save(f'{IMG}/{PRE}_walk.png'); atk.save(f'{IMG}/{PRE}_attack.png'); print('ok', PRE, MODO, C)
+if MODO == 'golpe': atk.save(f'{IMG}/{PRE}_golpe.png')
+else: walk.save(f'{IMG}/{PRE}_walk.png'); atk.save(f'{IMG}/{PRE}_attack.png'); print('ok', PRE, MODO, C)

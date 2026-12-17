@@ -534,3 +534,9 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) espadao com DOBRA SUAVE (como pele num esqueleto): cada pixel gira um pouco em cada junta (ombro/cotovelo/punho) com peso que cresce
   ao longo do braço (smoothstep) e cai para os lados; a espada tem peso total (rígida). Espalhamento com 8 amostras por pixel (não fura) e o braço
   por cima do corpo. Assim o braço curva e "entra" no corte sem se soltar.
+- (dez/2026) Paladina inicial (pla0) com 3 ataques:
+  · espada (pla0_attack): `LAMINA=longe heroi_anim2.py pla0 espadao` (escolhe a peça de aço que vai mais longe = espada);
+  · batida de escudo (pla0_escudo): `heroi_anim2.py pla0 espadao` sem LAMINA (pega o aro do escudo) e renomear attack → escudo;
+  · golpe vertical do Corte de Luz (pla0_golpe): `LAMINA=longe heroi_anim2.py pla0 golpe` — ergue a espada por cima da cabeça (para trás, encurtada
+    como vista de cima), junta luz dourada na ponta e desce à frente com uma lâmina de energia.
+  No jogo: golpe normal alterna espada/escudo ao acaso (`P.anim`), a habilidade usa o golpe vertical. Só no visual inicial (o de nível 30 segue igual).
