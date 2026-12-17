@@ -613,3 +613,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   · cenário `props_historia.py ref/historia_props.png` → img/hsp_*: celeiro queimado (Campos), altar do culto (Trigais), esqueleto de dragão (Savana),
     túmulo da Ordem (Geleira), ninho (Costa) no ponto da missão (`HS_PROPS`, drawHsProps no chão); o portal da raid covil virou a boca de dragão (hsp_portao).
 - (dez/2026) Botões novos (só CSS, fim do <style> do index.html): .btn com moldura dourada, relevo, brilho e aperto; .btn.gold dourado; menu/bolsa (.mic) com aro dourado; joystick maior (raio 44, curso 28) com aro, marcas e bola dourada, que fica 'fantasma' no canto de baixo à esquerda quando ninguém toca.
+- (dez/2026) Montarias em alta: `ferramentas/montarias_hd.py` refaz cada montaria das artes do dono (cavalos.png, tigres_dono.png, aves_sol.png, lobos_gor.png)
+  em img/mt/mt<N>.png (célula 192, desenhada 1:1, mesma posição/tamanho da folha antiga medida no montarias.png). `drawMt` usa a HD e cai na antiga se faltar.
+  Montaria nova: gerar a linha no montarias.png como antes e rodar montarias_hd.py (acrescentar a fonte lá).
+- (dez/2026) HUD: retrato do herói maior (48 px), botões de menu/bolsa mais afastados (y 14 e 43), ícone do botão de montaria redondo.

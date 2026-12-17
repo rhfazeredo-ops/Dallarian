@@ -2300,6 +2300,10 @@ function drawChaoFx(cx, cy) {   // marcas no chão (por baixo de todo mundo): cr
       if (quente > 0) { ctx.strokeStyle = `rgba(255,${150 + 80 * quente | 0},70,${quente})`; ctx.lineWidth = Math.max(1, c.w * .45); linha(); } }   // brilho quente dentro da rachadura
     ctx.restore(); }
 }
+const MT_HD = {};   // montarias em alta: img/mt/mt<N>.png (célula 192, desenhada 1:1; gpt/montarias_hd.py); sem ela usa a folha antiga 1,5x
+function mtHd(mt) { if (!MT_HD[mt]) { const i = new Image(); i.src = 'img/mt/mt' + mt + '.png'; MT_HD[mt] = i; } const i = MT_HD[mt]; return i.complete && i.width ? i : null; }
+function drawMt(mt, fr, r, x, y) { const H = mtHd(mt); if (H) ctx.drawImage(H, fr * 192, r * 192, 192, 192, Math.round(x - 96), Math.round(y - 96), 192, 192);
+  else ctx.drawImage(IM.montarias, fr * 128, (mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96), 192, 192); }
 function drawPlayer(x, y) {
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(Math.round(x + 2), Math.round(y + 4), 12, 9, 0, 0, Math.PI * 2); ctx.fill();
   const mt = P.mt != null && !P.dead, st = P.dead || mt ? 'idle' : P.st, f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], P.eat || mt ? 0 : P.t), r = ROWS.indexOf(P.dir);
@@ -2307,7 +2311,7 @@ function drawPlayer(x, y) {
   let hy = 0;
   if (mt) {   // cavalo por baixo; o herói vai sentado na sela
     const gf = Math.floor(P.t * 10) % 8, mf = P.st === 'walk' ? 1 + gf : 0; hy = P.st === 'walk' ? [0, 1, 1, 0, 0, 1, 1, 0][gf] : 0;   // passada em 8 quadros com as poses inteiras do dono (sem recorte)
-    ctx.drawImage(IM.montarias, mf * 128, (P.mt * 4 + r) * 128, 128, 128, Math.round(x - 96), Math.round(y - 96 + 4), 192, 192);   // 1,5x: cavalo maior que quem anda a pé
+    drawMt(P.mt, mf, r, x, y + 4);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
   { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || IM.attack === IM.attack0 || visExtra()) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
@@ -2376,7 +2380,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   if (n.gryph && !ghost) { const gx = Math.round(n.gryph[0] - cx), gy = Math.round(n.gryph[1] - cy); ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(gx + 4, gy + 9, 33, 50, 0, 0, 7); ctx.fill(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(voaImg(R.id), 0, 0, 320, 320, gx - 120, gy - 120, 240, 240); ctx.imageSmoothingEnabled = false; }
   if (n.horses && !ghost) for (const h of n.horses) { const hx = Math.round(h[0] - cx), hy = Math.round(h[1] - cy), fr = 0;   // cavalo amarrado parado
     ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 4, 46, 15, 0, 0, 7); ctx.fill();
-    ctx.drawImage(IM.montarias, fr * 128, (h[2] * 4 + (h[3] || 1)) * 128, 128, 128, hx - 96, hy - 96, 192, 192); }
+    drawMt(h[2], fr, h[3] || 1, hx, hy); }
   if (!ghost) { ctx.fillStyle = 'rgba(30,18,10,.25)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); }
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
@@ -2610,7 +2614,7 @@ function btns() {
   return {
     atk: { x: VW - 36, y: VH - 42, r: 23 }, hm: { x: VW - 84, y: VH - 24, r: 15 }, sh: { x: VW - 78, y: VH - 72, r: 15 },
     pot: { x: VW - 30, y: VH - 96, r: 11 }, mpot: { x: VW - 58, y: VH - 112, r: 11 }, mnt: { x: VW - 118, y: VH - 68, r: 11 }, act: { x: VW - 128, y: VH - 28, r: 16 },
-    menu: { x: VW - 80, y: 15, r: 10 }, bag: { x: VW - 80, y: 39, r: 10 }, mmap: { x: VW - 35, y: 35, r: 29 },
+    menu: { x: VW - 82, y: 14, r: 10 }, bag: { x: VW - 82, y: 43, r: 10 }, mmap: { x: VW - 35, y: 35, r: 29 },
   };
 }
 const SVG = {
