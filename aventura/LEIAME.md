@@ -481,3 +481,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - (dez/2026) Menos elites: ao carregar o world.json fica só 3 de cada 5 spawns marcados como elite (~11% dos monstros).
 - (dez/2026) Efeitos dos eventos (pixelfx): monstros do evento surgem em fumaça, marca no chão ao começar, onda da horda com chão tremendo, brasas na borda da horda,
   baú amaldiçoado soltando sombra/explosão roxa ao chegar perto, fim com coluna de saque dourada + bênção no herói; viajante que morre sobe como alma.
+- (dez/2026) Baús e entradas de DG do dono: `ferramentas/baus_entradas.py` (ref/baus.png 3x2, ref/dg_entradas.png 3 peças; dg_entradas_b.png = versão com escada para fora, não usada)
+  → img/bau_<comum|maldito|dourado>_<fechado|aberto>.png, img/dg_entrada/raide/saida.png e props_dg.js (DG_PORTA: tamanho e centro da porta escura).
+  drawPortal desenha a arte (base em p.y+34) com brilho da cor da dificuldade pulsando na porta, fagulhas subindo e tochas acesas na masmorra comum.
+  Baú amaldiçoado do evento usa bau_maldito fechado/aberto. Baús comum e dourado já recortados, ainda sem uso.

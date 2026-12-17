@@ -1,0 +1,1 @@
+window.DG_PORTA = {"entrada": {"w": 150, "h": 148, "porta": [72, 85, 52, 83]}, "raide": {"w": 200, "h": 158, "porta": [93, 85, 81, 111]}, "saida": {"w": 120, "h": 117, "porta": [60, 47, 27, 23]}};   // gerado por gpt/baus_entradas.py

@@ -32,6 +32,7 @@ for (const k in MOBS) imgList[MOBS[k].img] = MOBS[k].img;
 for (const k of (window.PETS || [])) imgList['pet_' + k] = 'pet_' + k;
 let toLoad = 0, loadedN = 0;
 function loadImg(key, src) { toLoad++; const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => loadedN++; i.onerror = () => loadedN++; i.src = src; IM[key] = i; }
+Object.assign(imgList, { bauM0: 'bau_maldito_fechado', bauM1: 'bau_maldito_aberto', dgE: 'dg_entrada', dgR: 'dg_raide', dgS: 'dg_saida' });   // arte do dono (gpt/baus_entradas.py)
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
 let WORLD = null;
@@ -1435,9 +1436,8 @@ function evEnts(ents, cx, cy) {
   if (EV.kind === 'bau') ents.push({ y: EV.y, d: () => {
     const x = Math.round(EV.x - cx), y = Math.round(EV.y - cy), p = .5 + .5 * Math.sin(gt * 5);
     if (!EV.done) { ctx.globalAlpha = .25 + .2 * p; ctx.fillStyle = '#a040ff'; ctx.beginPath(); ctx.ellipse(x, y + 4, 34, 22, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
-    ctx.fillStyle = '#3a2010'; ctx.fillRect(x - 17, y - 14, 34, 22); ctx.fillStyle = '#6a3a1a'; ctx.fillRect(x - 15, y - 12, 30, 18);
-    ctx.fillStyle = EV.done ? '#3a2010' : '#7a4a22'; ctx.fillRect(x - 17, y - 20, 34, 9); ctx.fillStyle = '#d4a020'; ctx.fillRect(x - 17, y - 12, 34, 2); ctx.fillRect(x - 3, y - 13, 6, 8);
-    ctx.fillStyle = '#c070ff'; ctx.fillRect(x - 1, y - 11, 2, 3);
+    const bi = IM[EV.done ? 'bauM1' : 'bauM0'];
+    if (bi && bi.complete && bi.width) { const w = 46, h = Math.round(bi.height * w / bi.width); ctx.drawImage(bi, x - w / 2, y + 8 - h, w, h); }
     if (!EV.done) txt(EV.started ? 'Guardiões!' : 'Baú amaldiçoado', x, y - 28, '#c070ff', 'center', 8); } });
   if (EV.kind === 'horda' && !EV.done) ents.push({ y: EV.y - 999, d: () => { const x = Math.round(EV.x - cx), y = Math.round(EV.y - cy); ctx.strokeStyle = 'rgba(255,90,60,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 120, 90, 0, 0, 7); ctx.stroke(); txt(`Horda — onda ${EV.wave}/3`, x, y - 100, '#ff8a6a', 'center', 9); } });
 }
@@ -1986,23 +1986,23 @@ const ALCANCE_FLECHA = 260;   // flecha (herói e inimigo) voa no máximo isto e
 const mshots = [];
 let portais = [];
 const dgCor = D => diffColor(Math.round((D.lv[0] + D.lv[1]) / 2));   // verde = fácil para o seu nível ... vermelho = difícil
-function drawPortal(p, cx, cy) {   // arco de pedras com redemoinho na cor da dificuldade
+function drawPortal(p, cx, cy) {   // entrada desenhada pelo dono (masmorra / raide / saída) com brilho da dificuldade pulsando na porta
   const D = p.id === '__sair' ? { n: 'Saída', lv: [0, 0] } : DUNGEONS[p.id], x = Math.round(p.x - cx), y = Math.round(p.y - cy), col = p.id === '__sair' ? '#7fd0ff' : dgCor(D), t = gt;
-  ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 4, y + 8, 46, 34, 0, 0, 7); ctx.fill(); ctx.restore();
-  const g = ctx.createRadialGradient(x, y, 2, x, y, 34); g.addColorStop(0, '#ffffff'); g.addColorStop(.25, col); g.addColorStop(1, 'rgba(0,0,0,.85)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 34, 28, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, 33, 27, 0, 0, 7); ctx.clip(); ctx.lineWidth = 3;   // braços do redemoinho girando
-  for (let k = 0; k < 4; k++) { ctx.strokeStyle = k % 2 ? 'rgba(255,255,255,.55)' : col; ctx.beginPath();
-    for (let i = 0; i <= 26; i++) { const r = i * 1.3, a = t * 2.2 + k * Math.PI / 2 + i * .32; const px_ = x + Math.cos(a) * r, py_ = y + Math.sin(a) * r * .82; i ? ctx.lineTo(px_, py_) : ctx.moveTo(px_, py_); } ctx.stroke(); }
+  const tipo = p.id === '__sair' ? 'saida' : D.raid ? 'raide' : 'entrada', im = IM[{ saida: 'dgS', raide: 'dgR', entrada: 'dgE' }[tipo]], inf = window.DG_PORTA && DG_PORTA[tipo];
+  if (!im || !im.complete || !im.width || !inf) return;
+  const x0 = x - inf.w / 2, y0 = y + 34 - inf.h, [px, py, pw, ph] = inf.porta;
+  ctx.save(); ctx.globalAlpha = .3; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + 4, y + 30, inf.w * .45, 14, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.drawImage(im, Math.round(x0), Math.round(y0));
+  const gx = x0 + px, gy = y0 + py - (tipo === 'saida' ? 0 : ph * .18), pul = .55 + .45 * Math.sin(t * 2.4), R0 = Math.max(pw, ph) * .55;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (tipo === 'saida' ? .35 : .55) * (.6 + .4 * pul);
+  const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, R0); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(gx, gy, R0 * .8, R0, 0, 0, 7); ctx.fill();
+  for (let k = 0; k < 5; k++) { const f = (t * .35 + k / 5) % 1; ctx.globalAlpha = .7 * (1 - f); ctx.fillStyle = col; ctx.fillRect(Math.round(gx + Math.sin(k * 7.3 + t) * pw * .3), Math.round(gy + ph * .25 - f * ph * .6), 2, 2); }   // fagulhas subindo da porta
+  if (tipo === 'entrada') for (const fx_ of [31, 116]) { const fy_ = 75, fl = .7 + .3 * Math.sin(t * 13 + fx_);   // tochas acesas
+    const g2 = ctx.createRadialGradient(x0 + fx_, y0 + fy_, 0, x0 + fx_, y0 + fy_, 12); g2.addColorStop(0, 'rgba(255,220,120,' + .9 * fl + ')'); g2.addColorStop(1, 'rgba(255,90,20,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x0 + fx_, y0 + fy_, 12, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffe28a'; ctx.fillRect(Math.round(x0 + fx_ - 1), Math.round(y0 + fy_ - 4 - fl * 2), 3, 5); }
   ctx.restore();
-  for (let i = 0; i < 14; i++) {   // pedras do arco
-    const a = i / 14 * 6.283, sx = x + Math.cos(a) * 40, sy = y + Math.sin(a) * 33, w = i % 3 ? 11 : 14;
-    ctx.fillStyle = '#2a2430'; ctx.fillRect(Math.round(sx - w / 2 - 1), Math.round(sy - w / 2 - 1), w + 2, w + 2);
-    ctx.fillStyle = i % 2 ? '#8a8490' : '#a49eaa'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - w / 2), w, w);
-    ctx.fillStyle = '#c8c2cc'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - w / 2), w, 2); }
-  for (const sx of [-50, 50]) { ctx.fillStyle = '#2a2430'; ctx.fillRect(x + sx - 9, y - 18, 18, 30); ctx.fillStyle = '#9a94a2'; ctx.fillRect(x + sx - 8, y - 17, 16, 28);   // pilares com runas acesas
-    ctx.fillStyle = col; ctx.globalAlpha = .6 + .4 * Math.sin(t * 3); ctx.fillRect(x + sx - 2, y - 12, 4, 4); ctx.fillRect(x + sx - 2, y - 2, 4, 4); ctx.globalAlpha = 1; }
-  if (Math.hypot(P.x - p.x, P.y - p.y) < 260) txt(p.id === '__sair' ? 'Saída da dungeon' : D.n + '  (nv ' + D.lv[0] + '–' + D.lv[1] + ')', x, y - 52, col, 'center', 11);
+  if (Math.hypot(P.x - p.x, P.y - p.y) < 260) txt(p.id === '__sair' ? 'Saída da dungeon' : D.n + '  (nv ' + D.lv[0] + '–' + D.lv[1] + ')', x, Math.round(y0) - 6, col, 'center', 11);
 }
 const hasItem = id => countItem(id) > 0 || SV.eq.includes(id);
 const dgFeita = id => !!(SV.dgDone && SV.dgDone[id]);
