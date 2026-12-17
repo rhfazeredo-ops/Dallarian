@@ -93,7 +93,7 @@ const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
 const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));
 // vila onde cada raça nasce (pedido do dono): orc em Rakk'Gor, elfa noturna em Lunária, elfos do sol e sangrentos em Folháurea, humanos em Ribeira
 const CASA = !window.HERO ? 'aldeia' : window.HERO.cls === 'orc' ? 'rakkgor' : window.HERO.cls === 'druida' ? 'lunaria' : ARQ_SV ? 'folhaurea' : 'aldeia', LESTE = CASA === 'rakkgor' || CASA === 'lunaria';
-const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2440, y: 1600 } : CASA === 'lunaria' ? { region: 'lunaria', x: 2150, y: 2000 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
+const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2640, y: 1580 } : CASA === 'lunaria' ? { region: 'lunaria', x: 2150, y: 2000 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
     eq: Array(6).fill(null), quests: {}, region: null, x: 0, y: 0, flights: LESTE ? [CASA, 'vila'] : [CASA], home: CASA, hearthAt: 0, hp: null, mp: null, tal: {}, clock: 0.3, mapv: 2, resp: {}, rest: 0, restAt: Date.now(), restTown: true, audio: [1, 1], wbAnn: {}, lang: { sanvari: ARQ_SV ? 100 : 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, rep: { sanvari: ARQ_SV ? 3000 : 1000, gor: 0, humano: 1000 }, scrolls: [] };
@@ -2330,7 +2330,7 @@ function nightLights(cx, cy) {
   const out = [], push = (x, y, r, c, s, fl) => { if (x + r < cx || y + r < cy || x - r > cx + VW || y - r > cy + VH) return; out.push([x, y, r, c, s, fl]); };
   for (const l of (window.LIGHTS && LIGHTS[R.id]) || []) push(l[0], l[1], l[2], l[3], 1, l[4]);
   for (const l of R.luzes || []) push(l[0], l[1], l[2], l[3], 1, l[4]);
-  if (R.statue) push(R.statue[0], R.statue[1] + 14, 140, [90, 150, 255], 1, 1);
+  if (R.id === 'rakkgor') push(2640, 1395, 260, [255, 140, 50], 1.2, 1); else if (R.statue) push(R.statue[0], R.statue[1] + 14, 140, [90, 150, 255], 1, 1);   // Rakk'Gor: luz da fogueira do clã
   push(P.x, P.y, 84, null, .6, 0);
   if (fxs.some(f => f.kind === 'bub')) push(P.x, P.y, 140, [255, 226, 130], 1, 0);
   if (P.fsh) push(P.x, P.y, 130, [255, 140, 60], 1, 1);
@@ -2383,6 +2383,7 @@ function render() {
   if (flight || sail) { hudFrame(); return flight ? renderFlight() : renderSail(); }
   const tr = tremor > 0 ? tremor * 9 : 0, cx = Math.round(Math.max(0, Math.min(R.w - VW, P.x - VW / 2)) + (tr ? rnd(-tr, tr) : 0)), cy = Math.round(Math.max(0, Math.min(R.h - VH, P.y - VH / 2)) + (tr ? rnd(-tr, tr) : 0));
   drawRegionView(R.id, cx, cy, VW, VH, 0, 0); drawWater(cx, cy); if (Math.floor(gt * 2) !== Math.floor((gt - .016) * 2)) prefetchAround(R.id, P.x, P.y);
+  if (R.id === 'rakkgor') { ctx.save(); ctx.filter = 'hue-rotate(170deg) saturate(1.6) brightness(1.15)'; for (let k = 0; k < 3; k++) ctx.drawImage(IM.flame, ((Math.floor(gt * 8) + k) % 4) * 24, 0, 24, 32, 2640 - cx - 15 + (k - 1) * 14, 1395 - cy - 30 + (k === 1 ? -6 : 0), 30, 40); ctx.restore(); }   // chamas vivas na fogueira do clã
   if (R.statue && !R.plan) ctx.drawImage(IM.flame, (Math.floor(gt * 8) % 4) * 24, 0, 24, 32, R.statue[0] - cx - 12, R.statue[1] - cy + 6, 24, 32);
   for (const l of R.labels || []) txt(l.t, l.x - cx, l.y - cy, '#fbe4a0', 'center', 8);
   const gs = grSize();

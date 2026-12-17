@@ -506,3 +506,8 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   Herói orc: os Gor falam com ele como do clã (`hiGor` em data22.js e falas dos moradores Gor).
 - (dez/2026) Rakk'Gor: Thrakka, Grok, Borga, Mok'Tal e Uzra foram para dentro do acampamento (NPC_MUDA); moradores e aventureiros Gor nascem e andam só
   na clareira em volta da fogueira (centro 2640,1400), sem ir para as estradas.
+- (dez/2026) Rakk'Gor refeito como acampamento orc: `ferramentas/rakkgor_acampamento.py` (peças do dono ref/orc_camp_cima.png, vista de cima;
+  orc_camp_34.png = versão 3/4 não usada). Parte de px/world/rakkgor_orig.png e _top_orig.png: clareira grande de terra, paliçada de estacas em elipse
+  com aberturas nas estradas e torres de vigia, salão do chefe, cabanas, tendas, fogueira do clã (chamas vivas + luz laranja em game.js), arena com entrada,
+  totem, estandarte, tambores, ossos e armas. Refaz mask/top/statue/label no world.json; depois `tiles.py` só da região (top + one) e mapa_mundo.py.
+  NPCs do clã reposicionados em NPC_MUDA (data22.js); orc nasce em 2640,1580 (abaixo da fogueira).
