@@ -994,7 +994,7 @@ function interact() {
   if (nearby.kind === 'dg') { if (nearby.ref.id === '__sair') sairDG(); else openDungeon(nearby.ref.id); return; }
   if (nearby.kind === 'npc') { const n = nearby.ref; P.dir = dirTo(n.x - P.x, n.y - P.y); if (n.cit || n.soldier) { faceTo(n, P.x, P.y); npcSay(n, 'you'); return; } openNpc(n.id); return; }
   const n = nearby.ref;
-  if (n.pg) { if (addItem('pg_' + n.pg)) { SV.pgAchou[n.pg] = 1; n.gone = 1e9; lootMsg('pg_' + n.pg); msg('Você encontrou um pergaminho! Leia na bolsa para guardá-lo nas Crônicas.', '#8cc8ff'); SND.play('epic'); save(); } return; }
+  if (n.pg) { if (addItem('pg_' + n.pg)) { SV.pgAchou[n.pg] = 1; n.gone = 1e9; lootMsg('pg_' + n.pg); msg('Você encontrou um pergaminho! Leia na bolsa para guardá-lo em Lendas.', '#8cc8ff'); SND.play('epic'); save(); } return; }
   if (n.sid) { if (addItem(n.scroll)) { SV.scrolls.push(n.sid); n.gone = 1e9; msg('Você encontrou: ' + ITEMS[n.scroll].n + '! Estude na bolsa.', '#8cc8ff'); SND.play('epic'); save(); } return; }
   if (!needsItem(n.item)) { msg('Você não precisa disso agora.', '#9a93a8'); return; }
   if (addItem(n.item)) {
@@ -2889,7 +2889,7 @@ const CONQ = [
   { id: 'teimoso', n: 'Teimoso', d: 'Morra 10 vezes (e continue tentando).', tit: 'Teimoso', ok: () => SV.st.mortes >= 10, prog: () => [SV.st.mortes, 10] },
 ];
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
-CONQ.push({ id: 'cronicas', n: 'Guardião do Saber', d: 'Leia todos os pergaminhos das Crônicas de Dallarian.', tit: 'Guardião do Saber', mount: 'redea_lobo_saber',
+CONQ.push({ id: 'cronicas', n: 'Guardião do Saber', d: 'Leia todas as Lendas de Dallarian.', tit: 'Guardião do Saber', mount: 'redea_lobo_saber',
   ok: () => (window.PERGAMINHOS || []).length > 0 && PERGAMINHOS.every(G => (SV.pgLido || {})[G.id]), prog: () => [Object.keys(SV.pgLido || {}).length, (window.PERGAMINHOS || []).length] });
 for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: c.reliq ? () => DUNGEONS.covil.reliquias.every(hasItem) : () => qst(c.q) === 'd' });
 const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
@@ -2927,15 +2927,15 @@ function openDiario() {
 function lerCronica(id, novo) {   // abre o pergaminho; ao ler pela primeira vez ele vai para Coleção → Crônicas
   const G = (window.PERGAMINHOS || []).find(x => x.id === id); if (!G) return;
   SV.pgLido = SV.pgLido || {}; const pri = !SV.pgLido[id]; SV.pgLido[id] = SV.pgLido[id] || Date.now();
-  const b = openPanel('📜 ' + G.t, G.serie ? `${G.serie} · parte ${G.parte} de ${G.total}` : 'Crônicas de Dallarian', `<div class="qbook"><p style="font-style:italic;line-height:1.55">${esc(G.txt)}</p></div>
-    <div class="qg" style="text-align:center;margin-top:6px">${pri ? 'Guardado em Coleção → Crônicas.' : ''} ${Object.keys(SV.pgLido).length}/${PERGAMINHOS.length} pergaminhos lidos</div><button class="btn" id="cr_ok">Fechar</button>`);
+  const b = openPanel('📜 ' + G.t, G.serie ? `${G.serie} · parte ${G.parte} de ${G.total}` : 'Lendas de Dallarian', `<div class="qbook"><p style="font-style:italic;line-height:1.55">${esc(G.txt)}</p></div>
+    <div class="qg" style="text-align:center;margin-top:6px">${pri ? 'Guardado em Coleção → Lendas.' : ''} ${Object.keys(SV.pgLido).length}/${PERGAMINHOS.length} pergaminhos lidos</div><button class="btn" id="cr_ok">Fechar</button>`);
   b.querySelector('#cr_ok').onclick = () => novo ? closePanel() : openColecao('cron');
   if (pri) { SND.play('quest'); checarConq(); } save();
 }
 function openColecao(aba = 'conq') {
   const nC = CONQ.filter(C => SV.conq[C.id]).length;
   const body = openPanel('🏆 Coleção', `${nC}/${CONQ.length} conquistas`, '', 'wide');
-  const abas = [['conq', 'Conquistas'], ['tit', 'Títulos'], ['skin', 'Skins'], ['mont', 'Montarias'], ['cron', 'Crônicas']];
+  const abas = [['conq', 'Conquistas'], ['tit', 'Títulos'], ['skin', 'Skins'], ['mont', 'Montarias'], ['cron', 'Lendas']];
   let h = `<div style="display:flex;gap:4px;margin-bottom:6px">${abas.map(([k, n]) => `<button class="btn ${k === aba ? 'gold' : ''}" data-ab="${k}" style="flex:1">${n}</button>`).join('')}</div>`;
   if (aba === 'cron') { const L = window.PERGAMINHOS || [], lid = SV.pgLido || {}, ach = SV.pgAchou || {}, nL = L.filter(G => lid[G.id]).length;
     h += `<div class="qg" style="margin-bottom:6px">Pergaminhos achados no chão do mundo e nos baús dos eventos. ${nL}/${L.length} lidos — leia todos para ganhar o título Guardião do Saber e o Lobo Espectral do Saber.</div>`;

@@ -1,7 +1,7 @@
 // =====================================================================  PERGAMINHOS DE DALLARIAN (dez/2026, pedido do dono)
-// 54 pergaminhos espalhados pelo mundo: curiosidades, lendas e histórias. Alguns são séries (parte 1..4).
+// 78 pergaminhos espalhados pelo mundo: curiosidades, lendas e histórias. Alguns são séries (parte 1..4).
 // onde = região (fica no chão, brilhando) ou 'bau' (só sai de baú amaldiçoado dos eventos de mapa).
-// Lidos ficam guardados em Coleção → Pergaminhos. Todos encontrados = conquista "Guardião do Saber" + montaria Lobo Espectral do Saber.
+// Lidos ficam guardados em Coleção → Lendas. Todos encontrados = conquista "Guardião do Saber" + montaria Lobo Espectral do Saber.
 (function () {
   const L = window.PERGAMINHOS = [];
   const P = (id, serie, parte, total, t, txt, onde) => L.push({ id, serie, parte, total, t, txt, onde });
@@ -68,9 +68,40 @@
   P('c_mapas', null, 1, 1, 'O Cartógrafo Perdido', "Um cartógrafo de Aldren passou a vida desenhando o mundo inteiro. No último mapa dele há uma ilha no meio do mar com uma única palavra escrita: 'casa'.", 'bau');
   P('c_estatuas', null, 1, 1, 'As Estátuas de Reviver', "As estátuas aladas espalhadas pelo mundo foram feitas pela Ordem para que nenhum herói morresse longe de casa. Ninguém sabe como funcionam. Elas também não explicam.", 'bau');
   P('c_aventureiro', null, 1, 1, 'Conselho de um Velho Aventureiro', "Nunca entre numa dungeon de estômago vazio, nunca abra um baú que sussurra e nunca, em hipótese alguma, empreste dinheiro a um goblin.", 'bau');
+
+  // ---------------------------------------------------------------- Heróis: Os Quatro do Juramento (4)
+  P('her1', 'Os Quatro do Juramento', 1, 4, 'Aldric, o Escudo de Aldren', "Aldric era ferreiro antes de ser cavaleiro. Diz que aprendeu a lutar consertando as armaduras dos outros e vendo onde elas quebravam. Seu escudo tem trinta e sete amassados, e ele sabe a história de cada um.", 'floresta');
+  P('her2', 'Os Quatro do Juramento', 2, 4, 'Seraphine, a Luz Teimosa', "Seraphine foi expulsa do templo por curar um ladrão ferido sem pedir permissão ao sumo-sacerdote. Até hoje ela diz que faria de novo. O ladrão virou o cozinheiro do templo.", 'aldeia');
+  P('her3', 'Os Quatro do Juramento', 3, 4, 'Lyssa, Pena de Lua', "Lyssa nasceu numa noite de lua nova, o que entre os elfos lunares é sinal de alguém que enxerga no escuro do coração dos outros. Ela fala pouco, erra pouco e nunca esquece um favor.", 'vagalumes');
+  P('her4', 'Os Quatro do Juramento', 4, 4, 'Thorgar, Punho de Rakk', "Thorgar perdeu a luta pela chefia do clã de propósito, para não ter que ficar parado num trono. 'Chefe não viaja', explicou. Os Gor ainda discutem se isso foi sabedoria ou preguiça.", 'bau');
+  // ---------------------------------------------------------------- Heróis do Leste (4)
+  P('les1', 'Os Viajantes do Leste', 1, 4, 'Aerin, Lâmina do Vento', "Aerin cruzou o Deserto de Vidro descalça para provar que o vento a guiava. Chegou com os pés cortados e um sorriso enorme. Desde então ninguém aposta contra ela.", 'sahrim');
+  P('les2', 'Os Viajantes do Leste', 2, 4, 'Rhaz, o Colosso Manso', "Rhaz é o maior guerreiro do leste e tem medo de galinhas. Ele jura que foi atacado por uma quando criança. Ninguém tem coragem de rir na frente dele.", 'amanhecer');
+  P('les3', 'Os Viajantes do Leste', 3, 4, 'Ozren, Que Lê as Estrelas', "Ozren mapeou cada estrela do céu do leste e descobriu que uma delas se move contra as outras. Ele não conta para ninguém o que acha que ela é.", 'bau');
+  P('les4', 'Os Viajantes do Leste', 4, 4, 'Sola, a Chama do Amanhecer', "Sola acende uma vela toda manhã por cada vila que a Fenda engoliu. No ano passado eram onze velas. Este ano, ela comprou uma caixa nova.", 'abismo');
+  // ---------------------------------------------------------------- Raças de Dallarian (4)
+  P('raca1', 'Povos de Dallarian', 1, 4, 'Os Humanos de Aldren', "Os humanos não têm a magia dos elfos nem a força dos Gor. O que têm é teimosia: reconstruíram Aldren quatro vezes, e quatro vezes chamaram de 'a última'.", 'vila');
+  P('raca2', 'Povos de Dallarian', 2, 4, 'Os Sanvari, Elfos do Sol', "Os Sanvari guardam a memória das árvores. Cada criança ganha uma semente ao nascer, e a árvore cresce junto com ela. Quando um Sanvari morre, a árvore floresce uma última vez.", 'folhaurea');
+  P('raca3', 'Povos de Dallarian', 3, 4, 'Os Elfos da Lua', "Os elfos lunares dormem de dia e cantam de noite. Seus druidas podem virar lobo, urso ou coruja, mas dizem que o difícil não é virar bicho: é lembrar de voltar.", 'lunaria');
+  P('raca4', 'Povos de Dallarian', 4, 4, 'Os Gor', "Os Gor contam a idade pelas cicatrizes, não pelos anos. Um Gor sem cicatriz é chamado de 'ovo'. Um Gor com cicatriz demais é chamado de 'tio'.", 'rakkgor');
+  // ---------------------------------------------------------------- Vilarejos (4)
+  P('vil1', 'Vilas e Cidades', 1, 4, 'Ribeira, Onde Tudo Começa', "Ribeira tem um poço, uma taverna e um velho que diz ter treinado todos os heróis da região. Ninguém confirma, mas ninguém desmente: ele faz o melhor pão da vila.", 'aldeia');
+  P('vil2', 'Vilas e Cidades', 2, 4, 'Brumamar, a Cidade das Velas', "Em Brumamar cada casa deixa uma vela na janela para os barcos que ainda não voltaram. Em noites de tempestade, a cidade inteira brilha como um farol.", 'porto');
+  P('vil3', 'Vilas e Cidades', 3, 4, "Rakk'Gor, a Fortaleza Vermelha", "As muralhas de Rakk'Gor foram feitas com as pedras de cada inimigo que tentou invadir. Os Gor dizem que a muralha cresce sozinha — basta alguém ser burro o bastante.", 'bau');
+  P('vil4', 'Vilas e Cidades', 4, 4, 'Sahrim, o Oásis Que Anda', "O Oásis de Sahrim muda de lugar a cada cem anos, seguindo uma água que corre debaixo da areia. Os mercadores levam tendas, camelos e, por precaução, a vila inteira junto.", 'sahrim');
+  // ---------------------------------------------------------------- Chefes e elites (6)
+  P('che1', 'Bestiário dos Chefes', 1, 4, 'O Lobo Rei', "O Lobo Rei não nasceu grande: cresceu comendo os lobos que desafiaram a matilha dele. Os caçadores dizem que ele ainda guarda os dentes de cada um no covil.", 'pradaria');
+  P('che2', 'Bestiário dos Chefes', 2, 4, 'Kragmor, o Colosso de Brasa', "Kragmor foi feito pelos ferreiros anões para proteger a Forja. Os ferreiros sumiram. Kragmor continua protegendo — só que agora de todo mundo.", 'caldeira');
+  P('che3', 'Bestiário dos Chefes', 3, 4, 'Sahrûn, a Mãe-Duna', "Sahrûn dorme debaixo do deserto, e as dunas são as costas dela respirando. Quando o chão treme no Deserto de Vidro, os guias param e esperam em silêncio.", 'bau');
+  P('che4', 'Bestiário dos Chefes', 4, 4, 'Nyxalra, a Devoradora do Vazio', "Nyxalra é irmã de Nyxaros, mas nasceu do lado de lá da Fenda. Onde ela passa, as sombras ficam com fome. Alguns estudiosos acham que ela escuta o Sem-Nome.", 'bau');
+  P('eli1', 'Elites Temidas', 1, 2, 'O Capataz Grosk', "Grosk era o maior minerador das Minas Esquecidas, até que achou um veio de ouro e decidiu que todo mundo que entrasse era ladrão. Já faz trinta anos que ele não sai de lá.", 'riacho');
+  P('eli2', 'Elites Temidas', 2, 2, 'O Golem Ancião', "O Golem Ancião é o primeiro golem de Velmor. Tem musgo nos ombros, ninhos de passarinho na cabeça e uma única ordem gravada no peito, que ninguém mais consegue ler.", 'bau');
+  // ---------------------------------------------------------------- Lendas do mundo (2)
+  P('mun1', 'A Criação de Dallarian', 1, 2, 'O Continente Que Sonha', "Os anciões dizem que Dallarian é um gigante dormindo, e que as montanhas são os joelhos dele. Quando há terremoto, é só ele se ajeitando na cama.", 'cume');
+  P('mun2', 'A Criação de Dallarian', 2, 2, 'As Duas Luas', "No começo havia duas luas: uma de prata e uma de ouro. A de ouro caiu e virou o sol dos Sanvari. A de prata ficou sozinha, e por isso os elfos lunares cantam para ela todas as noites.", 'bau');
   // ---------------------------------------------------------------- itens/montaria/conquista
   for (const G of L) ITEMS['pg_' + G.id] = { n: 'Pergaminho: ' + G.t, ic: 'pg_item', type: 'cronica', pg: G.id, q: G.serie ? 'e' : 'r', soul: 1,
-    desc: (G.serie ? `${G.serie}, parte ${G.parte} de ${G.total}. ` : 'Um pergaminho antigo. ') + 'Leia para guardá-lo em Coleção → Crônicas.' };
+    desc: (G.serie ? `${G.serie}, parte ${G.parte} de ${G.total}. ` : 'Um pergaminho antigo. ') + 'Leia para guardá-lo em Coleção → Lendas.' };
   window.PERG_TOTAL = L.length;
   const lobo = { n: 'Rédeas do Lobo Espectral do Saber', ic: 'lobo_saber', type: 'mount', mt: 16, spd: 1.3, stack: 1, sell: 0, q: 'l', req: 1, soul: 1,
     desc: 'Um lobo feito de luz e tinta antiga, que só aparece para quem leu todos os pergaminhos de Dallarian. Corre em silêncio e nunca se perde.' };
