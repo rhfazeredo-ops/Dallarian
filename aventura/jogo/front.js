@@ -10,6 +10,7 @@
     sacerdotisa: { n: 'Sacerdotisa', art: 'sacerdotisa', desc: 'Humana do Sol. Luz Dourada que surge em cima do inimigo, Clarão Sagrado em cone à frente e Clarão Restaurador que cura a si mesma.', ok: true },
     druida: { n: 'Druida', art: 'druida', desc: 'Elfa noturna. Magia verde de longe com o cajado, Brotar (duas plantas nascem ao lado dela e atacam por alguns segundos) e Clarão Verde que cura a si mesma.', ok: true },
     orc: { n: 'Guerreiro Gor', art: 'orc', desc: 'Orc vermelho dos Gor. Espadão de perto, Pisão Gor que racha o chão, causa dano e atordoa quem está em volta, e Golpe Sedento, um golpe pesado que devolve parte da vida.', ok: true },
+    xama: { n: 'Xamã Gor', art: 'xama', desc: 'Orc dos Gor. Garras de perto, o Relâmpago Saltador que ricocheteia de inimigo em inimigo (cada vez mais fraco) e o Totem Ancestral, que cura um pouco quem fica perto dele.', ok: true },
     arcano: { n: 'Mago Arcano', art: 'arcano', desc: 'Elfo sangrento. Tiro Arcano de longe, 3 Mísseis Arcanos que juntos valem uma Bola de Fogo e o Teleporte Arcano para escapar.', ok: true },
   };
   // papel, distância, dificuldade (1-3), barras (ataque, defesa, magia) e as 3 habilidades (ícone da tira hab2, nome)
@@ -21,6 +22,7 @@
     sacerdotisa: ['Cura', 'Distância', 1, [3, 3, 5], [['sac_luz', 'Luz Dourada'], ['sac_clarao', 'Clarão Sagrado'], ['sac_cura', 'Clarão Restaurador']]],
     druida: ['Cura', 'Distância', 2, [3, 3, 4], [['dru_magia', 'Magia Verde'], ['dru_brotar', 'Brotar'], ['dru_cura', 'Clarão Verde']]],
     orc: ['Dano', 'Corpo a corpo', 1, [5, 4, 1], [['orc_golpe', 'Espadão'], ['orc_pisao', 'Pisão Gor'], ['orc_sede', 'Golpe Sedento']]],
+    xama: ['Dano', 'Corpo a corpo', 2, [4, 3, 4], [['xam_garras', 'Garras'], ['xam_raio', 'Relâmpago Saltador'], ['xam_totem', 'Totem Ancestral']]],
     arcano: ['Dano', 'Distância', 3, [4, 2, 5], [['arc_tiro', 'Tiro Arcano'], ['arc_misseis', 'Mísseis Arcanos'], ['arc_teleporte', 'Teleporte']]],
   };
   const ROLE_COR = { Tanque: '#6cb6ff', Dano: '#ff8a5a', Cura: '#7fe07f' };
@@ -130,7 +132,7 @@
     F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Seus heróis</div>
       <div class="np2"><b>${esc(h.name)}</b><span>${clsOf(h).n} · Nível ${lvlOf(h)}</span></div>
       <div class="side2"><h3>Escolha seu herói</h3><div class="hlist">${heroes.map(x => `<button class="hc ${x.id === sel ? 'on' : ''}" data-id="${x.id}"><span class="pt"><img src="${bust(x)}" alt=""><em>${lvlOf(x)}</em></span><div><b>${esc(x.name)}</b><span>${clsOf(x).n}</span><small style="color:${ROLE_COR[(INFO[x.cls] || INFO.paladino)[0]]}">${(INFO[x.cls] || INFO.paladino)[0]} · ${(INFO[x.cls] || INFO.paladino)[1]}</small></div>${x.id === sel ? '<i class="x" id="del" title="Apagar herói" aria-label="Apagar herói"></i>' : ''}</button>`).join('')}</div>
-      ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida', 'orc'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
+      ${['paladino', 'maga', 'arqueiro', 'arcano', 'paladina', 'sacerdotisa', 'druida', 'orc', 'xama'].some(k => !heroes.some(h => h.cls === k)) ? '<button class="fbtn red small" id="new">+ Criar herói</button>' : ''}<button class="fbtn gold big" id="enter">Entrar no mundo</button></div>
       <button class="fbtn back" id="back" title="Voltar" aria-label="Voltar"></button>`;
     particles('brasa'); pedestal(h.cls, saveOf(h));
     F.querySelectorAll('[data-id]').forEach(b => b.onclick = (e) => { if (e.target.id === 'del') return; sel = b.dataset.id; write('pa_last', sel); list(); });
@@ -147,15 +149,15 @@
     };
   }
   function create() {   // heróis prontos: cada classe é um herói do dono, com nome fixo (Dallarian, Ignara)
-    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion', arcano: 'Vaelor', paladina: 'Lyandra', sacerdotisa: 'Aurélia', druida: 'Lunara', orc: 'Thrakar' };
-    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari', arcano: 'Elfo Sangrento', paladina: 'Elfa Sanvari', sacerdotisa: 'Humana de Aldren', druida: 'Elfa Noturna', orc: 'Orc Gor' };
+    const NOME = { paladino: 'Dallarian', maga: 'Ignara', arqueiro: 'Elarion', arcano: 'Vaelor', paladina: 'Lyandra', sacerdotisa: 'Aurélia', druida: 'Lunara', orc: 'Thrakar', xama: 'Kazhra' };
+    const RACA = { paladino: 'Humano de Aldren', maga: 'Humana de Aldren', arqueiro: 'Elfo Sanvari', arcano: 'Elfo Sangrento', paladina: 'Elfa Sanvari', sacerdotisa: 'Humana de Aldren', druida: 'Elfa Noturna', orc: 'Orc Gor', xama: 'Orc Gor' };
     const has = k => heroes.some(h => h.cls === k);
     let cls = Object.keys(NOME).find(k => !has(k)) || 'maga';
     const draw = () => {
       const feito = has(cls);
       F.className = 'scr-hall';
       F.innerHTML = `<div class="bg art t2"></div><div class="shade r"></div><div class="plate">Criar herói</div>
-        <div class="np2 big"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · ${RACA[cls]}</span><p>${CLASSES[cls].desc}</p></div>
+        <div class="np2 big"><b>${NOME[cls]}</b><span>${CLASSES[cls].n} · ${RACA[cls]}</span><p>${CLASSES[cls].desc}</p>${(window.HISTORIAS || {})[cls] ? '<button class="hist" id="hist">Ver história</button>' : ''}</div>
         <div class="side2 cria"><h3>Escolha seu herói</h3><div class="cgrid">${Object.entries(CLASSES).map(([k, c]) => `<button class="c ${k === cls ? 'on' : ''} ${has(k) ? 'feito' : ''}" data-c="${k}" title="${NOME[k]}"><img src="img/ui/${artOf(k)}_busto.png" alt="">${has(k) ? '<em>✓</em>' : ''}</button>`).join('')}</div>
         ${(() => { const I = INFO[cls]; return `<div class="ficha"><div class="tags"><b style="color:${ROLE_COR[I[0]]};box-shadow:inset 0 0 0 1px ${ROLE_COR[I[0]]}">${I[0]}</b><b>${I[1]}</b><b class="dif" title="Dificuldade">${[1, 2, 3].map(k => `<u class="${k <= I[2] ? 'on' : ''}"></u>`).join('')}</b></div>
           ${['Ataque', 'Defesa', 'Magia'].map((n, i) => `<div class="bar"><span>${n}</span><i><u style="width:${I[3][i] * 20}%"></u></i></div>`).join('')}
@@ -165,6 +167,7 @@
       particles('brasa'); pedestal(cls);
       F.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { if (!CLASSES[b.dataset.c].ok) { F.querySelector('#err').textContent = CLASSES[b.dataset.c].n + ' chega em breve.'; return; } cls = b.dataset.c; draw(); });
       voltar(() => heroes.length ? list() : title());
+      const hb = F.querySelector('#hist'); if (hb) hb.onclick = () => { const H = HISTORIAS[cls], c = document.createElement('div'); c.className = 'card confirm histc'; c.innerHTML = `<h2>${NOME[cls]}</h2><h4>Passado</h4><p class="desc">${esc(H[0])}</p><h4>Personalidade</h4><p class="desc">${esc(H[1])}</p><div class="yn"><button class="fbtn" id="n">Fechar</button></div>`; F.appendChild(c); c.querySelector('#n').onclick = () => c.remove(); };
       F.querySelector('#mk').onclick = () => {
         if (has(cls)) { sel = heroes.find(h => h.cls === cls).id; write('pa_last', sel); return list(); }
         const id = 'h' + Date.now().toString(36); heroes.push({ id, name: NOME[cls], cls }); write(HKEY, heroes); sel = id; write('pa_last', id); list();

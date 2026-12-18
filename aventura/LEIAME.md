@@ -696,3 +696,15 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   o fosso inteiro, passagem fora da camada de cima, bandeiras do fosso fora, guardas no pé da ponte e dos lados do portão, Comandante Aldric no pátio).
   Guardas nunca ficam dentro d'água, de parede ou embaixo de copa/telhado (`arrumarNpcs`).
 - (dez/2026) Portões da capital: o muro passa POR BAIXO das torres (`redesenha_portao` desenha o portão de novo por cima do muro, no chão e na camada de cima).
+
+## Xamã Gor (Kazhra) e missões pessoais (dez/2026)
+- Classe `xama` (flag `XAM`; `GOR` = orc ou xamã: nasce em Rakk'Gor, reputação Gor). Arte do dono `ref/herois/xama_cima.png` e `xama_arte.png`.
+  `ferramentas/xama.py [F=.074]` → `xam_idle/walk/attack` (garra direita), `xam_garra` (esquerda, alterna a cada golpe) e `xam_raio` (magia); braços dobram no ombro e no cotovelo
+  na resolução cheia e todos os quadros são reduzidos igual, com a mesma paleta (nítido). Salão: `heroi_ini_hub2.py ref/herois/xama_arte.png xama`. Sem visual inicial.
+- A = garras (alcance 72). B = Relâmpago Saltador: alvo + 3 saltos (raio 190), 70% da força a cada salto (`fxs relampago`). X = Totem Ancestral (`totens`, raio 130, 8 s, cura 3,5% da vida por segundo, também aliados; arte = totem de crânios do acampamento).
+  Talentos em data19.js (Espíritos, Fera, Tempestade; singulares `xam_*`). Ícones das 3 habilidades provisórios (tira `hab8`, feita por `pessoais_dallarian.py`).
+- Conversa em balões: `conversa(falas, fim, botoes)` no game.js (retratos `img/ui/ret_*.png`, nomes em `FALANTES`; 'H' = herói, '' = narração). O jogo fica parado (`conversando`). Toque avança, "Pular" encerra.
+- Missões pessoais em `data25.js`: `q.cls` (só aquele herói), `esp: 'pessoal'` (! lilás), níveis 10/15/20/25/30, quem dá é NPC da MESMA RAÇA do herói (regra do dono). `conv`, `gritos`, `luta.escolha`, `aliSe`, `req2`, `daFim` explicados no topo do arquivo; momentos em `pdMomentos`.
+- Dallarian: Teodora (Ribeira) → Desfiladeiro, Charco (Mosteiro do Leão), Mata, Cume (sino), Caldeira (Mestre Anselmo). Título "Último Leão". FALTA a skin exclusiva (dono vai mandar a arte): dar também a quem já concluiu `pd_paladino_5`.
+  Arte: `ref/pessoais/` → `ferramentas/pessoais_dallarian.py` + `heroi_anim2.py` em cada `ali_*`. Pátio do mosteiro pintado no mapa por `ferramentas/mosteiro_charco.py` (rodar uma vez só; peças em `PD_CENA`).
+- Histórias dos 9 heróis em `HISTORIAS` (data25.js), botão "Ver história" na tela de criar herói (grade de 5 colunas).

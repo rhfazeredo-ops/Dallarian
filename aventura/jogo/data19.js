@@ -134,5 +134,22 @@
         L('ampla', 'Terremoto', 1, 2, r => `O Pisão Gor alcança ${15 * r}% mais longe`, 'terra_santa'),
         L('orc_tremor', 'Chão Tremendo', 1, 2, r => `O Pisão Gor atordoa +${(r * .3).toFixed(1).replace('.', ',')} s`, 'escudo_luz'),
         recarga('Sem Descanso'), custo('Honra do Clã')]]),
+
+    xama: arv(
+      ['Espíritos', '#5fd08a', [vida('Sangue dos Antigos'), def('Couro da Anciã'),
+        L('muralha', 'Totem Firme', 1, 2, r => `O Totem Ancestral dura +${r} s`, 'tal_druida_muralha'),
+        L('xam_pele', 'Abrigo do Totem', 1, 2, r => `Perto do totem, -${8 * r}% de dano recebido`, 'tal_druida_dru_casca'),
+        L('folego', 'Sopro da Savana', 2, 3, r => `Regenera ${2 * r}% da vida por segundo fora de combate a mais`, 'tal_druida_folego'),
+        L('egide', 'Voz dos Ancestrais', 3, 1, r => `O Totem Ancestral cura +50%`, 'tal_orc_egide')]],
+      ['Fera', '#ff6a3a', [dano('Garras Afiadas'), crit('Instinto de Caça'),
+        L('xam_garra', 'Garras Gêmeas', 1, 3, r => `Golpes de garra têm ${12 * r}% de chance de rasgar duas vezes (+50% de dano)`, 'tal_orc_orc_sangria'),
+        L('xam_sede', 'Sangue e Trovão', 1, 3, r => `Cada inimigo atingido pelas garras reduz a recarga do relâmpago em ${(r * .3).toFixed(1).replace('.', ',')} s`, 'tal_orc_orc_vampiro'),
+        L('furia', 'Dilacerar', 2, 2, r => `Críticos causam +${25 * r}% de dano`, 'critico'),
+        L('julgamento', 'Garra do Trovão', 3, 1, r => `Golpes de garra têm 15% de chance de chamar um raio (+60% de dano)`, 'xam_garras')]],
+      ['Tempestade', '#4ac8ff', [mana('Nuvem Carregada'), poder('Olho da Tempestade'),
+        L('xam_salto', 'Salto do Raio', 1, 2, r => `O relâmpago salta para +${r} inimigo${r > 1 ? 's' : ''}`, 'xam_raio'),
+        L('xam_carga', 'Carga Estática', 1, 2, r => `O relâmpago perde ${30 - 5 * r}% de força por salto (em vez de 30%)`, 'xam_raio'),
+        L('pesado', 'Trovão Pesado', 2, 3, r => `+${10 * r}% de dano do relâmpago`, 'xam_raio'),
+        custo('Coração da Nuvem')]]),
   };
 })();

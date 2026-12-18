@@ -441,6 +441,22 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 .tlado{display:flex;gap:8px;align-items:flex-start}.tlado .tesq{flex:1;min-width:0}
 .tlado .tdir{flex:0 0 190px;position:sticky;top:0;align-self:flex-start}.tlado .tdir .tip{margin:0;min-height:120px}.tlado .tdir .btn{margin-top:8px}
 .tal.sel{box-shadow:0 0 0 2px #ffd84a,0 0 8px #ffd84a}
+
+/* conversa em balões (missões pessoais, dez/2026) */
+.conv{position:absolute;inset:0;z-index:60;background:linear-gradient(transparent 35%,rgba(8,5,12,.78));pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.conv .cx{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 40px));min-height:78px;box-sizing:border-box;padding:12px 18px 14px 152px;border-radius:9px;background:linear-gradient(#efe0bb,#e2cd9c);box-shadow:0 0 0 2px #8a6a3a,0 0 0 4px #1a1020,inset 0 0 18px #b8955a80,0 8px 20px #000a}
+.conv .rt{position:absolute;left:calc(50% - min(280px,50% - 20px) + 8px);bottom:16px;height:150px;max-width:136px;object-fit:contain;object-position:bottom;z-index:2;filter:drop-shadow(0 3px 4px #0008)}
+.conv.eu .cx{padding:12px 152px 14px 18px}.conv.eu .rt{left:auto;right:calc(50% - min(280px,50% - 20px) + 8px);transform:scaleX(-1)}
+.conv.nar .rt{display:none}.conv.nar .cx{padding:14px 22px;background:linear-gradient(#2a2030,#1a1420);box-shadow:0 0 0 2px #8a6a3a,0 0 0 4px #1a1020}.conv.nar p{color:#e8d9b0;font-style:italic;text-align:center}.conv.nar .nm{display:none}
+.conv .nm{display:block;font:700 14px Cinzel,serif;color:#6a1a0a;margin-bottom:3px}.conv.eu .nm{color:#1d4a7a}
+.conv p{margin:0;font:600 14px/1.38 Nunito,sans-serif;color:#2e1c0c;min-height:38px}
+.conv .av{position:absolute;right:10px;bottom:5px;font:700 10px sans-serif;color:#8a5a2a;opacity:0}.conv.eu .av{right:auto;left:12px}.conv.ok .av{opacity:1;animation:cvp .7s infinite alternate}@keyframes cvp{to{transform:translateY(3px)}}
+.conv .bts{display:none;gap:8px;margin-top:8px}.conv.esc .bts{display:flex}.conv.esc .bts .btn{flex:1;margin:0}.conv.esc .av{display:none}
+.conv .pular{position:absolute;right:16px;top:12px;min-width:74px;height:32px;border:0;border-radius:7px;background:rgba(20,14,26,.85);color:#ffe9a8;font:700 12px Nunito,sans-serif;box-shadow:inset 0 0 0 1px #e2b24caa}
+#front .hist{margin-top:4px;border:0;border-radius:6px;padding:5px 14px;background:#3a2418;color:#ffe9a8;font:700 11px Nunito,sans-serif;box-shadow:inset 0 0 0 1px #e2b24c;pointer-events:auto}
+#front .histc{max-width:min(440px,86%)}#front .histc h4{margin:8px 0 2px;font:700 12px Cinzel,serif;color:#e2b24c}#front .histc p.desc{margin:0;text-align:left;font-size:12px;line-height:1.4}
+#front .side2.cria .cgrid{grid-template-columns:repeat(5,1fr);gap:4px 3px}#front .side2.cria .cgrid .c{max-width:100%}
+#front .card.histc{width:min(470px,88%);max-width:none;max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:12px 20px}#front .card.histc h2{margin:0 0 2px;font-size:17px}#front .card.histc p.desc{font-size:12px!important;line-height:1.38;text-align:left;margin:0}#front .card.histc .yn{margin-top:8px}
 </style></head><body>
 <div id="g"><canvas id="c"></canvas><div id="ui"></div></div>
 <script src="data.js"></script>
@@ -455,7 +471,7 @@ html,body{font-family:Nunito,system-ui,sans-serif}
 <script src="data10.js"></script>
 <script src="data11.js"></script>
 <script src="data12.js"></script>
-<script src="data13.js"></script><script src="data14.js"></script><script src="data15.js"></script><script src="data16.js"></script><script src="data17.js"></script><script src="data18.js"></script><script src="data19.js"></script><script src="data20.js"></script><script src="data21.js"></script><script src="data22.js"></script><script src="data23.js"></script><script src="data24.js"></script><script src="hab_listas.js"></script>
+<script src="data13.js"></script><script src="data14.js"></script><script src="data15.js"></script><script src="data16.js"></script><script src="data17.js"></script><script src="data18.js"></script><script src="data19.js"></script><script src="data20.js"></script><script src="data21.js"></script><script src="data22.js"></script><script src="data23.js"></script><script src="data24.js"></script><script src="data25.js"></script><script src="hab_listas.js"></script>
 <script src="npcsheet.js"></script>
 <script src="mountsheet.js"></script>
 <script src="lights.js"></script>

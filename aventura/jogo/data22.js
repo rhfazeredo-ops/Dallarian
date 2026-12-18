@@ -38,5 +38,5 @@
   Object.assign(NPCS.borga, { hiGor: 'Um dos nossos. Armas e amuletos do clã para quem tem sangue Gor. Escolha.' });
   Object.assign(NPCS.moktal, { hiGor: 'Os ancestrais conhecem o seu nome, filho de Rakk\'Gor. Escute, e eles vão falar com você.' });
   Object.assign(NPCS.grok, { hiGor: 'Senta aí, irmão. Carne assada, grogue forte e pele de lobo pra dormir. Para o clã sai mais barato... mentira, não sai.' });
-  if (window.HERO && window.HERO.cls === 'orc' && window.TOWN_TALK && TOWN_TALK.gor) TOWN_TALK.gor.you = ['Força e honra, irmão!', 'Pelo clã! Bom te ver no acampamento.', 'Caçou bem hoje?', 'Os ancestrais estão contigo.', 'O Chefe Thrakka quer guerreiros como você.'];
+  if (window.HERO && (window.HERO.cls === 'orc' || window.HERO.cls === 'xama') && window.TOWN_TALK && TOWN_TALK.gor) TOWN_TALK.gor.you = ['Força e honra, irmão!', 'Pelo clã! Bom te ver no acampamento.', 'Caçou bem hoje?', 'Os ancestrais estão contigo.', 'O Chefe Thrakka quer guerreiros como você.'];
 })();

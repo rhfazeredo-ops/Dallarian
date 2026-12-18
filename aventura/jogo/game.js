@@ -25,7 +25,9 @@ const ARQ = !!(window.HERO && window.HERO.cls === 'arqueiro');
 const SAC = !!(window.HERO && window.HERO.cls === 'sacerdotisa');   // Sacerdotisa (humana do Sol): luz dourada no alvo, clarão em cone, clarão que cura
 const DRU = !!(window.HERO && window.HERO.cls === 'druida');   // Druida (elfa noturna): magia verde, plantas que atacam, clarão verde que cura
 const ORC = !!(window.HERO && window.HERO.cls === 'orc');   // Guerreiro Gor (orc vermelho): espadão, Pisão que atordoa, Golpe Sedento que cura
-const HSPR = ORC ? 'orc' : DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
+const XAM = !!(window.HERO && window.HERO.cls === 'xama');   // Xamã Gor: garras, relâmpago que ricocheteia, totem que cura
+const GOR = ORC || XAM;
+const HSPR = XAM ? 'xam' : ORC ? 'orc' : DRU ? 'dru' : SAC ? 'sac' : PLD ? 'pld' : ARC ? 'arc' : MAGA ? 'maga' : ARQ ? 'arq' : 'paladino';
 const VINI = window.HERO && window.VISUAL_INI && VISUAL_INI[window.HERO.cls];   // visual inicial desta classe (data17.js)
 const imgList = { anjo: 'anjo', idle: HSPR + '_idle', walk: HSPR + '_walk', attack: HSPR + '_attack', bub: 'fx_escudo_luz', ham: 'fx_martelo_luz', gnd: 'fx_terra_santa',
   npcs: 'npcs', mounts: 'mounts', perg: 'perg', tabua: 'tabua', grifo2: 'grifo2', mantic: 'mantic', hipo: 'hipo', flame: 'chama_azul', erva: 'erva', cogumelo: 'cogumelo', cristal: 'cristal', rede: 'rede', grifo: 'grifo', icons: 'icones', hab: 'hab', hab2: 'hab2', hab3: 'hab3', hab4: 'hab4', hab5: 'hab5', hab6: 'hab6', hab7: 'hab7', art: 'art', ico2: 'ico2', montarias: 'montarias' };
@@ -38,6 +40,8 @@ Object.assign(imgList, { bauD0: 'bau_dourado_fechado', bauD1: 'bau_dourado_abert
 if (VINI) Object.assign(imgList, { idle0: VINI.spr + '_idle', walk0: VINI.spr + '_walk', attack0: VINI.spr + '_attack' });
 if (VINI && VINI.spr === 'pla0') Object.assign(imgList, { escudo0: 'pla0_escudo', golpe0: 'pla0_golpe' });
 if (window.HERO && window.HERO.cls === 'orc') imgList.pisao0 = 'orc_pisao';
+if (XAM) Object.assign(imgList, { garra0: 'xam_garra', raio0: 'xam_raio', totem: 'xam_totem' });
+for (const k of ['portao', 'parede', 'canto', 'camas', 'tumulo', 'armario', 'sino']) imgList['pdp_' + k] = 'pdp_' + k;   // cenário das missões pessoais (data25.js)
 const VEXT = (window.HERO && window.VISUAL_EXTRA && VISUAL_EXTRA[window.HERO.cls]) || [];   // skins extras de visual (data17.js)
 for (const v of VEXT) { for (const k of ['idle', 'walk', 'attack']) imgList[k + '_' + v.id] = v.spr + '_' + k; if (imgList.pisao0) imgList['pisao_' + v.id] = v.spr + '_pisao'; if (imgList.golpe0) imgList['golpe_' + v.id] = v.spr + '_golpe'; }   // orc: Pisão batendo o pé (gpt/heroi_anim2.py orc pisao)   // paladina: batida de escudo e golpe vertical do Corte de Luz
 for (const k in imgList) loadImg(k, 'img/' + imgList[k] + '.png');
@@ -98,7 +102,7 @@ const SAVE_KEY = (window.HERO && window.HERO.key) || 'dallarian_v2';
 const HERO_NAME = (window.HERO && window.HERO.name) || 'Dallarian';
 const ARQ_SV = !!(window.HERO && (window.HERO.cls === 'arqueiro' || window.HERO.cls === 'arcano' || window.HERO.cls === 'paladina' || window.HERO.cls === 'druida'));
 // vila onde cada raça nasce (pedido do dono): orc em Rakk'Gor, elfa noturna em Lunária, elfos do sol e sangrentos em Folháurea, humanos em Ribeira
-const CASA = !window.HERO ? 'aldeia' : window.HERO.cls === 'orc' ? 'rakkgor' : window.HERO.cls === 'druida' ? 'lunaria' : ARQ_SV ? 'folhaurea' : 'aldeia', LESTE = CASA === 'rakkgor' || CASA === 'lunaria';
+const CASA = !window.HERO ? 'aldeia' : GOR ? 'rakkgor' : window.HERO.cls === 'druida' ? 'lunaria' : ARQ_SV ? 'folhaurea' : 'aldeia', LESTE = CASA === 'rakkgor' || CASA === 'lunaria';
 const inicioCasa = () => CASA === 'rakkgor' ? { region: 'rakkgor', x: 2640, y: 1580 } : CASA === 'lunaria' ? { region: 'lunaria', x: (WORLD.regions.lunaria.statue || [2400, 1440])[0], y: (WORLD.regions.lunaria.statue || [2400, 1440])[1] + 110 } : CASA === 'folhaurea' && WORLD.startElfo ? WORLD.startElfo : WORLD.start;   // elfo (o ARQ de verdade é declarado mais abaixo)
 function freshSave() {
   return { lvl: 1, xp: 0, money: 0, bags: [], inv: [{ id: 'pedra_regresso', q: 1 }, { id: 'pocao', q: 3 }, { id: 'mana1', q: 2 }, { id: 'pao', q: 4 }, { id: 'agua', q: 4 }].concat(Array(11).fill(null)),
@@ -113,7 +117,7 @@ if (SV.talv !== 2) { if (Object.keys(SV.tal || {}).length) setTimeout(() => { tr
 if (SV.capv !== 1) { if (SV.region === 'vila') SV.x = -1; SV.capv = 1; }   // a Vila de Aldren virou a Cidade Real (mapa novo)
 if (SV.cidv !== 1) { if (SV.region === 'valsanthar' || SV.region === 'rakkgor') SV.x = -1; SV.cidv = 1; }   // Valsanthar virou floresta e Rakk'Gor virou acampamento (dono, dez/2026)
 if (SV.portov !== 1) { if (SV.region === 'porto') SV.x = -1; SV.portov = 1; }   // o Porto de Brumamar foi refeito (mapa novo)
-SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: ORC ? 3000 : 0, humano: 1000 }, SV.rep);
+SV.lang = Object.assign({ sanvari: 0, gor: 0, humano: ARQ_SV ? 0 : 100 }, SV.lang); SV.rep = Object.assign({ sanvari: 1000, gor: GOR ? 3000 : 0, humano: 1000 }, SV.rep);
 if (ARQ_SV) SV.lang.sanvari = 100;   // elfo já nasce falando Sanvarês
 if (SV.corpo) setTimeout(() => { P.fantasma = true; }, 0);   // saiu do jogo como espírito: continua espírito
 function save() { if (!R) return; try { SV.region = R.id; SV.x = Math.round(P.x); SV.y = Math.round(P.y); SV.hp = Math.round(P.hp); SV.mp = Math.round(P.mp); SV.clock = clock; SV.restAt = Date.now(); SV.restTown = !!R.safe; localStorage.setItem(SAVE_KEY, JSON.stringify(SV)); } catch (e) {} }
@@ -175,6 +179,8 @@ if (!LINGUAS) {
   for (const q of QUESTS) if (ids.has(q.req)) q.req = antes(q.req);
   for (let i = QUESTS.length - 1; i >= 0; i--) if (ids.has(QUESTS[i].id)) QUESTS.splice(i, 1);
 }
+const MINHA_CLASSE = (window.HERO && window.HERO.cls) || 'paladino';
+for (let i = QUESTS.length - 1; i >= 0; i--) if (QUESTS[i].cls && QUESTS[i].cls !== MINHA_CLASSE) QUESTS.splice(i, 1);   // missões pessoais: só as do herói (data25.js)
 const QBY = Object.fromEntries(QUESTS.map(q => [q.id, q]));
 const qst = id => SV.quests[id] && SV.quests[id].st;
 function qProg(q) {
@@ -189,7 +195,7 @@ function qReady(q) { if (qst(q.id) !== 'a') return false; if (q.obj.type === 'ta
 function qTurnIn(q) { return q.obj.type === 'talk' ? q.obj.npc : (q.vai || q.giver); }
 const npcRace = N => N && (N.race || (ARQ_SV ? 'humano' : undefined));   // para o elfo, quem não é Sanvari/Gor fala a Língua Comum
 const qRace = q => npcRace(NPCS[q.giver]);
-function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && SV.lvl >= q.lv - 2; }
+function qOpen(q) { return (!SV.quests[q.id] || (q.rpt && qst(q.id) === 'd')) && (!q.req || qst(q.req) === 'd') && (!q.req2 || qst(q.req2) === 'd') && SV.lvl >= (q.cls ? q.lv : q.lv - 2); }
 function qFluent(q) { return !LINGUAS || !q.fl || (SV.lang[qRace(q)] || 0) >= q.fl; }
 function qAvail(q) { return qOpen(q) && qFluent(q); }
 function npcMark(id) {
@@ -240,6 +246,7 @@ function mkMob(sp) {
 // chão livre mais perto (mapas redesenhados podem ter posto pedra/árvore em cima de um ponto antigo)
 function portalSpot(x, y) {   // clareira para a porta da dungeon: nada bloqueando, sem água e sem copa de árvore por cima num raio de ~75
   const ok = (a, b) => { if (a < 120 || b < 120 || a > R.w - 120 || b > R.h - 120) return false;
+    if (R.id === 'charco' && window.PD_POS && Math.abs(a - PD_POS.mosteiro[0]) < 340 && Math.abs(b - PD_POS.mosteiro[1]) < 300) return false;   // o Mosteiro do Leão fica livre para a missão pessoal
     for (let k = 0; k < 13; k++) { const r = k ? 75 : 0, an = k / 12 * 6.283, X = a + Math.cos(an) * r, Y = b + Math.sin(an) * r * .8;
       if (blockedAt(X, Y, 8) || waterAt(R, X, Y) || underTop(X, Y)) return false; } return true; };
   for (let d = 0; d < 1400; d += 24) for (let k = 0; k < (d ? 24 : 1); k++) { const a = k / 24 * 6.283, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (ok(X, Y)) return [Math.round(X), Math.round(Y)]; }
@@ -252,7 +259,7 @@ function freeSpot(x, y, r = 16) {
   return [x, y];
 }
 // missão especial (chefe): ! e ? vermelhos
-const qCor = q => q.esp === 'main' ? '#ffd23a' : q.esp === 'dg' ? '#4ade5a' : q.esp ? '#ff3b3b' : '#4aa8ff';   // principal dourada, dungeon verde, chefe do mundo vermelha, secundária azul
+const qCor = q => q.esp === 'main' ? '#ffd23a' : q.esp === 'dg' ? '#4ade5a' : q.esp === 'pessoal' ? '#c89cff' : q.esp ? '#ff3b3b' : '#4aa8ff';   // principal dourada, dungeon verde, chefe do mundo vermelha, secundária azul
 function npcEsp(id) { const q = QUESTS.find(q => qTurnIn(q) === id && qReady(q)) || QUESTS.find(q => q.giver === id && qAvail(q)); return q ? qCor(q) : ''; }
 function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typeof mshots !== 'undefined') mshots.length = 0;
   R = WORLD.regions[id];
@@ -269,7 +276,7 @@ function enterRegion(id, x, y, silent) { PFXJ.clear(); shots.length = 0; if (typ
   SV.pgAchou = SV.pgAchou || {}; for (const G of window.PERGAMINHOS || []) if (G.onde === R.id && !SV.pgAchou[G.id]) {   // pergaminhos das Crônicas no chão (data24.js)
     let h = 0; for (const c of G.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [fx, fy] = freeSpot(R.w * (.18 + .64 * (h % 997) / 997), R.h * (.18 + .64 * ((h >> 10) % 991) / 991), 14);
     nodes.push({ item: 'perg', x: fx, y: fy, pg: G.id, gone: 0 }); }
-  anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
+  totens.length = 0; pdCols(); anjo = lugarAnjo(); if (anjo && !anjo.cidade && !R.cols.some(c => c.anjo)) { const c = [anjo.x, anjo.y + 4, 30]; c.anjo = 1; R.cols.push(c); }
   portais = R.dg ? [{ id: '__sair', x: R.saida[0] - 10, y: R.saida[1] - 90 }] : Object.entries(window.DUNGEONS || {}).filter(([id, D]) => D.region === R.id && (!D.raid || dgPode(id))).map(([id, D]) => { const [fx, fy] = portalSpot(D.x, D.y); return { id, x: fx, y: fy }; });
   const escondidos = (window.ESCONDIDOS || []).filter(e => e.region === R.id && !(typeof avOculto === 'function' && avOculto(e.id))).map(e => { if (e.gryph) return { id: e.id, x: e.x, y: e.y, gryph: e.gryph }; const [fx, fy] = e.fx != null ? portalSpot(e.fx * R.w, e.fy * R.h) : freeSpot(e.x, e.y, 20); return { id: e.id, x: fx, y: fy }; });
   npcs = R.npcs.concat(escondidos).map(n => { const N = NPCS[n.id] || {}; return { ...n, hx: n.x, hy: n.y, dir: n.guard || 'down', st: 'idle', t: rnd(1, 4), an: 0, soldier: !!(n.guard || n.patrol), pi: 1, pd: 1,
@@ -627,12 +634,17 @@ function busy() { return P.dead || panelOpen() || flight || sail; }
 function attack() { if (busy() || P.st === 'attack' || P.fantasma) return; stopEat(); dismount(true); P.atkQ = false;
   if (SAC || DRU) { const m = fireTarget(DRU ? 300 : ALCANCE_LUZ); if (m) { const ax = m.x - P.x, ay = m.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } }
   else if (!MAGA && !ARQ) { let best = P.target && !P.target.dead && Math.hypot(P.target.x - P.x, P.target.y - P.y) < 150 ? P.target : null, bd = best ? -1 : 130; for (const m of alive()) { const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }   // vira para o inimigo mais perto antes do golpe
-    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.anim = PLD && Math.random() < .5 ? 'escudo' : null; P.t = 0; P.hitDone = false; SND.play(DRU ? 'folha' : SAC ? 'luz' : PLD || ORC ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
+    if (best) { const ax = best.x - P.x, ay = best.y - P.y; P.dir = Math.abs(ax) > Math.abs(ay) ? (ax < 0 ? 'left' : 'right') : (ay < 0 ? 'up' : 'down'); } } P.st = 'attack'; P.anim = PLD && Math.random() < .5 ? 'escudo' : XAM && (P.garraN = !P.garraN) ? 'garra' : null; P.t = 0; P.hitDone = false; SND.play(XAM ? 'garras' : DRU ? 'folha' : SAC ? 'luz' : PLD || ORC ? 'espada' : ARC ? 'arcano' : MAGA ? 'fogo' : ARQ ? 'flecha' : 'swing'); }
 function spend(sk) { const c = sk.cost(); if (P.mp < c) { msg('Mana insuficiente.', '#6cc6ff'); return false; } P.mp -= c; P.lastCast = 0; return true; }
 function castShield() {
   if (busy() || P.fantasma || SK.shield.left > 0 || !spend(SK.shield)) return; stopEat();
   if (PLD) {   // Escudo de Luz frontal: ergue um escudo de energia na direção em que olha; bloqueia tudo que vem da frente; não anda enquanto ergue
     SK.shield.left = SK.shield.cd * .8 * cdMul(); P.escudo = { t: 0, dur: 2.5 + .5 * T('muralha'), dir: P.dir }; SND.play('escudoluz'); return;
+  }
+  if (XAM) {   // Totem Ancestral: finca um totem no chão que cura um pouco a cada segundo quem estiver perto
+    SK.shield.left = SK.shield.cd * 1.15 * cdMul(); P.st = 'attack'; P.anim = 'raio'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
+    let x = P.x + fx * 46, y = P.y + fy * 42; if (blockedAt(x, y, 10) || waterAt(R, x, y)) { x = P.x + 34; y = P.y + 10; if (blockedAt(x, y, 10) || waterAt(R, x, y)) { x = P.x; y = P.y + 4; } }
+    totens.length = 0; totens.push({ x, y, t: 0, tick: .6, dur: 8 + T('muralha') }); PFXJ.add('spawn/summon-rise', x, y + 12, { pal: 'leaf', max: 1.4 }); SND.play('totem'); return;
   }
   if (ORC) {   // Golpe Sedento: um golpe pesado à frente que devolve parte da vida (mais um pouco por inimigo atingido)
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
@@ -702,6 +714,16 @@ function shootFire(kind, abre = 0, lado = 0, espera = 0) {
   shots.push({ kind, x: ox, y: oy, vx, vy, t: 0, life: RNG[kind] / sp + .05 + (kind === 'amis' ? .4 + espera : 0), tgt: kind === 'gold' ? null : m, hit: new Set(), lado, espera, px: tx, py: ty2, ox: bx, oy: by });
 }
 function castHammer() { if (busy() || P.fantasma || SK.hammer.left > 0 || !spend(SK.hammer)) return; stopEat(); dismount(true);
+  if (XAM) {   // Relâmpago Saltador: acerta o alvo e ricocheteia nos inimigos próximos, mais fraco a cada salto
+    const m0 = fireTarget(300); if (!m0) { P.mp += SK.hammer.cost(); return msg('Nenhum inimigo perto para o relâmpago.', '#8ce8ff'); }
+    SK.hammer.left = SK.hammer.cd * .8 * cdMul(); P.st = 'attack'; P.anim = 'raio'; P.t = 0; P.hitDone = true; P.dir = dirTo(m0.x - P.x, m0.y - P.y); const reg = R.id;
+    setTimeout(() => { if (P.dead || P.fantasma || R.id !== reg) return; let de = { x: P.x + FWDV[P.dir][0] * 30, y: P.y + FWDV[P.dir][1] * 26 }, m = m0.dead ? fireTarget(300) : m0, k = 1; const foi = new Set(), total = 4 + T('xam_salto'), perde = .7 + .05 * T('xam_carga');
+      for (let i = 0; i < total && m; i++) { foi.add(m); const alvo = m, forca = k, x0 = de.x, y0 = de.y;
+        fxs.push({ kind: 'relampago', t: -i * .09, x0, y0, x1: alvo.x, y1: alvo.y - 10, k: forca, s: Math.random() * 99 });
+        setTimeout(() => { if (alvo.dead || R.id !== reg) return; const [v, c] = rollCrit((36 + 7.5 * SV.lvl) * forca * spellPow() * (1 + .1 * T('pesado'))); hurt(alvo, v, c, '#8ce8ff'); PFXJ.add('lightning/zap-hit', alvo.x, alvo.y + 4, { max: .6 }); if (i) SND.play('salto'); }, i * 90);
+        de = { x: m.x, y: m.y - 10 }; k *= perde; let o = null, bd = 190; for (const q of alive()) { if (foi.has(q) || MOBS[q.k].amigo) continue; const d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; o = q; } } m = o; }
+      SND.play('trovao'); tremor = Math.max(tremor, .15); }, 230); return;
+  }
   if (ORC) {   // Pisão Gor: bate no chão; o chão racha em volta, causa dano e atordoa um pouco quem estiver perto
     SK.hammer.left = SK.hammer.cd * cdMul(); P.st = 'attack'; P.anim = 'pisao'; P.t = 0; P.hitDone = true; const Rp = 115 * grSize();
     setTimeout(() => { if (P.dead || P.fantasma) return;   // o pé desce no quadro 4: aí treme, racha e acerta
@@ -882,6 +904,7 @@ function playerHit(m, dmg) {
   if (P.escudo && m) { const [fx, fy] = FWDV[P.escudo.dir], dx = m.x - P.x, dy = m.y - P.y; if ((dx * fx + dy * fy) / (Math.hypot(dx, dy) || 1) > .15) { num(P.x, P.y - 40, 'BLOQUEIO', '#ffe6a0'); SND.play('block'); return; } }
   if (T('pld_bloqueio') && Math.random() < .05 * T('pld_bloqueio')) { num(P.x, P.y - 40, 'APAROU', '#ffe6a0'); SND.play('block'); return; }
   if (P.casca > 0) dmg *= .8;
+  if (T('xam_pele') && totens.some(t => Math.hypot(t.x - P.x, t.y - P.y) < TOTEM_R)) dmg *= 1 - .08 * T('xam_pele');
   const el = MOB_ELEM[m.k]; let phys = dmg, elem = 0;
   if (el) { elem = dmg * .4 * (1 - resist()); phys = dmg * .6; }
   const total = Math.max(1, Math.round((phys + elem) * dmgTaken()));
@@ -1040,6 +1063,52 @@ function interact() {
   }
 }
 
+// ---------------------------------------------------------------- conversa em balões: retrato, nome e fala; toque avança, 'Pular' encerra; o jogo fica parado
+let conversando = null;
+const heroArt = () => { const X = visExtra(), ini = VINI && IM.idle === IM.idle0; return X ? X.art : ini ? VINI.art : (window.HERO && window.HERO.cls) || 'paladino'; };
+function conversa(falas, fim, botoes) {   // falas: [[quem, texto]...]; quem 'H' = herói, '' = narração; botoes: escolha no fim [[rótulo, fn]...]
+  closePanel(); joy.id = null; if (conversando) conversando.remove(); let i = -1, dig = null, inteiro = true;
+  const D = document.createElement('div'); D.className = 'conv'; UI.appendChild(D); conversando = D;
+  D.innerHTML = '<img class="rt" alt=""><div class="cx"><b class="nm"></b><p></p><i class="av">▼</i><div class="bts"></div></div><button class="pular">Pular ››</button>';
+  const rt = D.querySelector('.rt'), nm = D.querySelector('.nm'), p = D.querySelector('p'), bts = D.querySelector('.bts'); let trava = performance.now() + 250;
+  const sai = () => { clearInterval(dig); D.remove(); if (conversando === D) conversando = null; last = performance.now(); if (fim) fim(); };
+  const mostra = () => { const [q, t] = falas[i], F = q === 'H' ? [HERO_NAME, null] : (window.FALANTES || {})[q]; D.className = 'conv ' + (q === 'H' ? 'eu' : q ? 'ele' : 'nar');
+    if (q) { const src = 'img/ui/' + (q === 'H' ? heroArt() + '_busto' : 'ret_' + F[1]) + '.png'; if (!rt.src.endsWith(src)) rt.src = src; nm.textContent = F[0]; }
+    clearInterval(dig); let n = 0; inteiro = false; p.textContent = ''; p.dataset.t = t; dig = setInterval(() => { n += 2; p.textContent = t.slice(0, n); if (n >= t.length) { clearInterval(dig); inteiro = true; D.classList.add('ok'); } }, 22); };
+  const escolher = () => { if (!botoes) return sai(); D.querySelector('.pular').style.display = 'none'; D.classList.add('esc'); bts.innerHTML = botoes.map((b, k) => `<button class="btn gold" data-k="${k}">${esc(b[0])}</button>`).join('');
+    bts.querySelectorAll('[data-k]').forEach(b => b.onclick = e => { e.stopPropagation(); const f = botoes[+b.dataset.k][1]; fim = null; sai(); f(); }); };
+  const prox = () => { if (D.classList.contains('esc')) return; if (!inteiro) { clearInterval(dig); p.textContent = falas[i][1]; inteiro = true; D.classList.add('ok'); return; } if (i + 1 >= falas.length) return escolher(); i++; SND.play('fala'); mostra(); };
+  D.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target.closest('button') || performance.now() < trava) return; trava = performance.now() + 120; prox(); });
+  D.querySelector('.pular').onclick = e => { e.stopPropagation(); if (!botoes) return sai(); i = falas.length - 1; mostra(); clearInterval(dig); p.textContent = falas[i][1]; inteiro = true; escolher(); };
+  if (!falas.length) return escolher(); i = 0; mostra();
+}
+// ---- momentos das missões pessoais (data25.js): chegar perto do chefe, pegar o item, escolta, fim da vigília, chefe caído
+function pdUma(q, k) { const s = SV.quests[q.id]; if (!s || !q.conv[k]) return false; s.v = s.v || {}; if (s.v[k]) return false; s.v[k] = 1; save(); return true; }
+const pdEscolheu = q => !!(SV.escolhas && SV.escolhas[q.id] != null);
+function pdEscolha(q, depois) { conversa(q.conv.cai, null, q.luta.escolha.map(([r, f], i) => [r, () => { SV.escolhas = SV.escolhas || {}; SV.escolhas[q.id] = i; save(); conversa(f, depois); }])); }
+function pdAliSe(q) { if (!q.aliSe) return true; if (q.aliSe === 'vigilia') return !!(vig && vig.ativo && vig.q === q) || !!(q.conv && qReady(q) && !(SV.quests[q.id].v || {}).vigFim); if (q.aliSe === 'furia') return mobs.some(m => m.avq === q.id && MOBS[m.k].boss && !m.dead && m.furia); return true; }
+let pdT = 0, pdAnselmo = null;
+function pdMomentos(dt) {
+  if (conversando || panelOpen() || P.dead || P.fantasma || !R) return; pdT -= dt; if (pdT > 0) return; pdT = .15;
+  for (const q of QUESTS) { if (!q.conv || qst(q.id) !== 'a') continue; const C = q.conv;
+    if (C.pega && qReady(q) && pdUma(q, 'pega')) return conversa(C.pega);
+    if (q.av !== R.id) continue;
+    if (C.perto) { const m = mobs.find(m => !m.dead && m.k === C.perto[0] && Math.hypot(m.x - P.x, m.y - P.y) < 190); if (m && pdUma(q, 'perto')) { P.dir = dirTo(m.x - P.x, m.y - P.y); m.dir = dirTo(P.x - m.x, P.y - m.y); return conversa(C.perto[1], () => { m.agg = true; SND.play('roar'); }); } }
+    if (escN && escN.q === q) { if (!escN.fim && Math.hypot(P.x - escN.x, P.y - escN.y) < 220 && pdUma(q, 'escIni')) return conversa(C.escIni);
+      if (escN.emb === 1 && escN.ms.every(m => m.dead) && pdUma(q, 'escMeio')) return conversa(C.escMeio);
+      if (escN.fim && pdUma(q, 'escFim')) { escN.say = null; return conversa(C.escFim); } }
+    if (q.obj.type === 'hold' && qReady(q) && (SV.quests[q.id].v || {}).vig && pdUma(q, 'vigFim')) { for (const m of mobs) if (m.avq === q.id && !m.dead) { m.dead = .001; m.resp = 1e9; PFXJ.add('spawn/poof', m.x, m.y + 10, { max: 1 }); }
+      return conversa(C.vigFim, () => { if (q.daFim && !countItem(q.daFim) && addItem(q.daFim)) lootMsg(q.daFim); save(); }); }
+    if (q.gritos) for (const m of mobs) if (m.avq === q.id && MOBS[m.k].boss && !m.dead) { m.gr = m.gr || 0; const g = q.gritos[m.gr]; if (g && m.hp / m.mhp <= g[0]) { m.gr++; m.fala = { text: g[1], t: 4 }; SND.play('roar');
+        if (m.gr === q.gritos.length) { m.furia = 1; P.fala = { text: 'Ordem do Leão, comigo!', t: 3.5 }; curar(maxHp() * .35); fxs.push({ kind: 'clarao', t: 0, x: P.x, y: P.y }); SND.play('sino'); } } }
+    if (q.luta && qReady(q) && !pdEscolheu(q)) { if (!q._cai) { q._cai = 1; pdT = 1.6; return; } return pdEscolha(q, () => msg('Volte a falar com ' + NPCS[qTurnIn(q)].n + '.', '#f4b840')); }
+  }
+}
+const PD_CENA_L = window.PD_CENA ? PD_CENA() : [];
+function drawPdProps(cx, cy) { for (const [rg, nome, x, y, , pe] of PD_CENA_L) { if (rg !== R.id) continue; const im = IM['pdp_' + nome]; if (!im || !im.width || Math.abs(x - cx - VW / 2) > VW || Math.abs(y - cy - VH / 2) > VH) continue;
+  if (pe) { ctx.save(); ctx.translate(Math.round(x - cx), Math.round(y - cy)); ctx.rotate(Math.PI / 2); ctx.drawImage(im, -im.width >> 1, -im.height >> 1); ctx.restore(); } else ctx.drawImage(im, Math.round(x - cx) - (im.width >> 1), Math.round(y - cy) - (im.height >> 1)); } }
+function pdCols() { if (R._pdc) return; R._pdc = 1; for (const [rg, , x, y, C] of PD_CENA_L) if (rg === R.id) for (const [dx, dy, r] of C) R.cols.push([x + dx, y + dy, r]); }
+
 // ---------------------------------------------------------------- panels (DOM)
 let panel = null;
 const panelOpen = () => !!panel;
@@ -1080,7 +1149,7 @@ function openNpc(id) { conversaNpc = id;
   const N = NPCS[id];
   if (N.flight && !SV.flights.includes(N.flight)) { SV.flights.push(N.flight); msg('Nova rota de voo descoberta: ' + FLIGHTS[N.flight].n + '!', '#f4b840'); save(); }
   const rc = npcRace(N), body = openPanel(N.n, N.t, '');
-  let h = `<p>${speak(window.HERO && window.HERO.cls === 'orc' && N.hiGor ? N.hiGor : N.hi, rc)}</p>`;   // herói orc: os Gor falam com ele como um do clã
+  let h = `<p>${speak(GOR && N.hiGor ? N.hiGor : N.hi, rc)}</p>`;   // herói orc: os Gor falam com ele como um do clã
   if (rc && REPUTACAO) { const L = repLine(rc), fl = Math.floor(SV.lang[rc] || 0);
     h += `<p class="qg">${LINGUAS && fl < 100 ? `Você entende ${fl}% do ${esc(FACTIONS[rc].lang)}. ` : ''}Reputação: <span style="color:${L.c}">${L.n}</span>${L.need ? ` (${L.cur}/${L.need})` : ''}</p>`; }
   QUESTS.filter(q => qTurnIn(q) === id && qReady(q)).forEach(q => h += `<button class="btn gold" data-q="${q.id}" data-m="r"><span class="qm" style="color:${qCor(q)}">?</span>${speak(q.t, rc)}</button>`);
@@ -1105,7 +1174,8 @@ function openNpc(id) { conversaNpc = id;
   const hb = body.querySelector('[data-home]'); if (hb) hb.onclick = () => { SV.home = N.inn; msg('Agora seu lar é: ' + INNS[N.inn].n + '.', '#f4b840'); save(); openNpc(id); };
   const rb = body.querySelector('[data-reset]'); if (rb) rb.onclick = () => { const c = 100 * SV.lvl; if (SV.money < c) return msg('Dinheiro insuficiente.', '#ff8a7a'); SV.money -= c; SV.tal = {}; P.hp = Math.min(P.hp, maxHp()); P.mp = Math.min(P.mp, maxMp()); msg('Seus talentos foram esquecidos.'); save(); openNpc(id); };
 }
-function questDialog(npc, q, mode) {
+function questDialog(npc, q, mode, visto) {
+  if (q.conv && !visto && ((mode === 'a' && q.conv.ini) || (mode === 'r' && q.conv.fim))) { const fala = () => conversa(q.conv[mode === 'a' ? 'ini' : 'fim'], () => questDialog(npc, q, mode, true)); if (mode === 'r' && q.luta && !pdEscolheu(q)) return pdEscolha(q, fala); return fala(); }
   const rc = npcRace(NPCS[npc]), body = openPanel(speak(q.t, rc), esc(NPCS[npc].n), ''), ST = (window.STORY || {})[q.id] || [];
   if (mode === 'a') {
     // janela de missão como no WoW: título, a história contada pelo NPC, objetivos e recompensas num pergaminho
@@ -1123,7 +1193,7 @@ function questDialog(npc, q, mode) {
       if (q.rep) addRep(q.rep[0], q.rep[1]); if (q.lng) addLang(q.lng[0], q.lng[1]);
       if (q.art) { addItem(q.art); lootMsg(q.art); } (q.give || []).forEach(([id, n]) => addItem(id, n));
       for (const it of q.tira || []) { const c = countItem(it); if (c) removeItem(it, c); } if (q.leva && !countItem(q.leva)) { addItem(q.leva); lootMsg(q.leva); }   // item que a história faz você carregar
-      msg('Missão concluída: ' + q.t, '#f4b840');
+      msg('Missão concluída: ' + q.t, '#f4b840'); checarConq();
       if (E) { SV.escolhas = SV.escolhas || {}; SV.escolhas[q.id] = ei; save(); const b2 = openPanel(speak(q.t, rc), esc(NPCS[npc].n), `<div class="qbook"><h4>${esc(E[ei][0])}</h4><p>${speak(E[ei][1], rc)}</p></div><button class="btn" id="ok">Continuar</button>`); b2.querySelector('#ok').onclick = () => openNpc(npc); return; }
       save(); openNpc(npc);
     };
@@ -1265,7 +1335,7 @@ function openLog(tab = 'a', sel) {
 }
 function openTalents(selId) {
   const pts = talentPoints() - spentPoints();
-  const body = openPanel(ORC ? 'Talentos do Guerreiro Gor' : DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
+  const body = openPanel(XAM ? 'Talentos da Xamã Gor' : ORC ? 'Talentos do Guerreiro Gor' : DRU ? 'Talentos da Druida' : SAC ? 'Talentos da Sacerdotisa' : ARC ? 'Talentos do Mago Arcano' : MAGA ? 'Talentos da Maga de Fogo' : ARQ ? 'Talentos do Arqueiro Élfico' : 'Talentos do Paladino', SV.lvl < 10 ? 'Os talentos se abrem no nível 10 (1 ponto por nível)' : `Pontos disponíveis: ${pts} · gastos: ${spentPoints()}`, '', 'wide2');
   const branchPts = b => TAL[b].list.reduce((a, t) => a + T(t.id), 0);
   let h = `<div class="tlado"><div class="tesq"><div class="tcols">`;
   for (const b in TAL) {
@@ -1668,7 +1738,7 @@ function update(dt) {
     f.t += dt;
     if (f.kind === 'ham' && !f.landed && f.t >= 5 / 14) { f.landed = true; SND.play('boom'); grounds.push({ x: f.x, y: f.y, t: 0, tick: 0, dur: GRB.dur + T('pal_eco') }); for (const m of alive()) if (inG(f, m)) { const [v, c] = rollCrit((30 + 6 * SV.lvl) * spellPow() * (1 + .1 * T('pesado'))); hurt(m, v, c); } }
   }
-  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'orcpisao' && f.t > 2.4) || (f.kind === 'orcsede' && f.t > .5) || (f.kind === 'sangue' && f.t > .75) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
+  for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; if ((f.kind === 'orcpisao' && f.t > 2.4) || (f.kind === 'orcsede' && f.t > .5) || (f.kind === 'relampago' && f.t > .34) || (f.kind === 'sangue' && f.t > .75) || (f.kind === 'pisao' && f.t > .9) || (f.kind === 'corteluz' && f.t > .9) || (f.kind === 'lvl' && f.t > 1.4) || (f.kind === 'loot' && f.t > 1.2) || (f.kind === 'zap' && f.t > .3) || (f.kind === 'blast' && f.t > .5) || (f.kind === 'risco' && f.t > .35) || (f.kind === 'conefx' && f.t > .45) || (f.kind === 'luzinha' && f.t > .5) || (f.kind === 'raioluz' && f.t > .3) || (f.kind === 'clarao' && f.t > .7) || (f.kind === 'bub' && P.invul <= 0 && (f.end = (f.end || 0) + dt) > 4 / 12)) fxs.splice(i, 1); }
   for (const g of grounds) { g.t += dt; g.tick += dt; if (g.tick >= 1) { g.tick -= 1; for (const m of alive()) if (inG(g, m)) hurt(m, (12 + 3 * SV.lvl) * spellPow() * (1 + .1 * T('pesado')), false, '#ffe68a'); } }
   for (let i = grounds.length - 1; i >= 0; i--) if (grounds[i].t > (grounds[i].dur || GRB.dur)) grounds.splice(i, 1);
   P.t += dt;
@@ -1686,7 +1756,8 @@ function update(dt) {
         else fxs.push({ kind: 'luzinha', t: .1, x: x1, y: y1 + 12 }); }
       else if (MAGA || DRU) shootFire('bolt'); else if (ARQ) { shootFire('arrow'); if (T('arq_multi') && Math.random() < .1 * T('arq_multi')) setTimeout(() => shootFire('arrow', .12), 110); }
       else for (const m of alive()) { const ddx = m.x - P.x, ddy = m.y - P.y, dd = Math.hypot(ddx, ddy) || 1, fr = (ddx * fx + ddy * fy) / dd;   // golpe pega tudo à frente num leque largo (e quem está colado)
-        if (!(dd < 26 + MOBS[m.k].r || (dd < (ORC ? 92 : 64) + MOBS[m.k].r && fr > (ORC ? .05 : .2)))) continue;   // o espadão do orc alcança mais longe
+        if (!(dd < 26 + MOBS[m.k].r || (dd < (ORC ? 92 : XAM ? 72 : 64) + MOBS[m.k].r && fr > (ORC ? .05 : XAM ? 0 : .2)))) continue;   // o espadão do orc alcança mais longe
+        if (XAM) { if (T('xam_garra') && Math.random() < .12 * T('xam_garra')) setTimeout(() => { if (!m.dead) hurt(m, atkDmg() * .5, false); }, 120); if (T('xam_sede')) SK.hammer.left = Math.max(0, SK.hammer.left - .3 * T('xam_sede')); }
         if (ORC) PFXJ.add('impacts/hit-spark', m.x, m.y - 10, { pal: 'ember', max: .5 });
         const vg = P.vinganca ? 2 : 1, [v, c] = rollCrit(atkDmg() * vg * rnd(.9, 1.1)); hurt(m, v, c); aoAcertar(m, v);
         if (T('julgamento') && Math.random() < .15 && !m.dead) { hurt(m, atkDmg() * .6, false, '#fff4a0'); fxs.push({ kind: 'zap', t: 0, x: m.x, y: m.y }); }
@@ -1773,7 +1844,7 @@ function update(dt) {
     for (const o of mobs) { if (o === m || o.dead) continue; const ex = m.x - o.x, ey = m.y - o.y, e = Math.hypot(ex, ey), mn = (D.r + MOBS[o.k].r) * .8; if (e < mn && e > 0) { m.x += ex / e * (mn - e) * .5; m.y += ey / e * (mn - e) * .5; } }
     m.x = Math.max(20, Math.min(R.w - 20, m.x)); m.y = Math.max(20, Math.min(R.h - 20, m.y));
   }
-  updateTeles(dt); updEvent(dt); avUpd(dt); aliUpd(dt); plantUpd(dt); tremor = Math.max(0, tremor - dt);
+  updateTeles(dt); updEvent(dt); avUpd(dt); aliUpd(dt); plantUpd(dt); totemUpd(dt); tremor = Math.max(0, tremor - dt);
   if (P.target && (P.target.dead || Math.hypot(P.target.x - P.x, P.target.y - P.y) > 320)) P.target = null;
 }
 let tremor = 0;
@@ -2443,7 +2514,7 @@ function drawPlayer(x, y) {
     drawMt(P.mt, mf, r, x, y + 4);   // 1,5x: cavalo maior que quem anda a pé
   }
   if (!P.dead && !P.fantasma && SV.skin !== 'padrao') ctx.filter = skinFiltro() || 'none';
-  { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || IM.attack === IM.attack0 || visExtra()) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
+  { const SH = st === 'attack' && P.anim && (P.anim === 'pisao' || XAM || IM.attack === IM.attack0 || visExtra()) && IM[P.anim + '0'] && IM[P.anim + '0'].width ? IM[P.anim + '0'] : IM[st], c = celOf(SH); ctx.drawImage(SH, f * c, r * c, c, c, Math.round(x - c / 2), Math.round(y - c / 2 - (mt ? 2 : 0) - hy), c, c); }
   ctx.globalAlpha = 1; ctx.filter = 'none';
   if (SV.titulo && !P.dead) txt('<' + SV.titulo + '>', Math.round(x), Math.round(y - 50 - (mt ? 14 : 0)), '#ffd84a', 'center', 8);
   if (P.escudo) {   // escudo de energia na frente da paladina
@@ -2531,7 +2602,7 @@ function drawNpc(n, cx, cy, t, ghost) {   // ghost: see-through redraw under roo
   const MT = n.id.startsWith('mt_'), S = MT ? MOUNT_SHEET : NPC_SHEET, C2 = S.cell, k = S.ids[n.id] ?? 0, row = { down: 0, left: 1, right: 2, up: 3 }[n.dir || 'down'];
   const fr = n.moving ? 2 + Math.floor(n.an * 7) % 4 : (Math.floor(t * 1.5 + (n.x % 7)) % 2);
   const DS = MT ? Math.round(C2 * 1.25) : Math.round(C2 * ((S.sc && S.sc[k]) || S.scBase || 1));   // todos do tamanho do herói; só os Gor um pouco maiores (S.sc, dono dez/2026)   // montado um pouco maior; soldado a pé no tamanho dos outros NPCs (dono, dez/2026)
-  const HK = /^(aldric|seraphine|lyssa|thorgar)_/.exec(n.id), HI = (HK && aliImg(HK[1])) || (n.hs && folhaHeroi(n.hs));   // heróis da história usam a folha própria deles também como NPC
+  const HK = /^(aldric|seraphine|lyssa|thorgar|teodora|livia)_/.exec(n.id), HI = (HK && aliImg(HK[1])) || (n.hs && folhaHeroi(n.hs));   // heróis da história usam a folha própria deles também como NPC
   if (HI && HI.idle.complete && HI.idle.width) { const c = celOf(HI.idle), I = n.moving && HI.walk.width ? HI.walk : HI.idle, f = n.moving ? Math.floor(n.an * 12) % 12 : Math.floor(t * 6) % 6;
     ctx.drawImage(I, f * c, row * c, c, c, x - c / 2, y - c / 2, c, c); }
   else { if (n.moving && !MT && !ghost) drawPes(x, y - 4, n.dir || 'down', n.an * 9, DS / 110, ['#5a3a24', '#7a5232'], 15 * DS / 110);
@@ -2638,10 +2709,11 @@ function render() {
     ctx.globalAlpha = .55; ctx.beginPath(); ctx.ellipse(x, y, z.r * k, z.r * .8 * k, 0, 0, 7); ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, z.r, z.r * .8, 0, 0, 7); ctx.stroke();
   }
-  drawHsProps(cx, cy); drawChaoFx(cx, cy);
+  drawHsProps(cx, cy); drawPdProps(cx, cy); drawTotemChao(cx, cy); drawChaoFx(cx, cy);
   const ents = [];
   for (const m of mobs) if ((!m.dead || m.dead < .6) && Math.abs(m.x - P.x) < VW && Math.abs(m.y - P.y) < VH) ents.push({ y: m.y - (MOBS[m.k].world ? 70 : 0), d: () => drawMob(m, cx, cy) });
   sayList.length = 0;
+  for (const o of [P, ...mobs]) if (o.fala && typeof o.fala === 'object') { if (!conversando) o.fala.t -= 1 / 60; if (o.fala.t <= 0 || o.dead) { o.fala = null; continue; } sayList.push({ x: Math.round(o.x - cx), y: Math.round(o.y - cy) - (o === P ? 46 : MOBS[o.k].r + 52), s: o.fala }); }
   for (const n of npcs) if (Math.abs(n.x - P.x) < VW && Math.abs(n.y - P.y) < VH) ents.push({ y: n.y, d: () => drawNpc(n, cx, cy, gt) });
   for (const p of portais) ents.push({ y: p.y - 40, d: () => drawPortal(p, cx, cy) });
   if (anjo && !anjo.cidade) ents.push({ y: anjo.y, d: () => drawAnjo(cx, cy) });
@@ -2651,6 +2723,7 @@ function render() {
   evEnts(ents, cx, cy);
   if (comp && comp.region === R.id) ents.push({ y: comp.y, d: () => drawNpc(comp, cx, cy, gt) });
   for (const p of plantas) ents.push({ y: p.y, d: () => drawPlanta(p, cx, cy) });
+  for (const t of totens) ents.push({ y: t.y, d: () => drawTotem(t, cx, cy) });
   for (const A of ALI) ents.push({ y: A.y, d: () => { if (A.morto) ctx.globalAlpha = .45; if (!aliDraw(A, cx, cy)) drawNpc(A, cx, cy, gt); ctx.globalAlpha = 1; const x = Math.round(A.x - cx), y = Math.round(A.y - cy) - 58;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 21, y - 1, 42, 6); ctx.fillStyle = A.papel === 'tanque' ? '#5fa0ff' : '#5fd05f'; ctx.fillRect(x - 20, y, Math.round(40 * Math.max(0, A.hp) / A.mhp), 4);
     if (A.morto) txt('caído', x, y - 4, '#ff8a7a', 'center', 8); } });
@@ -2689,6 +2762,7 @@ function render() {
     if (f.kind === 'bub') { let fr; if (f.end) fr = 12 + Math.min(3, Math.floor(f.end * 12)); else if (f.t < 4 / 14) fr = Math.floor(f.t * 14); else fr = 4 + Math.floor(f.t * 10) % 8; ctx.drawImage(IM.bub, fr * 128, 0, 128, 128, Math.round(P.x - cx - 64), Math.round(P.y - cy - 64), 128, 128); }
     if (f.kind === 'lvl') { ctx.globalAlpha = 1 - f.t / 1.4; ctx.fillStyle = '#fff4c0'; ctx.fillRect(Math.round(P.x - cx - 14), 0, 28, Math.round(P.y - cy)); ctx.globalAlpha = 1; txt('NÍVEL ' + SV.lvl + '!', Math.round(P.x - cx), Math.round(P.y - cy - 56 - f.t * 10), '#ffd23a', 'center', 12); }
     if (f.kind === 'loot') { ctx.globalAlpha = Math.max(0, 1 - f.t / 1.2); ctx.fillStyle = f.c; ctx.fillRect(Math.round(f.x - cx - 6), Math.round(f.y - cy - 60), 12, 60); ctx.globalAlpha = 1; }
+    if (f.kind === 'relampago') drawRelampago(f, cx, cy);
     if (f.kind === 'raioluz') {   // feixe dourado do cajado até o alvo: cresce rápido e some
       const k = Math.min(1, f.t / .08), a = Math.max(0, 1 - Math.max(0, f.t - .08) / .22), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = x0 + (f.x1 - f.x0) * k, y1 = y0 + (f.y1 - f.y0) * k;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -2805,9 +2879,9 @@ function buildHudButtons() {
   const place = (o) => `left:${o.x - o.r}px;top:${o.y - o.r}px;width:${o.r * 2}px;height:${o.r * 2}px`;
   $h('micro').innerHTML = `<div class="mic" style="${place(B.menu)}"><i class="hamb"></i></div><div class="mic" id="mi-bag" style="${place(B.bag)}">${svg('bag', 12)}<b id="bagc"></b></div><b id="talc"></b>`;
   $h('acts').innerHTML = `
-    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${ORC ? habDiv('orc_golpe', B.atk.r * 2) : DRU ? habDiv('dru_magia', B.atk.r * 2) : SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
-    <div class="sk" id="sk-hm" style="${place(B.hm)}">${ORC ? habDiv('orc_pisao', B.hm.r * 2) : DRU ? habDiv('dru_brotar', B.hm.r * 2) : SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
-    <div class="sk" id="sk-sh" style="${place(B.sh)}">${ORC ? habDiv('orc_sede', B.sh.r * 2) : DRU ? habDiv('dru_cura', B.sh.r * 2) : SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
+    <div class="sk big" id="sk-atk" style="${place(B.atk)}">${XAM ? habDiv('xam_garras', B.atk.r * 2) : ORC ? habDiv('orc_golpe', B.atk.r * 2) : DRU ? habDiv('dru_magia', B.atk.r * 2) : SAC ? habDiv('sac_luz', B.atk.r * 2) : PLD ? habDiv('pld_golpe', B.atk.r * 2) : ARC ? habDiv('arc_tiro', B.atk.r * 2) : habDiv(MAGA ? 'mag_seta' : ARQ ? 'arq_flecha' : 'pal_golpe', B.atk.r * 2)}<u>A</u></div>
+    <div class="sk" id="sk-hm" style="${place(B.hm)}">${XAM ? habDiv('xam_raio', B.hm.r * 2) : ORC ? habDiv('orc_pisao', B.hm.r * 2) : DRU ? habDiv('dru_brotar', B.hm.r * 2) : SAC ? habDiv('sac_clarao', B.hm.r * 2) : PLD ? habDiv('pld_corte', B.hm.r * 2) : ARC ? habDiv('arc_misseis', B.hm.r * 2) : habDiv(MAGA ? 'mag_bola' : ARQ ? 'arq_rede' : 'pal_martelo', B.hm.r * 2)}<div class="cd"></div><span class="cdt"></span><u>B</u></div>
+    <div class="sk" id="sk-sh" style="${place(B.sh)}">${XAM ? habDiv('xam_totem', B.sh.r * 2) : ORC ? habDiv('orc_sede', B.sh.r * 2) : DRU ? habDiv('dru_cura', B.sh.r * 2) : SAC ? habDiv('sac_cura', B.sh.r * 2) : PLD ? habDiv('pld_escudo', B.sh.r * 2) : ARC ? habDiv('arc_teleporte', B.sh.r * 2) : habDiv(MAGA ? 'mag_escudo' : ARQ ? 'arq_dourado' : 'pal_escudo', B.sh.r * 2)}<div class="cd"></div><span class="cdt"></span><u>X</u></div>
     <div class="sk sm" id="sk-pot" style="${place(B.pot)}"><div class="ic" id="ipot"></div><div class="cd"></div><b id="cpot"></b></div>
     <div class="sk sm" id="sk-mpot" style="${place(B.mpot)}"><div class="ic" id="impot"></div><div class="cd"></div><b id="cmpot"></b></div>
     <div class="sk sm" id="sk-mnt" style="${place(B.mnt)}"><div class="ic" id="imnt"></div></div>
@@ -3005,7 +3079,7 @@ function boot() {
   const away = Math.max(0, (Date.now() - (SV.restAt || Date.now())) / 1000), got = Math.round(restTick(away, SV.restTown));
   enterRegion(start.region, start.x, start.y);
   if (got > 0 && away > 120) msg(`Você descansou: +${got} XP descansado (XP em dobro ao caçar).`, '#8cc8ff');
-  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (ORC ? 'guerreiro Gor' : DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. ' + (NPCS[(QUESTS.find(q => q.id === 'hs_1') || {}).giver] ? NPCS[QUESTS.find(q => q.id === 'hs_1').giver].n + ' tem uma missão para você (! dourada).' : 'Fale com quem tem ! na cabeça.'), '#f4b840');
+  if (!Object.keys(SV.quests).length && SV.lvl === 1) msg('Bem-vindo a Aldren, ' + (XAM ? 'xamã Gor' : ORC ? 'guerreiro Gor' : DRU ? 'druida' : SAC ? 'sacerdotisa' : PLD ? 'paladina' : ARC ? 'mago arcano' : MAGA ? 'maga' : ARQ ? 'arqueiro' : 'paladino') + '. ' + (NPCS[(QUESTS.find(q => q.id === 'hs_1') || {}).giver] ? NPCS[QUESTS.find(q => q.id === 'hs_1').giver].n + ' tem uma missão para você (! dourada).' : 'Fale com quem tem ! na cabeça.'), '#f4b840');
 }
 // ===================================================================== COLEÇÃO, CONQUISTAS, TÍTULOS, SKINS, DIÁRIO, CONJUNTOS (11/12)
 SV.conq = SV.conq || {}; SV.st = Object.assign({ kills: 0, mortes: 0 }, SV.st || {}); SV.diario = SV.diario || {}; SV.colM = SV.colM || {}; SV.dgHard = SV.dgHard || {};
@@ -3048,7 +3122,7 @@ const CONQ = [
 // Conjuntos de artefatos: bônus por quantidade de peças equipadas do mesmo conjunto
 CONQ.push({ id: 'cronicas', n: 'Guardião do Saber', d: 'Leia todas as Lendas de Dallarian.', tit: 'Guardião do Saber', mount: 'redea_lobo_saber',
   ok: () => (window.PERGAMINHOS || []).length > 0 && PERGAMINHOS.every(G => (SV.pgLido || {})[G.id]), prog: () => [Object.keys(SV.pgLido || {}).length, (window.PERGAMINHOS || []).length] });
-for (const c of (window.CONQ_EXTRA || [])) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: c.reliq ? () => DUNGEONS.covil.reliquias.every(hasItem) : () => qst(c.q) === 'd' });
+for (const c of (window.CONQ_EXTRA || [])) if (!c.cls || c.cls === MINHA_CLASSE) CONQ.push({ id: c.id, n: c.n, d: c.d, tit: c.tit, ok: c.reliq ? () => DUNGEONS.covil.reliquias.every(hasItem) : () => qst(c.q) === 'd' });
 const SETS = Object.assign({ minas: { n: 'Conjunto do Capataz', b: { 2: { hp: 50 }, 3: { dmg: 6 }, 5: { hp: 140, dmg: 14, mp: 40 } } } }, window.DG_SETS || {});
 function contaConjuntos() { const c = {}; for (const id of SV.eq) if (id && ITEMS[id] && ITEMS[id].set) c[ITEMS[id].set] = (c[ITEMS[id].set] || 0) + 1; return c; }
 function bonusConjuntos() { const o = { hp: 0, dmg: 0, mp: 0 }, c = contaConjuntos(); for (const s in c) { const S = SETS[s]; if (!S) continue; for (const k in S.b) if (c[s] >= +k) for (const st in S.b[k]) o[st] += S.b[k][st]; } return o; }
@@ -3147,10 +3221,11 @@ checarConq(true); window.__conjOk = 1;
 // ===================================================================== AVENTURAS (motor): pistas, ondas, bandos, chefe e acompanhante
 const AVQ = QUESTS.filter(q => q.av);
 let comp = null, onda = null, escN = null, vig = null; const VIG_R = 150;
-function avPt(f) { R._avp = R._avp || {}; const k = f[0] + ',' + f[1]; if (!R._avp[k]) R._avp[k] = portalSpot(f[0] * R.w, f[1] * R.h); return R._avp[k]; }
+function avPt(f) { if (f[0] > 1) return [f[0], f[1]]; R._avp = R._avp || {}; const k = f[0] + ',' + f[1]; if (!R._avp[k]) R._avp[k] = portalSpot(f[0] * R.w, f[1] * R.h); return R._avp[k]; }
 function avPistas() { const L = []; for (const q of AVQ) { if (q.av !== R.id || q.obj.type !== 'inspect' || qst(q.id) !== 'a') continue; const s = SV.quests[q.id]; s.f = s.f || [];
   for (let i = 0; i < q.obj.pts.length; i++) { if (s.f.includes(i)) continue; const p = q.obj.pts[i], [x, y] = avPt(p); L.push({ q, i, x, y, t: p[2] }); if (q.obj.ordem) break; } } return L; }
 function avAchar(pi) { const s = SV.quests[pi.q.id]; s.f = s.f || []; if (s.f.includes(pi.i)) return; s.f.push(pi.i); s.c = s.f.length; SND.play('epic');
+  if (Array.isArray(pi.t)) { save(); conversa(pi.t, () => { if (s.c >= pi.q.obj.n) msg(`${pi.q.t} — completa! Volte a falar com ${NPCS[qTurnIn(pi.q)].n}.`, '#f4b840'); else msg(`${pi.q.obj.rot}: ${s.c}/${pi.q.obj.n}`, '#f4b840'); }); return; }
   openPanel(`${pi.q.obj.ic || '🔍'} ${pi.q.obj.tit || 'Pista'}`, `${s.c}/${pi.q.obj.n} · ${pi.q.t}`, `<div class="qbook"><p style="line-height:1.5">${esc(pi.t)}</p></div>`);
   if (s.c >= pi.q.obj.n) msg(`${pi.q.t} — completa! Volte a falar com ${NPCS[qTurnIn(pi.q)].n}.`, '#f4b840'); save(); }
 function avDesenhaPista(pi, cx, cy) { const x = Math.round(pi.x - cx), y = Math.round(pi.y - cy), p = .5 + .5 * Math.sin(gt * 5 + pi.i);
@@ -3165,6 +3240,7 @@ function avAtual() {   // aventura com acompanhante: a que tem missão ativa (ou
 }
 let avT = 0;
 function avUpd(dt) {
+  pdMomentos(dt); if (conversando) return;
   avT -= dt;
   if (avT <= 0) { avT = 1;
     const A = avAtual(); if (!A) comp = null;
@@ -3212,6 +3288,7 @@ function avUpd(dt) {
         if (Math.hypot(E.x - bx, E.y - by) < sp * .3) { E.preso += dt; if (E.preso > 1.2) { E.x = tx; E.y = ty; E.preso = 0; } } } }
   } else if (escN) { escN.t += dt; escN.an += dt; escN.st = 'idle'; if (escN.say) { escN.say.t -= dt; if (escN.say.t <= 0) escN.say = null; } }
   if (vig) { const V = vig, o = V.q.obj, s = SV.quests[V.q.id], dP = Math.hypot(P.x - V.x, (P.y - V.y) / .75);
+    if (!V.ativo && dP < VIG_R && V.q.conv && pdUma(V.q, 'vig')) { SND.play('sino'); conversa(V.q.conv.vig); return; }
     if (!V.ativo && dP < VIG_R) { V.ativo = true; msg('A vigília começou! Fique dentro do círculo.', '#ffd84a'); SND.play('carga'); }
     if (V.ativo && !P.dead) {
       if (dP < VIG_R + 20) { s.t = (s.t || 0) + dt; V.fora = 0; V.sp -= dt;
@@ -3239,14 +3316,18 @@ const ALI_DEF = { aldric: { id: 'ali_aldric', papel: 'tanque', oi: 'Aldric, a se
   rhaz: { id: 'ali_rhaz', papel: 'tanque', oi: 'Rhaz de Rakk\'Gor! Gor não deixa amigo lutar sozinho!', falas: ['Bate neles, eu aguento!', 'Meus guerreiros ouvem sussurros à noite. Hoje eles vão ouvir o meu grito.', 'Escudo no chão é escudo perdido!', 'Mais forte que a montanha!', 'Pela honra de Rakk\'Gor!'] },
   ozren: { id: 'ali_ozren', papel: 'magia', oi: 'Ozren, arquimago errante. Vamos acabar com isso depressa.', falas: ['Cada feitiço tem um preço. Este eu pago com gosto.', 'Interessante... muito interessante.', 'Fique longe da minha mira!', 'Já li sobre coisas assim. Nunca achei que veria.', 'A magia não é força. É paciência. Agora, força!'] },
   sola: { id: 'ali_sola', papel: 'arco', oi: 'Sola, vigia de Folháurea. Meu arco é seu.', falas: ['Eu vejo tudo lá de cima. Hoje vejo daqui.', 'O sol não erra, eu também não.', 'Mais um que não volta para a Fenda.', 'Os Sanvari lembram de quem luta ao lado deles.', 'Abaixe a cabeça!'] } };
+Object.assign(ALI_DEF, {   // irmãos da Ordem do Leão (missões pessoais do Dallarian)
+  esp_tome: { id: 'ali_esp_tome', papel: 'tanque', oi: 'Olha só, o caçula cresceu!', falas: ['Essa doeu? Em mim não dói mais nada!', 'Quem fez o pão hoje? Saudade de pão.', 'Pelo Leão!'] },
+  esp_caio: { id: 'ali_esp_caio', papel: 'dps', oi: 'Esquerda, menino! Você sempre esquece a esquerda!', falas: ['Continua lento, hein?', 'Essa finta fui eu que te ensinei!', 'Dez anos sem treinar e ainda sou melhor!'] },
+  esp_beatriz: { id: 'ali_esp_beatriz', papel: 'cura', oi: 'Segure firme. Desta vez, estamos todos aqui.', falas: ['Respire. Eu seguro a luz.', 'Você nunca esteve sozinho.', 'O Leão não abandona os seus.'] } });
 const ALI_HP = { tanque: [400, 125], cura: [250, 60], dps: [320, 85], arco: [280, 70], magia: [260, 65] };
 function aliQuem() {
   if (R.id === 'dg_covil' && (qst(DUNGEONS.covil.quest) === 'a' || dgFeita('covil'))) return ['aldric', 'seraphine', 'lyssa', 'thorgar'];
-  const s = new Set(); for (const q of QUESTS) if (q.aliados && q.av === R.id && qst(q.id) === 'a') q.aliados.forEach(a => s.add(a)); return [...s];
+  const s = new Set(); for (const q of QUESTS) if (q.aliados && q.av === R.id && qst(q.id) === 'a' && pdAliSe(q)) q.aliados.forEach(a => s.add(a)); return [...s];
 }
 let aliT = 0;
 // folhas próprias dos heróis (img/ali_<k>_idle/walk/attack, feitas com gpt/heroi_ini.py + heroi_anim2.py); sem folha, usa o desenho de NPC
-const ALI_IM = {}, ALI_FOLHA = ['aldric', 'seraphine', 'lyssa', 'thorgar'];
+const ALI_IM = {}, ALI_FOLHA = ['aldric', 'seraphine', 'lyssa', 'thorgar', 'teodora', 'livia', 'esp_tome', 'esp_beatriz', 'esp_caio'];
 const FH_IM = {};   // NPCs desenhados com a folha de um herói (ex.: sentinelas e aventureiros elfos noturnos de Lunária)
 function folhaHeroi(p) { if (!FH_IM[p]) { FH_IM[p] = {}; for (const s of ['idle', 'walk']) { const i = new Image(); i.src = 'img/' + p + '_' + s + '.png'; FH_IM[p][s] = i; } } return FH_IM[p]; }
 function aliImg(k) { if (!ALI_FOLHA.includes(k)) return null; if (!ALI_IM[k]) { ALI_IM[k] = {}; for (const s of ['idle', 'walk', 'attack']) { const i = new Image(); i.src = 'img/ali_' + k + '_' + s + '.png'; ALI_IM[k][s] = i; } } return ALI_IM[k]; }
@@ -3254,7 +3335,8 @@ function aliDraw(A, cx, cy) { const I = aliImg(A.k); if (!I || !I.idle.complete 
   const st = A.atk > 0 ? 'attack' : A.st === 'walk' ? 'walk' : 'idle', SH = I[st].complete && I[st].width ? I[st] : I.idle, c = celOf(SH), r = Math.max(0, ROWS.indexOf(A.dir));
   const f = frameOf(st === 'walk' ? PA_WALK2 : PA[st], st === 'attack' ? .5 - A.atk : A.t), x = Math.round(A.x - cx), y = Math.round(A.y - cy);
   ctx.fillStyle = 'rgba(30,18,10,.28)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 12, 9, 0, 0, 7); ctx.fill();
-  ctx.drawImage(SH, f * c, r * c, c, c, x - c / 2, y - c / 2, c, c); txt(NPCS[A.id].n, x, y - 36, '#9fe0ff', 'center', 9); return true; }
+  const esp = A.k.startsWith('esp_'); if (esp) { ctx.save(); ctx.globalAlpha *= .72 + .1 * Math.sin(gt * 3 + A.x); }
+  ctx.drawImage(SH, f * c, r * c, c, c, x - c / 2, y - c / 2, c, c); if (esp) ctx.restore(); txt(NPCS[A.id].n, x, y - 36, '#9fe0ff', 'center', 9); return true; }
 function aliHit(A, v, m) { if (A.morto) return; v = Math.max(1, Math.round(v * (A.papel === 'tanque' ? .5 : 1))); A.hp -= v; num(A.x, A.y - 46, v, '#ff8a7a');
   if (A.hp <= 0) { A.hp = 0; A.morto = 8; A.st = 'idle'; A.say = { text: A.papel === 'tanque' ? 'Não... aguenta você!' : 'Eu... não consigo...', t: 3 }; msg(`${NPCS[A.id].n} caiu! Ele se levanta quando a luta acabar.`, '#ff8a7a'); for (const o of mobs) if (o.alvo === A) o.alvo = null; } }
 function aliBate(A, m, v, cor) { if (m.dead || m.evade) return; A.atk = .5; m.hp -= v; m.flash = .12; m.show = 4; m.agg = true; num(m.x + rnd(-5, 5), m.y - 26, v, cor); if (m.hp <= 0) kill(m); }
@@ -3304,6 +3386,34 @@ function aliUpd(dt) {
     if (d > 14) { const sp = Math.min(d, (inim.length ? 150 : 160) * dt * (d > 160 ? 1.6 : 1)); A.x += dx / d * sp; A.y += dy / d * sp; collideCircle(A, 10); A.st = 'walk'; A.dir = dirTo(dx, dy); } else A.st = 'idle';
   }
 }
+// ---------------------------------------------------------------- totem da xamã (habilidade X): cura um pouco a cada segundo quem está no círculo
+const totens = [], TOTEM_R = 130;
+function totemUpd(dt) {
+  for (let i = totens.length - 1; i >= 0; i--) { const t = totens[i]; t.t += dt; t.tick -= dt;
+    if (t.t >= t.dur) { fxs.push({ kind: 'blast', t: .2, x: t.x, y: t.y, r: 20, c: '#6fe0a0' }); totens.splice(i, 1); continue; }
+    if (t.tick <= 0) { t.tick = 1; t.pulso = .6; const perto = o => Math.hypot(o.x - t.x, (o.y - t.y) / .8) < TOTEM_R, k = .035 * (T('egide') ? 1.5 : 1) * spellPow();
+      if (perto(P) && !P.dead && !P.fantasma && P.hp < maxHp()) curar(maxHp() * k);
+      for (const A of ALI) if (!A.morto && A.hp < A.mhp && perto(A)) A.hp = Math.min(A.mhp, A.hp + A.mhp * k); }
+    t.pulso = Math.max(0, (t.pulso || 0) - dt); }
+}
+function drawTotemChao(cx, cy) { for (const t of totens) { const x = Math.round(t.x - cx), y = Math.round(t.y - cy), a = Math.min(1, t.t / .3, (t.dur - t.t) / .4);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .13 * a; ctx.fillStyle = '#3fe08a'; ctx.beginPath(); ctx.ellipse(x, y, TOTEM_R, TOTEM_R * .8, 0, 0, 7); ctx.fill();
+  ctx.globalAlpha = .5 * a; ctx.strokeStyle = '#8affb0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, TOTEM_R, TOTEM_R * .8, 0, 0, 7); ctx.stroke();
+  if (t.pulso) { const k = 1 - t.pulso / .6; ctx.globalAlpha = (1 - k) * .8 * a; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, TOTEM_R * k, TOTEM_R * .8 * k, 0, 0, 7); ctx.stroke(); } ctx.restore(); } }
+function drawTotem(t, cx, cy) { const im = IM.totem, x = Math.round(t.x - cx), y = Math.round(t.y - cy), g = Math.min(1, t.t / .25), a = Math.min(1, (t.dur - t.t) / .4);
+  ctx.globalAlpha = .3 * a; ctx.fillStyle = '#1e120a'; ctx.beginPath(); ctx.ellipse(x + 3, y + 4, 24 * g, 20 * g, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a;
+  if (im && im.width) { const w = Math.round(im.width * g), h = Math.round(im.height * g); ctx.drawImage(im, x - (w >> 1), y - (h >> 1), w, h); }
+  const b = .5 + .5 * Math.sin(gt * 5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (.35 + .3 * b) * a; ctx.fillStyle = '#5affa0'; ctx.beginPath(); ctx.arc(x, y, 7 + 2 * b, 0, 7); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 1; bar(x - 12, y - 40, 24, 2, 1 - t.t / t.dur, '#6fe0a0'); }
+function drawRelampago(f, cx, cy) {   // raio em zigue-zague que muda de forma a cada instante
+  if (f.t < 0) return; const a = Math.max(0, 1 - f.t / .34), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = f.x1 - cx, y1 = f.y1 - cy, L = Math.hypot(x1 - x0, y1 - y0) || 1, n = Math.max(3, Math.round(L / 22)), q = Math.floor(f.t * 24), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
+  const al = i => { const v = Math.sin((i + 1) * 127.1 + f.s * 31.7 + q * 74.7) * 43758.5; return (v - Math.floor(v)) * 2 - 1; }, pts = [[x0, y0]];
+  for (let i = 1; i < n; i++) { const u = i / n, d = al(i) * 13; pts.push([x0 + (x1 - x0) * u + nx * d, y0 + (y1 - y0) * u + ny * d]); } pts.push([x1, y1]);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const tr = () => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }, g = .55 + .45 * f.k;
+  for (const [w, c, o] of [[12, '#1a7ad0', .35], [6, '#4ad8ff', .65], [2.2, '#f0ffff', 1]]) { ctx.globalAlpha = a * o; ctx.strokeStyle = c; ctx.lineWidth = w * g; tr(); }
+  ctx.lineWidth = 1.4; ctx.strokeStyle = '#a8f4ff'; ctx.globalAlpha = a * .8; for (let i = 1; i < n; i += 2) { const [x, y] = pts[i], d = al(i + 40) * 16, e = al(i + 80) * 14; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * d + e * .4, y + ny * d + e * .4); ctx.lineTo(x + nx * d * 1.7 + e, y + ny * d * 1.6 + e * .6); ctx.stroke(); }
+  ctx.globalAlpha = a * .9; ctx.fillStyle = '#bff8ff'; ctx.beginPath(); ctx.arc(x1, y1, 7 * g * a, 0, 7); ctx.fill(); ctx.restore(); }
 // ---------------------------------------------------------------- plantas da druida (habilidade B)
 const plantas = [];
 function plantUpd(dt) {
@@ -3326,7 +3436,7 @@ function drawPlanta(p, cx, cy) {
 // ---------------------------------------------------------------- objetivo da missão escolhida (toque na missão do lado direito)
 // SV.foco = missão escolhida (sem escolha = a primeira da lista). alvoQ diz onde ir; se for em outra região, a seta aponta para a saída certa.
 function focoQ() { const ativas = QUESTS.filter(q => qst(q.id) === 'a'); return ativas.find(q => q.id === SV.foco) || ativas.sort((a, b) => qReady(b) - qReady(a))[0] || null; }
-function ptReg(reg, p) { const r = WORLD.regions[reg]; if (!r) return null; if (reg === R.id) return avPt(p); return [p[0] * r.w, p[1] * r.h]; }
+function ptReg(reg, p) { const r = WORLD.regions[reg]; if (!r) return null; if (reg === R.id || p[0] > 1) return p[0] > 1 ? [p[0], p[1]] : avPt(p); return [p[0] * r.w, p[1] * r.h]; }
 function centroSpawns(reg, k) { const L = (WORLD.regions[reg].spawns || []).filter(s => s.k === k); if (!L.length) return null; let x = 0, y = 0; for (const s of L) { x += s.x; y += s.y; } x /= L.length; y /= L.length;
   const s0 = L.reduce((b, s) => Math.hypot(s.x - x, s.y - y) < Math.hypot(b.x - x, b.y - y) ? s : b); return [s0.x, s0.y, Math.min(420, 80 + Math.sqrt(L.length) * 60)]; }
 function regiaoDe(lista) { if (lista.includes(R.id)) return R.id; let best = null, bd = 1e9; for (const id of lista) { const d = rotaAte(id, true); if (d < bd) { bd = d; best = id; } } return best || lista[0]; }
@@ -3394,7 +3504,7 @@ function loop(now) {
   if (R && loadedN >= toLoad) {
     if (fadeDir === 1) { fade += dt * 4; if (fade >= 1) { fade = 1; fadeDir = -1; fadeCb && fadeCb(); fadeCb = null; } }
     else if (fadeDir === -1) { fade -= dt * 3; if (fade <= 0) { fade = 0; fadeDir = 0; } }
-    if (!fadeDir) update(dt);
+    if (!fadeDir && !conversando) update(dt);   // conversa em balões: o jogo inteiro espera
     SND.setMode(musicMode(), dayLight().a > .3);
     saveT += dt; if (saveT > 5) { saveT = 0; save(); }
   }

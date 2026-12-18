@@ -180,6 +180,12 @@ const SND = (() => {
     rede: t => { noise(t, .3, .18, { type: 'lowpass', f: 2500, f2: 600, dest: sfx }); [79, 83].forEach((m, i) => tone('sine', mf(m), t + .1 + i * .06, .25, .05, { dest: sfx })); },
     dourado: t => { tone('triangle', 330, t, .12, .14, { slide: 160, dest: sfx }); tone('sine', mf(96), t + .02, .35, .07, { slide: mf(84), r: .2, dest: sfx }); noise(t + .02, .25, .1, { type: 'bandpass', f: 7000, q: 2, dest: sfx }); },
     martelo: t => { noise(t, .3, .2, { type: 'bandpass', f: 600, f2: 3000, q: 1, dest: sfx }); [79, 84, 88].forEach((m, i) => tone('triangle', mf(m), t + i * .05, .4, .06, { r: .3, dest: sfx })); },
+    garras: t => [0, .04, .08].forEach((d, i) => noise(t + d, .1, .2, { type: 'bandpass', f: 1800 + i * 500, f2: 5200, q: 2, dest: sfx })),
+    trovao: t => { noise(t, .12, .4, { type: 'highpass', f: 2200, dest: sfx }); noise(t + .05, .7, .34, { type: 'lowpass', f: 900, f2: 120, dest: sfx }); tone('sawtooth', 1400, t, .12, .08, { slide: 180, dest: sfx }); tone('sine', 60, t + .04, .55, .22, { slide: 34, r: .3, dest: sfx }); },
+    salto: t => { noise(t, .07, .16, { type: 'highpass', f: 3500, dest: sfx }); tone('square', 1700, t, .07, .04, { slide: 420, dest: sfx }); },
+    totem: t => { [0, .16].forEach(d => { tone('sine', 110, t + d, .2, .3, { slide: 55, dest: sfx }); noise(t + d, .06, .16, { type: 'lowpass', f: 700, dest: sfx }); }); [67, 70, 74].forEach((m, i) => tone('triangle', mf(m), t + .28 + i * .07, .5, .06, { vib: 4, r: .35, dest: sfx })); },
+    sino: t => [[523, .2], [1046, .1], [1570, .06], [2510, .03]].forEach(([f, v]) => { tone('sine', f, t, 1.6, v, { r: 1.2, dest: sfx }); tone('sine', f * 1.003, t + .9, 1.4, v * .7, { r: 1, dest: sfx }); }),
+    fala: t => tone('triangle', 520, t, .05, .05, { slide: 420, dest: sfx }),
     // ---- chefes
     carga: t => { tone('sawtooth', 70, t, 1.2, .14, { slide: 140, lp: 500, a: .2, r: .2, dest: sfx }); noise(t, 1.1, .08, { type: 'lowpass', f: 300, f2: 900, dest: sfx }); },
     investida: t => { for (let i = 0; i < 5; i++) { tone('sine', 70, t + i * .08, .1, .3, { slide: 40, dest: sfx }); noise(t + i * .08, .08, .12, { type: 'lowpass', f: 400, dest: sfx }); } },
