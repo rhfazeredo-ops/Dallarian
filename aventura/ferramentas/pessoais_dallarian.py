@@ -68,3 +68,4 @@ q = quadro(T, ((60, 150, 80), (10, 40, 30)), 6); d = ImageDraw.Draw(q); d.rectan
 tira = Image.new('RGBA', (96 * len(IC), 96))
 for k, n in enumerate(IC): tira.paste(IC[n], (k * 96, 0))
 tira.save('dist/img/hab8.png'); json.dump(list(IC), open('dist/img/hab8.json', 'w')); p = 'dist/hab_listas.js'; s = open(p).read(); H = json.loads(s[s.index('{'):s.rindex('}') + 1]); H['hab8'] = list(IC); open(p, 'w').write('window.HAB_TIRAS = ' + json.dumps(H, ensure_ascii=False) + ';\n')
+import subprocess; subprocess.run([sys.executable, 'gpt/xama_icones.py'], check=True)   # ícones definitivos da xamã por cima dos provisórios

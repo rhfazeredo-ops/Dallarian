@@ -702,7 +702,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
   `ferramentas/xama.py [F=.074]` → `xam_idle/walk/attack` (garra direita), `xam_garra` (esquerda, alterna a cada golpe) e `xam_raio` (magia); braços dobram no ombro e no cotovelo
   na resolução cheia e todos os quadros são reduzidos igual, com a mesma paleta (nítido). Salão: `heroi_ini_hub2.py ref/herois/xama_arte.png xama`. Sem visual inicial.
 - A = garras (alcance 72). B = Relâmpago Saltador: alvo + 3 saltos (raio 190), 70% da força a cada salto (`fxs relampago`). X = Totem Ancestral (`totens`, raio 130, 8 s, cura 3,5% da vida por segundo, também aliados; arte = totem de crânios do acampamento).
-  Talentos em data19.js (Espíritos, Fera, Tempestade; singulares `xam_*`). Ícones das 3 habilidades provisórios (tira `hab8`, feita por `pessoais_dallarian.py`).
+  Talentos em data19.js (Espíritos, Fera, Tempestade; singulares `xam_*`). Ícones das 3 habilidades: arte do dono `ref/herois/xama_icones.png` → `ferramentas/xama_icones.py` (tira `hab8`).
 - Conversa em balões: `conversa(falas, fim, botoes)` no game.js (retratos `img/ui/ret_*.png`, nomes em `FALANTES`; 'H' = herói, '' = narração). O jogo fica parado (`conversando`). Toque avança, "Pular" encerra.
 - Missões pessoais em `data25.js`: `q.cls` (só aquele herói), `esp: 'pessoal'` (! lilás), níveis 10/15/20/25/30, quem dá é NPC da MESMA RAÇA do herói (regra do dono). `conv`, `gritos`, `luta.escolha`, `aliSe`, `req2`, `daFim` explicados no topo do arquivo; momentos em `pdMomentos`.
 - Dallarian: Teodora (Ribeira) → Desfiladeiro, Charco (Mosteiro do Leão), Mata, Cume (sino), Caldeira (Mestre Anselmo). Título "Último Leão". FALTA a skin exclusiva (dono vai mandar a arte): dar também a quem já concluiu `pd_paladino_5`.
