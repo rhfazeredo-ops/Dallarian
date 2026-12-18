@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage
 sys.path.insert(0, 'gpt'); import pes
 INK = pes.INK
-F = float(sys.argv[1]) if len(sys.argv) > 1 else .074; C = 176; PRE = 'xam'; REF = 'ref/herois/xama_cima.png'
+F = float(sys.argv[1]) if len(sys.argv) > 1 else .052; C = 176; PRE = 'xam'; REF = 'ref/herois/xama_cima.png'
 a = np.array(Image.open(REF).convert('RGB')).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; H, W = r.shape
 fundo = (g > 170) & (r < 100) & (b < 100) & (g - r > 100); fig = ~fundo
 lf, nf = ndimage.label(fig); tf = ndimage.sum(fig, lf, range(1, nf + 1)); fig = np.isin(lf, 1 + np.nonzero(tf > 2000)[0])
@@ -56,7 +56,7 @@ def cel(sp, dx=0, dy=0): c = Image.new('RGBA', (C, C)); c.paste(sp, (C // 2 - sp
 BOT = pes.pe(cal=(92, 56, 34), bot=(120, 74, 42)); base = [cel(reduz(pose(), i)) for i in range(4)]
 def alcance(i):
     m = ndimage.binary_erosion(np.array(base[i])[..., 3] > 0, iterations=2); fx, fy = FW[i]; rr = []
-    for l in (-6, 6):
+    for l in (-5, 5):
         par = []
         for sg in (1, -1):
             best = 0
@@ -69,7 +69,7 @@ def alcance(i):
 RE = [alcance(i) for i in range(4)]
 def pes_em(i, fa):
     L = Image.new('RGBA', (C, C)); fx, fy = FW[i]; p = BOT.rotate(pes.ROTA[i], resample=Image.NEAREST, expand=True)
-    for k, l in enumerate((-6, 6)):
+    for k, l in enumerate((-5, 5)):
         s = math.sin(fa + k * math.pi); fr, bk = RE[i][k]; t = s * (fr + 1) if s > 0 else s * max(0, bk - 4); x, y = C / 2 - fy * l + fx * t, C / 2 + fx * l + fy * t
         L.alpha_composite(p, (round(x - p.width / 2), round(y - p.height / 2)))
     return L
@@ -110,12 +110,12 @@ def garra(lado):
 def raio():
     out = folha(8); E = [0, 8, 18, 22, -34, -30, -14, -3]; D = [0, -8, -16, -20, 34, 30, 14, 3]; AVr = [0, -1, -2, -2, 4, 4, 2, 0]; LZ = [0, .4, .8, 1.1, 1.3, .9, .4, 0]; rs = np.random.RandomState(5)
     for f in range(8):
-        P_ = pose(E[f], E[f] * .4, D[f], D[f] * .4, 0, [1, 1, .99, .98, 1.03, 1.02, 1.01, 1][f]); raios = [[rs.uniform(0, 6.28), rs.uniform(8, 15), rs.uniform(-3, 3)] for _ in range(10)]
+        P_ = pose(E[f], E[f] * .4, D[f], D[f] * .4, 0, [1, 1, .99, .98, 1.03, 1.02, 1.01, 1][f]); raios = [[rs.uniform(0, 6.28), rs.uniform(6, 11), rs.uniform(-3, 3)] for _ in range(10)]
         for i in range(4):
             fx, fy = FW[i]; cl = cel(reduz(P_, i), fx * AVr[f], fy * AVr[f]); dd = ImageDraw.Draw(cl)
             if LZ[f]:
                 for h, (B, o) in enumerate(((ESQ, E[f]), (DIR, D[f]))):
-                    x, y = ponto(B, B['pontas'][0], o, o * .4, 0, ''); x, y = virar(x, y, i); x, y = C / 2 + x + fx * AVr[f], C / 2 + y + fy * AVr[f]; R_ = 5 * LZ[f]
+                    x, y = ponto(B, B['pontas'][0], o, o * .4, 0, ''); x, y = virar(x, y, i); x, y = C / 2 + x + fx * AVr[f], C / 2 + y + fy * AVr[f]; R_ = 5 * LZ[f] * F / .068
                     br = Image.new('RGBA', (C, C)); bd_ = ImageDraw.Draw(br); bd_.ellipse([x - R_ * 1.8, y - R_ * 1.8, x + R_ * 1.8, y + R_ * 1.8], fill=(30, 190, 235, 80)); bd_.ellipse([x - R_, y - R_, x + R_, y + R_], fill=(110, 235, 255, 190)); bd_.ellipse([x - R_ * .45, y - R_ * .45, x + R_ * .45, y + R_ * .45], fill=(245, 255, 255, 255)); cl.alpha_composite(br); dd = ImageDraw.Draw(cl)
                     for an, L, q in raios[h * 5:h * 5 + 5]:
                         L *= LZ[f]; mx, my = x + math.cos(an) * L * .5 - math.sin(an) * q, y + math.sin(an) * L * .5 + math.cos(an) * q; dd.line([(x, y), (mx, my), (x + math.cos(an) * L, y + math.sin(an) * L)], fill=(190, 250, 255, 255), width=1)
