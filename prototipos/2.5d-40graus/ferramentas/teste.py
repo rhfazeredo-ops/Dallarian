@@ -12,5 +12,5 @@ with sync_playwright() as p:
     print('fps',pg.evaluate("new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<2000?requestAnimationFrame(f):r(n/2)};f()})"))
     for _ in range(60):
         if not pg.evaluate("JOGO.E.some(e=>e.ch&&e.hp>0)"): break
-        pg.evaluate("(()=>{const e=JOGO.E.find(e=>e.ch);JOGO.P.hp=100;JOGO.P.x=Math.max(60,e.x-60);JOGO.P.y=e.y+10;JOGO.P.f=1;JOGO.golpe(0)})()"); pg.wait_for_timeout(760)
+        pg.evaluate("(()=>{const e=JOGO.E.find(e=>e.ch);JOGO.P.hp=100;JOGO.P.x=Math.max(60,e.x-60);JOGO.P.y=e.y+10;JOGO.P.d=2;JOGO.golpe(0)})()"); pg.wait_for_timeout(760)
     print('msg:',pg.inner_text('#msg')); pg.set_viewport_size({'width':390,'height':800}); pg.wait_for_timeout(400); pg.screenshot(path='/tmp/k4.png'); b.close()
