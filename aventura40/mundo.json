@@ -1,0 +1,1000 @@
+{
+ "mapas": {
+  "picos": {
+   "nome": "Picos Gelados",
+   "grade": [
+    1,
+    3
+   ],
+   "nivel": [
+    21,
+    24
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cume",
+    "geleira"
+   ],
+   "ref": []
+  },
+  "floresta": {
+   "nome": "Floresta de Aldren",
+   "grade": [
+    2,
+    3
+   ],
+   "nivel": [
+    6,
+    9
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "bosque",
+    "cervos",
+    "vila"
+   ],
+   "ref": []
+  },
+  "bosque": {
+   "nome": "Bosque Sombrio",
+   "grade": [
+    3,
+    3
+   ],
+   "nivel": [
+    12,
+    15
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "floresta",
+    "mata",
+    "pradaria"
+   ],
+   "ref": []
+  },
+  "cinzas": {
+   "nome": "Cumes de Cinza",
+   "grade": [
+    4,
+    3
+   ],
+   "nivel": [
+    26,
+    29
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "caldeira"
+   ],
+   "ref": []
+  },
+  "pantano": {
+   "nome": "Pântano dos Lodosos",
+   "grade": [
+    1,
+    4
+   ],
+   "nivel": [
+    10,
+    13
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "charco",
+    "ruinas",
+    "vila"
+   ],
+   "ref": []
+  },
+  "vila": {
+   "nome": "Cidade Real de Aldren",
+   "grade": [
+    2,
+    4
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "desfiladeiro",
+    "floresta",
+    "pantano",
+    "pradaria"
+   ],
+   "ref": []
+  },
+  "pradaria": {
+   "nome": "Pradaria dos Lobos",
+   "grade": [
+    3,
+    4
+   ],
+   "nivel": [
+    7,
+    10
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "bosque",
+    "porto",
+    "savana",
+    "vila"
+   ],
+   "ref": []
+  },
+  "savana": {
+   "nome": "Savana Dourada",
+   "grade": [
+    4,
+    4
+   ],
+   "nivel": [
+    6,
+    9
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "costa",
+    "pradaria",
+    "valsanthar"
+   ],
+   "ref": [
+    "piramide_savana",
+    "savana_rio"
+   ]
+  },
+  "ruinas": {
+   "nome": "Ruínas de Velmor",
+   "grade": [
+    1,
+    5
+   ],
+   "nivel": [
+    12,
+    15
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "desfiladeiro",
+    "pantano"
+   ],
+   "ref": [
+    "vale_pedras_claras"
+   ]
+  },
+  "desfiladeiro": {
+   "nome": "Desfiladeiro Seco",
+   "grade": [
+    2,
+    5
+   ],
+   "nivel": [
+    6,
+    9
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "porto",
+    "ruinas",
+    "trigais",
+    "vila"
+   ],
+   "ref": [
+    "ravina_ponte"
+   ]
+  },
+  "porto": {
+   "nome": "Porto de Brumamar",
+   "grade": [
+    3,
+    5
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "costa",
+    "desfiladeiro",
+    "pradaria"
+   ],
+   "ref": []
+  },
+  "costa": {
+   "nome": "Costa dos Naufrágios",
+   "grade": [
+    4,
+    5
+   ],
+   "nivel": [
+    10,
+    13
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "porto",
+    "praia",
+    "savana"
+   ],
+   "ref": [
+    "costa_penhascos"
+   ]
+  },
+  "selva": {
+   "nome": "Selva Esmeralda",
+   "grade": [
+    5,
+    0
+   ],
+   "nivel": [
+    30,
+    33
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "amanhecer",
+    "mangue",
+    "orla_esmeralda"
+   ],
+   "ref": []
+  },
+  "mangue": {
+   "nome": "Mangue Assombrado",
+   "grade": [
+    6,
+    0
+   ],
+   "nivel": [
+    36,
+    39
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "fungos",
+    "recife",
+    "selva"
+   ],
+   "ref": []
+  },
+  "fungos": {
+   "nome": "Planície dos Fungos Gigantes",
+   "grade": [
+    7,
+    0
+   ],
+   "nivel": [
+    39,
+    42
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cristal",
+    "mangue",
+    "sahrim"
+   ],
+   "ref": []
+  },
+  "cristal": {
+   "nome": "Floresta de Cristal",
+   "grade": [
+    8,
+    0
+   ],
+   "nivel": [
+    43,
+    46
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "fungos"
+   ],
+   "ref": []
+  },
+  "amanhecer": {
+   "nome": "Porto do Amanhecer",
+   "grade": [
+    5,
+    1
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "passo_brasas",
+    "recife",
+    "selva",
+    "vidro"
+   ],
+   "ref": []
+  },
+  "recife": {
+   "nome": "Recife de Coral",
+   "grade": [
+    6,
+    1
+   ],
+   "nivel": [
+    33,
+    36
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "amanhecer",
+    "mangue",
+    "sahrim"
+   ],
+   "ref": []
+  },
+  "sahrim": {
+   "nome": "Oásis de Sahrim",
+   "grade": [
+    7,
+    1
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "abismo",
+    "fungos",
+    "partidas",
+    "recife"
+   ],
+   "ref": []
+  },
+  "partidas": {
+   "nome": "Terras Partidas",
+   "grade": [
+    8,
+    1
+   ],
+   "nivel": [
+    52,
+    55
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "sahrim",
+    "trono"
+   ],
+   "ref": []
+  },
+  "outono": {
+   "nome": "Bosque do Outono Eterno",
+   "grade": [
+    9,
+    1
+   ],
+   "nivel": [
+    1,
+    3
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cemiterio",
+    "rakkgor",
+    "vigia_lunar"
+   ],
+   "ref": []
+  },
+  "vidro": {
+   "nome": "Deserto de Vidro",
+   "grade": [
+    5,
+    2
+   ],
+   "nivel": [
+    29,
+    32
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "amanhecer"
+   ],
+   "ref": [
+    "escavacao",
+    "tumba_canion"
+   ]
+  },
+  "ossos": {
+   "nome": "Vale dos Ossos",
+   "grade": [
+    6,
+    2
+   ],
+   "nivel": [
+    49,
+    52
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "abismo"
+   ],
+   "ref": [
+    "caveira_dragao"
+   ]
+  },
+  "abismo": {
+   "nome": "Abismo Arcano",
+   "grade": [
+    7,
+    2
+   ],
+   "nivel": [
+    46,
+    49
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "ossos",
+    "sahrim"
+   ],
+   "ref": []
+  },
+  "trono": {
+   "nome": "Trono da Tempestade",
+   "grade": [
+    8,
+    2
+   ],
+   "nivel": [
+    56,
+    60
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "partidas"
+   ],
+   "ref": []
+  },
+  "cemiterio": {
+   "nome": "Cemitério Afogado",
+   "grade": [
+    9,
+    2
+   ],
+   "nivel": [
+    3,
+    5
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "garganta",
+    "outono"
+   ],
+   "ref": []
+  },
+  "valsanthar": {
+   "nome": "Floresta de Valsanthar",
+   "grade": [
+    5,
+    4
+   ],
+   "nivel": [
+    3,
+    6
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "bosque_dourado",
+    "savana"
+   ],
+   "ref": []
+  },
+  "rakkgor": {
+   "nome": "Rakk'Gor",
+   "grade": [
+    10,
+    1
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "outono"
+   ],
+   "ref": [
+    "vila_orc_tendas"
+   ]
+  },
+  "aldeia": {
+   "nome": "Vila de Ribeira",
+   "grade": [
+    0,
+    6
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "campos",
+    "riacho"
+   ],
+   "ref": []
+  },
+  "campos": {
+   "nome": "Campos do Moinho",
+   "grade": [
+    1,
+    6
+   ],
+   "nivel": [
+    1,
+    3
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "aldeia",
+    "lago",
+    "trigais"
+   ],
+   "ref": []
+  },
+  "riacho": {
+   "nome": "Ruínas do Riacho",
+   "grade": [
+    0,
+    5
+   ],
+   "nivel": [
+    2,
+    4
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "aldeia"
+   ],
+   "ref": [
+    "clareira_lagoa"
+   ]
+  },
+  "trigais": {
+   "nome": "Trigais da Encruzilhada",
+   "grade": [
+    2,
+    6
+   ],
+   "nivel": [
+    4,
+    6
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "campos",
+    "desfiladeiro"
+   ],
+   "ref": []
+  },
+  "lago": {
+   "nome": "Lago Espelhado",
+   "grade": [
+    1,
+    7
+   ],
+   "nivel": [
+    3,
+    5
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "campos"
+   ],
+   "ref": []
+  },
+  "cervos": {
+   "nome": "Bosque dos Cervos",
+   "grade": [
+    2,
+    2
+   ],
+   "nivel": [
+    5,
+    7
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "floresta",
+    "vagalumes"
+   ],
+   "ref": []
+  },
+  "charco": {
+   "nome": "Charco das Brumas",
+   "grade": [
+    0,
+    4
+   ],
+   "nivel": [
+    15,
+    18
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "geleira",
+    "pantano"
+   ],
+   "ref": []
+  },
+  "praia": {
+   "nome": "Praia das Conchas",
+   "grade": [
+    5,
+    5
+   ],
+   "nivel": [
+    13,
+    16
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "costa"
+   ],
+   "ref": []
+  },
+  "mata": {
+   "nome": "Mata Sombria",
+   "grade": [
+    3,
+    2
+   ],
+   "nivel": [
+    16,
+    19
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "bosque",
+    "caldeira"
+   ],
+   "ref": []
+  },
+  "cume": {
+   "nome": "Cume dos Ventos",
+   "grade": [
+    1,
+    2
+   ],
+   "nivel": [
+    23,
+    26
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "picos"
+   ],
+   "ref": []
+  },
+  "geleira": {
+   "nome": "Geleira Funda",
+   "grade": [
+    0,
+    3
+   ],
+   "nivel": [
+    18,
+    21
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "charco",
+    "picos"
+   ],
+   "ref": []
+  },
+  "caldeira": {
+   "nome": "Caldeira de Brasa",
+   "grade": [
+    4,
+    2
+   ],
+   "nivel": [
+    19,
+    22
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cinzas",
+    "mata",
+    "passo_brasas"
+   ],
+   "ref": [
+    "lava"
+   ]
+  },
+  "folhaurea": {
+   "nome": "Folháurea",
+   "grade": [
+    6,
+    3
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "bosque_dourado",
+    "oasis"
+   ],
+   "ref": []
+  },
+  "bosque_dourado": {
+   "nome": "Bosque Dourado",
+   "grade": [
+    6,
+    4
+   ],
+   "nivel": [
+    1,
+    3
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "folhaurea",
+    "salteadores",
+    "valsanthar"
+   ],
+   "ref": []
+  },
+  "salteadores": {
+   "nome": "Acampamento dos Salteadores",
+   "grade": [
+    6,
+    5
+   ],
+   "nivel": [
+    4,
+    7
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "bosque_dourado"
+   ],
+   "ref": []
+  },
+  "passo_brasas": {
+   "nome": "Passo das Brasas",
+   "grade": [
+    4,
+    1
+   ],
+   "nivel": [
+    24,
+    27
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "amanhecer",
+    "caldeira",
+    "orla_esmeralda"
+   ],
+   "ref": [
+    "canion_vermelho"
+   ]
+  },
+  "orla_esmeralda": {
+   "nome": "Orla Esmeralda",
+   "grade": [
+    4,
+    0
+   ],
+   "nivel": [
+    27,
+    30
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "passo_brasas",
+    "selva"
+   ],
+   "ref": []
+  },
+  "lunaria": {
+   "nome": "Lunária",
+   "grade": [
+    3,
+    0
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "clareira_lua"
+   ],
+   "ref": []
+  },
+  "clareira_lua": {
+   "nome": "Clareira da Lua Nova",
+   "grade": [
+    2,
+    0
+   ],
+   "nivel": [
+    1,
+    3
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "lunaria",
+    "vagalumes"
+   ],
+   "ref": []
+  },
+  "vagalumes": {
+   "nome": "Bosque dos Vagalumes",
+   "grade": [
+    2,
+    1
+   ],
+   "nivel": [
+    3,
+    5
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cervos",
+    "clareira_lua"
+   ],
+   "ref": []
+  },
+  "vigia_lunar": {
+   "nome": "Ruínas da Vigia Lunar",
+   "grade": [
+    9,
+    0
+   ],
+   "nivel": [
+    3,
+    5
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "outono"
+   ],
+   "ref": []
+  },
+  "garganta": {
+   "nome": "Garganta dos Saqueadores",
+   "grade": [
+    9,
+    3
+   ],
+   "nivel": [
+    4,
+    6
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "cemiterio",
+    "planicie"
+   ],
+   "ref": [
+    "garganta_saqueadores",
+    "garganta_passarelas"
+   ]
+  },
+  "planicie": {
+   "nome": "Planície Rubra",
+   "grade": [
+    8,
+    3
+   ],
+   "nivel": [
+    5,
+    7
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "garganta",
+    "oasis"
+   ],
+   "ref": [
+    "planicie_rubra",
+    "canion_curvo"
+   ]
+  },
+  "oasis": {
+   "nome": "Oásis do Cânion",
+   "grade": [
+    7,
+    3
+   ],
+   "nivel": [
+    3,
+    5
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "folhaurea",
+    "planicie"
+   ],
+   "ref": [
+    "oasis_canion"
+   ]
+  }
+ },
+ "inicio": {
+  "aldeia": "humanos",
+  "lunaria": "elfos noturnos",
+  "folhaurea": "elfos do sol",
+  "rakkgor": "orcs"
+ },
+ "cidade": "vila",
+ "dungeons": {
+  "minas": {
+   "mapa": "trigais",
+   "nivel": [
+    5,
+    8
+   ]
+  },
+  "tecela": {
+   "mapa": "desfiladeiro",
+   "nivel": [
+    8,
+    11
+   ]
+  },
+  "templo": {
+   "mapa": "pantano",
+   "nivel": [
+    12,
+    15
+   ]
+  },
+  "abadia": {
+   "mapa": "bosque",
+   "nivel": [
+    15,
+    18
+   ]
+  },
+  "forja": {
+   "mapa": "caldeira",
+   "nivel": [
+    21,
+    24
+   ]
+  },
+  "inverno": {
+   "mapa": "picos",
+   "nivel": [
+    24,
+    27
+   ]
+  },
+  "tumba": {
+   "mapa": "vidro",
+   "nivel": [
+    31,
+    34
+   ]
+  },
+  "coral": {
+   "mapa": "recife",
+   "nivel": [
+    35,
+    38
+   ]
+  },
+  "colmeia": {
+   "mapa": "fungos",
+   "nivel": [
+    41,
+    44
+   ]
+  },
+  "santuario": {
+   "mapa": "cristal",
+   "nivel": [
+    45,
+    48
+   ]
+  },
+  "necropole": {
+   "mapa": "ossos",
+   "nivel": [
+    51,
+    54
+   ]
+  },
+  "cidadela": {
+   "mapa": "trono",
+   "nivel": [
+    58,
+    60
+   ]
+  }
+ },
+ "golpe_max": 0.3
+}
