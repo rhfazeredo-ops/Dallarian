@@ -63,7 +63,7 @@ q = base((40, 120, 190), (8, 14, 44)); pts = [(62, 4), (34, 38), (52, 42), (28, 
 for w, c in ((20, (40, 190, 255, 70)), (12, (90, 220, 255, 150)), (6, (235, 255, 255, 255))): d.line(pts, fill=c, width=w, joint='curve')
 for p0, p1, p2 in (((48, 42), (70, 54), (84, 48)), ((36, 60), (16, 52), (8, 60)), ((70, 54), (78, 70), (90, 74))): d.line([p0, p1, p2], fill=(120, 235, 255, 200), width=5); d.line([p0, p1, p2], fill=(240, 255, 255, 255), width=2)
 q.alpha_composite(br); IC['xam_raio'] = moldura(q)
-T = grade('ref/orc_camp_cima.png', 4, 3)[10]; T.save('/tmp/totem.png'); w = 25; t = np.array(T.resize((w, round(T.height * w / T.width)), Image.LANCZOS)); t[..., 3] = np.where(t[..., 3] > 110, 255, 0); Image.fromarray(t).save('dist/img/xam_totem.png')
+T = grade('ref/orc_camp_cima.png', 4, 3)[10]; T.save('/tmp/totem.png'); w = 13; t = np.array(T.resize((w, round(T.height * w / T.width)), Image.LANCZOS)); t[..., 3] = np.where(t[..., 3] > 110, 255, 0); Image.fromarray(t).save('dist/img/xam_totem.png')
 q = quadro(T, ((60, 150, 80), (10, 40, 30)), 6); d = ImageDraw.Draw(q); d.rectangle([66, 70, 88, 78], fill=(14, 50, 24)); d.rectangle([73, 63, 81, 85], fill=(14, 50, 24)); d.rectangle([68, 72, 86, 76], fill=(130, 255, 140)); d.rectangle([75, 65, 79, 83], fill=(130, 255, 140)); IC['xam_totem'] = moldura(q)
 tira = Image.new('RGBA', (96 * len(IC), 96))
 for k, n in enumerate(IC): tira.paste(IC[n], (k * 96, 0))

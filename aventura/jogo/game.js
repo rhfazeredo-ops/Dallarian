@@ -644,7 +644,7 @@ function castShield() {
   if (XAM) {   // Totem Ancestral: finca um totem no chão que cura um pouco a cada segundo quem estiver perto
     SK.shield.left = SK.shield.cd * 1.15 * cdMul(); P.st = 'attack'; P.anim = 'raio'; P.t = 0; P.hitDone = true; const [fx, fy] = FWDV[P.dir];
     let x = P.x + fx * 34, y = P.y + fy * 32; if (blockedAt(x, y, 10) || waterAt(R, x, y)) { x = P.x + 34; y = P.y + 10; if (blockedAt(x, y, 10) || waterAt(R, x, y)) { x = P.x; y = P.y + 4; } }
-    totens.length = 0; totens.push({ x, y, t: 0, tick: .6, dur: 8 + T('muralha') }); PFXJ.add('spawn/summon-rise', x, y + 12, { pal: 'leaf', max: 1.4 }); SND.play('totem'); return;
+    totens.length = 0; totens.push({ x, y, t: 0, tick: .6, dur: 8 + T('muralha') }); PFXJ.add('spawn/summon-rise', x, y + 6, { pal: 'leaf', max: 1.4, sc: .5 }); SND.play('totem'); return;
   }
   if (ORC) {   // Golpe Sedento: um golpe pesado à frente que devolve parte da vida (mais um pouco por inimigo atingido)
     SK.shield.left = SK.shield.cd * cdMul(); P.st = 'attack'; P.anim = null; P.t = 0; P.hitDone = true;
@@ -3401,10 +3401,10 @@ function drawTotemChao(cx, cy) { for (const t of totens) { const x = Math.round(
   ctx.globalAlpha = .5 * a; ctx.strokeStyle = '#8affb0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, TOTEM_R, TOTEM_R * .8, 0, 0, 7); ctx.stroke();
   if (t.pulso) { const k = 1 - t.pulso / .6; ctx.globalAlpha = (1 - k) * .8 * a; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, y, TOTEM_R * k, TOTEM_R * .8 * k, 0, 0, 7); ctx.stroke(); } ctx.restore(); } }
 function drawTotem(t, cx, cy) { const im = IM.totem, x = Math.round(t.x - cx), y = Math.round(t.y - cy), g = Math.min(1, t.t / .25), a = Math.min(1, (t.dur - t.t) / .4);
-  ctx.globalAlpha = .3 * a; ctx.fillStyle = '#1e120a'; ctx.beginPath(); ctx.ellipse(x + 1, y + 2, 10 * g, 8 * g, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a;
+  ctx.globalAlpha = .3 * a; ctx.fillStyle = '#1e120a'; ctx.beginPath(); ctx.ellipse(x + 1, y + 1, 5 * g, 4 * g, 0, 0, 7); ctx.fill(); ctx.globalAlpha = a;
   if (im && im.width) { const w = Math.round(im.width * g), h = Math.round(im.height * g); ctx.drawImage(im, x - (w >> 1), y - (h >> 1), w, h); }
-  const b = .5 + .5 * Math.sin(gt * 5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (.35 + .3 * b) * a; ctx.fillStyle = '#5affa0'; ctx.beginPath(); ctx.arc(x, y, 3 + b, 0, 7); ctx.fill(); ctx.restore();
-  ctx.globalAlpha = 1; bar(x - 9, y - 22, 18, 2, 1 - t.t / t.dur, '#6fe0a0'); }
+  const b = .5 + .5 * Math.sin(gt * 5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (.35 + .3 * b) * a; ctx.fillStyle = '#5affa0'; ctx.beginPath(); ctx.arc(x, y, 1.5 + b * .5, 0, 7); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 1; bar(x - 7, y - 13, 14, 2, 1 - t.t / t.dur, '#6fe0a0'); }
 function drawRelampago(f, cx, cy) {   // raio em zigue-zague que muda de forma a cada instante
   if (f.t < 0) return; const a = Math.max(0, 1 - f.t / .34), x0 = f.x0 - cx, y0 = f.y0 - cy, x1 = f.x1 - cx, y1 = f.y1 - cy, L = Math.hypot(x1 - x0, y1 - y0) || 1, n = Math.max(3, Math.round(L / 22)), q = Math.floor(f.t * 24), nx = -(y1 - y0) / L, ny = (x1 - x0) / L;
   const al = i => { const v = Math.sin((i + 1) * 127.1 + f.s * 31.7 + q * 74.7) * 43758.5; return (v - Math.floor(v)) * 2 - 1; }, pts = [[x0, y0]];

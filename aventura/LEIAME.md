@@ -701,10 +701,19 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 - Classe `xama` (flag `XAM`; `GOR` = orc ou xamã: nasce em Rakk'Gor, reputação Gor). Arte do dono `ref/herois/xama_cima.png` e `xama_arte.png`.
   `ferramentas/xama.py [F=.052 = tronco do tamanho dos outros heróis]` → `xam_idle/walk/attack` (garra direita), `xam_garra` (esquerda, alterna a cada golpe) e `xam_raio` (magia); braços dobram no ombro e no cotovelo
   na resolução cheia e todos os quadros são reduzidos igual, com a mesma paleta (nítido). Salão: `heroi_ini_hub2.py ref/herois/xama_arte.png xama`. Sem visual inicial.
-- A = garras (alcance 72). B = Relâmpago Saltador: alvo + 3 saltos (raio 190), 70% da força a cada salto (`fxs relampago`). X = Totem Ancestral (`totens`, raio 130, 8 s, cura 3,5% da vida por segundo, também aliados; arte = totem de crânios do acampamento, 25 px = tamanho das plantas da druida).
+- A = garras (alcance 72). B = Relâmpago Saltador: alvo + 3 saltos (raio 190), 70% da força a cada salto (`fxs relampago`). X = Totem Ancestral (`totens`, raio 130, 8 s, cura 3,5% da vida por segundo, também aliados; arte = totem de crânios do acampamento, 13 px).
   Talentos em data19.js (Espíritos, Fera, Tempestade; singulares `xam_*`). Ícones das 3 habilidades: arte do dono `ref/herois/xama_icones.png` → `ferramentas/xama_icones.py` (tira `hab8`).
 - Conversa em balões: `conversa(falas, fim, botoes)` no game.js (retratos `img/ui/ret_*.png`, nomes em `FALANTES`; 'H' = herói, '' = narração). O jogo fica parado (`conversando`). Toque avança, "Pular" encerra.
 - Missões pessoais em `data25.js`: `q.cls` (só aquele herói), `esp: 'pessoal'` (! lilás), níveis 10/15/20/25/30, quem dá é NPC da MESMA RAÇA do herói (regra do dono). `conv`, `gritos`, `luta.escolha`, `aliSe`, `req2`, `daFim` explicados no topo do arquivo; momentos em `pdMomentos`.
 - Dallarian: Teodora (Ribeira) → Desfiladeiro, Charco (Mosteiro do Leão), Mata, Cume (sino), Caldeira (Mestre Anselmo). Título "Último Leão". FALTA a skin exclusiva (dono vai mandar a arte): dar também a quem já concluiu `pd_paladino_5`.
   Arte: `ref/pessoais/` → `ferramentas/pessoais_dallarian.py` + `heroi_anim2.py` em cada `ali_*`. Pátio do mosteiro pintado no mapa por `ferramentas/mosteiro_charco.py` (rodar uma vez só; peças em `PD_CENA`).
 - Histórias dos 9 heróis em `HISTORIAS` (data25.js), botão "Ver história" na tela de criar herói (grade de 5 colunas).
+- (22/dez/2026, dono) Totem da Kazhra pela metade: 25 → 13 px (sombra, brilho, barrinha e efeito de surgir também); o círculo de cura continua com raio 130.
+- (22/dez/2026, dono) Todos os orcs do tamanho da Kazhra. Thrakar original: `CELULA=176 heroi_ini.py ref/herois/orc_cima3.png orc 0.0585 martelo` + `heroi_anim2.py orc espadao` + `heroi_anim2.py orc pisao`
+  (corpo 30, igual aos NPCs Gor, que já estavam certos). As skins `orcf`/`orcj` NÃO foram mexidas (corpo 40 e 47): o dono vai mandar sprites novos; ao recortar, mirar corpo ~31 no medir_arte.py.
+  `build.py` importa um módulo `slice` que não está no repositório: para rodar o heroi_ini.py, criar um `slice.py` com `def cut(*a, **k): ...` e pôr a pasta no PYTHONPATH.
+
+## Qualidade (dez/2026)
+- Dois agentes em `.claude/agents/`: `qualidade-animacao` e `qualidade-arte`. Chamar o certo depois de mexer em animação ou arte e ANTES de publicar; eles só relatam.
+- Ferramentas em `ferramentas/qualidade/`: `cena.py` (abre o jogo com um herói e tira print ou sequência; `--js` usa o `DBG` do jogo), `medir_animacao.py`, `medir_arte.py`.
+- Biblioteca de repositórios livres para usar quando precisar: `/biblioteca/README.md` (FastNoiseLite já está lá).

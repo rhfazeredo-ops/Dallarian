@@ -15,3 +15,6 @@
 
 - Jogo **Pequena Aventura** (mini WoW de celular em pixel art, câmera de cima 90°, herói Dallarian, pasta `aventura/`): ler `aventura/LEIAME.md`.
   Jogo HTML5 canvas em `aventura/jogo`, APK lançador Capacitor em `aventura/apk` que se atualiza sozinho pelo bucket `aventura` do Supabase.
+
+- **Qualidade:** depois de mexer em animação chamar o agente `qualidade-animacao`; depois de mexer em arte, o `qualidade-arte` (`.claude/agents/`), sempre antes de publicar.
+- **Biblioteca** de repositórios livres (ruído, terreno, física, efeitos): ver `biblioteca/README.md` antes de escrever do zero.
