@@ -15,6 +15,14 @@ meshoptimizer zeux/meshoptimizer 67a14bf4845963b35b67f857234ab3baf62260d9
 fastnoise Auburn/FastNoiseLite 785f37a9ad76e283586a379675085f2063ae03f7
 bgfx bkaradzic/bgfx 4fec5868d3be2270cd2ed149cde028b15cac4947
 humanoit azakhary/humanoit ab8ca9cfab35c1709d89a0311c297e76a0df8811
+mapanything facebookresearch/map-anything b9e220cd778b8559e8a868a553bc6890e684ae94
+blender-mcp ahujasid/blender-mcp ed60f22a78d1a30e57178622092dcb6bda0fa9e6
+hunyuan3d Tencent-Hunyuan/Hunyuan3D-2 f8db63096c8282cb27354314d896feba5ba6ff8a
+unirig VAST-AI-Research/UniRig 6793c6640ff01c8fb389f3993434124bb43d2933
+polyhaven Poly-Haven/polyhavenassets 014da32f2e3a3ac81782451c802efbdc5a00de93
+effekseer-godot effekseer/EffekseerForGodot4 8706d2917c2487efac3a4943c16a10dfcfc5b127
+kaykit-aventureiros KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 672074b73ba276876a19e8816ecdc5241817ab47
+kaykit-esqueletos KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 15b62b9bad122f72926c10fb14d622c73819fa54
 wicked turanszkij/WickedEngine 7e4507be2424b8c590f52cc344bf897e513d4702
 "
 [ $# -eq 0 ] && { echo "$LISTA" | awk 'NF{print $1" ("$2")"}'; exit; }

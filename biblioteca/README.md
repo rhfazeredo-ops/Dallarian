@@ -24,5 +24,17 @@ Quem usar algo num jogo publicado inclui a licença junto.
 | **voxel** (MIT) | mundo de blocos/cavernas escaváveis | só se o jogo passar a ter terreno destrutível. |
 | **humanoit** (código MIT; bonecos com licença à parte) | editor de personagem 3D no navegador: corpo, rosto, cabelo, roupa, pose; exporta GLB com esqueleto | pedido do dono (22/12/2026). Só Chrome/Edge de computador. Antes de publicar algo exportado, conferir `LICENSES.md` dele: os corpos seguem os termos da Epic/MetaHuman, não a MIT. |
 
+## Kit 3D (caso o jogo mude para 3D, pedido do dono em 22/12/2026)
+| Nome | Serve para | Situação |
+|---|---|---|
+| **animacoes-humanoides** (Quaternius, CC0) | 84 movimentos: andar, correr, espada, magia, escudo, plantar, zumbi… | **arquivos já no projeto** (`biblioteca/animacoes-humanoides/`), convertidos para GLB. |
+| **kaykit-aventureiros** / **kaykit-esqueletos** (CC0) | 5 aventureiros (cavaleiro, bárbaro, mago, ladino, ladino de capuz; 76 animações) e 4 esqueletos (95 animações), com armas | GLB leves, estilo low poly; baixam pelo script. |
+| **blender-mcp** (GPL-3 desde a 2.4.0) | o Claude comandar um Blender aberto num computador | o dono não tem PC. Não precisa: o Blender roda sem tela no ambiente do Claude (`pip install bpy`, testado). |
+| **unirig** (MIT) | pôr esqueleto sozinho num modelo parado | precisa de placa NVIDIA com 8 GB; o ambiente do Claude não tem. Até lá, usar o rig do time (tecnicas.md). |
+| **hunyuan3d** (licença própria da Tencent) | foto → modelo 3D com textura | placa com 6 GB (forma) ou 16 GB (com textura). A licença exclui União Europeia, Reino Unido e Coreia do Sul: ler antes de publicar. Hoje usamos o Tripo. |
+| **mapanything** (código Apache-2.0) | fotos/vídeo → cena 3D | precisa de placa forte. Usar o modelo `facebook/map-anything-apache`; o outro tem licença diferente. Pouco útil para jogo de fantasia. |
+| **polyhaven** (complemento do Blender, GPL-3; texturas e luzes do site são CC0) | texturas de pedra, madeira, chão e céu | o site é bloqueado no ambiente do Claude: o dono baixa em polyhaven.com e anexa. |
+| **effekseer-godot** (MIT) | efeitos do Effekseer dentro do Godot 4 | tem compilação para Android; não testado. |
+
 ## Guardados, sem uso previsto
 **ozz** (MIT, animação de esqueleto em C++), **bgfx** (BSD-2) e **wicked** (Wicked Engine, MIT): peças para quem escreve o próprio motor em C++.
