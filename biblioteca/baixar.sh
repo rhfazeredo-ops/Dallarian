@@ -14,6 +14,7 @@ ozz guillaumeblanc/ozz-animation 744eb9d99f606eda849acb0b1204f7a3dc20bca1
 meshoptimizer zeux/meshoptimizer 67a14bf4845963b35b67f857234ab3baf62260d9
 fastnoise Auburn/FastNoiseLite 785f37a9ad76e283586a379675085f2063ae03f7
 bgfx bkaradzic/bgfx 4fec5868d3be2270cd2ed149cde028b15cac4947
+humanoit azakhary/humanoit ab8ca9cfab35c1709d89a0311c297e76a0df8811
 wicked turanszkij/WickedEngine 7e4507be2424b8c590f52cc344bf897e513d4702
 "
 [ $# -eq 0 ] && { echo "$LISTA" | awk 'NF{print $1" ("$2")"}'; exit; }

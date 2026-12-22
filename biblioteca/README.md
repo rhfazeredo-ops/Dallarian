@@ -22,6 +22,7 @@ Quem usar algo num jogo publicado inclui a licença junto.
 | **terrain3d** (MIT) | terreno editável grande | funciona no renderizador Compatibility (o nosso); no Android o próprio projeto chama de experimental. Testar pequeno antes. |
 | **effekseer** (MIT) | efeitos de magia 3D | existe extensão para Godot 4 (effekseer/EffekseerForGodot4); editor é de computador. |
 | **voxel** (MIT) | mundo de blocos/cavernas escaváveis | só se o jogo passar a ter terreno destrutível. |
+| **humanoit** (código MIT; bonecos com licença à parte) | editor de personagem 3D no navegador: corpo, rosto, cabelo, roupa, pose; exporta GLB com esqueleto | pedido do dono (22/12/2026). Só Chrome/Edge de computador. Antes de publicar algo exportado, conferir `LICENSES.md` dele: os corpos seguem os termos da Epic/MetaHuman, não a MIT. |
 
 ## Guardados, sem uso previsto
 **ozz** (MIT, animação de esqueleto em C++), **bgfx** (BSD-2) e **wicked** (Wicked Engine, MIT): peças para quem escreve o próprio motor em C++.
