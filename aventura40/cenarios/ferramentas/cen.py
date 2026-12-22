@@ -75,13 +75,15 @@ def pintar(A,LZ,I,vivas,n):
     for ax in(0,1): d|=np.abs(J-np.roll(J,1,ax))[...,:3].sum(-1)>46
     d[0]=d[:,0]=False; br=id_>=len(pal)-len(vivas); t=np.where(br,2+(lu>.5),t); R=np.stack([rampa(c) for c in pal]); o=R[id_,t]; o[d]=R[id_[d],0]*.66+np.array((20,14,40))*.34; return o.clip(0,255).astype(np.uint8)
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
-    A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png'); print('fundo',nm,flush=True)
+    if 'r' in sys.argv: q=np.array(Image.open(f'{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
+    else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
+    print('fundo',nm,flush=True)
     px=lambda x:x*PP+IW/2; py=lambda y:IH/2-(y-CY)*PP*SE
     if TESTE: print('OK teste'); return
-    sc.render.resolution_percentage=25; sc.cycles.samples=1; sc.cycles.filter_width=1.0; ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]
+    sc.render.resolution_x=IW; sc.render.resolution_y=IH; sc.render.resolution_percentage=100; sc.cycles.samples=1; sc.cycles.filter_width=1.0; ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]
     for z in ob: z.hide_render=True
     for o,y in OC:
-        o.hide_render=False; m=np.array(foto(sc,f'/tmp/{nm}_o.png'))[...,3]>100; o.hide_render=True; m=N.binary_dilation(m); ys,xs=np.nonzero(m)
+        o.hide_render=False; m=np.array(foto(sc,f'/tmp/{nm}_o.png'))[...,3]>100; assert m.shape==q.shape[:2],'recorte fora de escala'; o.hide_render=True; m=N.binary_dilation(m); ys,xs=np.nonzero(m)
         if not len(ys): continue
         x0,x1,y0,y1=int(xs.min()),int(xs.max())+1,int(ys.min()),int(ys.max())+1; pe.append(np.dstack([q[y0:y1,x0:x1],np.where(m[y0:y1,x0:x1],255,0)]).astype(np.uint8)); inf.append([x0,y0,x1-x0,y1-y0,round(py(y)),o.name.split('.')[0]])
     x=yy=lh=0; W=Image.new('RGBA',(2000,4000))

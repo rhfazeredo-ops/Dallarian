@@ -16,3 +16,5 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - **ESCALA REAL (regra do dono, vale para o jogo inteiro):** 1 unidade = 1,7 m = 54 px. Pessoa 1,8 m (1,05 u); porta 2,4 m (1,4 u); casa 7,5 x 5 m (4,4 x 3 u); poste 3 m; árvore 7 a 8 m; rua de vila ~5 m (3 u); rua de cidade 6 m; avenida 11 m (6,4 u). Herói feito a 30 px/u próprios (`ferramentas/heroi.py`, célula 138, pé em 69,91). NPC, montaria e monstro seguem a mesma régua.
 - Cada mapa guarda `portas` ([x, y, tipo]) no JSON: o dono quer ENTRAR em algumas casas depois; o interior tem que ter o tamanho da casa por fora.
 - Mapas grandes: `TAM` e `CENTRO` no começo do arquivo (`cidade.py`, `porto.py`). Rodar um por vez (memória).
+- **Roda DENTRO DO APP (pedido do dono, 22/dez/2026):** botão "Mundo novo 2.5D (teste)" na tela inicial (`front.js`, `mundo40()`), que abre `jogo/mundo40/` num iframe por cima; "Sair" volta. Mexeu em `cenarios/`? Copiar os .html/.json/.png para `aventura/jogo/mundo40/` (o `sincronizar.sh` também faz) e enviar ao main: o app se atualiza sozinho. Não entregar mais por link/artefato.
+- Só recortes (`python3 cidade.py r`) reaproveita o fundo já pintado.
