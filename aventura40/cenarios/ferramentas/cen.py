@@ -1,10 +1,11 @@
 """Base dos cenários 40°: 40 px = 1 unidade. Cada mapa importa isto, monta as peças e chama fecha()."""
-import json,random,sys,base64
+import json,random,sys,os
 from cena3d import *
 from pix import *
 from mathutils import noise
 from scipy import ndimage as N
-PP=40; IW,IH=1120,760; SE,CO=math.sin(math.radians(40)),math.cos(math.radians(40)); CY=.75; sc=zera(); rs=random.uniform; TESTE='t' in sys.argv; SS=2 if TESTE else 4
+# ESCALA REAL (regra do dono): 1 unidade = 1,7 m = 54 px. Pessoa 1,8 m = 1,05 u; porta 1,4 u; casa 4,4 x 3 u; poste 1,8 u; rua de vila 3 u; avenida 6 u.
+PP=54; IW,IH=map(int,os.environ.get('TAM','1512x1026').split('x')); SE,CO=math.sin(math.radians(40)),math.cos(math.radians(40)); CY=float(os.environ.get('CENTRO','.75')); sc=zera(); rs=random.uniform; TESTE='t' in sys.argv; SS=2 if TESTE else 4 if IW<1700 else 3; LX,LY=IW/PP/2,IH/PP/2/.6428
 sol=bpy.data.objects['sol']; sol.data.energy=3.4; sol.data.color=(1,.86,.62); sol.rotation_euler=(math.radians(40),math.radians(-42),0)
 camera(sc,IW/PP,(0,CY,0),IW,elev=40); sc.render.resolution_x=IW*SS; sc.render.resolution_y=IH*SS
 lin=lambda c:tuple((v/255)**2.2 for v in c)
@@ -12,7 +13,7 @@ def fbm(x,y,s,z=0): return noise.fractal(Vector((x*s,y*s,z)),1,2,4)
 def matr(nome,cs,esc=3,det=2):
     m=mat(nome,cs[0]); t=m.node_tree; b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0]; b.inputs['Roughness'].default_value=.9; n=t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=esc; n.inputs['Detail'].default_value=det; r=t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='CONSTANT'; tc=t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs['Object'],n.inputs['Vector']); t.links.new(n.outputs[0],r.inputs[0]); t.links.new(r.outputs[0],b.inputs['Base Color'])
     e=r.color_ramp.elements; e[0].position=0; e[0].color=(*lin(cs[0]),1); e[1].position=.43; e[1].color=(*lin(cs[1]),1); q=e.new(.57); q.color=(*lin(cs[2]),1); return m
-OC=[]; COL=[]; BR=[]; AN={}
+OC=[]; COL=[]; BR=[]; PORTAS=[]
 class Peca:
     """junta caixas, cilindros e pedras numa malha só; cada parte ganha cor de identificação própria (vira linha de contorno)"""
     def __init__(s): s.v=[]; s.f=[]; s.m=[]; s.i=[]; s.M=[]
@@ -48,10 +49,11 @@ class Peca:
 def idm():
     m=bpy.data.materials.new('id'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); i=t.nodes.new('ShaderNodeObjectInfo'); h=t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Color'].default_value=(1,.1,.1,1); v=t.nodes.new('ShaderNodeVertexColor'); v.layer_name='idc'; x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; x.inputs[0].default_value=.65
     t.links.new(i.outputs['Random'],h.inputs['Hue']); t.links.new(h.outputs[0],x.inputs[6]); t.links.new(v.outputs[0],x.inputs[7]); t.links.new(x.outputs[2],e.inputs[0]); t.links.new(e.outputs[0],o.inputs[0]); return m
-def chao(f,nx=480,ny=480,w=32,h=36):   # f(x,y,r)->(cor,z)
+def chao(f):
+    w=2*LX+3; h=2*LY+5; nx=int(w*19); ny=int(h*17)   # f(x,y,r)->(cor,z)
     v=[];c=[]
     for j in range(ny+1):
-        for i in range(nx+1): x=(i/nx-.5)*w; y=(j/ny-.5)*h+1; k,z=f(x,y,random.random()); v.append((x,y,z)); c+=[*lin(k),1]
+        for i in range(nx+1): x=(i/nx-.5)*w; y=(j/ny-.5)*h+CY; k,z=f(x,y,random.random()); v.append((x,y,z)); c+=[*lin(k),1]
     me=bpy.data.meshes.new('chao'); me.from_pydata(v,[],[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]); a=me.color_attributes.new('cor','FLOAT_COLOR','POINT'); a.data.foreach_set('color',c); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     m=mat('chao',(90,130,70)); t=m.node_tree; q=t.nodes.new('ShaderNodeVertexColor'); q.layer_name='cor'; t.links.new(q.outputs[0],[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Base Color']); me.materials.append(m); o=bpy.data.objects.new('chao',me); sc.collection.objects.link(o); return o
 def dist(P,x,y):
@@ -61,32 +63,33 @@ def dist(P,x,y):
 def tufos(n,ok,cs,hh=(.16,.34)):
     s=Peca(); m=matr('tuf',cs,2)
     for i in range(n):
-        x,y=rs(-14.5,14.5),rs(-14.5,16)
+        x,y=rs(-LX,LX),rs(-LY,LY+1.5)
         if not ok(x,y): continue
         for k in range(4): a=rs(0,6.28); h=rs(*hh); w=.035; dx,dy=math.cos(a)*.09,math.sin(a)*.05; s.add([(x+dx-w,y+dy,0),(x+dx+w,y+dy,0),(x+dx*2.4,y+dy*1.5,h)],[(0,1,2)],m)
     s.fecha('tufos')
 def pintar(A,LZ,I,vivas,n):
     a=A[...,:3]; PL=Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=2); pal=np.array(PL.getpalette()[:n*3]).reshape(-1,3); pal=np.concatenate([pal,np.array(vivas)]).astype(np.uint8); Q=Image.new('P',(1,1)); Q.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.minimum(np.array(Image.fromarray(a).quantize(palette=Q,dither=0)),len(pal)-1); B=blocos(ix,IW,SS)[...,0]
-    ct=np.stack([(B==k).sum(-1).astype(np.float32) for k in range(len(pal))],-1); ct=np.stack([N.uniform_filter(ct[...,k],3)+ct[...,k]*.8 for k in range(len(pal))],-1); id_=ct.argmax(-1)
-    lu=N.gaussian_filter(N.median_filter(blocos(LZ[...,:3].astype(np.float32),IW,SS).mean((2,3))/255,3),.6); t=(lu>.30).astype(int)+(lu>.52)+(lu>.86); J=I[SS//2::SS,SS//2::SS].astype(int); d=np.zeros(t.shape,bool)
+    id_=np.zeros(B.shape[:2],np.int16); me=np.full(B.shape[:2],-1,np.float32)   # um por vez: gasta pouca memória
+    for k in range(len(pal)): c=(B==k).sum(-1).astype(np.float32); c=N.uniform_filter(c,3)+c*.8; m=c>me; id_[m]=k; me[m]=c[m]
+    del B,ix,me; lu=LZ[...,1].reshape(IH,SS,IW,SS).mean((1,3),dtype=np.float32)/255; lu=N.gaussian_filter(N.median_filter(lu,3),.6); t=(lu>.30).astype(int)+(lu>.52)+(lu>.86); J=I[SS//2::SS,SS//2::SS].astype(int); d=np.zeros(t.shape,bool)
     for ax in(0,1): d|=np.abs(J-np.roll(J,1,ax))[...,:3].sum(-1)>46
     d[0]=d[:,0]=False; br=id_>=len(pal)-len(vivas); t=np.where(br,2+(lu>.5),t); R=np.stack([rampa(c) for c in pal]); o=R[id_,t]; o[d]=R[id_[d],0]*.66+np.array((20,14,40))*.34; return o.clip(0,255).astype(np.uint8)
-def fecha(nm,anda,vivas,inicio,n=52,**extra):
+def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
     A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png'); print('fundo',nm,flush=True)
     px=lambda x:x*PP+IW/2; py=lambda y:IH/2-(y-CY)*PP*SE
     if TESTE: print('OK teste'); return
-    sc.render.resolution_percentage=25; sc.cycles.samples=4; sc.cycles.filter_width=1.0; ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]
+    sc.render.resolution_percentage=25; sc.cycles.samples=1; sc.cycles.filter_width=1.0; ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]
     for z in ob: z.hide_render=True
     for o,y in OC:
         o.hide_render=False; m=np.array(foto(sc,f'/tmp/{nm}_o.png'))[...,3]>100; o.hide_render=True; m=N.binary_dilation(m); ys,xs=np.nonzero(m)
         if not len(ys): continue
         x0,x1,y0,y1=int(xs.min()),int(xs.max())+1,int(ys.min()),int(ys.max())+1; pe.append(np.dstack([q[y0:y1,x0:x1],np.where(m[y0:y1,x0:x1],255,0)]).astype(np.uint8)); inf.append([x0,y0,x1-x0,y1-y0,round(py(y)),o.name.split('.')[0]])
-    x=yy=lh=0; W=Image.new('RGBA',(1400,4000))
+    x=yy=lh=0; W=Image.new('RGBA',(2000,4000))
     for i in sorted(range(len(pe)),key=lambda i:-pe[i].shape[0]):
         h,w=pe[i].shape[:2]
-        if x+w>1400: x=0; yy+=lh; lh=0
+        if x+w>2000: x=0; yy+=lh; lh=0
         W.paste(Image.fromarray(pe[i]),(x,yy)); inf[i]=[x,yy]+inf[i]; x+=w; lh=max(lh,h)
-    W.crop((0,0,1400,yy+lh)).save(f'{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=.26
+    W.crop((0,0,2000,yy+lh)).save(f'{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=.17
     for j in range(gh):
         for i in range(gw):
             X=((i+.5)*g-IW/2)/PP; Y=CY-((j+.5)*g-IH/2)/PP/SE; ok=anda(X,Y)
@@ -96,4 +99,4 @@ def fecha(nm,anda,vivas,inicio,n=52,**extra):
                 else: ok=not(k[1]-r<X<k[3]+r and k[2]-r<Y<k[4]+r)
             ma[j,i]=ok
     si=(int(px(inicio[0])//g),int(py(inicio[1])//g)); lb,_=N.label(ma); assert lb[si[1],si[0]],'início bloqueado'; ma=(lb==lb[si[1],si[0]]).astype(np.uint8)
-    json.dump(dict(w=IW,h=IH,g=g,gw=gw,mask=''.join(map(str,ma.ravel())),pecas=inf,luz=[[round(px(x)),round(py(y)-z*PP*CO),t] for x,y,z,t in BR],inicio=[round(px(inicio[0])),round(py(inicio[1]))],**extra),open(f'{nm}.json','w')); print('OK',nm,len(inf),yy+lh,'livre',round(ma.mean(),2))
+    json.dump(dict(w=IW,h=IH,g=g,gw=gw,mask=''.join(map(str,ma.ravel())),pecas=inf,luz=[[round(px(x)),round(py(y)-z*PP*CO),t] for x,y,z,t in BR],portas=[[round(px(x)),round(py(y)),t] for x,y,t in PORTAS],agua=[[round(px(x)),round(py(y)-z*PP*CO)] for x,y,z in agua],inicio=[round(px(inicio[0])),round(py(inicio[1]))],**extra),open(f'{nm}.json','w')); print('OK',nm,len(inf),yy+lh,'livre',round(ma.mean(),2))

@@ -2,7 +2,9 @@ from cen import *
 TRO=matr('tro',[(66,44,38),(92,62,46),(116,80,56)],5); FOL=[matr('f1',[(24,78,58),(36,102,62),(66,134,66)],3.2),matr('f2',[(40,98,50),(62,126,56),(104,160,66)],3.2),matr('f3',[(140,74,34),(184,104,40),(224,146,58)],3.2)]
 PED=matr('ped',[(82,86,104),(108,112,130),(138,142,156)],1.6); PED2=matr('ped2',[(118,112,110),(148,142,134),(178,170,154)],2); MAD=matr('mad',[(104,70,46),(130,90,56),(152,108,68)],4); MAE=mat('mae',(82,54,40)); PAR=matr('par',[(214,196,158),(228,212,174),(238,224,190)],1.4); VID=mat('vid',(255,214,110)); FER=mat('fer',(74,72,86)); FOGO=mat('fogo',(255,150,50)); PALHA=matr('pal',[(196,158,66),(218,182,82),(236,206,110)],4)
 AZ=[mat('az%d'%i,c) for i,c in enumerate(((52,92,158),(62,106,176),(74,122,192),(44,80,142)))]
+VERM=[mat('ve%d'%i,c) for i,c in enumerate(((178,72,58),(196,86,66),(160,62,54),(208,102,74)))]
 def arvore(x,y,e,f,m=None):
+    e*=1.32   # Ã¡rvore adulta: uns 7 a 8 m
     s=Peca(); s.linha([(x,y,0),(x+rs(-.08,.08),y,.9*e),(x+rs(-.2,.2),y,1.9*e)],.17*e,TRO)
     for k in range(5): a=k*1.256+rs(0,.4); s.linha([(x,y,.2),(x+math.cos(a)*.42*e,y+math.sin(a)*.42*e,0)],.08*e,TRO)
     for k in range(10): a=k*2.4; r=[0,.8,.75,.75,.66,.62,.42,.45,0,.2][k]*e; z=[2.2,1.9,2.0,1.9,2.4,2.45,2.9,2.95,3.25,2.7][k]*e; q=rs(.6,.8)*e*(1 if k<6 else .8); s.pedra(x+math.cos(a)*r,y+math.sin(a)*r,z,(q,q,q*.78),m or FOL[f],.5,3)
@@ -34,12 +36,12 @@ def casa(x,y,w,d,h=2.0,porta=0,tel=None,cham=1,rot='casa'):   # frente para a cÃ
     for lado in(-1,1):
         for i in range(nf):
             q=(i+.5)/nf; Y=y+lado*(d/2+.42)*(1-q); Z=z0-.42*math.tan(a)+q*(d/2+.42)*math.tan(a)+.10
-            for j in range(nt): W=(w+.7)/nt; s.cx(x-(w+.7)/2+(j+.5)*W,Y,Z+rs(0,.03),W*.97,cs/nf*1.12,.09,random.choice(tel),rx=-lado*a-lado*.07)
+            for j in range(nt): W=(w+.7)/nt; s.cx(x-(w+.7)/2+(j+.5)*W,Y,Z+rs(0,.03),W*1.0,cs/nf*1.12,.09,random.choice(tel),rx=-lado*a-lado*.07)
     s.cx(x,y,z0+(d/2)*math.tan(a)+.16,w+.8,.24,.16,MAE)
     X=x+porta; s.cx(X,yf-.07,.95,.92,.12,1.4,MAE).cx(X,yf-.11,.9,.7,.12,1.24,MAD).cx(X,yf-.45,.1,1.1,.6,.2,PED2)
     for X2 in [x+q for q in((-w*.3,w*.3) if abs(porta)<.3 else (-porta,)) ]: s.cx(X2,yf-.07,1.35,.8,.12,.72,MAE).cx(X2,yf-.11,1.35,.6,.12,.52,VID).cx(X2,yf-.15,1.35,.07,.12,.52,MAE).cx(X2,yf-.16,.9,.86,.24,.16,MAD); [s.cx(X2+rs(-.36,.36),yf-.2,1.03,.1,.1,.12,random.choice(FLO)) for _ in range(6)]; BR.append((X2,yf,1.35,'l'))
     if cham: s.cx(x+w*.28,y+.3,z0+d*.5,.5,.5,1.5,PED2).cx(x+w*.28,y+.3,z0+d*.5+.75,.62,.62,.14,PED); BR.append((x+w*.28,y+.3,z0+d*.5+.9,'f'))
-    s.fecha(rot,yf,['r',x-w/2-.1,yf-.1,x+w/2+.1,y+d/2+.1]); COL.append(['r',X-.5,yf-.72,X+.5,yf])
+    PORTAS.append((X,yf-.75,rot)); s.fecha(rot,yf,['r',x-w/2-.1,yf-.1,x+w/2+.1,y+d/2+.1]); COL.append(['r',X-.5,yf-.72,X+.5,yf])
 FLO=[mat('fl%d'%i,c) for i,c in enumerate(((236,92,98),(250,214,96),(238,238,246),(186,132,232)))]
 def fogueira(x,y):
     s=Peca()

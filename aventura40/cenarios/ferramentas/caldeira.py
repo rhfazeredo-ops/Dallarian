@@ -9,7 +9,7 @@ def f(x,y,r):
     d=lava(x,y); n=fbm(x,y,.32)*.6+fbm(x,y,1.4,5)*.4
     if d<0: w=fbm(x*1.2,y,.9,7); return (LAV[3] if w>.33 else LAV[2] if d>-.16 else LAV[0] if w<-.12 else LAV[1] if w<.14 else LAV[2]),-.5
     if d<.4: return (52,36,44),-.5+d*1.25
-    k=abs(fbm(x,y,.75,3)); v=via(x,y)+fbm(x,y,.9,9)*.4
+    k=abs(fbm(x,y,.75,3)); v=via(x,y)*.66+fbm(x,y,.9,9)*.3
     if v<.9: return ((132,104,102) if n<.1 else (152,122,116)) if v<.78 else (98,74,78),0
     return ((70,52,62),(86,64,72),(104,80,86),(124,96,98))[max(0,min(3,int((n+.55)*3.4+(r-.5)*.2)))],.1*fbm(x,y,.5,2)
 chao(f)
