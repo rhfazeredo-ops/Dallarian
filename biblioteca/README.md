@@ -12,6 +12,8 @@ Quem usar algo num jogo publicado inclui a licença junto.
 | **recast-js** (MIT) | inimigos e NPCs desviando de obstáculos | é navegação 3D; para mapa em grade um A* próprio é menor e mais simples. Só se o A* não der conta. |
 | **effekseer-web** (MIT) | efeitos de magia | precisa de WebGL numa camada separada, e o jogo é canvas 2D (já usa pixelfx). Só se um dia a tela virar WebGL. |
 
+| **nb3-pixel-character-craft** (scripts MIT, artes CC0) | skill pedida pelo dono (22/12/2026): folha de sprites 2D com guia de pose, 12 estilos, 14 ações de NPC e bicho de 4 patas ajustável | instalada em `.claude/skills/` (v3.0.0, commit 519beae); ferramentas testadas. Imagem é gerada pelo dono no Gemini (Modo B). **Câmera inclinada, não de cima a 90°**: não usar os bonecos dela na Pequena Aventura; serve para jogo novo de plataforma, top-down estilo Zelda ou isométrico. |
+
 ## Para o Dallarian 3D (Godot 4.5, `godot/`)
 | Nome | Serve para | Situação |
 |---|---|---|
