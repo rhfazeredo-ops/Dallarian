@@ -1,10 +1,11 @@
 import json,random
 from cena3d import *
+from pix import *
 from mathutils import noise
 import bmesh
-PP=60; IW,IH=1280,864; sc=zera(); random.seed(5); rs=random.uniform
+PP=40; IW,IH=852,576; sc=zera(); random.seed(5); rs=random.uniform
 sol=bpy.data.objects['sol']; sol.data.energy=3.4; sol.data.color=(1,.86,.62); sol.rotation_euler=(math.radians(40),math.radians(-42),0)
-c=camera(sc,IW/PP,(0,.75,0),IW,elev=40); sc.render.resolution_x=IW*2; sc.render.resolution_y=IH*2
+c=camera(sc,IW/PP,(0,.75,0),IW,elev=40); sc.render.resolution_x=IW*4; sc.render.resolution_y=IH*4
 def fbm(v,s): return noise.fractal(Vector(v)*s,1,2,4)
 def matr(nome,cs,esc=3,det=6,rug=.9):   # material com manchas em degraus (cara de pixel art)
     m=mat(nome,cs[0]); t=m.node_tree; b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0]; b.inputs['Roughness'].default_value=rug; n=t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=esc; n.inputs['Detail'].default_value=det; r=t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.interpolation='CONSTANT'; tc=t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs['Object'],n.inputs['Vector']); t.links.new(n.outputs[0],r.inputs[0]); t.links.new(r.outputs[0],b.inputs['Base Color'])
@@ -102,24 +103,27 @@ for i in range(620):
     for k in range(4): a=rs(0,6.28); h=rs(.16,.34); w=.035; dx,dy=math.cos(a)*.09,math.sin(a)*.05; bm.faces.new([bm.verts.new(p) for p in ((x+dx-w,y+dy,.0),(x+dx+w,y+dy,.0),(x+dx*2.4,y+dy*1.5,h))])
 me=bpy.data.meshes.new('capim'); bm.to_mesh(me); o=bpy.data.objects.new('tufos',me); sc.collection.objects.link(o); fim(o,matr('tuf',[(60,112,56),(86,142,60),(136,178,78)],2))
 # fotos
+def pintar(A,LZ,I,n=40):
+    a=A[...,:3]; PL=Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=2); pal=np.array(PL.getpalette()[:n*3]).reshape(-1,3); vivas=np.array([(255,150,50),(90,220,230),(226,232,246),(255,214,110)]); pal=np.concatenate([pal,vivas]).astype(np.uint8); PP_=Image.new('P',(1,1)); PP_.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.array(Image.fromarray(a).quantize(palette=PP_,dither=0)); ix=np.minimum(ix,len(pal)-1)
+    B=blocos(ix,IW,4)[...,0]; cont=np.stack([(B==k).sum(-1) for k in range(len(pal))],-1); from scipy import ndimage as N
+    cont=np.stack([N.uniform_filter(cont[...,k].astype(float),3)+cont[...,k]*.55 for k in range(len(pal))],-1); id_=cont.argmax(-1); lu=N.gaussian_filter(N.median_filter(blocos(LZ[...,:3].astype(float),IW,4).mean((2,3))/255,3),.6); t=(lu>.30).astype(int)+(lu>.52)+(lu>.86); J=I[2::4,2::4].astype(int); d=np.zeros(t.shape,bool)
+    for ax in (0,1): e=np.abs(J-np.roll(J,1,ax))[...,:3].sum(-1)>60; d|=e
+    d[0]=d[:,0]=False; br=np.isin(id_,range(len(pal)-4,len(pal))); t=np.where(br,2+(lu>.5),t); R=np.stack([rampa(c) for c in pal]); o=R[id_,t]; o[d]=R[id_[d],0]*.62+np.array((20,14,40))*.38; return o.clip(0,255).astype(np.uint8)
 def red(im,k):
     a=np.array(im).astype(float); h,w=a.shape[0]//k,a.shape[1]//k; b=a.reshape(h,k,w,k,4).transpose(0,2,1,3,4).reshape(h,w,k*k,4); return b.mean(2)
-vl=bpy.context.view_layer; sc.cycles.samples=24; a=red(foto(sc,'/tmp/bg.png'),2)[...,:3]
-vl.material_override=mat_id(); sc.cycles.samples=1; b=np.array(foto(sc,'/tmp/id.png')).astype(int)[::2,::2]; d=np.zeros(b.shape[:2],bool)
-for ax in (0,1): d|=np.abs(b-np.roll(b,1,ax))[...,:3].sum(2)>70
-d[0]=d[:,0]=False; a[d]=a[d]*.5+np.array((14,10,30))*.5; q=np.array(Image.fromarray(a.clip(0,255).astype(np.uint8)).quantize(112,dither=0).convert('RGB')); Image.fromarray(q).save('fundo.png')
-ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]; sc.render.resolution_percentage=50
+A,LZ,I=fotos(sc,IW,4,mat_id(),'/tmp/ce.png'); np.savez_compressed('/tmp/ce.npz',A=A,L=LZ,I=I); q=pintar(A,LZ,I); Image.fromarray(q).save('fundo.png')
+ob=[o for o in bpy.data.objects if o.type=='MESH']; inf=[]; pe=[]; sc.render.resolution_percentage=25; sc.cycles.samples=4; sc.cycles.filter_width=1.0
 se,co=math.sin(math.radians(40)),math.cos(math.radians(40)); px=lambda x:(x*PP+IW/2); py=lambda y:(IH/2-(y-.75)*PP*se)
 for o,y in OC:
     for z in ob: z.hide_render=z is not o
     m=np.array(foto(sc,'/tmp/oc.png'))[...,3]>100; from scipy import ndimage as N; m=N.binary_dilation(m); ys,xs=np.nonzero(m)
     if not len(ys): continue
     x0,x1,y0,y1=int(xs.min()),int(xs.max())+1,int(ys.min()),int(ys.max())+1; pe.append(np.dstack([q[y0:y1,x0:x1],np.where(m[y0:y1,x0:x1],255,0)]).astype(np.uint8)); inf.append([x0,y0,x1-x0,y1-y0,round(py(y)/1,1),o.name.split('.')[0]])
-x=yy=lh=0; W=Image.new('RGBA',(1400,2400)); od=sorted(range(len(pe)),key=lambda i:-pe[i].shape[0])
+x=yy=lh=0; W=Image.new('RGBA',(1000,1800)); od=sorted(range(len(pe)),key=lambda i:-pe[i].shape[0])
 for i in od:
     h,w=pe[i].shape[:2]
-    if x+w>1400: x=0; yy+=lh; lh=0
+    if x+w>1000: x=0; yy+=lh; lh=0
     W.paste(Image.fromarray(pe[i]),(x,yy)); inf[i]=[x,yy]+inf[i]; x+=w; lh=max(lh,h)
-W.crop((0,0,1400,yy+lh)).save('frente.png')
+W.crop((0,0,1000,yy+lh)).save('frente.png')
 cl=[['c',round(px(k[1])),round(py(k[2])),round(k[3]*PP)] if k[0]=='c' else ['r',round(px(k[1])),round(py(k[4])),round(px(k[3])),round(py(k[2]))] for k in COL]
 json.dump(dict(w=IW,h=IH,pecas=inf,col=cl,braseiros=[[round(px(x)),round(py(y)-z*PP*co)] for x,y,z in BR],toca=[round(px(TOCA[0])),round(py(5.2))]),open('cena.json','w')); print('OK',len(inf),yy+lh)

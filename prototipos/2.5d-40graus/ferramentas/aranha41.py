@@ -1,8 +1,10 @@
 import sys
 from cena3d import *
+from pix import *
 from mathutils import noise
-CH=sys.argv[1]=='chefe'; K=1.75 if CH else 1.; PP=60; PX=288 if CH else 160; sc=zera(); camera(sc,PX/PP,(0,0,.35*K),PX,ss=4,elev=40); idm=mat_id()
-M={k:mat(k,c,e) for k,(c,e) in dict(corpo=((74,30,48) if CH else (58,48,92),0),claro=((150,44,58) if CH else (104,86,150),0),perna=((52,22,38) if CH else (44,36,70),0),ponta=((196,70,60) if CH else (140,118,190),0),marca=((255,150,40) if CH else (150,240,70),1.2),olho=((255,220,90) if CH else (255,70,80),2.2),presa=((232,214,180),0)).items()}
+CH=sys.argv[1]=='chefe'; K=1.75 if CH else 1.; PP=40; PX=192 if CH else 108; sc=zera(); camera(sc,PX/PP,(0,0,.35*K),PX,ss=4,elev=40); idm=mat_id()
+CR=dict(corpo=(112,40,58),claro=(196,62,62),perna=(84,34,54),ponta=(226,92,70),marca=(255,196,64),olho=(255,232,130),presa=(250,226,170)) if CH else dict(corpo=(92,74,140),claro=(134,104,186),perna=(72,58,116),ponta=(170,138,220),marca=(176,240,84),olho=(255,92,92),presa=(240,226,200))
+M={k:mat(k,c) for k,c in CR.items()}; CORES=list(CR.values())
 R=bpy.data.objects.new('r',None); sc.collection.objects.link(R); R.scale=(K,)*3
 def es(loc,e,m,seg=24,ru=0):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg,ring_count=seg//2,location=loc); o=bpy.context.object
@@ -34,5 +36,5 @@ def pose(f=0,modo='anda'):
 cels=[]
 for d in range(8):
     R.rotation_euler=(0,0,math.radians(45*d))
-    for F in [(i/6,'anda') for i in range(6)]+[(i,'bate') for i in range(4)]+[(0,'morre')]: pose(*F); bpy.context.view_layer.update(); cels.append(pixel(sc,PX,idm=idm,tmp=f'/tmp/a{CH}.png',linha=.5))
-cels=paleta(cels,40); W=Image.new('RGBA',(PX*11,PX*8)); [W.paste(Image.fromarray(c),(i%11*PX,i//11*PX)) for i,c in enumerate(cels)]; W.save('chefe.png' if CH else 'aranha.png'); print('OK',W.size)
+    for F in [(i/6,'anda') for i in range(6)]+[(i,'bate') for i in range(4)]+[(0,'morre')]: pose(*F); bpy.context.view_layer.update(); cels.append(leve(sc,PX,CORES,(4,5),idm=idm,tmp=f'/tmp/a{CH}.png'))
+W=Image.new('RGBA',(PX*11,PX*8)); [W.paste(Image.fromarray(c),(i%11*PX,i//11*PX)) for i,c in enumerate(cels)]; W.save('chefe.png' if CH else 'aranha.png'); print('OK',W.size)
