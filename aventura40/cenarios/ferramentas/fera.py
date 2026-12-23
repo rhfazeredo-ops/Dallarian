@@ -192,18 +192,19 @@ def olho(f,mo):
     for k in range(6): a=-1.3+k*.52; q=c+V3(S(a)*.2,.03,Co(a)*.2); p=q+V3(S(a)*.15,-.02+.03*S(f*TAU+k),Co(a)*.15); C(q,p,.02,.018,'pelo',6); E(p,(.035,)*3,'luz')
 def ovo(f,mo):
     w=.06*S(f*TAU) if mo!='morre' else 0; h=1 if mo!='morre' else .35; E((w,0,.3*h),(.22,.21,.31*h),'pelo',(0,w,0)); [P((S(a)*.17+w,Co(a)*.17,(.25+.12*(k%3))*h),(.06,.05,.07),'marca',(a,0,a),k) for k,a in enumerate((0,1.1,2.2,3.3,4.2,5.2))]; [P((S(a)*.27,Co(a)*.25,.05),(.09,.08,.07),'claro',(a,0,0),k) for k,a in enumerate((.3,1.4,2.7,3.8,5.1))]
+exec(open('fera_novo.py').read())
 E_=dict(olho=(30,22,28),dente=(248,238,214),focinho=(48,46,62)); BRILHO=('olho','luz')
 def Q(k,**c): cores(**{**E_,**c}); return lambda f,m:quad(f,m,**k)
 def D_(fn,**c): cores(**{**E_,**c}); return fn
 CAT=dict(
- lobo=lambda:Q(dict(),pelo=(122,130,152),claro=(204,208,218),crina=(76,80,104),pata=(98,104,128),olho=(255,206,74)),
- javali=lambda:Q(dict(H=.3,W=.17,pesc=(0,-.13,.0),cab=.13,foc=.14,fw=.07,rabo='curto',chifre='presa',dente=0,crina=1),pelo=(122,82,58),claro=(166,116,78),crina=(66,44,42),pata=(78,54,48),focinho=(214,138,116)),
- pantera=lambda:Q(dict(H=.34,L=.44,W=.115,pesc=(0,-.14,.1),cab=.105,foc=.06,fw=.055,orelha='redonda',rabo='fino',crina=0,dente=1.2),pelo=(62,58,88),claro=(98,92,128),crina=(40,36,60),pata=(52,48,76),olho=(255,214,74)),
- hiena=lambda:Q(dict(H=.38,L=.38,W=.13,garupa=.8,pesc=(0,-.17,.14),cab=.1,foc=.14,fw=.055,orelha='redonda',manchas=1),pelo=(190,146,92),claro=(226,196,146),crina=(92,62,50),pata=(110,76,58),olho=(255,206,74)),
+ lobo=lambda:Q(dict(W=.12,cab=.105,foc=.15,fw=.048,pelos=1,dente=1.2),pelo=(122,130,152),claro=(204,208,218),crina=(76,80,104),pata=(98,104,128),olho=(255,206,74)),
+ javali=lambda:Q(dict(H=.3,W=.17,pesc=(0,-.13,.0),cab=.13,foc=.14,fw=.07,rabo='curto',chifre='presa',dente=0,crina=1,corcova=1,pelos=.6,garupa=.88),pelo=(122,82,58),claro=(166,116,78),crina=(66,44,42),pata=(78,54,48),focinho=(214,138,116)),
+ pantera=lambda:Q(dict(H=.34,L=.44,W=.115,pesc=(0,-.14,.1),cab=.105,foc=.06,fw=.055,orelha='redonda',rabo='fino',crina=0,dente=1.4),pelo=(62,58,88),claro=(98,92,128),crina=(40,36,60),pata=(52,48,76),olho=(255,214,74)),
+ hiena=lambda:Q(dict(H=.38,L=.38,W=.13,garupa=.8,pesc=(0,-.17,.14),cab=.1,foc=.14,fw=.055,orelha='redonda',manchas=1,pelos=.7,corcova=.6,dente=1.3),pelo=(190,146,92),claro=(226,196,146),crina=(92,62,50),pata=(110,76,58),olho=(255,206,74)),
  cervo=lambda:Q(dict(H=.5,L=.4,W=.13,pesc=(0,-.13,.3),cab=.085,foc=.13,fw=.04,orelha='ponta',rabo='curto',chifre='galhada',casco=1,dente=0,crina=0,tp=.04),pelo=(160,104,64),claro=(222,190,148),crina=(120,76,52),pata=(120,78,54),casco=(58,44,48),chifre=(226,208,172)),
  raposa=lambda:Q(dict(H=.24,L=.27,W=.085,pesc=(0,-.1,.11),cab=.08,foc=.11,fw=.03,dente=0,crina=0,tp=.03),pelo=(222,116,50),claro=(248,232,212),crina=(120,60,44),pata=(74,48,50)),
  coelho=lambda:Q(dict(H=.14,L=.17,W=.085,pesc=(0,-.05,.08),cab=.065,foc=.03,fw=.03,orelha='longa',rabo='curto',dente=0,crina=0,garupa=1.25,tp=.028),pelo=(206,186,160),claro=(248,242,232),crina=(160,136,116),pata=(190,168,144),focinho=(226,140,140)),
- lagarto=lambda:Q(dict(H=.17,L=.36,W=.13,pesc=(0,-.14,.05),cab=.1,foc=.14,fw=.07,orelha=None,rabo='lagarto',crina=0,aberto=.14,placas=1.3),pelo=(196,138,70),claro=(238,206,136),crina=(206,84,50),pata=(166,112,60),focinho=(120,70,50),olho=(255,226,90)),
+ lagarto=lambda:Q(dict(H=.17,L=.36,W=.13,pesc=(0,-.14,.05),cab=.1,foc=.14,fw=.07,orelha=None,rabo='lagarto',crina=0,aberto=.14,placas=.6,vela=1,listras=1),pelo=(196,138,70),claro=(238,206,136),crina=(206,84,50),pata=(166,112,60),focinho=(120,70,50),olho=(255,226,90)),
  draco=lambda:Q(dict(H=.34,L=.36,W=.13,pesc=(0,-.2,.24),cab=.1,foc=.15,fw=.055,orelha=None,chifre='par',rabo='lagarto',crina=0,placas=1,asas=('couro',.8),dente=1.2),pelo=(86,92,170),claro=(170,176,224),crina=(58,54,120),pata=(66,70,136),asa=(66,70,136),membr=(132,104,196),chifre=(232,222,200),olho=(255,214,74)),
  dragao=lambda:Q(dict(H=.44,L=.46,W=.19,pesc=(0,-.26,.36),cab=.125,foc=.2,fw=.075,orelha=None,chifre='par',rabo='lagarto',crina=0,placas=1.5,asas=('couro',1.0),dente=1.6,tp=.075,ta=1.15),pelo=(122,40,52),claro=(226,160,96),crina=(70,26,40),pata=(92,32,44),asa=(92,32,44),membr=(190,74,56),chifre=(236,224,196),olho=(255,226,90)),
  aranha=lambda:D_(lambda f,m:inseto(f,m,'aranha'),pelo=(74,60,92),marca=(206,84,70),pata=(52,44,70),olho=(255,92,80)),escorpiao=lambda:D_(lambda f,m:inseto(f,m,'escorpiao'),pelo=(196,132,62),claro=(230,176,92),pata=(156,98,52),ferrao=(120,44,50)),

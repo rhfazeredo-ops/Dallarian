@@ -150,3 +150,8 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - **Botões de ação** a 78% (`#ac{transform:scale(.78)}`). Não diminuir mais: já estão no limite do dedo.
 - **Minimapa** abre só a área atual (`local.js`: arrastar, pinça, saídas, casas, missões). **Menu > Mapa** abre o mapa-múndi, que arrasta com o dedo mesmo começando em cima de um lugar.
 - Teste: `ferramentas/testa_vilas.py` (conta civis parados em todas as vilas).
+
+## Estábulos (dez/2026)
+- `cenarios/estabulos.py` gera `estabulos.png` (5 estilos: hum, sol, lua, orc, des) e `estabulos_i.json`. Posição em `ESTAB` (`sistemas.js`): um por vila, vendedor na frente e **uma** montaria ao lado (regra do dono).
+- Árvores que atrapalhavam: `ESTAR` (tira a peça e abre a colisão) + `tira_arvore.py` (refaz o chão; originais em `antes_estabulo/`).
+- Vendedores novos: Anselma (Brumamar), Nuno (Amanhecer), Karim (Sahrim). Em Folháurea, Sylvara vende aves e os cavalos que eram do Tarel. Teste: `ferramentas/testa_estabulos.py`.

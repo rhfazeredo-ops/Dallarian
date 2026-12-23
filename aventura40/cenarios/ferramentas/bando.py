@@ -16,10 +16,67 @@ def arma(k,l='_r',s=1):
     if k=='lanca' and MODO=='npc': P(co((s*1.4,y+.08,z),(-s*.02,y+.08,z),.02,.02,8),Hd,'couro'); P(el((-s*.0,y+.08,z),(-s*.24,y+.08,z),.055,.004,5),Hd,'aco'); P(cx((s*.0,y+.08,z),(.04,.14,.04)),Hd,'luz')
     elif k=='lanca': P(co((X,y-.7,z),(X,y+.85,z),.022,.022,8),Hd,'couro'); P(el((X,y+.85,z),(X,y+1.12,z),.055,.004,5),Hd,'aco'); P(cx((X,y+.84,z),(.14,.04,.04)),Hd,'luz')
     if k=='cajado': P(co((s*1.32,y+.08,z),(s*.2,y+.08,z),.024,.024,8),Hd,'couro'); P(es((s*.14,y+.08,z),(.075,.075,.075)),Hd,'luz')
+    if MODO=='mob': arma2_(k,X,y,z,Hd)
     if k=='arco':
         pts=[(X+.02,y-.0,z-.0)]; q=[(X-.52,y-.12,z),(X-.3,y+.1,z),(X,y+.14,z),(X+.3,y+.1,z),(X+.52,y-.12,z)]; [P(co(a,b,.024,.024,7),Hd,'couro') for a,b in zip(q,q[1:])]; P(co(q[0],q[-1],.007,.007,5),Hd,'luz')
     if k=='tocha': P(co((X,y-.1,z),(X,y+.4,z),.025,.035,8),Hd,'couro'); P(el((X,y+.38,z),(X,y+.62,z),.075,.01,7),Hd,'luz')
     if k=='escudo': P(es((X-.02,y+.06,z+.07),(.24,.24,.05)),Hd,'sob'); P(es((X-.02,y+.06,z+.115),(.08,.08,.04)),Hd,'luz')
+def arma2_(k,X,y,z,Hd):   # detalhes que faltavam nas armas
+    if k=='espada': P(cx((X,y+.44,z+.016),(.022,.6,.012)),Hd,'couro'); P(es((X,y-.13,z),(.036,.036,.036)),Hd,'luz'); [P(el((X+q*.1,y+.12,z),(X+q*.15,y+.19,z),.026,.006,5),Hd,'luz') for q in(-1,1)]
+    if k=='machado': [P(el((X+q*.2,y+.52,z-.0),(X+q*.3,y+.52,z),.17,.13,4),Hd,'aco') for q in(-1,1)]; P(el((X,y+.6,z),(X,y+.78,z),.04,.004,5),Hd,'aco'); [P(to((X,y+v,z),.03,.012,(1,1,1),(math.pi/2,0,0)),Hd,'sob') for v in(-.1,.0,.1)]
+    if k=='maca': [P(to((X,y+.5+v,z),.05,.018,(1,1,1),(math.pi/2,0,0)),Hd,'luz') for v in(0,)]; P(el((X,y+.76,z),(X,y+.92,z),.04,.004,5),Hd,'luz')
+    if k=='adaga': P(es((X,y-.09,z),(.03,.03,.03)),Hd,'luz')
+    if k=='lanca': [P(el((X,y+.8,z),(X+q*.11,y+.92,z),.03,.004,5),Hd,'aco') for q in(-1,1)]; [P(el((X,y+.78,z),(X+q*.05,y+.6,z-.03),.03,.008,5),Hd,'capa') for q in(-1,1)]
+    if k=='cajado': [P(el((.14+.02,y+.08,z),(.14-.1,y+.08+q*.12,z),.022,.006,6),Hd,'couro') for q in(-1,1)]; P(to((.2,y+.08,z),.06,.018,(1,1,1),(0,math.pi/2,0)),Hd,'couro')
+    if k=='escudo': P(to((X-.02,y+.06,z+.075),.23,.024,(1,1,1)),Hd,'aco'); [P(es((X-.02+math.cos(a)*.17,y+.06+math.sin(a)*.17,z+.115),(.022,.022,.018)),Hd,'luz') for a in(.78,2.36,3.93,5.5)]
+def trato(n,g,w,h,z):   # equipamento novo por monstro: silhueta própria, camadas e detalhes (só monstros)
+    cz=lambda p,d,m,b,r=(0,0,0),c=.012: P(cx(p,d,r,c),b,m); co_=lambda a,b,r0,r1,m,o,k=7: P(el(a,b,r0,r1,k),o,m)
+    L_=((-1,'_l'),(1,'_r'))
+    def alca(m='couro',s=1): P(to((0,0,1.27),.225*w,.024,(.84,.66,1),(0,.72*s,0)),'spine_03',m); cz((0,.165*w,1.28),(.055,.03,.055),'luz','spine_03')
+    def bolsas(): [cz((s*.17*w,.07,.96),(.09,.09,.11),'couro','pelvis') for s in(-1,1)]; cz((.17*w,.115,.985),(.05,.02,.03),'luz','pelvis')
+    def abas(m,k=6,l=.3,b='pelvis',r=.17):   # saiote de tiras
+        for i in range(k): a=i*math.tau/k+.3; co_((math.sin(a)*r*w,math.cos(a)*r*.8*w,.98),(math.sin(a)*(r+.05)*w,math.cos(a)*(r+.05)*.9*w,.98-l),.062,.03,m,b,4)
+    def ombro(m='aco',esp=0,cam=2,e=1):
+        for s,l in L_:
+            for i in range(cam): P(es((s*(.225+.045*i)*w,-.05,1.52-.055*i),(.12*w*e,.115*w*e,.07*e)),'clavicle'+l,m if i%2==0 else 'couro')
+            if esp: [co_((s*(.24+.05*i)*w,-.05,1.55-.03*i),(s*(.3+.1*i)*w,-.06,1.72-.09*i),.034,.004,'dente',('clavicle'+l),6) for i in range(esp)]
+    def bracal(m='couro',f='luz'): [(P(co((s*.52,-.07,1.44),(s*.69,-.07,1.44),.078*w,.066*w,10),'lowerarm'+l,m),P(to((s*.54,-.07,1.44),.074*w,.014,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,f)) for s,l in L_]
+    def joelho(m='aco'): [(P(es((s*.09,.055,.53),(.066,.05,.078)),'calf'+l,m),P(co((s*.09,-.0,.46),(s*.09,-.02,.16),.084,.068,8),'calf'+l,m)) for s,l in L_]
+    def tufos(m,lst): [co_(a,b,r,.004,m,o,5) for a,b,r,o in lst]
+    if n=='bandido': alca(); bolsas(); bracal(); abas('roupa',7,.24); P(to((0,-.0,1.5),.125,.05,(1.3,1.12,.8)),'spine_03','sob'); co_((0,-.13,1.5),(-.12,-.24,1.2),.06,.02,'sob','spine_03',5); co_((-.2*w,-.1,1.0),(-.24*w,-.2,.72),.03,.018,'couro','pelvis')
+    if n=='bandida': alca('couro',-1); bolsas(); bracal('sob'); abas('sob',6,.3); h(to((0,.0,z(1.795)),.128,.02,(1,1.03,1),(.1,0,0)),'sob'); [h(el((0,-.12,z(1.79)),(q*.07,-.27,z(1.7)),.03,.012,5),'sob') for q in(-1,1)]; ombro('couro',0,1,.85)
+    if n=='bruto': ombro('aco',2,2,1.1); bracal('couro','aco'); abas('couro',7,.26); P(to((0,0,1.0),.19*w,.045,(1.05,.86,1)),'pelvis','couro'); P(es((0,.165*w,1.0),(.075,.04,.075)),'pelvis','luz'); [P(to((0,.0,1.3),.235*w,.026,(.8,.64,1),(0,q*.72,0)),'spine_03','couro') for q in(-1,1)]; [h(el((q*.05,-.02,z(1.83)),(q*.02,-.05,z(1.95)),.035,.006,5),'cab') for q in(-1,0,1)]
+    if n=='arqueiro': alca('couro'); bolsas(); bracal(); abas('roupa',7,.26); P(co((-.05,-.2,1.05),(.12,-.2,1.52),.06,.07,9),'spine_03','couro'); [co_((.12+q*.03,-.2+abs(q)*.02,1.5),(.16+q*.035,-.21,1.68),.011,.011,'couro','spine_03',4) or co_((.15+q*.035,-.21,1.63),(.17+q*.035,-.21,1.72),.03,.012,'sob','spine_03',4) for q in(-1,0,1)]; h(el((.1,-.02,z(1.84)),(.2,-.16,z(2.02)),.028,.004,4),'sob')
+    if n=='espantalho':
+        for s,l in L_: tufos('cab',[((s*.68,-.07+math.sin(a)*.04,1.44+math.cos(a)*.04),(s*.86,-.07+math.sin(a)*.12,1.44+math.cos(a)*.12),.028,'lowerarm'+l) for a in[k*1.05 for k in range(6)]]+[((s*.09+math.sin(a)*.05,-.02+math.cos(a)*.05,.2),(s*.09+math.sin(a)*.13,-.02+math.cos(a)*.13,.07),.028,'calf'+l) for a in[k*1.05 for k in range(6)]])
+        tufos('cab',[((math.sin(a)*.09,math.cos(a)*.09,1.5),(math.sin(a)*.2,math.cos(a)*.18,1.4),.035,'spine_03') for a in[k*.785 for k in range(8)]]); cz((.09,.14*w,1.2),(.1,.03,.1),'sob','spine_02',(0,.2,0)); cz((-.08,.135*w,1.36),(.08,.03,.09),'calca','spine_03',(0,-.3,0)); abas('roupa',8,.28); [h(cx((q*.03,.155,z(1.64)),(.014,.02,.04)),'preto') for q in(-1.5,-.5,.5,1.5)]; h(cx((0,.152,z(1.64)),(.13,.02,.012)),'preto'); h(co((0,-.01,z(1.9)),(.06,-.08,z(2.08)),.11,.015,10),'palha')
+    if n in('cavaleiro','capitao'):
+        ombro('aco',0,3,1.12); bracal('aco'); joelho('aco'); abas('aco' if n=='cavaleiro' else 'sob',7,.22); P(es((0,.05,1.34),(.19*w,.125*w,.15)),'spine_03','aco'); cz((0,.165*w,1.34),(.05,.03,.17),'luz','spine_03'); cz((0,.17*w,1.37),(.14,.03,.045),'luz','spine_03'); cz((0,.19*w,.78),(.17,.025,.4),'roupa','pelvis',(.06,0,0)); cz((0,.205*w,.6),(.17,.02,.04),'luz','pelvis')
+        if n=='cavaleiro': [h(el((q*.12,.0,z(1.78)),(q*.24,-.03,z(1.86)),.05,.03,7),'aco') or h(el((q*.24,-.03,z(1.86)),(q*.27,.02,z(2.02)),.03,.004,7),'aco') for q in(-1,1)]; h(cx((0,.145,z(1.76)),(.03,.03,.16)),'luz'); [h(cx((q*.045,.158,z(1.705)),(.04,.02,.02),(0,0,0),.003),'luz') for q in(-1,1)]; [co_((0,-.06-.05*k,z(1.9)-.02*k),(0,-.14-.07*k,z(2.03)-.07*k),.045,.008,'roupa','Head',5) for k in range(4)]
+        else: [co_((0,.02-.05*k,z(1.9)),(0,-.02-.09*k,z(2.06)-.04*k),.05,.01,'capa','Head',5) for k in range(5)]; [P(es((s*.17*w,.09,1.46),(.04,.03,.04)),'spine_03','luz') for s in(-1,1)]; alca('luz')
+    if n in('cultista','feiticeiro'):
+        P(co((0,-.02,1.38),(0,-.02,1.53),.27*w,.13,14),'spine_03','roupa'); P(to((0,-.02,1.385),.265*w,.02,(1,.92,1)),'spine_03','sob'); P(to((0,0,1.02),.175*w,.026,(1.05,.84,1)),'pelvis','sob'); cz((0,.27*w,.55),(.13,.025,.82),'sob','pelvis',(.27,0,0)); [h(el((q*.13,.05,z(1.78)),(q*.08,.13,z(1.88)),.02,.02,6),'sob') or h(el((q*.13,.05,z(1.78)),(q*.12,.08,z(1.6)),.02,.018,6),'sob') for q in(-1,1)]; h(el((-.08,.13,z(1.88)),(.08,.13,z(1.88)),.02,.02,6),'sob')
+        [(P(co((s*.5,-.07,1.44),(s*.7,-.09,1.42),.075*w,.13*w,10),'lowerarm'+l,'roupa'),P(to((s*.7,-.09,1.42),.125*w,.016,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'sob')) for s,l in L_]; P(es((0,.17,1.33),(.04,.03,.05)),'spine_03','luz'); [co_((q*.13,.06,1.5),(0,.165,1.36),.012,.012,'luz','spine_03',5) for q in(-1,1)]
+        if n=='feiticeiro': [h(el((s*.1,.0,z(1.84)),(s*.26,-.04,z(1.93)),.05,.036,7),'dente') or h(el((s*.26,-.04,z(1.93)),(s*.3,.03,z(2.14)),.036,.004,7),'dente') for s in(-1,1)]; [P(es((s*.24*w,-.02,1.5),(.07,.07,.065)),'clavicle'+l,'dente') for s,l in L_]; cz((-.2*w,.06,.93),(.12,.07,.15),'couro','pelvis')
+        else: [cz((s*.17*w,.13,.9),(.02,.02,.22),'luz','pelvis') for s in(-1,1)]
+    if n=='esqueleto':
+        for k in range(4): [co_((q*.02,.115*w,1.42-k*.07),(q*(.165-.012*k)*w,.02,1.4-k*.07),.02,.016,'pele','spine_03' if k<3 else 'spine_02',6) for q in(-1,1)]
+        cz((0,.125*w,1.33),(.035,.03,.24),'pele','spine_03'); h(cx((0,.09,z(1.585)),(.13,.1,.045)),'pele'); [h(cx((q*.022,.146,z(1.612)),(.014,.018,.03),(0,0,0),.002),'dente') for q in(-2,-1,0,1,2)]; h(co((0,.13,z(1.665)),(0,.158,z(1.65)),.02,.012,4),'preto')
+        [P(es((s*.24*w,-.05,1.5),(.13,.12,.09)),'clavicle'+l,'roupa' if s<0 else 'aco') for s,l in L_]; co_((-.2,-.05,1.55),(-.28,-.06,1.74),.035,.004,'aco','clavicle_l',6); h(es((0,-.01,z(1.8)),(.128,.135,.09)),'aco'); h(to((0,.0,z(1.775)),.13,.018,(1,1.05,1)),'luz'); h(cx((0,.13,z(1.75)),(.03,.03,.11)),'aco')
+        abas('sob',7,.34); [P(es((s*.09,.03,.53),(.06,.055,.06)),'calf'+l,'pele') for s,l in L_]; alca('couro')
+    if n=='mumia':
+        [co_((s*.68,-.07,1.46),(s*.62,-.1,1.16),.035,.012,'sob','lowerarm'+l,4) for s,l in L_]; co_((.1,-.14,1.3),(.2,-.36,.86),.05,.02,'sob','spine_03',4); co_((-.08,-.1,z(1.66)),(-.2,-.26,z(1.4)),.035,.012,'sob','Head',4); P(to((0,-.0,1.46),.17,.04,(1.25,1.02,1)),'spine_03','luz'); P(to((0,-.0,1.41),.19,.03,(1.2,.98,1)),'spine_03','roupa'); P(to((0,0,1.0),.18*w,.032,(1.05,.84,1)),'pelvis','luz'); P(es((0,.155*w,1.0),(.05,.03,.05)),'pelvis','olho'); cz((0,.17*w,.76),(.13,.025,.42),'sob','pelvis',(.05,0,0)); [P(to((s*.09,-.0,.2+.13*k),.074+.006*k,.013,(1,1,1),(.25*(-1)**k,0,0)),'calf'+l,'sob') for s,l in L_ for k in range(3)]; h(to((0,.0,z(1.79)),.13,.018,(1,1.04,1),(.12,0,0)),'luz')
+    if n=='kobold':
+        ombro('couro',0,1,.9); alca(); bolsas(); abas('roupa',6,.22); [h(el((0,-.09-.03*k,z(1.86)-.07*k),(0,-.2-.02*k,z(1.93)-.08*k),.034,.004,4),'cab') for k in range(4)]; [h(el((q*.045,.24,z(1.625)),(q*.05,.25,z(1.575)),.014,.003,5),'dente') for q in(-1,1)]; h(cx((0,.13,z(1.585)),(.11,.2,.035)),'pele'); P(co((0,-.12,.95),(0,-.34,.62),.06,.045),'pelvis','pele'); co_((0,-.34,.62),(0,-.52,.52),.045,.006,'pele','pelvis'); [h(es((q*.055,.12,z(1.73)),(.034,.03,.038)),'luz') for q in(-1,1)]; h(to((0,.02,z(1.815)),.115,.022,(1,1.05,1)),'couro'); bracal()
+    if n=='draconato':
+        joelho('aco'); bracal('aco'); abas('sob',7,.28); [h(el((0,-.1-.02*k,z(1.86)-.09*k),(0,-.24,z(1.94)-.1*k),.04,.004,4),'cab') for k in range(4)]; [h(el((q*.045,.24,z(1.625)),(q*.05,.25,z(1.565)),.016,.003,5),'dente') for q in(-1,1)]; [h(el((q*.1,.03,z(1.66)),(q*.2,-.05,z(1.63)),.03,.004,5),'cab') for q in(-1,1)]; P(es((0,.05,1.32),(.17*w,.12*w,.17)),'spine_03','sob'); [cz((0,.165*w,1.2+.07*k),(.2-.02*k,.03,.02),'cab','spine_03' if k>1 else 'spine_02') for k in range(4)]; P(co((0,-.12,.95),(0,-.42,.5),.1,.07),'pelvis','pele'); co_((0,-.42,.5),(0,-.78,.32),.07,.008,'pele','pelvis',8); [co_((0,-.2-.12*k,.88-.12*k),(0,-.32-.12*k,.96-.12*k),.03,.004,'cab','pelvis',4) for k in range(4)]; [co_((s*.24*w,-.06,1.55),(s*.34*w,-.1,1.74),.04,.004,'dente','clavicle'+l,6) for s,l in L_]
+    if n=='lobisomem':
+        tufos('cab',[((math.sin(a)*.12,math.cos(a)*.1-.02,z(1.68)),(math.sin(a)*.27,math.cos(a)*.22-.06,z(1.52)),.07,'Head') for a in[.9,1.5,2.1,2.7,3.3,3.9,4.5,5.1]]+[((q*.05,-.05,z(1.84)-.05*abs(q)),(q*.1,-.22,z(1.96)),.06,'Head') for q in(-1,0,1)]+[((math.sin(a)*.16*w,math.cos(a)*.12*w,1.5),(math.sin(a)*.27*w,math.cos(a)*.22*w,1.33),.075,'spine_03') for a in[k*.7 for k in range(9)]]); P(es((0,.1,1.3),(.13*w,.07,.17)),'spine_03','sob'); [tufos('cab',[((s*.62,-.07,1.44+.04*q),(s*.5,-.1,1.44+.15*q),.05,'lowerarm'+l) for q in(-1,1)]+[((s*.09,-.04,.46),(s*.11,-.17,.34),.055,'calf'+l)]) for s,l in L_]
+        [[P(el((s*.79,-.07+q*.035,1.42),(s*.92,-.07+q*.055,1.4),.018,.003,5),'hand'+l,'dente') for q in(-1,0,1)] for s,l in L_]; [h(el((q*.045,.245,z(1.625)),(q*.05,.255,z(1.555)),.018,.003,5),'dente') for q in(-1,1)]; h(cx((0,.13,z(1.585)),(.11,.2,.035)),'pele'); P(co((0,-.12,.95),(0,-.36,.78),.05,.09),'pelvis','cab'); co_((0,-.36,.78),(0,-.6,.6),.09,.006,'cab','pelvis',8); abas('calca',7,.22); P(to((0,0,1.0),.18*w,.03,(1.05,.85,1)),'pelvis','couro')
+    if n in('rei','rainha'):
+        P(co((0,-.02,1.37),(0,-.02,1.53),.27*w,.14,14),'spine_03','sob'); P(to((0,0,1.02),.175*w,.03,(1.05,.84,1)),'pelvis','luz'); cz((0,.27*w,.55),(.14,.025,.84),'sob','pelvis',(.27,0,0)); [cz((0,(.21+.075*k)*w,.8-.22*k),(.07,.03,.07),'luz','pelvis',(.27,.78,0)) for k in range(3)]; [h(el((math.sin(a)*.135,math.cos(a)*.135-.01,z(1.86)),(math.sin(a)*.17,math.cos(a)*.17-.01,z(2.06)),.026,.004,4),'luz') for a in[k*math.tau/6+.52 for k in range(6)]]; h(es((0,.13,z(1.85)),(.03,.03,.036)),'olho')
+        if n=='rei': [P(es((s*(.25+.04*k)*w,-.05,1.54-.05*k),(.13,.12,.07)),'clavicle'+l,'luz' if k else 'aco') for s,l in L_ for k in(1,0)]; bracal('aco')
+        else: [co_((math.sin(a)*.14,-.08+math.cos(a)*.05,1.47),(math.sin(a)*.36,-.2,1.62+.16*abs(math.cos(a*.5))),.05,.006,'sob','spine_03',5) for a in(-1.7,-1.25,1.25,1.7)]; [(P(co((s*.5,-.07,1.44),(s*.7,-.09,1.42),.07,.13,10),'lowerarm'+l,'roupa'),P(to((s*.7,-.09,1.42),.125,.016,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'luz')) for s,l in L_]
 def monta(n):
     novos,g=_monta(n); antes=set(bpy.data.objects); H='Head'; q=1.14; z=lambda v:1.6+(v-1.6)*q+.04; h=lambda o,m:P(o,H,m); w=(.86 if g['f'] else 1.0)*g['forte']
     if g.get('orelha'): [h(el((s*.11,-.01,z(1.7)),(s*(.11+.17*g['orelha']),-.07,z(1.70+.085*g['orelha'])),.036,.004,6),'pele') for s in(-1,1)]
@@ -58,6 +115,7 @@ def monta(n):
     if g.get('arma2'): arma(g['arma2'],'_l',-1)
     if g.get('asas'): 
         for s in(-1,1): o=[(s*.08,-.15,1.4),(s*.5,-.3,1.75),(s*.95,-.32,1.5),(s*.72,-.3,1.15),(s*.45,-.27,1.05),(s*.12,-.17,1.05)]; me=bpy.data.meshes.new('a'); me.from_pydata(o,[],[(0,1,5),(1,4,5),(1,3,4),(1,2,3)]); ob=bpy.data.objects.new('a',me); sc.collection.objects.link(ob); P(ob,'spine_03','capa'); P(co(o[0],o[1],.03,.022,7),'spine_03','roupa'); P(co(o[1],o[2],.022,.006,7),'spine_03','roupa')
+    if MODO=='mob': trato(n,g,w,h,z)
     return novos+[o for o in bpy.data.objects if o not in antes],g
 _g0=globals()['monta']
 # materiais extras
