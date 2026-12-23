@@ -5,7 +5,10 @@ from PIL import Image
 from scipy.ndimage import label
 f,n,cx=sys.argv[1],sys.argv[2],int(sys.argv[3]); O='/home/claude/dallarian/aventura/jogo/img/ui/'
 a=np.array(Image.open(f).convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]
-sobra=g-np.maximum(r,b); al=1-np.clip((sobra-28)/120,0,1)            # quanto de verde puro sobra em cada ponto
+VERDE=len(sys.argv)>4   # 4º argumento: personagem de roupa verde (só tira o verde puro do fundo)
+sobra=g-np.maximum(r,b); al=1-np.clip((sobra-(105 if VERDE else 28))/(130 if VERDE else 120),0,1)            # quanto de verde puro sobra em cada ponto
+import os
+for q in filter(None,os.environ.get('OLHOS','').split(';')): x0,y0,x1,y1=map(int,q.split(',')); al[y0:y1,x0:x1]=1   # olhos verdes não são fundo
 g2=np.where(al<1,np.minimum(g,np.maximum(r,b)),g); rgb=np.stack([r,g2,b],-1)
 esc=np.clip(al,.02,1)[...,None]; rgb=np.where((al<1)[...,None],np.clip(rgb/esc,0,255),rgb)   # tira o verde misturado na borda
 im=np.dstack([rgb,al*255]).astype(np.uint8); lb,_=label(im[...,3]>90)

@@ -28,6 +28,21 @@ elif HR.startswith('thr'):   # Thrakar: 0-4 golpe sedento (corte de volta) · 5-
         if t=='v':
             p,dr,e,ln,dz,sw=[((.3,.34,1.0),(.3,.3,.85),(-.3,.36,1.0),24,-.2,.05),((.4,.2,1.4),(.2,.1,.97),(-.4,.26,1.2),0,-.08,.02),((.6,.1,1.6),(.42,-.02,.9),(-.62,.16,1.2),-14,.0,.3),((.62,.09,1.64),(.4,-.04,.9),(-.64,.14,1.18),-20,.01,.4),((.61,.1,1.62),(.42,-.02,.9),(-.63,.15,1.19),-17,.0,.34)][i]; corpo(ln,0,dz,0,abre=.2,av=.12); uma(p,dr,e)
         acessorios(sw,i*1.3)
+elif HR.startswith('ela'):   # Elarion: 0-4 rede mágica (arremessa) · 5-10 chuva de flechas (atira para o céu) · 11-15 olhar de falcão · 16-18 salto élfico (cambalhota) · 19-23 fênix
+    def larga(p,z,y,e,pe=(-.9,-.4,.6),pr=(.9,-.5,.6)): arco(p,z,y); braco('_l',Vector(p),pe); braco('_r',Vector(e),pr); rede()
+    def q(t,i):
+        global ROLA; ROLA=0; R0.location=(0,0,0); rastro(-1); sw=.06
+        if t=='e':
+            p,e,ln,tw,dz,dy,r,sw=[((-.38,.3,1.02),(.26,.2,1.0),8,-10,-.06,0,.05,.05),((-.42,.34,1.1),(.52,-.18,1.4),-4,-36,-.05,-.04,.09,.04),((-.44,.36,1.14),(.5,-.34,1.56),-10,-46,-.05,-.07,.13,.1),((-.42,.02,1.06),(-.02,.66,1.42),18,22,-.12,.12,0,.36),((-.4,-.04,1.0),(-.14,.6,1.12),20,28,-.12,.12,0,.2)][i]; corpo(ln,tw,dz,dy,av=.26); larga(p,(.1,.1,1),(-.4,1,0),e); rede(Vector(e)+Vector((0,.02,.09)),r) if r else rede()
+        if t=='m':
+            p,m_,fl,ln,tw,dz,sw,en=[((-.12,.46,1.44),(.0,.24,1.36),1,-4,-30,-.05,.04,0),((-.1,.36,1.76),(.1,.0,1.44),1,-14,-44,-.04,.05,0),((-.1,.33,1.82),(.12,-.08,1.4),1,-20,-48,-.04,.08,.7),((-.1,.34,1.82),(.12,-.09,1.39),1,-21,-48,-.05,.14,1.),((-.1,.35,1.8),(.34,-.2,1.3),0,-14,-48,-.05,.34,0),((-.14,.36,1.7),(.36,-.1,1.16),0,-8,-40,-.04,.16,0)][i]; corpo(ln,tw,dz,0,av=.24); d=(Vector(p)-Vector((.12,-.08,1.4))).normalized(); atira(p,m_,(.05,-d.z,d.y),d,fl,en,(.9,-.9,1.0))
+        if t=='l':
+            p,e,ln,dz,sw=[((-.36,.34,1.08),(.18,.3,1.56),10,-.08,.05),((-.36,.34,1.08),(.12,.26,1.78),6,-.1,.03),((-.38,.34,1.06),(.12,.26,1.8),4,-.1,.03),((-.6,.16,1.22),(.56,.2,1.5),-8,-.05,.3),((-.58,.18,1.18),(.54,.22,1.42),-6,-.05,.2)][i]; corpo(ln,0,dz,0); larga(p,(.05,.1,1),(-.3,1,0),e)
+        if t=='i':
+            corpo(34,0,0,0,pes=0); [gira_osso(pb['thigh'+l],'X',math.radians(-a)) for l,a in(('_l',-112),('_r',-96))]; [gira_osso(pb['calf'+l],'X',math.radians(a)) for l,a in(('_l',-122),('_r',-112))]; c,Y=giro(); carrega(c,Y,(-.4,.3,-.22),(.3,.7,.6),(-.6,.5,-.4),(.36,.36,-.26),(.9,-.4,-.4)); sw=.5; ROLA=-math.radians([20,140,260][i])
+        if t=='v':
+            p,e,ln,dz,sw=[((-.3,.36,1.0),(.28,.36,.96),24,-.18,.05),((-.32,.28,1.4),(.36,.3,1.2),2,-.06,.03),((-.4,.12,1.74),(.56,.08,1.3),-14,.0,.24),((-.42,.1,1.8),(.6,.06,1.34),-18,.0,.4),((-.41,.11,1.77),(.58,.08,1.31),-16,.0,.34)][i]; corpo(ln,0,dz,0,abre=.17,av=.14); larga(p,(-.12,.0,1),(-.3,1,0),e)
+        acessorios(sw,i*1.3)
 elif not KAZ:
     def corpo(lean,tw,dz,dy,pes=1,abre=.12):
         base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,.2),('_r',1,-.16))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()
@@ -67,7 +82,7 @@ F=[('e',i) for i in range(5)]+[('m',i) for i in range(6)]+[('l',i) for i in rang
 DS=(1,6) if T_ else range(8); W=Image.new('RGBA',(PX*12,PX*2*len(DS)))
 for n,f in enumerate(F):
     q(*f)
-    for k,d in enumerate(DS): R0.rotation_euler=(0,0,math.pi+math.radians(45*d)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
+    for k,d in enumerate(DS): rol=globals().get('ROLA',0); z_=math.pi+math.radians(45*d); R0.rotation_euler=(rol,0,z_); piv=Vector((0,0,.95*K)); R0.location=(R0.location if not rol else Matrix.Rotation(z_,3,'Z')@(piv-Matrix.Rotation(rol,3,'X')@piv)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
 if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/hab_{HR}_t.png')
 else: W.save(NOME+'_hab.png')
 print('OK')

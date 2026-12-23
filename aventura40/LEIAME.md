@@ -115,3 +115,11 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - `ferramentas/chefes.py` (usa `montaria.py`): 16 chefes, cada um igual à arte do dono. `python3 chefes.py <nome> [p|t|cai|h3]`. Saídas `ch_<nome>.png` (11 colunas) e `ch_<nome>_h.png` (6 colunas da habilidade: 0-3 preparo, 4-5 golpe).
 - `chefes.js`: `MAG[chefe]` = habilidades (nome, tempo, desenho). `ar()` cria área no chão (circ, anel, linha, cone; `fica` deixa poça, `pre` prende, `len` deixa lento, `puxa` puxa), `tiro()` cria projétil (`seg` persegue, `poca`, `onda`, `torn`, `bolha`). Cores por tema em `TE`. Eclipse (Nyxaros): ficar num círculo de luz.
 - Teste: `ferramentas/testa_chefe.py <dg> <chefe>` fotografa cada habilidade em 4 momentos.
+
+## Elarion, arqueiro Sanvari (23/dez/2026) — `elarion.js`
+
+- Classe `arqueiro` (`AQ`), save `pa40_save_arqueiro`, começa em Folháurea. Folhas `ela0` (inicial: a arte verde do dono, `arqueiro_ini`) e `ela` (nível 20: carmesim e ouro, `arqueiro`).
+- **As duas habilidades que o dono pediu**: B Flecha de Energia (atravessa todos em linha) · X Rede Mágica (prende 2,5 s). A Tiro de Arco. Depois: Chuva de Flechas 5, Olhar de Falcão 8, Salto Élfico 12, Espírito da Fênix 20.
+- Modelo em `ferramentas/elarion.txt`: arco na mão esquerda, corda (`CO`) e flecha (`FL`, `FG` de energia) são curvas refeitas a cada quadro por `arco()`; a cambalhota gira a raiz (`ROLA` no `hab.py`).
+- Recorte com olhos verdes: `OLHOS="x0,y0,x1,y1;..." python3 recorta.py ...` protege os olhos do corte do fundo.
+- Teste: `ferramentas/testa_elarion.py` (telas) e `ferramentas/testa_elarion_combate.py` (cada habilidade passo a passo).
