@@ -86,3 +86,12 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - A Espadão · B Punho Gor (soco no chão: pouco dano, atordoa 2 s em volta) · X Golpe Sedento (suga 12% do dano: o dono pediu porcentagem baixa). Depois: Salto Esmagador 5, Urro de Guerra 8, Redemoinho 12, Fúria de Sangue 20.
 - A mana dele se chama **fúria** (`MANA`), barra laranja; cada acerto do Espadão devolve 4%.
 - Modelo em `ferramentas/thrakar.txt`, poses das skills em `hab.py`. Teste: `ferramentas/testa_thrakar.py`.
+
+## Montarias, voo, bolsas e sombra do dragão (23/dez/2026)
+
+- O dono achou as montarias e os bichos de viagem feios: refeitos em `ferramentas/montaria.py` (corpo de volumes fundidos com `skimage`, pelagem em mechas, penas em camadas, arreios). `python3 montaria.py <nome> [t]`; todas: `filam.sh`. O `fera.py` continua valendo para os outros bichos.
+- A montaria lendária dos pergaminhos é uma **raposa azul e branca** (`raposag`), não um lobo. O id `redea_lobo_saber` ficou igual por causa dos saves. Ela é entregue sozinha quando o jogador acha os 78 pergaminhos.
+- Bolsas: `S.bls` (4 espaços), itens `ty:'bag'` com `vg` (4, 8, 12, 18); a mochila tem 40 (`VGM`), total em `VG()`. Vendidas por mercadores e deixadas por chefes.
+- Sombra do dragão: `soltaDragao()` em `menu.js`; primeira em 1,5 a 3,5 min ao ar livre, depois a cada 5 a 11 min. A música `the_sky_beholds` é **só dela**; Lunária usa `whispers_in_the_pines`.
+- Teste: `ferramentas/testa_montarias.py`.
+- Cada montaria tem uma folha `<nome>_f` (direções 0, 1 e 7) só com o que fica na frente do cavaleiro; `cavaleiro()` desenha bicho, herói e depois ela. Encaixe nas 8 direções: `ferramentas/testa_encaixe.py`.

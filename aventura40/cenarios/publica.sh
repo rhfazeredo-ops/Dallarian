@@ -11,7 +11,7 @@ for m in list(B['mapa'])+['i_casa','i_taverna','i_capela','i_loja','i_botica','i
 u=set()
 for q in B['mob'].values(): u.add(q['f']+('_g' if q.get('g') else ''))
 for q in B['npc'].values(): u.add(q['b'])
-u|=set('zeca dama odilon elisa dimas rosalva juvencio nobre elfa elfo orc orca guarda guardaelfo guardaorc v1 v2 v3 cavalo tigre ave lobog grifo hipogrifo manticora grifo_v hipogrifo_v manticora_v coelho raposa cervo soltos paladino paladino_sela paladino_hab pal0 pal0_sela pal0_hab kaz0 kaz0_sela kaz0_hab kaz kaz_sela kaz_hab lun0 lun0_sela lun0_hab lun lun_sela lun_hab thr0 thr0_sela thr0_hab thr thr_sela thr_hab planta cervo totem lobo fx_pal martelo_luz asas_luz leao_g continente'.split())
+u|=set('zeca dama odilon elisa dimas rosalva juvencio nobre elfa elfo orc orca guarda guardaelfo guardaorc v1 v2 v3 cavalo tigre ave lobog raposag dragao_sombra grifo hipogrifo manticora grifo_v hipogrifo_v manticora_v coelho raposa cervo soltos paladino paladino_sela paladino_hab pal0 pal0_sela pal0_hab kaz0 kaz0_sela kaz0_hab kaz kaz_sela kaz_hab lun0 lun0_sela lun0_hab lun lun_sela lun_hab thr0 thr0_sela thr0_hab thr thr_sela thr_hab planta cervo totem lobo fx_pal martelo_luz asas_luz leao_g continente'.split())|{m+s+'_f' for m in 'cavalo tigre lobog raposag ave'.split() for s in('',)}|{m+'_v_f' for m in('grifo','hipogrifo','manticora')}
 L+=[x+'.png' for x in u]+['base.js','cores.js','dados.js','sistemas.js','habil.js','kazhra.js','lunara.js','thrakar.js','perg.js','menu.js','motor.js','jogo.html']
 t=0
 for f in L:
@@ -32,4 +32,4 @@ for f in os.listdir(J):
     if f not in L: os.remove(J+f); print('saiu',f)
 print(len(L),'arquivos',round(t/1e6,1),'MB')
 P
-cp *.py *.cjs publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,variantes}.py /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/{lunara.txt,thrakar.txt,fila.sh} $F/ferramentas/; cp /home/claude/heroi30/{pala41,heroi,folha,totem,sela,hab,luzes,efeitos,icones}.py $F/ferramentas/
+cp *.py *.cjs publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,montaria,variantes}.py /home/claude/gente/filam.sh /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/{lunara.txt,thrakar.txt,fila.sh} $F/ferramentas/; cp /home/claude/heroi30/{pala41,heroi,folha,totem,sela,hab,luzes,efeitos,icones}.py $F/ferramentas/
