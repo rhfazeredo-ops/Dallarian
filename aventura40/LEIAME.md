@@ -57,6 +57,6 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 ## Telas de fora do jogo (`aventura/jogo/index.html` + `front.js`)
 - Início → Seus heróis (seleção, com lixeira para deletar e "Desfazer" por 8 s) → Criar herói (escolhe a raça, aparecem os heróis dela). "Sair" do jogo volta para a seleção.
 - `RACAS` e `HER` no `front.js`. Herói novo pronto no 2.5D: pôr `ok: 1` nele e fazer o `motor.js` ler o save dele (`pa40_save_<classe>`; Dallarian usa `pa40_save`).
-- Fundo do salão: `img/ui/salao.jpg`; `PE` = ponto onde o herói pisa e `TOC` = tochas, em pixels da imagem 1914x822. O dono vai mandar um fundo novo, de dia.
+- Fundo: `img/ui/salao_dia.jpg` (arte do dono, terraço de dia, 1914x822); `PE` = ponto onde o herói pisa (o leão no centro do palco) e `CHAF` = chafariz, em pixels da imagem.
 - Peças em pixel (logo, brasões, molduras, ícones): `ferramentas/telas/pecas.py` e `logo.py` → `img/tela/`. Letra: Almendra (títulos) e Nunito.
 - `index.html` não carrega mais os dados do 2D antigo. Som: `pa_audio` = [música, efeitos], vale também dentro do jogo.

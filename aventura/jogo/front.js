@@ -47,13 +47,14 @@
   addEventListener('pointerup', () => { if (!jogando && (!mu || mu.paused)) musica(true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) mu && mu.pause(); else if (!jogando && mu) musica(true); });
 
-  // ---- fagulhas: vagalumes no campo, brasas nas tochas e a energia do herói no pedestal
-  let raf = 0; const TOC = [[183, 395], [389, 345], [1144, 345]];
+  // ---- fagulhas: vagalumes no campo; no terraço, pétalas ao vento, brilho no chafariz e a energia do herói no palco
+  let raf = 0; const CHAF = [100, 445];
   function fagulhas(tipo, geo, cor) {
     cancelAnimationFrame(raf); const c = document.createElement('canvas'); c.className = 'fx'; ($('.her') || $('.veu')).after(c); const W = c.width = Math.ceil(VW), H = c.height = Math.ceil(VH), g = c.getContext('2d'), L = [], R = Math.random;
     const nova = () => { if (tipo === 'campo') return { x: R() * W, y: H * (.68 + R() * .3), vx: R() * 8 - 4, vy: -3 - R() * 6, f: 3 + R() * 3, k: '#fff2a0', s: 1 }; const G = geo();
       if (cor && R() < .5) { const a = R() * 6.28; return { x: G.px + Math.cos(a) * 62, y: G.py - 4 + Math.sin(a) * 14, vx: 0, vy: -14 - R() * 22, f: 1.4 + R() * 1.6, k: cor[R() < .5 ? 0 : 1], s: R() < .3 ? 2 : 1 }; }
-      const t = TOC[Math.floor(R() * 3)]; return { x: G.x + (t[0] + R() * 60 - 30) * G.k, y: G.y + t[1] * G.k, vx: R() * 10 - 5, vy: -18 - R() * 26, f: 1 + R() * 1.6, k: R() < .4 ? '#ffd27a' : '#ff8a3a', s: R() < .3 ? 2 : 1 }; };
+      if (R() < .45) return { x: G.x + (CHAF[0] + R() * 120 - 60) * G.k, y: G.y + (CHAF[1] + R() * 60 - 30) * G.k, vx: 0, vy: 12 + R() * 14, f: .5 + R() * .7, k: R() < .5 ? '#ffffff' : '#bfe8ff', s: 1 };
+      return { x: R() * G.px * 1.6 - 20, y: R() * H * .7, vx: 9 + R() * 12, vy: 5 + R() * 9, f: 4 + R() * 4, k: R() < .6 ? '#ffffff' : '#ffd6e4', s: R() < .5 ? 2 : 1 }; };
     for (let i = 0; i < 38; i++) { const p = nova(); p.t = R() * p.f; p.x += p.vx * p.t; p.y += p.vy * p.t; L.push(p); }
     let u = performance.now(); const passo = n => { if (!c.isConnected) return; const d = Math.min(.05, (n - u) / 1000); u = n; g.clearRect(0, 0, W, H);
       L.forEach((p, i) => { p.t += d; if (p.t > p.f) { L[i] = nova(); L[i].t = 0; return; } p.x += p.vx * d; p.y += p.vy * d; g.globalAlpha = Math.sin(Math.PI * p.t / p.f); g.fillStyle = p.k; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s); }); raf = requestAnimationFrame(passo); };
@@ -61,17 +62,17 @@
   }
 
   // ---- cena do salão: o fundo desliza para o pedestal ficar no meio do espaço livre
-  const PE = [655, 554];   // onde o herói pisa na imagem do salão (1914x822): centro do topo do pedestal. Trocou o fundo? Ajustar aqui e em TOC (tochas).
+  const PE = [619, 606];   // onde o herói pisa na imagem do salão (1914x822): centro do topo do pedestal. Trocou o fundo? Ajustar aqui e em CHAF (chafariz).
   function salao(cls, esq) {
     let G = {}; poe = () => {
       const k = Math.max(VW / 1914, VH / 822), lado = $('.lado').offsetLeft, quer = (esq + lado) / 2, x = Math.max(VW - 1914 * k, Math.min(0, quer - PE[0] * k)), y = (VH - 822 * k) / 2;
       G = { k, x, y, px: x + PE[0] * k, py: y + PE[1] * k }; const f = $('.fundo'); f.style.cssText = `width:${1914 * k}px;height:${822 * k}px;left:${x}px;top:${y}px`;
-      const b = $('.brilho'), i = $('.her'), n = $('.nm'); if (b) b.style.cssText = `left:${G.px}px;top:${G.py - 7}px;width:210px;height:62px;background:radial-gradient(${HER[cls].fx[1]}88,transparent 68%)`;
+      const b = $('.brilho'), i = $('.her'), n = $('.nm'); if (b) b.style.cssText = `left:${G.px}px;top:${G.py - 7}px;width:210px;height:62px;background:radial-gradient(${HER[cls].fx[1]}aa,transparent 68%)`;
       const o = $('.pisa'); if (o) o.style.cssText = `left:${G.px}px;top:${G.py - 5}px`; if (i) { const h = Math.min(VH * .62, G.py - 50) * HER[cls].alt; i.style.height = h + 'px'; i.style.top = G.py - h + 'px'; i.style.left = G.px + 'px'; i.style.translate = '0'; i.style.transform = 'translateX(-50%)'; }
       if (n) n.style.left = Math.max(esq + n.offsetWidth / 2, Math.min(G.px, lado - 6 - n.offsetWidth / 2)) + 'px';
     }; poe(); fagulhas('salao', () => G, cls && HER[cls].fx);
   }
-  const cena = (cls, x) => `<img class="fundo px" src="${U}salao.jpg" alt=""><div class="veu ${x}"></div>` + (cls ? `<div class="brilho"></div><div class="pisa"></div><img class="her" src="${U}${cls}_corpo.png" alt="${HER[cls].n}">` : '');
+  const cena = (cls, x) => `<img class="fundo px" src="${U}salao_dia.jpg" alt=""><div class="veu ${x}"></div>` + (cls ? `<div class="brilho"></div><div class="pisa"></div><img class="her" src="${U}${cls}_corpo.png" alt="${HER[cls].n}">` : '');
   const cab = t => `<div class="cab"><button class="bt" id="vt" aria-label="Voltar"><img class="px" src="${E}seta.png" alt=""></button><h2>${t}</h2></div>`;
   function janela(h, r) { const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<div class="pn">${h}</div>`; T.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-r]'); if (b || e.target === d) { d.remove(); b && r && r(b.dataset.r); } }; return d; }
 
@@ -110,7 +111,7 @@
     const R = RACAS[raca], H = HER[c], z = H.hab.length > 4 ? 26 : 34, ja = meus().includes(c), rol = $('.lado .rola') && $('.lado').dataset.c === c ? $('.lado .rola').scrollTop : 0;
     T.innerHTML = cena(c, 'cr') + cab('Criar herói') +
       `<div class="racas">${Object.entries(RACAS).map(([k, r]) => `<button class="rc ${k === raca ? 'on' : ''}" data-r="${k}" aria-pressed="${k === raca}"><img class="px" src="${E}brasao_${k}.png" alt=""><span>${r[0]}</span></button>`).join('')}</div>
-      <div class="nm"><h1>${H.n}</h1><span>${H.c}</span><div class="tg"><b style="color:${COR[H.p]}">${H.p}</b><b>${H.a}</b></div></div>
+      <div class="nm"><h1>${H.n}</h1><span>${H.c} · <b style="color:${COR[H.p]}">${H.p}</b> · ${H.a}</span></div>
       <div class="lado" data-c="${c}"><div class="pn"><div class="rola"><h3>${R[1]}</h3>
         <div class="hs">${R[2].map(k => `<button class="ca hb ${k === c ? 'on' : ''} ${HER[k].ok ? '' : 'br'}" data-h="${k}" aria-pressed="${k === c}"><img class="f" src="${U}${k}_busto.png" alt=""><span>${HER[k].n}</span>${HER[k].ok ? '' : `<img class="cd px" src="${E}cadeado.png" alt="Em breve">`}</button>`).join('')}</div>
         <div class="ba" style="--c:${COR[H.p]}">${['Ataque', 'Defesa', 'Magia'].map((n, i) => `<div>${n}<i>${[1, 2, 3, 4, 5].map(v => `<u class="${v <= H.bar[i] ? 'c' : ''}"></u>`).join('')}</i></div>`).join('')}</div>
@@ -138,5 +139,5 @@
       addEventListener('message', sai); document.body.appendChild(f); f.focus(); musica(false); f.onload = () => { cancelAnimationFrame(raf); T.style.display = 'none'; };
     }).catch(() => { jogando = false; d.innerHTML = '<h1 style="font-size:24px">Sem internet</h1><p>Confira a conexão e tente de novo.</p><button class="bt ouro">Fechar</button>'; d.querySelector('button').onclick = () => d.remove(); });
   }
-  mede(); inicio(); ORD.forEach(c => { new Image().src = U + c + '_corpo.png'; new Image().src = U + c + '_busto.png'; }); new Image().src = U + 'salao.jpg';
+  mede(); inicio(); ORD.forEach(c => { new Image().src = U + c + '_corpo.png'; new Image().src = U + c + '_busto.png'; }); new Image().src = U + 'salao_dia.jpg';
 })();
