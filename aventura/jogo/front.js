@@ -17,7 +17,7 @@
   // ok = já dá para jogar no 2.5D. bar = ataque, defesa, magia (1 a 5). hab = [tira, posição, total, nome, texto]
   const h2 = (i, n, d) => ['hab2', i, 30, n, d], h8 = (i, n, d) => ['hab8', i, 5, n, d];
   const HER = {
-    paladino: { n: 'Dallarian', c: 'Paladino', p: 'Tanque', a: 'Corpo a corpo', bar: [3, 5, 3], alt: 1, fx: ['#fff2b0', '#ffd45a'], ok: 1, d: 'Martelo de duas mãos e luz sagrada. Aguenta pancada como ninguém.',
+    paladino: { n: 'Dallarian', c: 'Paladino', p: 'Tanque', a: 'Corpo a corpo', bar: [3, 5, 3], alt: 1, fx: ['#fff2b0', '#ffd45a'], ok: 1, ini: 'ribeira', d: 'Martelo de duas mãos e luz sagrada. Aguenta pancada como ninguém.',
       hab: [h2(9, 'Golpe de Martelo', 'Martelada em arco que acerta todos à frente. Nível 1.'), ['tal', 14, 144, 'Terra Santa', 'Círculo de luz no chão que queima os inimigos. Nível 1.'], h2(11, 'Escudo de Luz', 'Bolha dourada que segura o dano. Nível 3.'), h2(10, 'Martelo Sagrado', 'Um martelo gigante cai do céu e atordoa. Nível 5.'), ['tal', 16, 144, 'Luz Curadora', 'Recupera a sua vida. Nível 8.'], ['hab_pal', 0, 2, 'Investida do Leão', 'Avança dentro de um leão de luz. Nível 12.'], ['hab_pal', 1, 2, 'Avatar da Luz', 'Ganha asas e bate 30% mais forte. Nível 20.']],
       h: ["Era o mais novo da Ordem do Leão. O culto do dragão a destruiu na única noite em que ele desobedeceu e saiu para salvar uma família.", "Bravo, altivo e compassivo. Promete demais e carrega culpa."] },
     maga: { n: 'Ignara', c: 'Maga de Fogo', p: 'Dano', a: 'Distância', bar: [5, 2, 5], alt: .97, fx: ['#ffd27a', '#ff7a2a'], d: 'Queima de longe e explode grupos inteiros.', hab: [h2(12, 'Seta de Fogo', 'Tiro rápido de longe.'), h2(13, 'Bola de Fogo', 'Explode e acerta todos em volta.'), h2(14, 'Escudo de Fogo', 'Chamas em volta dela que protegem e queimam.')], h: ["Queimou a própria casa sem querer quando criança, e a vila inteira a expulsou.", "Sarcástica e impaciente. Defende qualquer um que seja rejeitado."] },
@@ -27,8 +27,11 @@
     arcano: { n: 'Vaelor', c: 'Mago Arcano', p: 'Dano', a: 'Distância', bar: [4, 2, 5], alt: 1, fx: ['#e6b8ff', '#a45cf0'], d: 'Mísseis que perseguem o alvo e um teleporte para sair de apuros.', hab: [h2(6, 'Tiro Arcano', 'Tiro rápido de longe.'), h2(7, 'Mísseis Arcanos', 'Três mísseis que perseguem o alvo.'), h2(8, 'Teleporte', 'Some e aparece logo à frente.')], h: ["Aluno brilhante, traduziu um texto antigo por pura vaidade. Era um ritual de despertar.", "Arrogante, irônico e elegante. Esconde a culpa atrás do deboche."] },
     druida: { n: 'Lunara', c: 'Druida', p: 'Cura', a: 'Distância', bar: [3, 3, 4], alt: .98, fx: ['#d8ff9a', '#6cc84a'], d: 'A mata luta ao lado dela, e a cura também.', hab: [h2(24, 'Magia Verde', 'Tiro do cajado, de longe.'), h2(25, 'Brotar', 'Duas plantas nascem e atacam ao lado dela.'), h2(26, 'Clarão Verde', 'Cura a si mesma.')], h: ["Foi achada bebê dentro de uma árvore antiga, sem ninguém saber de onde veio. Ouve as plantas desde pequena.", "Curiosa, gentil e meio avoada. Fica assustadora quando ferem a mata."] },
     orc: { n: 'Thrakar', c: 'Guerreiro', p: 'Dano', a: 'Corpo a corpo', bar: [5, 4, 1], alt: 1.05, fx: ['#ffb08a', '#e04a34'], d: 'Espadão, força bruta e nenhuma sutileza.', hab: [h2(27, 'Espadão', 'Golpe pesado de perto.'), h2(28, 'Pisão Gor', 'Racha o chão e atordoa em volta.'), h2(29, 'Golpe Sedento', 'Devolve parte da vida.')], h: ["Recusou a ordem de matar prisioneiros humanos e foi exilado como covarde. O irmão tomou seu lugar de chefe.", "Direto, orgulhoso e engraçado sem querer. Leva tudo ao pé da letra."] },
-    xama: { n: 'Kazhra', c: 'Xamã', p: 'Dano', a: 'Corpo a corpo', bar: [4, 3, 4], alt: 1.02, fx: ['#b8f6ff', '#3cc4d8'], d: 'Garras, relâmpagos e a voz dos ancestrais.', hab: [h8(2, 'Garras', 'Ataque rápido de perto.'), h8(3, 'Relâmpago Saltador', 'Pula de inimigo em inimigo.'), h8(4, 'Totem Ancestral', 'Cura quem fica perto dele.')], h: ["Filha da grande xamã de Rakk'Gor, nasceu na noite em que um raio partiu a pedra do clã. Quando a mãe entrou na tempestade e não voltou, as vozes dos ancestrais se calaram para Kazhra. Ela nunca contou a ninguém: o clã ainda pede conselhos aos espíritos, e é ela quem inventa as respostas.", "Confiante, provocadora e protetora. Fala alto para ninguém notar que tem medo do silêncio."] },
+    xama: { n: 'Kazhra', c: 'Xamã', p: 'Dano', a: 'Corpo a corpo', bar: [4, 3, 4], alt: 1.02, fx: ['#b8f6ff', '#3cc4d8'], ok: 1, ini: 'rakkgor', d: 'Garras, relâmpagos e a voz dos ancestrais.',
+      hab: [h8(2, 'Garras', 'Rasga tudo à frente. Nível 1.'), h8(3, 'Relâmpago Saltador', 'Raio que pula de inimigo em inimigo. Nível 1.'), h8(4, 'Totem Ancestral', 'Cura quem fica perto dele. Nível 3.'), ['hab_kaz', 0, 4, 'Tempestade', 'Raios caem do céu sobre os inimigos. Nível 5.'], ['hab_kaz', 1, 4, 'Escudo de Raios', 'Menos dano, e choque em quem bater. Nível 8.'], ['hab_kaz', 2, 4, 'Corrida do Lobo', 'Vira lobo-espírito e atravessa os inimigos. Nível 12.'], ['hab_kaz', 3, 4, 'Fúria dos Ancestrais', 'Dois lobos-espírito lutam ao seu lado. Nível 20.']], h: ["Filha da grande xamã de Rakk'Gor, nasceu na noite em que um raio partiu a pedra do clã. Quando a mãe entrou na tempestade e não voltou, as vozes dos ancestrais se calaram para Kazhra. Ela nunca contou a ninguém: o clã ainda pede conselhos aos espíritos, e é ela quem inventa as respostas.", "Confiante, provocadora e protetora. Fala alto para ninguém notar que tem medo do silêncio."] },
   };
+  // roupa inicial até o nível 20; depois a elevada, ou a que o jogador escolheu na Bolsa (igual ao habil.js do jogo)
+  const arte = (c, v) => c + (HER[c].ok && !(v && v.lv >= 20 && (v.roupa === undefined || v.roupa)) ? '_ini' : '');
   const ORD = Object.values(RACAS).flatMap(r => r[2]), racaDe = c => Object.keys(RACAS).find(r => RACAS[r][2].includes(c));
   const chave = c => 'pa40_save' + (c === 'paladino' ? '' : '_' + c), save = c => ler(chave(c), null), meus = () => ORD.filter(c => HER[c].ok && (save(c) || {}).lv);
 
@@ -69,10 +72,10 @@
       G = { k, x, y, px: x + PE[0] * k, py: y + PE[1] * k }; const f = $('.fundo'); f.style.cssText = `width:${1914 * k}px;height:${822 * k}px;left:${x}px;top:${y}px`;
       const b = $('.brilho'), i = $('.her'), n = $('.nm'); if (b) b.style.cssText = `left:${G.px}px;top:${G.py - 7}px;width:210px;height:62px;background:radial-gradient(${HER[cls].fx[1]}aa,transparent 68%)`;
       const o = $('.pisa'); if (o) o.style.cssText = `left:${G.px}px;top:${G.py - 5}px`; if (i) { const h = Math.min(VH * .62, G.py - 50) * HER[cls].alt; i.style.height = h + 'px'; i.style.top = G.py - h + 'px'; i.style.left = G.px + 'px'; i.style.translate = '0'; i.style.transform = 'translateX(-50%)'; }
-      if (n) n.style.left = Math.max(esq + n.offsetWidth / 2, Math.min(G.px, lado - 6 - n.offsetWidth / 2)) + 'px';
+      if (n) n.style.left = Math.min(lado - 8 - n.offsetWidth / 2, Math.max(esq - 8 + n.offsetWidth / 2, G.px)) + 'px';
     }; poe(); fagulhas('salao', () => G, cls && HER[cls].fx);
   }
-  const cena = (cls, x) => `<img class="fundo px" src="${U}salao_dia.jpg" alt=""><div class="veu ${x}"></div>` + (cls ? `<div class="brilho"></div><div class="pisa"></div><img class="her" src="${U}${cls}_corpo.png" alt="${HER[cls].n}">` : '');
+  const cena = (cls, x, v) => `<img class="fundo px" src="${U}salao_dia.jpg" alt=""><div class="veu ${x}"></div>` + (cls ? `<div class="brilho"></div><div class="pisa"></div><img class="her" src="${U}${arte(cls, v)}_corpo.png" alt="${HER[cls].n}">` : '');
   const cab = t => `<div class="cab"><button class="bt" id="vt" aria-label="Voltar"><img class="px" src="${E}seta.png" alt=""></button><h2>${t}</h2></div>`;
   function janela(h, r) { const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<div class="pn">${h}</div>`; T.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-r]'); if (b || e.target === d) { d.remove(); b && r && r(b.dataset.r); } }; return d; }
 
@@ -95,9 +98,9 @@
   const horas = s => !s ? 'menos de 1 min' : s < 60 ? 'menos de 1 min' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
   function lista(aviso) {
     const L = meus(); if (!L.includes(sel)) sel = L[0] || null; const c = sel, s = c && save(c), H = HER[c];
-    T.innerHTML = cena(c, 'sa') + cab('Seus heróis') + (c ? `<div class="nm"><h1>${H.n}</h1><span>${H.c} de nível ${s.lv}</span></div>` : '') +
-      `<div class="lado"><div class="pn"><div class="rola">${L.map(k => { const v = save(k); return `<button class="ca hc ${k === c ? 'on' : ''}" data-k="${k}"><img src="${U}${k}_busto.png" alt=""><div><b>${HER[k].n}</b><small>${HER[k].c}</small><small>${LUGAR[v.mapa] || 'Aldren'}</small></div><em><i>nível</i>${v.lv}</em></button>`; }).join('')}
-        ${c ? `<div class="dados"><span>Dinheiro<b>${moeda(s.ou)}</b></span><span>Tempo de jogo<b>${horas(s.tp)}</b></span><span>Missões feitas<b>${Object.values(s.q || {}).filter(q => q && q.s === 'd').length}</b></span><span>Raça<b>${RACAS[racaDe(c)][0]}</b></span></div>` : '<p style="text-align:center;margin:auto 10px">Você ainda não tem nenhum herói. Crie o primeiro para começar a aventura.</p>'}
+    T.innerHTML = cena(c, 'sa', s) + cab('Seus heróis') + (c ? `<div class="nm"><h1>${H.n}</h1><span>${H.c} de nível ${s.lv}</span></div>` : '') +
+      `<div class="lado"><div class="pn"><div class="rola">${L.map(k => { const v = save(k); return `<button class="ca hc ${k === c ? 'on' : ''}" data-k="${k}"><img src="${U}${arte(k, v)}_busto.png" alt=""><div><b>${HER[k].n}</b><small>${HER[k].c}</small><small>${LUGAR[v.mapa || HER[k].ini] || 'Aldren'}</small></div><em><i>nível</i>${v.lv}</em></button>`; }).join('')}
+        ${c ? `<div class="dados ${L.length > 1 ? 'fi' : ''}"><span>Dinheiro<b>${moeda(s.ou)}</b></span><span>Tempo<b>${horas(s.tp)}</b></span><span>Missões<b>${Object.values(s.q || {}).filter(q => q && q.s === 'd').length}</b></span><span>Raça<b>${RACAS[racaDe(c)][0]}</b></span></div>` : '<p style="text-align:center;margin:auto 10px">Você ainda não tem nenhum herói. Crie o primeiro para começar a aventura.</p>'}
         </div><button class="ca hc novo" id="nv">+ Criar novo herói</button></div>
         ${c ? `<div class="fim"><button class="bt verm lx" id="lx" aria-label="Deletar ${H.n}"><img class="px" src="${E}lixo.png" alt=""></button><button class="bt ouro gr" id="jg">Jogar</button></div>` : ''}</div>`;
     salao(c, 12); $('#vt').onclick = inicio; $('#nv').onclick = () => cria();
@@ -107,17 +110,17 @@
   }
 
   // =====================  CRIAÇÃO: primeiro a raça, depois os heróis dela
-  function cria(raca = 'humano', c = RACAS[raca][2][0], hb = -1) {
+  function cria(raca = 'humano', c = RACAS[raca][2].find(k => HER[k].ok) || RACAS[raca][2][0], hb = -1) {
     const R = RACAS[raca], H = HER[c], z = H.hab.length > 4 ? 26 : 34, ja = meus().includes(c), rol = $('.lado .rola') && $('.lado').dataset.c === c ? $('.lado .rola').scrollTop : 0;
     T.innerHTML = cena(c, 'cr') + cab('Criar herói') +
       `<div class="racas">${Object.entries(RACAS).map(([k, r]) => `<button class="rc ${k === raca ? 'on' : ''}" data-r="${k}" aria-pressed="${k === raca}"><img class="px" src="${E}brasao_${k}.png" alt=""><span>${r[0]}</span></button>`).join('')}</div>
       <div class="nm"><h1>${H.n}</h1><span>${H.c} · <b style="color:${COR[H.p]}">${H.p}</b> · ${H.a}</span></div>
       <div class="lado" data-c="${c}"><div class="pn"><div class="rola"><h3>${R[1]}</h3>
-        <div class="hs">${R[2].map(k => `<button class="ca hb ${k === c ? 'on' : ''} ${HER[k].ok ? '' : 'br'}" data-h="${k}" aria-pressed="${k === c}"><img class="f" src="${U}${k}_busto.png" alt=""><span>${HER[k].n}</span>${HER[k].ok ? '' : `<img class="cd px" src="${E}cadeado.png" alt="Em breve">`}</button>`).join('')}</div>
+        <div class="hs">${R[2].map(k => `<button class="ca hb ${k === c ? 'on' : ''} ${HER[k].ok ? '' : 'br'}" data-h="${k}" aria-pressed="${k === c}"><img class="f" src="${U}${arte(k)}_busto.png" alt=""><span>${HER[k].n}</span>${HER[k].ok ? '' : `<img class="cd px" src="${E}cadeado.png" alt="Em breve">`}</button>`).join('')}</div>
         <div class="ba" style="--c:${COR[H.p]}">${['Ataque', 'Defesa', 'Magia'].map((n, i) => `<div>${n}<i>${[1, 2, 3, 4, 5].map(v => `<u class="${v <= H.bar[i] ? 'c' : ''}"></u>`).join('')}</i></div>`).join('')}</div>
         <div class="sk">${H.hab.map((q, i) => `<button data-i="${i}" class="${i === hb ? 'on' : ''}" aria-label="${q[3]}" style="background-image:url(img/${q[0]}.png);width:${z + 4}px;height:${z + 4}px;background-size:${q[2] * z}px ${z}px;background-position:-${q[1] * z}px 0"></button>`).join('')}</div>
         <p id="tx">${hb < 0 ? H.d + '' : `<b>${H.hab[hb][3]}.</b> ${H.hab[hb][4]}`}</p></div></div>
-        <div class="fim cf"><button class="bt" id="hi">História</button><button class="bt gr ${H.ok ? 'ouro' : 'cz'}" id="mk" ${H.ok ? '' : 'disabled'}>${!H.ok ? 'Chega em breve' : ja ? 'Jogar com ele' : 'Criar ' + H.n}</button></div></div>`;
+        <div class="fim cf"><button class="bt" id="hi">História</button><button class="bt gr ${H.ok ? 'ouro' : 'cz'}" id="mk" ${H.ok ? '' : 'disabled'}>${!H.ok ? 'Chega em breve' : ja ? 'Já criado: ver' : 'Criar ' + H.n}</button></div></div>`;
     $('.lado .rola').scrollTop = rol; salao(c, 104);
     $('#vt').onclick = () => meus().length ? lista() : inicio(); $$('[data-r]').forEach(b => b.onclick = () => b.dataset.r !== raca && cria(b.dataset.r)); $$('[data-h]').forEach(b => b.onclick = () => b.dataset.h !== c && cria(raca, b.dataset.h));
     $$('.sk button').forEach(b => b.onclick = () => { const q = H.hab[b.dataset.i]; $$('.sk button').forEach(x => x.classList.toggle('on', x === b)); $('#tx').innerHTML = `<b>${q[3]}.</b> ${q[4]}`; });
@@ -129,7 +132,7 @@
   let jogando = false; const DICA = ['Toda vila tem um taberneiro: peça para fazer dali o seu lar.', 'Você ganha 1 ponto de talento por nível a partir do 2.', 'Dá para atravessar a plantação. Cerca e casa, não.', 'Caiu em combate? A estátua do anjo mais próxima traz você de volta.', 'Os artefatos mais fortes estão dentro das masmorras.'];
   function joga(c) {
     if (jogando) return; jogando = true; por('pa40_ultimo', JSON.stringify(c)); const v = save(c);
-    const d = document.createElement('div'); d.className = 'car fd'; d.innerHTML = `<h1 style="font-size:26px">Entrando em ${LUGAR[v.mapa] || 'Ribeira'}…</h1><p>${DICA[Math.floor(Math.random() * DICA.length)]}</p>`; T.appendChild(d);
+    const d = document.createElement('div'); d.className = 'car fd'; d.innerHTML = `<h1 style="font-size:26px">Entrando em ${LUGAR[v.mapa || HER[c].ini] || 'Aldren'}…</h1><p>${DICA[Math.floor(Math.random() * DICA.length)]}</p>`; T.appendChild(d);
     const base = new URL('mundo40/', document.baseURI).href, q = '?v=' + (window.PA_VER || Date.now());
     fetch(base + 'jogo.html' + q).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(h => {
       const f = document.createElement('iframe'); f.id = 'fm40'; f.allow = 'fullscreen; screen-wake-lock; autoplay'; f.title = 'Pequena Aventura';
@@ -139,5 +142,5 @@
       addEventListener('message', sai); document.body.appendChild(f); f.focus(); musica(false); f.onload = () => { cancelAnimationFrame(raf); T.style.display = 'none'; };
     }).catch(() => { jogando = false; d.innerHTML = '<h1 style="font-size:24px">Sem internet</h1><p>Confira a conexão e tente de novo.</p><button class="bt ouro">Fechar</button>'; d.querySelector('button').onclick = () => d.remove(); });
   }
-  mede(); inicio(); ORD.forEach(c => { new Image().src = U + c + '_corpo.png'; new Image().src = U + c + '_busto.png'; }); new Image().src = U + 'salao_dia.jpg';
+  mede(); inicio(); ORD.forEach(c => { new Image().src = U + arte(c) + '_corpo.png'; new Image().src = U + arte(c) + '_busto.png'; }); new Image().src = U + 'salao_dia.jpg';
 })();

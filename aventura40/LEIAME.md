@@ -60,3 +60,11 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - Fundo: `img/ui/salao_dia.jpg` (arte do dono, terraço de dia, 1914x822); `PE` = ponto onde o herói pisa (o leão no centro do palco) e `CHAF` = chafariz, em pixels da imagem.
 - Peças em pixel (logo, brasões, molduras, ícones): `ferramentas/telas/pecas.py` e `logo.py` → `img/tela/`. Letra: Almendra (títulos) e Nunito.
 - `index.html` não carrega mais os dados do 2D antigo. Som: `pa_audio` = [música, efeitos], vale também dentro do jogo.
+
+## Heróis jogáveis: Dallarian e Kazhra (dez/2026)
+- `dados.js`: `CLASSE` (vem de `pa40_ultimo`, gravado na tela de seleção), `KZ`, `HEROI` (nome, vila inicial, chave do save, folhas e retratos das duas roupas). Kazhra começa em Rakk'Gor e usa `pa40_save_xama`.
+- **Roupas:** 0 = inicial, 1 = a do nível `NV_ROUPA` (20). Troca na Bolsa (`S.roupa`). `veste()` carrega `<folha>`, `_hab` e `_sela`; `SP()` diz qual está em uso.
+- **Modelos:** `ferramentas/heroi.py` (HEROI=pal|pal0|kaz0|kaz) monta o corpo; `folha.py`, `hab.py` e `sela.py` desenham as três folhas; `fila.sh <herói>` faz tudo e retoma. Herói novo = mais um bloco em `heroi.py`.
+- **`kazhra.js`:** 7 habilidades (Garras 1, Relâmpago Saltador 1, Totem 3, Tempestade 5, Escudo de Raios 8, Corrida do Lobo 12, Fúria dos Ancestrais 20) e 3 árvores (Tempestade, Garras, Espírito). Troca as funções do `habil.js` que mudam. Efeitos azuis = `fx_pal` com vermelho e azul trocados; lobos = folha do lobo repintada.
+- Até o nível 10 a missão sugerida para ela é a mais perto de casa; as missões `pd_*` são só do Dallarian.
+- Arte do dono em fundo verde → `ferramentas/telas/recorta.py` faz corpo e busto da tela de heróis.

@@ -1,34 +1,48 @@
 """Animações das habilidades do paladino: python3 hab.py [t] -> paladino_hab.png (160 px, pé em 80,109, 12 colunas, 2 linhas por direção = 24 quadros)
 0-4 escudo (crava o martelo) · 5-10 martelo sagrado (chama do céu) · 11-15 luz curadora (mão para o alto) · 16-18 investida · 19-23 avatar (flutua de braços abertos)"""
-import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('pala41.py').read().split("if __name__=='__main__':")[0])
+import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HR,HR); KAZ=HR.startswith('kaz')
 PX=160; camera(sc,PX/PP,(0,0,1.25),PX,ss=4,elev=40); idm=mat_id()
 for o in G.children: o.visible_shadow=False   # o martelo não escurece o rosto
-def corpo(lean,tw,dz,dy,pes=1,abre=.12):
-    base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,.2),('_r',1,-.16))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()
-    for b,k in(('spine_01',.35),('spine_02',.35),('spine_03',.3)): gira_osso(pb[b],'X',math.radians(-lean*k)); gira_osso(pb[b],'Z',math.radians(tw*k))
-    gira_osso(pb['neck_01'],'X',math.radians(lean*.5+10)); gira_osso(pb['neck_01'],'Z',math.radians(-tw*.6))
-    for l,s in(('_l',-1),('_r',1)):
-        if pes: f=FE[l]; braco(l,f.translation,(f.translation.x+s*.05,3,.6),('thigh','calf')); pb['foot'+l].matrix=RI@f; up()
-def duas(pos,dr): martelo(pos,dr); d=Vector(dr).normalized(); braco('_r',Vector(pos)-d*.2,(.9,-.4,.7)); braco('_l',Vector(pos)-d*.02,(-.9,-.3,.7))
-def uma(pos,dr,esq,polo=(-.9,-.3,.6)): martelo(pos,dr); braco('_r',Vector(pos)-Vector(dr).normalized()*.12,(.9,-.6,.8)); braco('_l',Vector(esq),polo)
-def q(t,i):
-    R0.location=(0,0,0); rastro(-1); sw=.06
-    if t=='e':
-        z,ln,dz=[(1.42,-6,-.02),(1.62,-10,.0),(1.0,14,-.14),(.98,16,-.17),(.98,14,-.15)][i]; corpo(ln,0,dz,0); duas((0,.42,z),(0,.04,-1) if i>=2 else (0,.25,1)); sw=[.05,.08,.3,.2,.1][i]
-    if t=='m':
-        pos,dr,ln,tw,e,sw=[((.3,.25,1.35),(.1,.15,1),2,-8,(-.4,.25,1.15),.05),((.32,.12,1.92),(.0,-.05,1),-10,-6,(-.45,.3,1.3),.1),((.32,.12,1.96),(-.04,.0,1),-12,-4,(-.42,.36,1.4),.12),((.32,.12,1.96),(.04,.0,1),-12,-4,(-.42,.38,1.42),.14),((.15,.56,1.3),(-.05,.96,-.2),16,14,(-.5,-.1,1.05),.35),((.12,.56,1.1),(-.05,.9,-.42),20,14,(-.5,-.15,1.0),.3)][i]; corpo(ln,tw,-.06 if i<4 else -.12,.0 if i<4 else .1); uma(pos,dr,e)
-    if t=='l':
-        e,ln=[((-.55,.3,1.35),4),((-.62,.1,1.8),-6),((-.6,.0,1.98),-10),((-.6,-.01,2.0),-11),((-.62,.04,1.94),-8)][i]; corpo(ln,8,-.05,0); uma((.52,.1,.93),(.22,.12,-.96),e,(-.9,.1,1.2)); sw=.08+.03*i
-    if t=='i':
-        base('Sprint_Loop',[0,.333,.667][i]); firma(); [gira_osso(pb[b],'X',math.radians(-2)) for b in('spine_01','spine_02')]; olha(24); c=delta('spine_03')@Vector((0,0,1.2)); uma(c+Vector((.42,-.12,-.28)),Vector((.4,-.86,-.1)),c+Vector((-.06,.46,.02)),c+Vector((-.9,.2,-.4))); sw=.62
-    if t=='v':
-        a,h=[(.3,0),(.65,0),(1,0),(1,0),(1,0)][i]; corpo(-10*a,0,0,0,pes=0); [gira_osso(pb['thigh'+l],'X',math.radians(8*a*(1 if l=='_l' else 2))) for l in('_l','_r')]; uma(Vector((.45,.2,1.05)).lerp(Vector((.62,.02,1.72)),a),(.42*a,.1,.95),Vector((-.45,.2,1.05)).lerp(Vector((-.66,.02,1.66)),a),(-.9,-.6,.8)); R0.location=(0,0,h*K); sw=.1+.25*a
-    acessorios(sw,i*1.3)
+if not KAZ:
+    def corpo(lean,tw,dz,dy,pes=1,abre=.12):
+        base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,.2),('_r',1,-.16))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()
+        for b,k in(('spine_01',.35),('spine_02',.35),('spine_03',.3)): gira_osso(pb[b],'X',math.radians(-lean*k)); gira_osso(pb[b],'Z',math.radians(tw*k))
+        gira_osso(pb['neck_01'],'X',math.radians(lean*.5+10)); gira_osso(pb['neck_01'],'Z',math.radians(-tw*.6))
+        for l,s in(('_l',-1),('_r',1)):
+            if pes: f=FE[l]; braco(l,f.translation,(f.translation.x+s*.05,3,.6),('thigh','calf')); pb['foot'+l].matrix=RI@f; up()
+    def duas(pos,dr): martelo(pos,dr); d=Vector(dr).normalized(); braco('_r',Vector(pos)-d*.2,(.9,-.4,.7)); braco('_l',Vector(pos)-d*.02,(-.9,-.3,.7))
+    def uma(pos,dr,esq,polo=(-.9,-.3,.6)): martelo(pos,dr); braco('_r',Vector(pos)-Vector(dr).normalized()*.12,(.9,-.6,.8)); braco('_l',Vector(esq),polo)
+    def q(t,i):
+        R0.location=(0,0,0); rastro(-1); sw=.06
+        if t=='e':
+            z,ln,dz=[(1.42,-6,-.02),(1.62,-10,.0),(1.0,14,-.14),(.98,16,-.17),(.98,14,-.15)][i]; corpo(ln,0,dz,0); duas((0,.42,z),(0,.04,-1) if i>=2 else (0,.25,1)); sw=[.05,.08,.3,.2,.1][i]
+        if t=='m':
+            pos,dr,ln,tw,e,sw=[((.3,.25,1.35),(.1,.15,1),2,-8,(-.4,.25,1.15),.05),((.32,.12,1.92),(.0,-.05,1),-10,-6,(-.45,.3,1.3),.1),((.32,.12,1.96),(-.04,.0,1),-12,-4,(-.42,.36,1.4),.12),((.32,.12,1.96),(.04,.0,1),-12,-4,(-.42,.38,1.42),.14),((.15,.56,1.3),(-.05,.96,-.2),16,14,(-.5,-.1,1.05),.35),((.12,.56,1.1),(-.05,.9,-.42),20,14,(-.5,-.15,1.0),.3)][i]; corpo(ln,tw,-.06 if i<4 else -.12,.0 if i<4 else .1); uma(pos,dr,e)
+        if t=='l':
+            e,ln=[((-.55,.3,1.35),4),((-.62,.1,1.8),-6),((-.6,.0,1.98),-10),((-.6,-.01,2.0),-11),((-.62,.04,1.94),-8)][i]; corpo(ln,8,-.05,0); uma((.52,.1,.93),(.22,.12,-.96),e,(-.9,.1,1.2)); sw=.08+.03*i
+        if t=='i':
+            base('Sprint_Loop',[0,.333,.667][i]); firma(); [gira_osso(pb[b],'X',math.radians(-2)) for b in('spine_01','spine_02')]; olha(24); c=delta('spine_03')@Vector((0,0,1.2)); uma(c+Vector((.42,-.12,-.28)),Vector((.4,-.86,-.1)),c+Vector((-.06,.46,.02)),c+Vector((-.9,.2,-.4))); sw=.62
+        if t=='v':
+            a,h=[(.3,0),(.65,0),(1,0),(1.1,0),(1.04,0)][i]; corpo(-10*a,0,0,0,pes=0); [gira_osso(pb['thigh'+l],'X',math.radians(8*a*(1 if l=='_l' else 2))) for l in('_l','_r')]; uma(Vector((.45,.2,1.05)).lerp(Vector((.62,.02,1.72)),a),(.42*a,.1,.95),Vector((-.45,.2,1.05)).lerp(Vector((-.66,.02,1.66)),a),(-.9,-.6,.8)); R0.location=(0,0,h*K); sw=.1+.25*a
+        acessorios(sw,i*1.3)
+else:   # Kazhra: 0-4 totem (levanta e finca no chão) · 5-10 tempestade (braços ao céu) · 11-15 escudo de raios (cruza e abre) · 16-18 corrida do lobo · 19-23 fúria (urro)
+    def q(t,i):
+        R0.location=(0,0,0); rastro(-1); sw=.06
+        if t=='e':
+            ln,dz,dy,z,y,sw=[(-4,-.05,0,.42,.3,.04),(-14,-.02,-.04,.72,.12,.0),(26,-.22,.1,-.1,.5,.5),(38,-.33,.14,-.38,.42,.42),(36,-.32,.13,-.38,.42,.2)][i]; corpo(ln,0,dz,dy,av=.26); ab=[.2,.34,.17,.14,.14][i]; maos((ab,y,z),(-ab,y,z),(.9,.1,.1),(-.9,.1,.1))
+        if t=='m':
+            ln,dz,r,sw=[(20,-.16,(.42,.2,-.45),.1),(6,-.08,(.62,.12,-.02),.2),(-12,-.03,(.58,-.02,.54),.16),(-20,-.02,(.54,-.12,.6),.12),(-22,-.02,(.56,-.13,.6),.2),(-8,-.05,(.55,.1,.3),.3)][i]; corpo(ln,0,dz,0); maos(r,(-r[0],r[1],r[2]),(.95,-.2,.2),(-.95,-.2,.2))
+        if t=='l':
+            ln,dz,r,sw=[(12,-.1,(-.16,.34,.1),.05),(16,-.14,(-.2,.32,.12),.03),(14,-.13,(-.18,.32,.12),.05),(-8,-.08,(.62,.08,-.1),.3),(-6,-.07,(.6,.1,-.14),.22)][i]; corpo(ln,0,dz,0); maos(r,(-r[0],r[1]+.05,r[2]-.05),(.9,-.2,-.1),(-.9,-.2,-.1))
+        if t=='i': base('Sprint_Loop',[0,.333,.667][i]); firma(); [gira_osso(pb[b],'X',math.radians(-7)) for b in('spine_01','spine_02')]; olha(30); maos((.52,-.26,.0),(-.52,-.26,.0),(.9,-.2,.3),(-.9,-.2,.3)); sw=.56
+        if t=='v':
+            ln,dz,r,sw=[(30,-.24,(.18,.34,-.2),.1),(34,-.28,(.14,.34,-.18),.06),(-16,-.06,(.6,.0,-.1),.42),(-22,-.05,(.62,-.04,-.13),.34),(-19,-.06,(.63,-.01,-.09),.42)][i]; corpo(ln,0,dz,0,abre=.17,av=.1); maos(r,(-r[0],r[1],r[2]),(.9,-.5,-.2),(-.9,-.5,-.2))
+        acessorios(sw,i*1.3)
 F=[('e',i) for i in range(5)]+[('m',i) for i in range(6)]+[('l',i) for i in range(5)]+[('i',i) for i in range(3)]+[('v',i) for i in range(5)]
 DS=(1,6) if T_ else range(8); W=Image.new('RGBA',(PX*12,PX*2*len(DS)))
 for n,f in enumerate(F):
     q(*f)
-    for k,d in enumerate(DS): R0.rotation_euler=(0,0,math.pi+math.radians(45*d)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp='/tmp/hb.png')),(n%12*PX,(k*2+n//12)*PX))
-if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save('/tmp/hab_t.png')
-else: W.save('paladino_hab.png')
+    for k,d in enumerate(DS): R0.rotation_euler=(0,0,math.pi+math.radians(45*d)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
+if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/hab_{HR}_t.png')
+else: W.save(NOME+'_hab.png')
 print('OK')

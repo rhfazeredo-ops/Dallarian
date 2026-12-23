@@ -6,4 +6,4 @@ for f in('cores.json','cores2.json'): cel.update(L(f).get('_cel',{}))
 c.pop('_cel',None); open('cores.js','w').write('const CORES='+json.dumps(c,separators=(',',':'))+',CEL='+json.dumps(cel,separators=(',',':'))+',SOL='+open('soltos_i.json').read()+',FXP='+open('/home/claude/heroi30/fx_pal.json').read()+';')
 for n in list(cel)+[k for k in L('cores0.json')]+['v1','v2','v3']:
     if os.path.exists(G+n+'.png'): shutil.copy(G+n+'.png',n+'.png')
-[shutil.copy('/home/claude/heroi30/'+x+'.png',x+'.png') for x in('paladino_sela','paladino_hab','fx_pal','martelo_luz','asas_luz')]; print(len(cel),'folhas')
+[shutil.copy('/home/claude/heroi30/'+x+'.png',x+'.png') for x in('fx_pal','martelo_luz','asas_luz','totem',*(h+s for h in('paladino','pal0','kaz0','kaz') for s in('','_sela','_hab'))) if os.path.exists('/home/claude/heroi30/'+x+'.png')]; print(len(cel),'folhas')

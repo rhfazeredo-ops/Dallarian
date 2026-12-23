@@ -1,3 +1,1 @@
-cd /home/claude/mundo40
-for q in casa taverna capela; do python3 dentro.py $q > i_$q.log 2>&1; done
-python3 campos.py > campos.log 2>&1; python3 ribeira.py > ribeira.log 2>&1; echo F > fim.log
+h=$1; for s in folha hab sela; do [ -e ok_${h}_$s ] || { HEROI=$h python3 $s.py > /tmp/l_${h}_$s 2>&1 && grep -q "^OK" /tmp/l_${h}_$s && touch ok_${h}_$s; }; done
