@@ -103,21 +103,21 @@
   function title() {
     place = null; F.className = 'scr-title';
     F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div><div class="stars"></div>${LOGO}<p class="tag"><i></i>Um mundo inteiro cabe no seu bolso<i></i></p>
-      <div class="menu"><button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn gold" id="m40">Mundo novo 2.5D (teste)</button><button class="fbtn blue" id="cfg">Configurações</button></div><div class="ver">versão de teste</div>`;
+      <div class="menu"><button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn blue" id="cfg">Configurações</button></div><div class="ver">versão de teste</div>`;
     particles('vaga');
-    F.querySelector('#go').onclick = () => { music(); heroes.length ? list() : create(); };
+    F.querySelector('#go').onclick = mundo40;   // dez/2026: o jogo é o 2.5D (pasta mundo40/); o 2D de cima ficou na tag git jogo-2d
     F.querySelector('#cfg').onclick = settings;
-    F.querySelector('#m40').onclick = mundo40;
   }
-  // Mundo novo em 2.5D (pasta mundo40/, feita em aventura40/): abre por cima, dentro do aplicativo, sem mexer no jogo atual nem no save
+  // O jogo em 2.5D (pasta mundo40/, feita em aventura40/): abre por cima, dentro do aplicativo. Save próprio: localStorage pa40_save
   let m40 = false;
   function mundo40() {
-    if (m40) return; m40 = true; const b = F.querySelector('#m40'), t = b.textContent; b.textContent = 'Abrindo…';
+    if (m40) return; m40 = true; const b = F.querySelector('#go'), t = b.textContent; b.textContent = 'Abrindo…';
     const base = new URL('mundo40/', document.baseURI).href;
-    fetch(base + 'index.html?v=' + (window.PA_VER || Date.now())).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(h => {
+    fetch(base + 'jogo.html?v=' + (window.PA_VER || Date.now())).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(h => {
       const f = document.createElement('iframe'); f.id = 'fm40'; f.allow = 'fullscreen; screen-wake-lock'; f.title = 'Mundo novo 2.5D';
       f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#12161f';
-      f.srcdoc = h.replace(/<head>/i, '<head><base href="' + base + '">');   // o Supabase entrega .html como texto: por isso srcdoc
+      if (typeof SND !== 'undefined') SND.setPrefs(false, false);   // a música do jogo novo toca lá dentro
+      f.srcdoc = h.replace(/<head>/i, '<head><base href="' + base + '">').replace(/(src="[^"]+\.js)"/g, '$1?v=' + (window.PA_VER || Date.now()) + '"');   // o Supabase entrega .html como texto: por isso srcdoc
       const sai = e => { if (e.source !== f.contentWindow || e.data !== 'mundo40-sair') return; removeEventListener('message', sai); f.remove(); m40 = false; b.textContent = t; };
       addEventListener('message', sai); document.body.appendChild(f); f.focus();
     }).catch(() => { m40 = false; b.textContent = 'Sem internet. Tente de novo'; setTimeout(() => { b.textContent = t; }, 2500); });

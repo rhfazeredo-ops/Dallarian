@@ -48,3 +48,22 @@ def fogueira(x,y):
     for k in range(9): a=k*.698; s.pedra(x+math.cos(a)*.5,y+math.sin(a)*.5,.1,(.17,.17,.14),PED,.3)
     for k in range(4): a=k*1.57+.4; s.linha([(x+math.cos(a)*.4,y+math.sin(a)*.4,.05),(x,y,.4)],.07,TRO)
     s.cil(x,y,.05,.24,.62,FOGO,0,7); s.fecha('fogueira',y-.3,['c',x,y,.55]); BR.append((x,y,.3,'b'))
+VELA=mat('vela',(240,230,206))
+def moinho(MX,MY):
+    s=Peca().cil(MX,MY,0,1.6,.5,PED2,1.55,14).cil(MX,MY,.4,1.42,3.4,PAR,1.0,14)
+    for z in(1.4,2.6,3.7): s.cil(MX,MY,z,1.36-z*.11+.03,.14,MAE,None,14)
+    for k in range(4): r=1.4-k*.34; s.cil(MX,MY,3.8+k*.38,r,.42,AZ[k%4],r-.3,14)
+    s.cx(MX,MY-1.44,.95,.8,.2,1.3,MAE).cx(MX,MY-1.5,.9,.58,.2,1.14,MAD).cx(MX,MY-1.15,2.5,.5,.3,.55,VID); H=Vector((MX,MY-1.5,3.7)); pass
+    s.cil(MX,MY-1.05,3.7,.16,.7,MAE,rx=math.pi/2)
+    for k in range(4):
+        a=k*math.pi/2+.5; d=Vector((math.cos(a),0,math.sin(a))); p=Vector((-d.z,0,d.x)); s.linha([H,H+d*2.7],.06,MAE)
+        s.add([H+d*.7,H+d*2.6,H+d*2.6+p*.62,H+d*.7+p*.62],[(0,1,2,3)],VELA)
+        for q in(.7,1.17,1.65,2.12,2.6): s.linha([H+d*q-Vector((0,.03,0)),H+d*q+p*.62-Vector((0,.03,0))],.035,MAE)
+    s.fecha('moinho',MY-1.5,['c',MX,MY,1.6])
+def trigal(x0,y0,x1,y1,h=.62):
+    s=Peca(); y=y0
+    while y<y1:
+        x=x0
+        while x<x1: q=rs(-.06,.06); s.linha([(x,y,0),(x+q,y,h-.07)],.03,PALHA,4).cx(x+q,y,h,.11,.09,.24,PALHA); x+=.21
+        y+=.27
+    s.fecha('trigo',y0)

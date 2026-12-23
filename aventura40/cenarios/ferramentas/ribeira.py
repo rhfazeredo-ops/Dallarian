@@ -24,23 +24,14 @@ for k in range(1,7):
     for j in range(n): a=(j+.5*(k%2))/n*math.tau; r=k*.49; s.cx(-1+math.cos(a)*r,-.6+math.sin(a)*r,.0+rs(0,.025),.44,2*math.pi*r/n*.9,.1,PED2 if random.random()<.75 else PED,rz=a)
 s.fecha('praca')
 AGM=mat('agm',(108,200,226)); s=Peca().cil(-1,-.6,0,1.15,.5,PED2,1.15,16).cil(-1,-.6,.42,.95,.1,AGM,.95,16).cil(-1,-.6,.3,.2,1.1,PED2,.16).cil(-1,-.6,1.3,.2,.2,PED2,.6,12).cil(-1,-.6,1.46,.5,.06,AGM,.5,12).cil(-1,-.6,1.45,.1,.5,PED,.02,8); s.fecha('fonte',-1.6,['c',-1,-.6,1.2])
-casa(-5.4,9.4,4.4,3.0); casa(3.6,5.7,3.8,2.8,porta=.9); casa(-10.6,-4.6,4.0,2.8,porta=-.8); casa(4.2,-9.6,4.2,3.0,rot='ferraria')
+casa(-5.4,9.4,4.4,3.0); casa(3.6,5.7,3.8,2.8,porta=.9,rot='taverna'); casa(-10.6,-4.6,4.0,2.8,porta=-.8); casa(4.2,-9.6,4.2,3.0,rot='ferraria')
 # capela com torre
 casa(-6.7,3.7,3.4,3.6,2.4,cham=0,rot='capela'); s=Peca().cx(-9.3,3.2,2.3,1.9,1.9,4.6,PAR)
 for z in(.2,2.4,4.55): s.cx(-9.3,3.2,z,2.1,2.1,.24,PED2 if z<1 else MAE)
 for a in(-.9,.9): s.cx(-9.3+a,2.22,2.3,.16,.12,4.5,MAE)
 s.cx(-9.3,2.2,3.7,.8,.12,1.1,MAE).cx(-9.3,2.16,3.65,.56,.12,.8,VID).cil(-9.3,3.2,4.6,1.55,2.4,AZ[1],0,4,rz=math.pi/4).cx(-9.3,3.2,7.2,.1,.1,.8,VID).cx(-9.3,3.2,7.3,.45,.1,.1,VID); s.fecha('torre',2.2,['r',-10.35,2.1,-8.25,4.3])
 # moinho
-MX,MY=-6.6,-10.2; s=Peca().cil(MX,MY,0,1.6,.5,PED2,1.55,14).cil(MX,MY,.4,1.42,3.4,PAR,1.0,14)
-for z in(1.4,2.6,3.7): s.cil(MX,MY,z,1.36-z*.11+.03,.14,MAE,None,14)
-for k in range(4): r=1.4-k*.34; s.cil(MX,MY,3.8+k*.38,r,.42,AZ[k%4],r-.3,14)
-s.cx(MX,MY-1.44,.95,.8,.2,1.3,MAE).cx(MX,MY-1.5,.9,.58,.2,1.14,MAD).cx(MX,MY-1.15,2.5,.5,.3,.55,VID); H=Vector((MX,MY-1.5,3.7)); VELA=mat('vela',(240,230,206))
-s.cil(MX,MY-1.05,3.7,.16,.7,MAE,rx=math.pi/2)
-for k in range(4):
-    a=k*math.pi/2+.5; d=Vector((math.cos(a),0,math.sin(a))); p=Vector((-d.z,0,d.x)); s.linha([H,H+d*2.7],.06,MAE)
-    s.add([H+d*.7,H+d*2.6,H+d*2.6+p*.62,H+d*.7+p*.62],[(0,1,2,3)],VELA)
-    for q in(.7,1.17,1.65,2.12,2.6): s.linha([H+d*q-Vector((0,.03,0)),H+d*q+p*.62-Vector((0,.03,0))],.035,MAE)
-s.fecha('moinho',MY-1.5,['c',MX,MY,1.6])
+moinho(-6.6,-10.2)
 # ponte de madeira
 yb=-1.35; xb=rio(yb); s=Peca()
 for k in range(17): s.cx(xb-2.7+k*.34,yb,.05+.0*k+rs(0,.02),.31,2.0,.12,MAD)
@@ -95,4 +86,4 @@ for i in range(26):
     y=-14+i*1.15; l=1 if i%2 else -1; x=rio(y)+l*(LR+.12)
     if abs(y-yb)>1.5: s.pedra(x,y,-.12,(rs(.2,.34),rs(.2,.3),.24),PED,.4)
 s.fecha('margem')
-fecha('ribeira',lambda x,y:abs(x)<13.9 and -13.6<y<15 and (abs(x-rio(y))>LR+.25 or abs(y-yb)<.95),[(255,150,50),(236,92,98),(250,214,96),(108,200,226)],(-1,-3.2),agua=[(rio(y)+rs(-1.2,1.2),y,-.42) for y in [rs(-14,16) for _ in range(150)]],nome='Vila de Ribeira',sub='Início dos humanos')
+fecha('ribeira',lambda x,y:abs(x)<13.9 and -13.6<y<15 and (abs(x-rio(y))>LR+.25 or abs(y-yb)<.95),[(255,150,50),(236,92,98),(250,214,96),(108,200,226)],(-1,-3.2),agua=[(rio(y)+rs(-1.2,1.2),y,-.42) for y in [rs(-14,16) for _ in range(150)]],entradas=dict(campos=[PX_(13.0),PY_(-1.35),6]),portal=dict(capela='i_capela',casa='i_casa',taverna='i_taverna'),npcs=pp([(-1.2,2.75,'elisa',0),(-3.4,-4.6,'odilon',60),(2.2,-12.2,'tonho',0),(-9.0,-7.1,'lia',40),(4.33,1.35,'zeca',0),(.7,10.6,'dimas',50),(6.3,2.0,'juvencio',0),(5.7,.35,'iara',0)]),rondas=[['v1',pp([(-1.4,4.2),(-1.3,3.2),(-3.4,-2.4),(-2.8,-6.2),(-3.4,-2.4)])],['v2',pp([(-12.6,-1.1),(-6,-1.0),(-3.6,-2.0),(1.4,-2.9),(5.6,-1.4),(1.4,-2.9),(-3.6,-2.0),(-6,-1)])],['v3',pp([(.2,13),(-1,6),(1.6,3.4),(3.9,3.3),(1.6,3.4),(-1,6)])]],saidas=[saida(13.4,-2.6,14.2,.2,'campos'),saida(-1.4,14.3,2.4,16,'',msg='Ruínas do Riacho: em breve'),saida(-14.2,-2.6,-13.6,.2,'',msg='A estrada para o oeste ainda está fechada')],nome='Vila de Ribeira',sub='Início dos humanos')

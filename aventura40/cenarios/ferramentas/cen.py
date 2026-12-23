@@ -74,6 +74,10 @@ def pintar(A,LZ,I,vivas,n):
     del B,ix,me; lu=LZ[...,1].reshape(IH,SS,IW,SS).mean((1,3),dtype=np.float32)/255; lu=N.gaussian_filter(N.median_filter(lu,3),.6); t=(lu>.30).astype(int)+(lu>.52)+(lu>.86); J=I[SS//2::SS,SS//2::SS].astype(int); d=np.zeros(t.shape,bool)
     for ax in(0,1): d|=np.abs(J-np.roll(J,1,ax))[...,:3].sum(-1)>46
     d[0]=d[:,0]=False; br=id_>=len(pal)-len(vivas); t=np.where(br,2+(lu>.5),t); R=np.stack([rampa(c) for c in pal]); o=R[id_,t]; o[d]=R[id_[d],0]*.66+np.array((20,14,40))*.34; return o.clip(0,255).astype(np.uint8)
+PX_=lambda x:round(x*PP+IW/2)
+PY_=lambda y:round(IH/2-(y-CY)*PP*SE)
+def pp(L): return [[PX_(q[0]),PY_(q[1]),*q[2:]] for q in L]
+def saida(x0,y0,x1,y1,para,ex=0,ey=0,d=0,msg=''): return dict(r=[PX_(x0),PY_(y1),PX_(x1),PY_(y0)],para=para,x=ex,y=ey,d=d,msg=msg)
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
     if 'r' in sys.argv: q=np.array(Image.open(f'{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
     else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
