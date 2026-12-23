@@ -95,3 +95,7 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - Sombra do dragão: `soltaDragao()` em `menu.js`; primeira em 1,5 a 3,5 min ao ar livre, depois a cada 5 a 11 min. A música `the_sky_beholds` é **só dela**; Lunária usa `whispers_in_the_pines`.
 - Teste: `ferramentas/testa_montarias.py`.
 - Cada montaria tem uma folha `<nome>_f` (direções 0, 1 e 7) só com o que fica na frente do cavaleiro; `cavaleiro()` desenha bicho, herói e depois ela. Encaixe nas 8 direções: `ferramentas/testa_encaixe.py`.
+
+## Lista de músicas do dono (não trocar sem ele pedir) — `MUS` em `dados.js`
+
+Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto de Brumamar e Porto do Amanhecer · Golden Elven Forest = Folháurea (e Lunária, provisório: ele não definiu) · Ironwood Keep = Rakk'Gor · Vast Continent = mapas humanos · Sunlit Woodland Path = Bosque Dourado e florestas de elfos · Bandit Camp = salteadores · Frozen Peak = geleiras e neve · Swamp Loop = charco e pântano · Whispers in the Pines = Mata Sombria e Bosque Sombrio · Magma Cavern Pulse = Caldeira · Island Exploration = Praia das Conchas · Crimson and Gold = era a cidade dos elfos; hoje no deserto · **Final Stand = luta com chefe ou raro** · **Victory Bell = chefe morto** · **The Sky Beholds = sombra do dragão**. Confere todos os mapas: `ferramentas/testa_musicas.py`.
