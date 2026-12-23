@@ -41,3 +41,8 @@ for k in range(4):
         if K_: b=K_.getbbox(); q=K_.crop(b); f.alpha_composite(q,(48-q.width//2,94-q.height))
     W.paste(Image.composite(f,t,m),(k*96,0))
 W.save(J+'hab_kaz.png'); W.resize((1152,288),0).convert('RGB').save('/tmp/ick.png')
+# ---- Lunara: passo do cervo -> img/hab_lun.png
+Ce=Image.open('/home/claude/gente/cervo.png').convert('RGBA').crop((3*132,264,4*132,396)); Ce=Ce.crop(Ce.getbbox()); a=np.array(Ce).astype(float); l=a[...,:3].mean(-1,keepdims=True)/255; a[...,:3]=np.where(l<.2,np.array([16,48,40.]),np.array([40,140,90.])+(np.array([240,255,210.])-np.array([40,140,90.]))*np.clip(l*1.3-.15,0,1)); Ce=Image.fromarray(a.astype(np.uint8))
+f=Image.new('RGBA',(96,96),(12,26,34,255)); d=ImageDraw.Draw(f)
+for i in range(16): a=i*math.tau/16+.1; d.line([(48,48),(48+70*math.cos(a),48+70*math.sin(a))],fill=(24,62,54,255),width=4)
+d.ellipse([18,18,78,78],fill=(30,92,70,255)); d.ellipse([30,30,66,66],fill=(74,158,88,255)); f.alpha_composite(Ce,((96-Ce.width)//2,(96-Ce.height)//2)); Image.composite(f,t,m).save(J+'hab_lun.png')

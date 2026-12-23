@@ -1,8 +1,11 @@
 // Ligação entre a base (base.js, gerada pelo conversor) e o motor.
 // ---------- quem está jogando (a tela de seleção grava pa40_ultimo) ----------
-const CLASSE=(()=>{try{return JSON.parse(localStorage.getItem('pa40_ultimo'))==='xama'?'xama':'paladino'}catch(e){return 'paladino'}})(),KZ=CLASSE==='xama',NV_ROUPA=20;
-const HEROI=KZ?{n:'Kazhra',ini:'rakkgor',ks:'pa40_save_xama',sp:['kaz0','kaz'],art:['xama_ini','xama'],ro:['Filha do Clã','Grande Xamã'],tit:'Kazhra, a Voz da Tempestade',ult:'Os ancestrais não deixam você cair!'}:{n:'Dallarian',ini:'ribeira',ks:'pa40_save',sp:['pal0','paladino'],art:['paladino_ini','paladino'],ro:['Escudeiro','Leão Dourado'],tit:'Dallarian, o Último Leão',ult:'O Último Leão não cai!'};
-const MISS=B.miss.filter(q=>!(KZ&&/^pd_/.test(q.id))),MOBS=B.mob,GENTE=B.npc,LUG=Object.keys(B.mapa).filter(k=>B.mapa[k].xy).map(k=>[k,B.mapa[k].n,B.mapa[k].xy]);
+const HEROIS={
+paladino:{n:'Dallarian',ini:'ribeira',ks:'pa40_save',sp:['pal0','paladino'],art:['paladino_ini','paladino'],ro:['Escudeiro','Leão Dourado'],tit:'Dallarian, o Último Leão',ult:'O Último Leão não cai!'},
+xama:{n:'Kazhra',cl:'xamã',ini:'rakkgor',ks:'pa40_save_xama',sp:['kaz0','kaz'],art:['xama_ini','xama'],ro:['Filha do Clã','Grande Xamã'],tit:'Kazhra, a Voz da Tempestade',ult:'Os ancestrais não deixam você cair!'},
+druida:{n:'Lunara',cl:'druida',ini:'lunaria',ks:'pa40_save_druida',sp:['lun0','lun'],art:['druida_ini','druida'],ro:['Aprendiz da Mata','Guardiã do Luar'],tit:'Lunara, a Filha da Árvore',ult:'A mata devolve você!'}};
+const CLASSE=(()=>{try{const c=JSON.parse(localStorage.getItem('pa40_ultimo'));return HEROIS[c]?c:'paladino'}catch(e){return 'paladino'}})(),KZ=CLASSE==='xama',DR=CLASSE==='druida',FORA=CLASSE!=='paladino',NV_ROUPA=20,HEROI=HEROIS[CLASSE];
+const MISS=B.miss.filter(q=>!(FORA&&/^pd_/.test(q.id))),MOBS=B.mob,GENTE=B.npc,LUG=Object.keys(B.mapa).filter(k=>B.mapa[k].xy).map(k=>[k,B.mapa[k].n,B.mapa[k].xy]);
 const MUS=(()=>{const o={},p=(m,s)=>s.split(' ').forEach(k=>o[k]=m);p('morning_in_the_village','ribeira');p('vast_continent','campos trigais pradaria riacho');p('pixel_capital','cidade');p('island_exploration','porto costa praia recife amanhecer orla_esmeralda');p('bandit_camp_ostinato','garganta planicie desfiladeiro salteadores oasis dg_minas');p('magma_cavern_pulse','caldeira cinzas passo_brasas dg_forja dg_covil');p('golden_elven_forest','folhaurea valsanthar outono');p('sunlit_woodland_path','bosque_dourado floresta cervos lago savana selva');p('swamp_loop','pantano charco mangue fungos dg_templo dg_colmeia');p('frozen_peak','picos cume geleira dg_inverno');p('the_sky_beholds','lunaria clareira_lua vagalumes vigia_lunar cristal abismo partidas trono dg_santuario dg_cidadela');p('whispers_in_the_pines','bosque mata cemiterio ossos ruinas dg_tecela dg_abadia dg_necropole');p('crimson_and_gold','sahrim vidro dg_tumba');p('ironwood_keep','rakkgor');return o})();
 const NOMES_FALA={H:HEROI.n,teodora:'Teodora',livia:'Lívia',anselmo:'Mestre Anselmo',anselmo2:'Mestre Anselmo',tome:'Espírito de Tomé',beatriz:'Espírito de Beatriz',caio:'Espírito de Caio',corvo:'Capitão Bruno Corvo'};
 // onde cada pessoa está: mapa e (se for dentro de casa) a porta
@@ -10,4 +13,5 @@ const ONDE={};for(const m in B.mapa){for(const n of B.mapa[m].npcs)ONDE[n[0]]=[m
 
 // a xamã está em casa no meio dos Gor: os cumprimentos mudam
 if(KZ){const H={uzra:'Kazhra! Força e honra. O Bosque do Outono anda inquieto. Cuidado com os espinheiros.',moktal:'Os ancestrais perguntam por você, filha da tempestade.',thrakka:'Filha da grande xamã. O clã inteiro olha para você.',borga:'Armas e amuletos do clã, para quem é do clã.'};for(const k in H)if(GENTE[k])GENTE[k].hi=H[k];for(const k in ONDE)if(ONDE[k][0]==='rakkgor'&&GENTE[k]&&!H[k])GENTE[k].hi=GENTE[k].hi.replace(/, humano/gi,', irmã').replace(/humano/gi,'viajante')}
-const ajeitaTx=t=>KZ&&t?String(t).replace(/Dallarian/g,'Kazhra').replace(/\bpaladino\b/g,'xamã').replace(/\bPaladino\b/g,'Xamã'):t;
+if(DR){GENTE.aelyra.hi='A Lua trouxe você de volta, Lunara. Lunária precisa de você.';GENTE.thalion.hi='Os humanos andam alto demais. Você, nem as folhas escutam.'}
+const ajeitaTx=t=>FORA&&t?String(t).replace(/Dallarian/g,HEROI.n).replace(/\bpaladino\b/g,HEROI.cl).replace(/\bPaladino\b/g,HEROI.cl[0].toUpperCase()+HEROI.cl.slice(1)):t;

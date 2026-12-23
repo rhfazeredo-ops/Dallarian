@@ -27,7 +27,7 @@ const zap=(q=1)=>{som(1500*q,.14,.07,'sawtooth',.18);som(260,.2,.08,'square',.4)
 function raioSaltador(){const[vx,vy]=DV[P.d];let x=P.x+vx*22,y=P.y-26+vy*14,k=1.7*forca(1),n=saltos(),de=P,pr=null;const ja=new Set();zap();tr=4;
  const salta=()=>{if(n--<=0)return fim();let al=null,md=ja.size?150:290;for(const m of MB)if(m.hp>0&&!ja.has(m)){const q=dist(m,de);if(q<md+m.B.r){md=q;al=m}}if(!al){if(!ja.size)raio(x,y,x+vx*150,y+vy*110);return fim()}ja.add(al);pr=pr||al;choque(al,k,x,y);k*=.8;x=al.x;y=al.y-20;de=al;hs=.03;setTimeout(salta,85)},fim=()=>{if(tl('repique')&&pr&&pr.hp>0&&ja.size>1){choque(pr,k,x,y);zap(1.3)}};salta()}
 // ---------- habilidades ----------
-if(KZ){
+if(KZ){magia1=raioSaltador;
 habComeca=(b,al)=>{P.al=al;if(b===5){let x=al?al.x-P.x:P.mx||DV[P.d][0],y=al?al.y-P.y:P.my||DV[P.d][1];const h=Math.hypot(x,y)||1;P.dj={x:x/h,y:y/h,ja:new Set()};P.d=dirDe(x,y);som(420,.5,.12,'triangle',1.6);tr=2}if(b===3)som(70,.8,.14,'sawtooth',1.5);if(b===6){som(220,.7,.14,'triangle',2.2);setTimeout(()=>som(330,.8,.12,'triangle',1.7),260)}};
 habEfeito=b=>{
  if(b===2){const[vx,vy]=DV[P.d],[x,y]=perto(P.x+vx*34,P.y+vy*26+4);TOT={x,y,t:0,m:totT(),k:.4,z:1};efx('anel',x,y,20,1);tr=6;som(95,.4,.22,'square',.5);for(let i=0;i<18;i++)pt(x,y,2,i%2?'#a08468':'#6ff0e4',120)}

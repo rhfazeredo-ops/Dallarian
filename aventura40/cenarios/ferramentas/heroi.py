@@ -1,4 +1,4 @@
-"""Monta um herói 3D (variável HEROI: pal = paladino dourado, pal0 = paladino inicial, kaz0 = Kazhra inicial, kaz = Kazhra elevada).
+"""Monta um herói 3D (variável HEROI: pal = paladino dourado, pal0 = paladino inicial, kaz0 = Kazhra inicial, kaz = Kazhra elevada, lun0 = Lunara inicial, lun = Lunara elevada).
 Usado por folha.py, sela.py e hab.py com exec(). O paladino dourado é o pala41.py puro; os outros trocam as peças do corpo."""
 import os,re
 HR=os.environ.get('HEROI','pal'); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
@@ -143,4 +143,8 @@ def faz(t,i):
     if t=='a': ataque(i); acessorios([.06,.1,.14,.14,.4,.45,.4,.2][i],[0,-.6,-1,-1,1.4,2,-1.5,-.5][i]); rastro(i,True)
     if t=='s': ataque(i,True); acessorios([.05,.02,.0,.0,.45,.4,.25,.12][i],i); rastro(-1)
 '''
+if HR.startswith('lun'):   # Lunara: peças em lunara.txt (corpo, cajado, poses)
+    EL=HR=='lun'; _A,_B,_D=open('lunara.txt').read().split('#@@\n')
+    _S=_troca(_S,_C0,"C=dict(pele=(206,132,206),pint=(130,72,168),cab=(16,100,104),cab2=(12,70,88),cab3=(70,62,140),olho=(226,250,255),verde=(52,104,56),verde2=(34,76,48),oliva=(122,140,52),folha=(196,204,62),ouro=(238,176,74),creme=(232,214,186),couro=(136,82,52),couroe=(88,52,42),calca=(84,54,48),mad=(170,112,62),prata=(214,224,240),gema=(70,232,120),flor=(156,96,214),preto=(30,32,52),luz=(240,255,190),labio=(206,84,124))"); _S=_troca(_S,"dx=.085 if braco","dx=.02 if braco"); _S=_troca(_S,"K=1.2\n","K=1.24\n"); _S=_troca(_S,"man.data.materials.append(M['malha'])","man.data.materials.append(M['verde2'])"); _S=_troca(_S,"for k in('azul','ouro')]","for k in('verde','ouro')]")
+    _S=_bloco(_S,'# tronco','# capa',_A); _S=_bloco(_S,"Q(co((0,0,-.28)","RT=bpy.data.meshes",_B); _S=_troca(_S,"for o in (rig,TB,CPV,G,RO): o.parent=R0","for o in (rig,TB,CPV,G,RO,*RAB): o.parent=R0"); _S=_troca(_S,"CPV.location=h;","rabo(sw,on); CPV.location=h;"); _S+=_D
 exec(_S,globals())

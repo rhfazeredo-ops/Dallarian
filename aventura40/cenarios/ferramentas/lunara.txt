@@ -1,0 +1,109 @@
+# Lunara, druida elfa da noite (lido pelo heroi.py; EL = roupa elevada)
+OF=.02; Xs=lambda sg:(lambda x,z=0,y=0:(sg*(x+OF),-.07+y,1.44+z))
+def curva(pts,rs,m,b):
+    cu=bpy.data.curves.new('g','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; s=cu.splines.new('BEZIER'); s.bezier_points.add(len(pts)-1)
+    for p,r,q in zip(pts,rs,s.bezier_points): q.co=p; q.handle_left_type=q.handle_right_type='AUTO'; q.radius=r
+    o=bpy.data.objects.new('g',cu); sc.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH'); return P(bpy.context.object,b,m) if b else bpy.context.object
+for m_ in('pele','creme','couro','calca'): man.data.materials.append(M[m_])
+for f_ in man.data.polygons:   # o corpo de baixo aparece nas frestas: pele no rosto, manga no braço, couro no pé
+    w_=man.matrix_world@f_.center; f_.material_index=1 if w_.z>1.5 and abs(w_.x)<.14 else 2 if abs(w_.x)>.15 and w_.z>1.2 else 3 if w_.z<.4 else 4 if w_.z<.95 else 0
+S3,S1='spine_03','spine_01'; bd='ouro' if EL else 'folha'
+P(es((0,.0,1.42),(.15,.11,.09)),S3,'pele'); P(es((0,-.012,1.3),(.18,.135,.2)),S3,'verde'); [P(es((q*.075,.08,1.315),(.08,.075,.075)),S3,'verde') for q in(-1,1)]
+P(es((0,-.003,1.12),(.145,.112,.17)),S1,'verde'); [P(co((q*.055,.145,1.36),(0,.142,1.2),.014,.01,6),S3,bd) for q in(-1,1)]; P(co((0,.14,1.2),(0,.12,1.08),.012,.008,6),S1,bd)
+# capinha de folhas nos ombros
+P(to((0,-.015,1.455),.105,.034,(1.25,1.1,.9)),S3,'verde2' if EL else 'oliva')
+c=co((0,-.02,1.34),(0,-.01,1.5),.265,.09,24); c.scale=(1.05,.8,1); P(c,S3,'verde' if EL else 'oliva')
+for i in range(16):
+    a=i*math.tau/16; P(co((math.cos(a)*.27,math.sin(a)*.2-.02,1.365),(math.cos(a)*.315,math.sin(a)*.245-.02,1.255),.052,.004,6),S3,'folha' if not EL else ('ouro' if i%2 else 'verde'))
+P(es((0,.135,1.435),(.04,.025,.032)),S3,'prata' if EL else 'ouro')
+c=co((0,0,.99),(0,0,1.05),.155,.15,20); c.scale=(1.08,.86,1); P(c,'pelvis','couro'); P(cx((.03,.135,1.02),(.07,.025,.055),b=.008),'pelvis','ouro'); P(cx((.03,.145,1.02),(.036,.025,.026),b=.004),'pelvis','couroe')
+P(es((-.18,.09,.92),(.066,.056,.075)),'pelvis','couro'); P(to((-.175,.09,.975),.034,.011),'pelvis','folha'); [P(co((-.175+d*.018,.09,.98),(-.18+d*.05,.1,1.07),.016,.003,5),'pelvis','flor' if d==0 else 'verde') for d in(-1,0,1)]
+# vestido: saia aberta com barra clara em pontas
+c=co((0,0,.6),(0,0,1.0),.235,.15,24); c.scale=(1,.86,1); P(c,'pelvis','verde')
+for i in range(10):   # pontas da barra
+    a=i*math.tau/10+.314
+    if math.sin(a)>.9: continue
+    for q,z,m in((.105,.0,bd),(.075,.03,'verde' if i%2 else 'verde2')): o=co((math.cos(a)*(.214+z*.2),math.sin(a)*(.184+z*.2),.66+z),(math.cos(a)*(.262+z*.12),math.sin(a)*(.226+z*.12),.5+z),q,.004,4,False); P(o,'pelvis',m)
+if EL:
+    for i in range(14): a=i*math.tau/14; P(co((math.cos(a)*.18,math.sin(a)*.155,.97),(math.cos(a)*.27,math.sin(a)*.23,.8),.066,.005,6),'pelvis','oliva' if i%2 else 'ouro')
+TB=bpy.data.objects.new('tb',None); sc.collection.objects.link(TB); TB.location=(0,.18,.99); bpy.context.view_layer.update()
+def T(o,m): o.data.materials.clear(); o.data.materials.append(M[m]); bpy.context.view_layer.update(); w=o.matrix_world.copy(); o.parent=TB; o.matrix_parent_inverse=TB.matrix_world.inverted(); o.matrix_world=w
+def ponta(y,z0,z1,r,m): o=co((0,y,z0),(0,y,z1),r,.0,4,False); o.scale=(1,.12,1); T(o,m)
+T(cx((0,.2,.78),(.16,.022,.42)),bd); T(cx((0,.208,.8),(.118,.022,.42)),'verde'); ponta(.2,.58,.46,.113,bd); ponta(.209,.6,.51,.083,'verde')
+if EL:
+    for z in(.86,.76,.66): [T(co((0,.222,z-.03),(q*.055,.222,z+.03),.018,.003,5),'folha') for q in(-1,1)]
+for sg,l in ((-1,'_l'),(1,'_r')):
+    cl='clavicle'+l; X=Xs(sg); lt=lambda x,R,r,m,b: P(to(X(x),R,r,(1,1,1),(0,math.pi/2,0)),b+l,m)
+    P(co(X(.18),X(.46),.066,.07),'upperarm'+l,'creme'); P(es(X(.46),(.07,.076,.076)),'lowerarm'+l,'creme'); P(es(X(.52),(.045,.07,.07)),'lowerarm'+l,'creme')
+    P(co(X(.53),X(.72),.062,.05),'lowerarm'+l,'couroe'); [lt(x,.058,.01,'ouro' if EL else 'couro','lowerarm') for x in((.55,.71) if EL else (.58,.65))]
+    P(es(X(.78),(.05,.054,.046)),'hand'+l,'pele'); P(co(X(.8),X(.87),.042,.022),'hand'+l,'pele')
+    x=sg*.1
+    P(co((x,0,.94),(x,0,.56),.1,.072),'thigh'+l,'calca'); P(es((x,0,.53),(.073,.073,.075)),'calf'+l,'calca'); P(co((x,-.005,.52),(x,-.03,.33),.07,.062),'calf'+l,'calca')
+    P(co((x,-.022,.37),(x,-.035,.1),.074,.064),'calf'+l,'couro'); P(co((x,-.02,.4),(x,-.022,.34),.094,.082),'calf'+l,'ouro' if EL else 'couro'); [P(to((x,-.028,z),.074,.013),'calf'+l,'couroe') for z in(.26,.18)]
+    P(es((x,.03,.052),(.062,.112,.055)),'foot'+l,'couro'); P(es((x,.11,.046),(.058,.08,.045)),'ball'+l,'couroe')
+    if EL:
+        for k in range(5): a=-1.1+k*.55; P(co((sg*.2,-.055+math.sin(a)*.05,1.53),(sg*(.33+.05*math.cos(a)),-.055+math.sin(a)*.17,1.4),.07,.006,6),cl,'verde' if k%2 else 'oliva')
+        P(to((sg*.225,-.055,1.52),.09,.018,(1,1.15,1),(0,sg*.5,0)),cl,'ouro')
+        curva([(sg*.22,-.055,1.53),(sg*.33,-.05,1.6),(sg*.37,-.03,1.72)],[.03,.024,.004],'mad',cl); curva([(sg*.3,-.052,1.58),(sg*.4,-.09,1.61),(sg*.46,-.1,1.7)],[.022,.018,.003],'mad',cl); los((sg*.21,.07,1.515),.042,.03,(.5,0,-sg*.3),'gema',cl)
+        P(co((x,.04,.49),(x,.06,.58),.062,.02,6),'calf'+l,'ouro'); los((x,.09,.52),.034,.03,m='gema',b='calf'+l)
+if EL: los((0,.15,1.02),.055,.04,m='ouro',b='pelvis'); los((0,.168,1.02),.034,.035,m='gema',b='pelvis')
+# cabeça
+H='Head'; HZ=.05; HK=1.1; PIV=Vector((0,.01,1.6)); RS=[]
+def ajeita(o): o.location=PIV+(Vector(o.location)-PIV)*HK+Vector((0,0,HZ)); o.scale=[v*HK for v in o.scale]
+def c_(o,m): ajeita(o); o.data.materials.clear(); o.data.materials.append(M[m]); RS.append(o); return o
+P(co((0,0,1.45),(0,.01,1.68),.056,.052),'neck_01','pele')
+c_(es((0,.02,1.715),(.092,.1,.113)),'pele'); c_(cx((0,.045,1.637),(.12,.115,.1),b=.04),'pele'); c_(cx((0,.072,1.596),(.07,.075,.045),b=.02),'pele'); c_(co((0,.112,1.71),(0,.14,1.68),.01,.016,6),'pele')
+for q in(-1,1):
+    c_(co((q*.08,.0,1.695),(q*.31,-.07,1.79),.036,.003,8),'pele')
+    c_(cx((q*.042,.11,1.708),(.046,.026,.034),(0,-q*.2,0),.004),'preto'); c_(cx((q*.042,.119,1.708),(.032,.022,.022),b=.003),'olho'); c_(co((q*.03,.118,1.742),(q*.12,.09,1.772),.011,.004,6),'cab2'); c_(cx((q*.08,.078,1.668),(.014,.03,.03),(0,q*.4,0),.004),'pint')
+c_(cx((0,.118,1.628),(.034,.016,.013),b=.003),'labio')
+c_(es((0,-.035,1.765),(.102,.108,.1)),'cab'); c_(es((-.035,.035,1.818),(.07,.055,.034)),'cab'); c_(es((.045,.03,1.815),(.05,.05,.03)),'cab2'); [c_(es((q*.092,-.01,1.765),(.022,.05,.06)),'cab2') for q in(-1,1)]; c_(es((.01,-.035,1.85),(.058,.07,.024)),'cab')
+c_(to((.07,.085,1.815),.026,.01,(1,1,1),(math.pi/2,0,0)),'prata'); [c_(co((.09,.08,1.82),(.12+.02*d,.09,1.85-.04*d),.016,.002,5),'folha') for d in(0,1)]
+if EL: [c_(co((q*.03,.09,1.83),(q*.05,.1,1.9),.012,.002,5),'ouro') for q in(-1,0,1)]
+for o in RS: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH')
+bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in RS]; bpy.context.view_layer.objects.active=RS[0]; bpy.ops.object.join(); P(bpy.context.object,H)
+# cabelo longo: 7 mechas atrás e 2 tranças na frente, todas balançam
+RAB=[]
+for m in('cab','cab2','cab','cab3','cab','cab2','cab','cab','cab'):
+    cu=bpy.data.curves.new('rab','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; s=cu.splines.new('BEZIER'); s.bezier_points.add(4); [setattr(q,'handle_left_type','AUTO') or setattr(q,'handle_right_type','AUTO') for q in s.bezier_points]
+    o=bpy.data.objects.new('rab',cu); sc.collection.objects.link(o); cu.materials.append(M[m]); RAB.append(o)
+def rabo(sw,on):
+    d=delta(H); hd=lambda p: d@(PIV+(Vector(p)-PIV)*HK+Vector((0,0,HZ))); f=d.to_3x3()@Vector((0,1,0)); Yw=Matrix.Rotation(math.atan2(-f.x,f.y),3,'Z'); ds=delta('spine_03')
+    for k,o in enumerate(RAB):
+        w1,w2=.035*math.sin(on+k*.9),.06*math.sin(on+1+k*.9)
+        if k<7:
+            u=(k-3)/3; a=hd((u*.085,-.07-.035*(1-u*u),1.80)); c=1-u*u; L=[a+Yw@Vector(p) for p in((0,0,0),(u*.05,-.07-.03*c-.05*sw,-.1),(u*.105+w1,-.1-.05*c-.32*sw,-.3+.12*sw),(u*.14-w1,-.1-.03*c-.62*sw,-.5+.26*sw),(u*.19+w2,-.13-.95*sw,-.72+.44*sw+.07*abs(u)))]; R=(.036,.052,.06,.05,.005)
+        else:
+            q=-1 if k==7 else 1; L=[hd((q*.1,.03,1.76)),hd((q*.12,.03,1.65)),ds@Vector((q*.125,.15,1.47)),ds@Vector((q*.115,.175,1.36)),ds@Vector((q*(.12+.03*math.sin(on)),.21-.12*sw,1.14))]; R=(.016,.022,.024,.024,.005)
+        for g_,p,r in zip(o.data.splines[0].bezier_points,L,R): g_.co=p; g_.radius=r
+        o.data.update_tag()
+#@@
+# cajado: galho torto com forquilha e folhas (G: cabo ao longo de +Z, mão em 0)
+def gal(pts,rs,m): Q(curva(pts,rs,m,None),m)
+gal([(0,0,-.95),(.02,.01,-.5),(-.015,0,0),(.02,-.01,.45),(0,0,.72)],[.022,.028,.028,.03,.036],'mad')
+if not EL:
+    gal([(0,0,.7),(-.07,0,.82),(-.06,0,.98)],[.034,.028,.008],'mad'); gal([(0,0,.7),(.07,0,.82),(.1,0,.94),(.07,0,1.0)],[.034,.028,.02,.006],'mad'); Q(to((0,0,.66),.04,.014),'couroe'); [Q(co((-.03,0,.62),(-.17,.02*d,.6+.07*d),.042,.003,6),'folha') for d in(0,1)]
+else:
+    gal([(0,0,.7),(-.12,0,.8),(-.13,0,.98),(-.05,0,1.1)],[.036,.03,.022,.005],'mad'); gal([(0,0,.7),(.12,0,.8),(.13,0,.98),(.05,0,1.1)],[.036,.03,.022,.005],'mad'); gal([(-.09,0,.95),(-.02,0,.86),(.06,0,.88),(.09,0,.97)],[.004,.03,.03,.004],'prata'); Q(es((0,0,.99),(.045,.045,.07)),'gema')
+    gal([(.03,0,-.6),(-.035,.02,-.3),(.035,-.02,0),(-.035,.02,.3),(.04,0,.6)],[.012]*5,'folha'); [Q(co((q*.12,0,.82),(q*.21,0,.9),.032,.003,6),'folha') for q in(-1,1)]
+CP.hide_render=True
+#@@
+def giro(): m=delta('spine_03'); v=m.to_3x3()@Vector((0,1,0)); return m@Vector((0,0,1.2)),Matrix.Rotation(math.atan2(-v.x,v.y),3,'Z')
+def corpo(lean,tw,dz,dy,pes=1,abre=.1,av=.16):
+    base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,av),('_r',1,-av*.8))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()
+    for b,k in(('spine_01',.35),('spine_02',.35),('spine_03',.3)): gira_osso(pb[b],'X',math.radians(-lean*k)); gira_osso(pb[b],'Z',math.radians(tw*k))
+    gira_osso(pb['neck_01'],'X',math.radians(lean*.5+8)); gira_osso(pb['neck_01'],'Z',math.radians(-tw*.6))
+    for l,s in(('_l',-1),('_r',1)):
+        if pes: f=FE[l]; braco(l,f.translation,(f.translation.x+s*.05,3,.6),('thigh','calf')); pb['foot'+l].matrix=RI@f; up()
+def cajado(p,dr,e,pr=(.9,-.5,.6),pe=(-.9,-.4,.6)):   # a direita segura o cajado em p; a esquerda vai a e (None = também no cajado)
+    d=Vector(dr).normalized(); martelo(p,d); braco('_r',Vector(p),pr); braco('_l',Vector(p)+d*.26 if e is None else Vector(e),pe)
+GA=[((.34,.24,1.12),(.05,.1,1),(-.34,.3,1.1),2,-6,-.03,0),((.36,.08,1.24),(.05,-.35,1),(-.3,.36,1.2),-5,-18,-.04,-.03),((.36,-.02,1.3),(.05,-.55,.9),(-.26,.38,1.24),-9,-26,-.05,-.05),((.36,-.03,1.31),(.05,-.6,.88),(-.26,.38,1.24),-10,-28,-.05,-.06),((.2,.5,1.26),(-.05,.72,.66),(-.4,.02,1.1),11,14,-.09,.09),((.18,.52,1.24),(-.05,.8,.56),(-.44,-.04,1.08),13,18,-.1,.1),((.22,.48,1.2),(-.02,.66,.72),(-.42,.02,1.06),9,12,-.08,.08),((.3,.34,1.14),(.02,.35,.95),(-.38,.2,1.06),5,2,-.05,.03)]
+RA=[((.32,.26,1.16),(.03,.06,1),(-.34,.3,1.1),2,0,-.03,0),((.32,.22,1.36),(.03,.0,1),(-.36,.3,1.3),-6,-4,-.02,-.02),((.32,.2,1.46),(.03,-.04,1),(-.4,.26,1.5),-9,-6,.0,-.03),((.32,.2,1.47),(.03,-.04,1),(-.4,.26,1.52),-10,-6,.0,-.03),((.28,.38,.98),(.0,.05,1),(-.46,.28,.9),16,2,-.14,.07),((.28,.38,.97),(.0,.05,1),(-.48,.28,.92),17,2,-.15,.07),((.28,.36,.99),(.0,.05,1),(-.46,.28,.96),13,2,-.12,.06),((.3,.3,1.1),(.03,.06,1),(-.38,.28,1.04),6,0,-.06,.02)]
+def ataque(i,mg=False): p,dr,e,ln,tw,dz,dy=(RA if mg else GA)[i]; corpo(ln,tw,dz,dy,av=.22); cajado(p,dr,e)
+def rastro(i,lado=False): RT.clear_geometry(); RT.update()
+def faz(t,i):
+    b=math.sin(i*1.57)*.012
+    if t=='p': base('Idle_Loop',i/4); olha(9); c,Y=giro(); cajado(c+Y@Vector((.45,.16,-.06+b)),(.05,.04,1),c+Y@Vector((-.32,.24,-.16+b)),c+Y@Vector((.9,-.5,-.4)),c+Y@Vector((-.9,-.4,-.4))); acessorios(.03+.02*math.sin(i*1.57),i*1.57)
+    if t=='c': base('Sprint_Loop',i/8); firma(); olha(14); c,Y=giro(); s=math.sin(i/8*math.tau); cajado(c+Y@Vector((.36,.1+.05*s,-.16)),Y@Vector((.1,.62,.62)),c+Y@Vector((-.34,.1-.26*s,-.12+.06*abs(s))),c+Y@Vector((.8,-.7,-.3)),c+Y@Vector((-.7,-.8,-.4))); acessorios(.36+.06*math.sin(i*1.57),i*1.57)
+    if t=='a': ataque(i); acessorios([.04,.02,.0,.0,.3,.34,.24,.1][i],i)
+    if t=='s': ataque(i,True); acessorios([.04,.0,.0,.02,.3,.24,.14,.08][i],i)

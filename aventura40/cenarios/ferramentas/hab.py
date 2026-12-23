@@ -3,7 +3,17 @@
 import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HR,HR); KAZ=HR.startswith('kaz')
 PX=160; camera(sc,PX/PP,(0,0,1.25),PX,ss=4,elev=40); idm=mat_id()
 for o in G.children: o.visible_shadow=False   # o martelo não escurece o rosto
-if not KAZ:
+LUN=HR.startswith('lun')
+if LUN:   # Lunara: 0-4 clarão (mão ao alto) · 5-10 raízes (crava o cajado) · 11-15 casca (cajado junto ao peito e abre) · 16-18 passo do cervo · 19-23 lua cheia (cajado ao céu)
+    def q(t,i):
+        R0.location=(0,0,0); rastro(-1)
+        if t=='e': p,e,ln,sw=[((.4,.2,1.1),(-.36,.34,1.15),4,.04),((.42,.16,1.14),(-.42,.22,1.6),-5,.02),((.42,.14,1.16),(-.42,.14,1.86),-10,.05),((.42,.14,1.16),(-.42,.13,1.9),-11,.09),((.42,.15,1.14),(-.44,.18,1.8),-8,.06)][i]; corpo(ln,6,-.03,0); cajado(p,(.06,.04,1),e)
+        if t=='m': p,dr,e,ln,dz,sw=[((.3,.24,1.4),(.02,.0,1),(-.32,.28,1.3),-4,-.01,.0),((.42,.18,1.6),(.02,-.05,1),None,-10,.0,.0),((.42,.17,1.64),(.02,-.06,1),None,-12,.0,.02),((.22,.44,.95),(.0,.1,1),(-.34,.4,.62),30,-.26,.34),((.22,.44,.93),(.0,.1,1),(-.36,.42,.52),34,-.3,.28),((.24,.4,.98),(.0,.08,1),(-.36,.4,.66),26,-.22,.14)][i]; corpo(ln,0,dz,.06 if i>2 else 0,av=.24); cajado(p,dr,e)
+        if t=='l': p,dr,e,ln,sw=[((.12,.32,1.12),(-.3,.05,1),None,8,.04),((.1,.3,1.16),(-.32,.05,1),None,12,.02),((.1,.3,1.15),(-.32,.05,1),None,11,.04),((.52,.16,1.2),(.18,.0,1),(-.56,.14,1.24),-7,.26),((.52,.18,1.17),(.16,.0,1),(-.55,.17,1.18),-5,.18)][i]; corpo(ln,0,-.08,0); cajado(p,dr,e)
+        if t=='i': base('Sprint_Loop',[0,.333,.667][i]); firma(); [gira_osso(pb[b],'X',math.radians(-6)) for b in('spine_01','spine_02')]; olha(28); c,Y=giro(); cajado(c+Y@Vector((.38,.0,-.2)),Y@Vector((.1,.9,.2)),c+Y@Vector((-.42,-.2,-.05)),c+Y@Vector((.8,-.7,-.2)),c+Y@Vector((-.7,-.8,-.2))); sw=.46
+        if t=='v': p,e,ln,dz,sw=[((.3,.3,1.1),None,10,-.1,.05),((.38,.22,1.48),None,-2,-.04,.02),((.4,.14,1.7),None,-12,.0,.1),((.4,.12,1.74),None,-14,.0,.16),((.4,.13,1.72),None,-13,.0,.12)][i]; corpo(ln,0,dz,0); cajado(p,(.03,-.04,1),e)
+        acessorios(sw,i*1.3)
+elif not KAZ:
     def corpo(lean,tw,dz,dy,pes=1,abre=.12):
         base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,.2),('_r',1,-.16))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()
         for b,k in(('spine_01',.35),('spine_02',.35),('spine_03',.3)): gira_osso(pb[b],'X',math.radians(-lean*k)); gira_osso(pb[b],'Z',math.radians(tw*k))

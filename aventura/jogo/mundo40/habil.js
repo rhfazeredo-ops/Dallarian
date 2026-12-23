@@ -20,7 +20,7 @@ const sabe=i=>S.teste||S.lv>=HAB[i].nv,poder=()=>1+.06*tl('luz'),custo=i=>Math.r
 const escudoV=()=>vmax()*.35*(1+.15*tl('muralha'))*poder(),curaV=()=>vmax()*.32*(1+.15*tl('transb'))*poder(),forca=i=>i?poder()*(i===1||i===3||i===5?1+.1*tl('pesado'):1)*(i===5?1+.2*tl('salto'):1):1;
 // ---------- efeitos ----------
 let EFX=[],MS=[],RAS=[];const efx=(n,x,y,fps=16,chao=0,z=0)=>EFX.push({n,x,y,t:0,fps,chao,z});
-function quadroFx(n,f,x,y){const o=FXP[n];const F=KZ?I.fx_kz:I.fx_pal;if(F)g.drawImage(F,(f%o[0])*o[1],o[5],o[1],o[2],Math.round(x-cx)-o[3],Math.round(y-cy)-o[4],o[1],o[2])}
+function quadroFx(n,f,x,y){const o=FXP[n];const F=FORA?I.fx_kz:I.fx_pal;if(F)g.drawImage(F,(f%o[0])*o[1],o[5],o[1],o[2],Math.round(x-cx)-o[3],Math.round(y-cy)-o[4],o[1],o[2])}
 function limpaHab(){EFX=[];MS=[];RAS=[];P.dj=null}
 // ---------- animação: [1ª coluna, tempos, fim, momento do efeito] ----------
 let ANH={2:[0,[0,.08,.16,.28,.4],.52,.17],3:[5,[0,.07,.14,.24,.35,.44],.62,.35],4:[11,[0,.08,.17,.3,.42],.56,.2],5:[16,[0,.09,.18],.36,0],6:[19,[0,.12,.24,.5,.74],1.0,.3]};
@@ -42,11 +42,11 @@ function habUpd(dt){for(const e of EFX)e.t+=dt;EFX=EFX.filter(e=>e.t*e.fps<FXP[e
  for(let i=0;i<HAB.length;i++){const b=BH[i];if(!b)continue;const r=recg(i);b.u.style.transform=`scaleY(${lim(P.cd[i]/r,0,1)})`;const s=i&&P.cd[i]>0?Math.ceil(P.cd[i]):'';if(b.s!==s){b.s=s;b.e.textContent=s}const f=i&&P.mp<custo(i);if(b.f!==f){b.f=f;b.b.style.filter=f?'saturate(.25) brightness(.7)':''}}}
 // a martelada básica acertou m: talentos que dependem dela
 function aoAcertar(m,n){efx('faisca',m.x,m.y-20,18);if(tl('atordoar')&&Math.random()<.08*tl('atordoar'))atorda(m,.8);if(tl('julgamento')&&m.hp>0&&Math.random()<.15){efx('raio',m.x,m.y+2,16);fere(m,.6,0,0);som(1200,.18,.07,'sawtooth',.2)}}
-let aoApanhar=()=>{};
+let aoApanhar=()=>{},tiroBase=null,magia1=()=>{};
 // ---------- roupa: 0 = inicial, 1 = a do nível 20 ----------
 const podeRoupa=()=>S.lv>=NV_ROUPA||!!S.teste,roupa=()=>podeRoupa()&&(S.roupa===undefined?S.lv>=NV_ROUPA:S.roupa)?1:0;let spA=HEROI.sp[0];const SP=()=>spA;
 async function veste(){const n=HEROI.sp[roupa()];await Promise.all([img(n),img(n+'_hab'),img(n+'_sela')]);const a=document.createElement('canvas'),s=I[n];a.width=s.width;a.height=s.height;const h=a.getContext('2d');h.drawImage(s,0,0);h.globalCompositeOperation='source-atop';h.fillStyle='rgba(120,190,255,.62)';h.fillRect(0,0,a.width,a.height);window.ALMA=a;spA=n;$('cara').style.backgroundImage=`url(${APP?'../img/ui/':''}${HEROI.art[roupa()]}_busto.png)`}
-async function preparaHeroi(){await veste();if(!KZ)return;await img('totem');LOBZ=await folha('lobo',{pelo:[96,190,240],claro:[214,248,255],crina:[60,130,226],pata:[120,210,246],focinho:[40,80,170],olho:[255,255,255]});const a=document.createElement('canvas'),s=I.fx_pal;a.width=s.width;a.height=s.height;const h=a.getContext('2d');h.drawImage(s,0,0);const d=h.getImageData(0,0,a.width,a.height),p=d.data;for(let i=0;i<p.length;i+=4){const r=p[i];p[i]=p[i+2];p[i+2]=r}h.putImageData(d,0,0);I.fx_kz=a}
+async function preparaHeroi(){await veste();if(!FORA)return;if(DR){PLZ=await folha('planta',{pelo:[150,96,214],folha:[96,176,72],boca:[52,28,84],marca:[236,220,120]});CERZ=await folha('cervo',{pelo:[104,206,132],claro:[226,255,206],crina:[52,150,110],pata:[80,180,120],casco:[40,110,84],chifre:[246,255,196],focinho:[40,110,84],olho:[255,255,255]})}else{await img('totem');LOBZ=await folha('lobo',{pelo:[96,190,240],claro:[214,248,255],crina:[60,130,226],pata:[120,210,246],focinho:[40,80,170],olho:[255,255,255]})}const a=document.createElement('canvas'),s=I.fx_pal;a.width=s.width;a.height=s.height;const h=a.getContext('2d');h.drawImage(s,0,0);const d=h.getImageData(0,0,a.width,a.height),p=d.data;for(let i=0;i<p.length;i+=4){const r=p[i],v=p[i+1],b=p[i+2];if(DR){p[i]=v*.5+b*.42;p[i+1]=Math.max(r,v)*.95;p[i+2]=b*.82+18}else{p[i]=b;p[i+2]=r}}h.putImageData(d,0,0);I.fx_kz=a}
 // ---------- desenho ----------
 function desHabChao(){if(LZ&&LZ.R){const n='terra'+tl('ampla'),v=Math.min(1,LZ.t*5,(LZ.m-LZ.t)*3);if(v>.99||Math.floor(gt*20)%2)quadroFx(n,Math.floor(gt*8)%12,LZ.x,LZ.y)}for(const e of EFX)if(e.chao)quadroFx(e.n,Math.floor(e.t*e.fps),e.x,e.y);for(const m of MS)if(m.t<.3){const r=10+m.t*60;g.fillStyle='#1a122266';g.beginPath();g.ellipse(m.x-cx,m.y-cy,r,r*.6,0,0,TAU);g.fill()}
  for(const r of RAS){g.globalAlpha=.5*(1-r.t/.26);heroiHab(r.q,r.d,r.x,r.y);g.globalAlpha=1}}
