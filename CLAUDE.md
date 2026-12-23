@@ -18,4 +18,4 @@
 
 - **Qualidade:** depois de mexer em animação chamar o agente `qualidade-animacao`; depois de mexer em arte, o `qualidade-arte` (`.claude/agents/`), sempre antes de publicar.
 - **Biblioteca** de repositórios livres (ruído, terreno, física, efeitos): ver `biblioteca/README.md` antes de escrever do zero.
-- **Pequena Aventura agora é 2.5D (dez/2026):** ler `aventura40/LEIAME.md` ANTES de mexer. O 2D de cima (90°) foi aposentado (tag git `jogo-2d`). Tudo em escala real.
+- **Pequena Aventura agora é 2.5D (dez/2026):** ler `aventura40/LEIAME.md` ANTES de mexer. O 2D de cima (90°) foi aposentado (commit git `2716994` (última versão 2D)). Tudo em escala real.

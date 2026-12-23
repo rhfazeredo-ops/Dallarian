@@ -105,7 +105,7 @@
     F.innerHTML = `<div class="bg art t1"></div><div class="shade"></div><div class="stars"></div>${LOGO}<p class="tag"><i></i>Um mundo inteiro cabe no seu bolso<i></i></p>
       <div class="menu"><button class="fbtn red big" id="go">Iniciar jogo</button><button class="fbtn blue" id="cfg">Configurações</button></div><div class="ver">versão de teste</div>`;
     particles('vaga');
-    F.querySelector('#go').onclick = mundo40;   // dez/2026: o jogo é o 2.5D (pasta mundo40/); o 2D de cima ficou na tag git jogo-2d
+    F.querySelector('#go').onclick = mundo40;   // dez/2026: o jogo é o 2.5D (pasta mundo40/); o 2D de cima ficou no commit git 2716994
     F.querySelector('#cfg').onclick = settings;
   }
   // O jogo em 2.5D (pasta mundo40/, feita em aventura40/): abre por cima, dentro do aplicativo. Save próprio: localStorage pa40_save
