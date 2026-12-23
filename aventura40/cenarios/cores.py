@@ -3,7 +3,7 @@ import json,shutil,os,glob
 G='/home/claude/gente/'; L=lambda f:json.load(open(G+f)) if os.path.exists(G+f) else {}
 c={**L('cores0.json'),**L('cores2.json'),**L('cores.json')}; cel={}
 for f in('cores.json','cores2.json'): cel.update(L(f).get('_cel',{}))
-c.pop('_cel',None); open('cores.js','w').write('const CORES='+json.dumps(c,separators=(',',':'))+',CEL='+json.dumps(cel,separators=(',',':'))+',SOL='+open('soltos_i.json').read()+';')
+c.pop('_cel',None); open('cores.js','w').write('const CORES='+json.dumps(c,separators=(',',':'))+',CEL='+json.dumps(cel,separators=(',',':'))+',SOL='+open('soltos_i.json').read()+',FXP='+open('/home/claude/heroi30/fx_pal.json').read()+';')
 for n in list(cel)+[k for k in L('cores0.json')]+['v1','v2','v3']:
     if os.path.exists(G+n+'.png'): shutil.copy(G+n+'.png',n+'.png')
-shutil.copy('/home/claude/heroi30/paladino_sela.png','paladino_sela.png'); print(len(cel),'folhas')
+[shutil.copy('/home/claude/heroi30/'+x+'.png',x+'.png') for x in('paladino_sela','paladino_hab','fx_pal','martelo_luz','asas_luz')]; print(len(cel),'folhas')

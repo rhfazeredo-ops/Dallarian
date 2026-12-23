@@ -46,4 +46,10 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 **No jogo:** `dados.js` (ligação), `sistemas.js` (bolsa, artefatos, lojas, taverna/lar, espírito, montaria, voo, missões especiais, fauna, troca de cores), `motor.js` (andar, combate, desenho).
 - Os sprites são poucos (cerca de 100 folhas) e o jogo repinta na hora com a troca exata das cores (`folha(base, {roupa:[r,g,b]})`).
 - Quem trabalha dentro de cada casa está em `DE`, no `converte.cjs`. Toda vila tem taberneiro, poções, artefatos simples e artefatos raros.
-- Falta: talentos, os outros 8 heróis, idiomas, reputação.
+- Falta: os outros 8 heróis, idiomas, reputação.
+
+## Paladino: habilidades e talentos (`habil.js`)
+- `HAB` = 7 habilidades (nível, recarga, mana, alcance, ícone). Golpe 1, Terra Santa 1, Escudo 3, Martelo Sagrado 5, Luz Curadora 8, Investida do Leão 12, Avatar da Luz 20.
+- `TAL` = 3 árvores (Proteção, Retribuição, Sagrado), 5 linhas; `LINHA` = pontos exigidos para abrir cada linha. 1 ponto por nível a partir do 2, máximo 39. `tl('id')` = nível do talento; os efeitos estão em `habil.js` e `motor.js`.
+- Botão "Testar tudo" (`S.teste`) libera tudo sem mudar o nível: tirar antes do lançamento.
+- Arte: `ferramentas/hab.py` (poses, célula 160, pé 80,109), `luzes.py` (martelo dourado e asas), `efeitos.py` (círculo, bolha, anel, raio, cura em pixel exato), `icones.py`, leão = `fera.py leao g`.
