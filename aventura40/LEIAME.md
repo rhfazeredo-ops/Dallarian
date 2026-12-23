@@ -69,3 +69,4 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - Até o nível 10 a missão sugerida para ela é a mais perto de casa; as missões `pd_*` são só do Dallarian.
 - Arte do dono em fundo verde → `ferramentas/telas/recorta.py` faz corpo e busto da tela de heróis.
 - **Lunara (druida, `lunara.js`):** ataque de longe (`tiroBase`, tiros em `FLE`), Brotar (`PLA`), Clarão, Raízes (`RZ`), Casca, Passo do Cervo, Lua Cheia (`LUAR_`). Começa em Lunária, save `pa40_save_druida`. Modelo em `ferramentas/lunara.txt` (corpo, cajado, poses). Herói novo: entrada em `HEROIS` (`dados.js`), arquivo próprio como este, `ok: 1` no `front.js`. `FORA` = não é o paladino.
+- **ANTES DE PUBLICAR, rodar `ferramentas/testa_apk.py`:** imita o APK (lançador num endereço, arquivos em outro). As imagens precisam de `crossOrigin="anonymous"`, senão o `getImageData` da troca de cores é bloqueado e o jogo não abre no celular.
