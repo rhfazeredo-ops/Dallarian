@@ -65,7 +65,7 @@ def trato(n,g,w,h,z):   # equipamento novo por monstro: silhueta própria, camad
         [P(es((s*.24*w,-.05,1.5),(.13,.12,.09)),'clavicle'+l,'roupa' if s<0 else 'aco') for s,l in L_]; co_((-.2,-.05,1.55),(-.28,-.06,1.74),.035,.004,'aco','clavicle_l',6); h(es((0,-.01,z(1.8)),(.128,.135,.09)),'aco'); h(to((0,.0,z(1.775)),.13,.018,(1,1.05,1)),'luz'); h(cx((0,.13,z(1.75)),(.03,.03,.11)),'aco')
         abas('sob',7,.34); [P(es((s*.09,.03,.53),(.06,.055,.06)),'calf'+l,'pele') for s,l in L_]; alca('couro')
     if n=='mumia':
-        [co_((s*.68,-.07,1.46),(s*.62,-.1,1.16),.035,.012,'sob','lowerarm'+l,4) for s,l in L_]; co_((.1,-.14,1.3),(.2,-.36,.86),.05,.02,'sob','spine_03',4); co_((-.08,-.1,z(1.66)),(-.2,-.26,z(1.4)),.035,.012,'sob','Head',4); P(to((0,-.0,1.46),.17,.04,(1.25,1.02,1)),'spine_03','luz'); P(to((0,-.0,1.41),.19,.03,(1.2,.98,1)),'spine_03','roupa'); P(to((0,0,1.0),.18*w,.032,(1.05,.84,1)),'pelvis','luz'); P(es((0,.155*w,1.0),(.05,.03,.05)),'pelvis','olho'); cz((0,.17*w,.76),(.13,.025,.42),'sob','pelvis',(.05,0,0)); [P(to((s*.09,-.0,.2+.13*k),.074+.006*k,.013,(1,1,1),(.25*(-1)**k,0,0)),'calf'+l,'sob') for s,l in L_ for k in range(3)]; h(to((0,.0,z(1.79)),.13,.018,(1,1.04,1),(.12,0,0)),'luz')
+        [co_((s*.68,-.07,1.46),(s*.62,-.1,1.16),.035,.012,'sob','lowerarm'+l,4) for s,l in L_]; co_((.1,-.13,1.12),(.15,-.2,.82),.05,.02,'sob','pelvis',4); co_((-.05,-.1,z(1.6)),(-.09,-.14,z(1.44)),.03,.014,'sob','Head',4); P(to((0,-.0,1.46),.17,.04,(1.25,1.02,1)),'spine_03','luz'); P(to((0,-.0,1.41),.19,.03,(1.2,.98,1)),'spine_03','roupa'); P(to((0,0,1.0),.18*w,.032,(1.05,.84,1)),'pelvis','luz'); P(es((0,.155*w,1.0),(.05,.03,.05)),'pelvis','olho'); cz((0,.17*w,.76),(.13,.025,.42),'sob','pelvis',(.05,0,0)); [P(to((s*.09,-.0,.2+.13*k),.074+.006*k,.013,(1,1,1),(.25*(-1)**k,0,0)),'calf'+l,'sob') for s,l in L_ for k in range(3)]; h(to((0,.0,z(1.79)),.13,.018,(1,1.04,1),(.12,0,0)),'luz')
     if n=='kobold':
         ombro('couro',0,1,.9); alca(); bolsas(); abas('roupa',6,.22); [h(el((0,-.09-.03*k,z(1.86)-.07*k),(0,-.2-.02*k,z(1.93)-.08*k),.034,.004,4),'cab') for k in range(4)]; [h(el((q*.045,.24,z(1.625)),(q*.05,.25,z(1.575)),.014,.003,5),'dente') for q in(-1,1)]; h(cx((0,.13,z(1.585)),(.11,.2,.035)),'pele'); P(co((0,-.12,.95),(0,-.34,.62),.06,.045),'pelvis','pele'); co_((0,-.34,.62),(0,-.52,.52),.045,.006,'pele','pelvis'); [h(es((q*.055,.12,z(1.73)),(.034,.03,.038)),'luz') for q in(-1,1)]; h(to((0,.02,z(1.815)),.115,.022,(1,1.05,1)),'couro'); bracal()
     if n=='draconato':
@@ -114,7 +114,10 @@ def monta(n):
     if g.get('arma'): [arma(k) for k in([g['arma']] if isinstance(g['arma'],str) else g['arma'][:1])]
     if g.get('arma2'): arma(g['arma2'],'_l',-1)
     if g.get('asas'): 
-        for s in(-1,1): o=[(s*.08,-.15,1.4),(s*.5,-.3,1.75),(s*.95,-.32,1.5),(s*.72,-.3,1.15),(s*.45,-.27,1.05),(s*.12,-.17,1.05)]; me=bpy.data.meshes.new('a'); me.from_pydata(o,[],[(0,1,5),(1,4,5),(1,3,4),(1,2,3)]); ob=bpy.data.objects.new('a',me); sc.collection.objects.link(ob); P(ob,'spine_03','capa'); P(co(o[0],o[1],.03,.022,7),'spine_03','roupa'); P(co(o[1],o[2],.022,.006,7),'spine_03','roupa')
+        for s in(-1,1):   # asa de couro: braço, dedos e borda recortada
+            V=[(s*.08,-.15,1.42),(s*.42,-.3,1.72),(s*.62,-.33,1.66),(s*1.0,-.34,1.38),(s*.8,-.31,1.3),(s*.82,-.32,1.02),(s*.6,-.29,1.12),(s*.5,-.28,.88),(s*.36,-.24,1.06),(s*.12,-.17,1.02)]; me=bpy.data.meshes.new('a'); me.from_pydata(V,[],[(0,1,8,9),(1,7,8),(1,6,7),(1,2,6),(2,5,6),(2,4,5),(2,3,4)]); ob=bpy.data.objects.new('a',me); sc.collection.objects.link(ob); P(ob,'spine_03','capa')
+            for i,j,r0,r1 in((0,1,.036,.03),(1,2,.03,.024),(2,3,.02,.005),(2,5,.018,.005),(1,7,.018,.005)): P(co(V[i],V[j],r0,r1,7),'spine_03','cab')
+            P(co(V[1],(V[1][0],V[1][1]-.02,1.86),.022,.004,5),'spine_03','dente')
     if MODO=='mob': trato(n,g,w,h,z)
     return novos+[o for o in bpy.data.objects if o not in antes],g
 _g0=globals()['monta']
@@ -154,13 +157,15 @@ if __name__=='__main__' or 1:
     for n in ids:
         rig.data.pose_position='REST'; R0.scale=(1,1,1); R0.rotation_euler=(0,0,0); R0.location=(0,0,0); [setattr(b,'matrix_basis',Matrix()) for b in pb]; up(); novos,g=monta(n); rig.data.pose_position='POSE'; R0.scale=(1.2*g['K']*(1.7 if GG else 1),)*3; cels=[]
         FR=([('p',i) for i in range(4)]+[('a',i) for i in range(8)]) if MODO=='npc' else [('corre',i) for i in range(6)]+[('bate',i) for i in range(4)]+[('morre',0)]
+        if 'm' in ARGS: FR=[('morre',0)]   # refaz só o quadro caído
         if T: FR=[FR[0],FR[5]]+([FR[7],FR[8],FR[10]] if MODO=='mob' else [])
         DS=(1,6) if T else range(8); im={}
         for q in FR:
             quadro(*q) if MODO=='npc' else pose_mob(g,*q)
-            for d in DS: R0.rotation_euler=(0,0,math.pi+math.radians(45*d)); up(); im[d,q]=leve(sc,PX,CORES,(NMS_.index('olho'),NMS_.index('luz')) if 0 else tuple(i for i,k in enumerate(M) if k in('olho','luz')),ss=sc.render.resolution_x//PX,idm=idm,tmp=f'/tmp/b_{ids[0]}{GG}.png')
+            for d in DS: R0.rotation_euler=(0,0,math.pi+math.radians(45*d)); R0.location=(Matrix.Rotation(math.pi+math.radians(45*d),3,'Z')@Vector((0,.2*(1.7 if GG else 1),0))) if q[0]=='morre' else (0,0,0); up(); im[d,q]=leve(sc,PX,CORES,(NMS_.index('olho'),NMS_.index('luz')) if 0 else tuple(i for i,k in enumerate(M) if k in('olho','luz')),ss=sc.render.resolution_x//PX,idm=idm,tmp=f'/tmp/b_{ids[0]}{GG}.png')
         W=Image.new('RGBA',(PX*len(FR),PX*len(DS))); [W.paste(Image.fromarray(im[d,q]),(i*PX,j*PX)) for i,q in enumerate(FR) for j,d in enumerate(DS)]
         nome=n+('_g' if GG else '')
+        if 'm' in ARGS: V=Image.open(nome+'.png').convert('RGBA'); V.paste(W,(10*PX,0)); V.save(nome+'.png'); print('caido',nome); [bpy.data.objects.remove(o) for o in novos]; continue
         if T: out.append(W)
         else:
             W.save(nome+'.png'); J=json.load(open('cores2.json')) if os.path.exists('cores2.json') else {}; J[n]={k:list(c) for k,c in zip(M,CORES)}; J.setdefault('_cel',{})[nome]=[PX,len(FR),round(PX/2+alvo*(1.7 if GG else 1)*PPx*math.cos(math.radians(40)))]; json.dump(J,open('cores2.json','w')); print('OK',nome,flush=True)
