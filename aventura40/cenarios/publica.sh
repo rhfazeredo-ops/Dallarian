@@ -12,7 +12,7 @@ u=set()
 for q in B['mob'].values(): u.add(q['f']+('_g' if q.get('g') else ''))
 for q in B['npc'].values(): u.add(q['b'])
 u|=set('zeca dama odilon elisa dimas rosalva juvencio nobre elfa elfo orc orca guarda guardaelfo guardaorc v1 v2 v3 cavalo tigre ave lobog raposag dragao_sombra grifo hipogrifo manticora grifo_v hipogrifo_v manticora_v coelho raposa cervo soltos paladino paladino_sela paladino_hab pal0 pal0_sela pal0_hab kaz0 kaz0_sela kaz0_hab kaz kaz_sela kaz_hab lun0 lun0_sela lun0_hab lun lun_sela lun_hab thr0 thr0_sela thr0_hab thr thr_sela thr_hab planta cervo totem lobo fx_pal martelo_luz asas_luz leao_g continente'.split())|{m+s+'_f' for m in 'cavalo tigre lobog raposag ave'.split() for s in('',)}|{m+'_v_f' for m in('grifo','hipogrifo','manticora')}
-L+=[x+'.png' for x in u]+['base.js','cores.js','dados.js','sistemas.js','habil.js','kazhra.js','lunara.js','thrakar.js','perg.js','menu.js','motor.js','jogo.html']
+L+=[x+'.png' for x in u]+['base.js','cores.js','dados.js','sistemas.js','habil.js','kazhra.js','lunara.js','thrakar.js','perg.js','menu.js','masmorras.js','motor.js','jogo.html']
 t=0
 for f in L:
     if f.endswith('.png'):
