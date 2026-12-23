@@ -70,3 +70,12 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - Arte do dono em fundo verde → `ferramentas/telas/recorta.py` faz corpo e busto da tela de heróis.
 - **Lunara (druida, `lunara.js`):** ataque de longe (`tiroBase`, tiros em `FLE`), Brotar (`PLA`), Clarão, Raízes (`RZ`), Casca, Passo do Cervo, Lua Cheia (`LUAR_`). Começa em Lunária, save `pa40_save_druida`. Modelo em `ferramentas/lunara.txt` (corpo, cajado, poses). Herói novo: entrada em `HEROIS` (`dados.js`), arquivo próprio como este, `ok: 1` no `front.js`. `FORA` = não é o paladino.
 - **ANTES DE PUBLICAR, rodar `ferramentas/testa_apk.py`:** imita o APK (lançador num endereço, arquivos em outro). As imagens precisam de `crossOrigin="anonymous"`, senão o `getImageData` da troca de cores é bloqueado e o jogo não abre no celular.
+
+## HUD e menu (dez/2026) — `menu.js`, `perg.js`
+
+- Pedido do dono: "praticamente como estava antes, só que mais bonita". Retrato com nível, vida e mana à esquerda; minimapa com o nome do lugar à direita e, ao lado, os 3 tracinhos (menu) e a bolsa; alvo no alto; missões sob o retrato; XP embaixo.
+- Todo herói já começa com A (golpe) + **B e X**, as duas habilidades liberadas no nível 1 (`HAB[1]` e `HAB[2]`). As de 3 a 6 entram na volta de fora.
+- Menu: Talentos, História, Coleção (Skins, Montarias), Conquistas, Missões, Mapa, som, câmera e trocar de herói. O que não tem fica em cinza com cadeado e diz onde conseguir.
+- História: capítulos (missões com `p`), 78 pergaminhos (`PERG`: no chão do mapa indicado ou `bau` = baú de masmorra e chefes) e o passado do herói (`h` em `dados.js`). Lidos em `S.pg`.
+- Conquistas em `CONQ`; contadores em `S.st`; título escolhido em `S.tit`.
+- Teste: `ferramentas/testa_menu.py 844 390` e `667 375`; `testa_skill2.py` confere a segunda habilidade dos três heróis no nível 1.

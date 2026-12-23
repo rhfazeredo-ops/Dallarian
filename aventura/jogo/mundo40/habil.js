@@ -3,7 +3,7 @@ const tl=k=>(S.tal||{})[k]||0,pct=v=>String(Math.round(v*10)/10).replace('.',','
 let HAB=[
 {n:'Golpe de Martelo',nv:1,cd:.72,mn:0,al:120,ic:['hab2',9,30],d:()=>'Martelada em arco que acerta todos à frente. Segure o botão para bater sem parar.',v:1},
 {n:'Terra Santa',nv:1,cd:9,mn:.18,al:120,ic:['tal',14,144],d:()=>'Bate no chão e abre um círculo sagrado que queima quem pisa por '+(5+tl('eco'))+' s.',v:1.5},
-{n:'Escudo de Luz',nv:3,cd:16,mn:.14,al:0,ic:['hab2',11,30],d:()=>'Crava o martelo e ergue uma bolha que absorve '+Math.round(escudoV())+' de dano por '+pct(6+1.5*tl('muralha')).replace('%','')+' s.'},
+{n:'Escudo de Luz',nv:1,cd:16,mn:.14,al:0,ic:['hab2',11,30],d:()=>'Crava o martelo e ergue uma bolha que absorve '+Math.round(escudoV())+' de dano por '+pct(6+1.5*tl('muralha')).replace('%','')+' s.'},
 {n:'Martelo Sagrado',nv:5,cd:11,mn:.2,al:270,ic:['hab2',10,30],d:()=>'Chama um martelo gigante do céu sobre o inimigo. Acerta em volta e atordoa por 1,2 s.',v:2.4},
 {n:'Luz Curadora',nv:8,cd:14,mn:.24,al:0,ic:['tal',16,144],d:()=>'Ergue a mão e recupera '+Math.round(curaV())+' de vida.'},
 {n:'Investida do Leão',nv:12,cd:10,mn:.12,al:270,ic:['hab_pal',0,2],d:()=>'Dispara para a frente dentro de um leão de luz, atropelando e atordoando quem estiver no caminho. Nada fere você durante a investida.',v:1.4},
@@ -62,8 +62,9 @@ function desHabAr(){if(P.esc&&!P.fan){const e=P.esc;if(e.t>1.2||Math.floor(gt*10
 const BH=[];const icoH=(i,s)=>{const[f,k,n]=i,e=document.createElement('i');e.className='ic';e.style.cssText=`width:${s}px;height:${s}px;background-image:url(../img/${f}.png${vq});background-size:${n*s}px ${s}px;background-position:-${k*s}px 0`;return e};
 function botoesHab(){const H=$('hb');H.innerHTML='';BH.length=0;const L=[1,2,3,4,5,6].filter(sabe),pos=(b,r,a,s)=>{const x=62+r*Math.cos(a*Math.PI/180),y=62+r*Math.sin(a*Math.PI/180);b.style.cssText+=`width:${s}px;height:${s}px;right:${x-s/2}px;bottom:${y-s/2}px`};
  const faz=(i,s)=>{const b=document.createElement('button');b.setAttribute('aria-label',HAB[i].n);b.append(icoH(HAB[i].ic,s-6));const u=document.createElement('u'),e=document.createElement('em');b.append(u,e);H.append(b);BH[i]={b,u,e,s:'',f:null};return b};
- const A=faz(0,96);A.id='A';pos(A,0,0,96);A.addEventListener('pointerdown',e=>{e.preventDefault();segA=true;golpe(0)});for(const v of['pointerup','pointercancel','pointerleave'])A.addEventListener(v,()=>segA=false);
- L.forEach((i,k)=>{const b=faz(i,56);k<4?pos(b,110,k*30,56):pos(b,172,[2,23][k-4],56);b.addEventListener('pointerdown',e=>{e.preventDefault();golpe(i)})});pos($('V'),170,45,56);pos($('E'),170,66,52);const q=$('tn');q.textContent=sobra()||'';q.hidden=sobra()<1}
+ const A=faz(0,94);A.id='A';pos(A,0,0,94);A.addEventListener('pointerdown',e=>{e.preventDefault();segA=true;golpe(0)});for(const v of['pointerup','pointercancel','pointerleave'])A.addEventListener(v,()=>segA=false);A.append(el('s','','A'));
+ // B e X grudados no A, como sempre foi; as outras entram na volta de fora
+ const LG=[[1,107,3,62,'B'],[2,107,42,62,'X'],[3,109,79,54],[4,170,2,52],[5,170,21,52],[6,170,40,52]];for(const[i,r,a,s,l]of LG)if(L.includes(i)){const b=faz(i,s);pos(b,r,a,s);if(l)b.append(el('s','',l));b.addEventListener('pointerdown',e=>{e.preventDefault();golpe(i)})}pos($('V'),172,59,48);pos($('W'),172,78,48);pos($('E'),230,21,48);pontos_()}
 function novoNivel(){if(S.lv===NV_ROUPA){S.roupa=1;veste();setTimeout(()=>diz('Roupa nova: '+HEROI.ro[1]+'! Troque na Bolsa','#ffb040'),1600)}for(const h of HAB)if(h.nv===S.lv&&S.lv>1)setTimeout(()=>diz('Nova habilidade: '+h.n+'!','#ffe27a'),700);if(sobra()>0)setTimeout(()=>diz('+1 ponto de talento','#8cc8ff'),1100);botoesHab()}
 // ---------- janela ----------
 function abreTalentos(ab=0){if(conv||P.st==='cai')return;const c=janela(HEROI.tit);let sel=null,sh=1;const mostra=()=>{c.innerHTML='';c.className='jc tj';JAN.o.textContent=sobra()+' ponto'+(sobra()===1?'':'s');JAN.o.style.color=sobra()?'#ffe27a':'#c9b8a0';const lado=el('div','bd td'),abas=el('div','ab');abas.append(bt('Talentos',()=>{ab=0;mostra()},ab?'':'sim'),bt('Habilidades',()=>{ab=1;mostra()},ab?'sim':''));lado.append(abas);

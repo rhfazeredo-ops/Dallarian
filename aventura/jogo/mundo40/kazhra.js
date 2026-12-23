@@ -5,7 +5,7 @@ if(KZ){
 HAB=[
 {n:'Garras',nv:1,cd:.62,mn:0,al:120,ic:['hab8',2,5],d:()=>'Rasga tudo à frente com as garras. Segure o botão para atacar sem parar.',v:1},
 {n:'Relâmpago Saltador',nv:1,cd:7,mn:.15,al:290,ic:['hab8',3,5],d:()=>'Raio que salta por '+saltos()+' inimigos. Cada salto sai 20% mais fraco.',v:1.7},
-{n:'Totem Ancestral',nv:3,cd:18,mn:.18,al:0,ic:['hab8',4,5],d:()=>'Finca um totem por '+totT()+' s. Perto dele você recupera '+Math.round(totCura())+' de vida por segundo.'},
+{n:'Totem Ancestral',nv:1,cd:18,mn:.18,al:0,ic:['hab8',4,5],d:()=>'Finca um totem por '+totT()+' s. Perto dele você recupera '+Math.round(totCura())+' de vida por segundo.'},
 {n:'Tempestade',nv:5,cd:13,mn:.22,al:290,ic:['hab_kaz',0,4],d:()=>'Chama '+nRaios()+' raios do céu sobre os inimigos em volta do alvo.',v:.95},
 {n:'Escudo de Raios',nv:8,cd:17,mn:.16,al:0,ic:['hab_kaz',1,4],d:()=>'Por 9 s, três esferas giram à sua volta: você leva 25% menos dano, quem bate toma choque e os mais próximos também.',v:.7},
 {n:'Corrida do Lobo',nv:12,cd:9,mn:.12,al:290,ic:['hab_kaz',2,4],d:()=>'Vira um lobo-espírito e atravessa os inimigos. Nada fere você durante a corrida.',v:1.35},

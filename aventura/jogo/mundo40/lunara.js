@@ -5,7 +5,7 @@ if(DR){
 HAB=[
 {n:'Magia Verde',nv:1,cd:.72,mn:0,al:260,ic:['hab2',24,30],d:()=>'Um tiro de folhas que persegue o inimigo, de longe. Segure o botão para atirar sem parar.',v:.95},
 {n:'Brotar',nv:1,cd:15,mn:.17,al:260,ic:['hab2',25,30],d:()=>(tl('jardim')?'Três plantas nascem':'Duas plantas nascem')+' ao lado dela e atacam por '+plT()+' s.',v:.42},
-{n:'Clarão Verde',nv:3,cd:13,mn:.22,al:0,ic:['hab2',26,30],d:()=>'Recupera '+Math.round(clarV())+' de vida'+(tl('seiva')?' e continua curando por 5 s':'')+'.'},
+{n:'Clarão Verde',nv:1,cd:13,mn:.22,al:0,ic:['hab2',26,30],d:()=>'Recupera '+Math.round(clarV())+' de vida'+(tl('seiva')?' e continua curando por 5 s':'')+'.'},
 {n:'Raízes Vivas',nv:5,cd:12,mn:.2,al:270,ic:['tal',117,144],d:()=>'Raízes saem do chão, ferem e prendem os inimigos por '+pct(raizT()).replace('%','')+' s.',v:1.5},
 {n:'Casca de Árvore',nv:8,cd:18,mn:.16,al:0,ic:['tal',108,144],d:()=>'Por '+cascaT()+' s você leva 40% menos dano, e quem bate de perto se fere nos espinhos.'},
 {n:'Passo do Cervo',nv:12,cd:9,mn:.12,al:0,ic:['hab_lun',0,1],d:()=>'Dispara como um cervo-espírito para onde você anda, atravessando os inimigos. Nada fere você no caminho.',v:1.1},
