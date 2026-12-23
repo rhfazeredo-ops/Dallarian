@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copia a Pequena Aventura da pasta de trabalho (dist) para aventura/jogo, que é o que vai para o Supabase e para o APK.
 set -euo pipefail
+echo 'APOSENTADO: use aventura40/cenarios/publica.sh'; exit 1
 ORIGEM="${1:-/home/claude/pal/dist}"
 DESTINO="$(cd "$(dirname "$0")" && pwd)/jogo"
 rm -rf "$DESTINO" && cp -r "$ORIGEM" "$DESTINO"

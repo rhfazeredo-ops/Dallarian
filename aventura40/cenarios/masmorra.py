@@ -71,13 +71,13 @@ def enf(k,x,y):
     if k=='coral': coral(x,y,rs(.8,1.2),random.choice(COR))
     if k=='cogu': gcogu(x,y,rs(.7,1.1),random.choice(CHAP))
     if k=='neve': s=Peca(); s.pedra(x,y,.05,(.7,.5,.16),PAR,.1); s.fecha('neve')
-OC=[]
+OC=[]; LIVRE=lambda n,x,y:n!=5 or not(abs(x)<3.6 and y>14.2 or abs(x)<2.2)
 for n,(a,b,w,h) in enumerate(SALAS):
     for l in(-1,1): enf('tocha',a+l*(w-.9),b+h-.9); OC.append((a+l*(w-.9),b+h-.9))
     for _ in range(4 if n else 2) if n!=5 else range(9):
         for _t in range(60):
             x,y=a+rs(-w+.9,w-.9),b+rs(-h+.9,h-1); q=min(w-abs(x-a),h-abs(y-b))
-            if q<2.0 and ag(x,y)<-.6 and sum(den(x+c*2.4,y+d*2.4) for c,d in((1,0),(-1,0),(0,1),(0,-1)))<4 and all(math.hypot(x-u,y-v)>1.7 for u,v in OC) and not any(abs(x-c[0])<2.4 and abs(y-c[1])<2.4 for c in RET[6:]): OC.append((x,y)); enf(random.choice([e for e in TM['e'] if e!='tocha']),x,y); break
+            if q<2.0 and LIVRE(n,x,y) and ag(x,y)<-.6 and sum(den(x+c*2.4,y+d*2.4) for c,d in((1,0),(-1,0),(0,1),(0,-1)))<4 and all(math.hypot(x-u,y-v)>2.3 for u,v in OC) and not any(abs(x-c[0])<2.4 and abs(y-c[1])<2.4 for c in RET[6:]): OC.append((x,y)); enf(random.choice([e for e in TM['e'] if e!='tocha']),x,y); break
 if K!='minas': altar(0,17.2)
 anda=lambda x,y:borda(x,y)>.12 and den(x,y) and ag(x,y)<-.05
 e=(-14*m,-21.2); AG=[(rs(a-w,a+w),rs(b-h,b+h),-.3) for a,b,w,h in POC for _ in range(14)]

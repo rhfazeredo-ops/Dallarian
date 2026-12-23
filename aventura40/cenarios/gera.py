@@ -2,7 +2,7 @@
 import os,sys,json as _j
 ID=sys.argv[1]; MU=_j.load(open('/home/claude/dallarian/aventura40/mundo.json')); MP=MU['mapas'][ID]; os.environ['TAM']='2268x1620'; os.environ['LEVE']='1'
 from kit import *
-random.seed(sum(map(ord,ID))*7)
+random.seed(sum(map(ord,ID))*7+dict(abismo=5).get(ID,0))
 gx,gy=MP['grade']; LADO={}
 for v in MP['vizinhos']: a,b=MU['mapas'][v]['grade']; LADO['E' if a>gx else 'W' if a<gx else 'S' if b>gy else 'N']=v
 # (chão 4 tons, estrada 3 tons)
@@ -51,7 +51,8 @@ AGT=r_['agua']; TR=[]
 for l,(x,y) in PT.items():
     if l not in LADO: continue
     fx,fy=(x*1.25,y*1.25); m=((x+HUB[0])/2+rs(-3,3)*(l in 'NS'),(y+HUB[1])/2+rs(-3,3)*(l in 'EW')); TR.append([(fx,fy),(x,y),(x*.86,y*.86),m,HUB])
-if len(TR)<2 or VILA: a=rs(0,6.28); TR.append([HUB,(HUB[0]+math.cos(a)*6,HUB[1]+math.sin(a)*7)])
+TOCO=len(TR)<2 or bool(VILA)
+if TOCO: a=rs(0,6.28); TR.append([HUB,(HUB[0]+math.cos(a)*6,HUB[1]+math.sin(a)*7)])
 def curva(P):
     o=[]; Q=[P[0]]+P+[P[-1]]
     for i in range(1,len(Q)-2):
@@ -62,7 +63,7 @@ TR=[curva(P) if len(P)>2 else P for P in TR]; via=lambda x,y:min(dist(P,x,y) for
 # água
 POC=[(rs(-15,15),rs(-15,16),rs(1.6,3.4)) for _ in range(12)]; LG=(random.choice((-1,1))*rs(10,13),random.choice((-1,1))*rs(9,13),rs(4.2,5.6)); RX_=random.choice((-1,1))*rs(9,12)
 if VILA=='lua': LG=(13.5,-16.8,3.7)
-if VILA=='deserto': LG=(-11,11,4.4)
+if VILA=='deserto': LG=(-15,16.5,3.6)
 def agua(x,y):   # >0 = dentro da água (distância até a margem)
     if not AGT: return -9
     k=AGT[1]; n=fbm(x,y,.35,4)*1.1
@@ -70,6 +71,11 @@ def agua(x,y):   # >0 = dentro da água (distância até a margem)
     if k=='L': return LG[2]-math.hypot(x-LG[0],(y-LG[1])*1.1)+n
     if k=='P': return max(q-math.hypot(x-a,(y-b)*1.1) for a,b,q in POC if via_(a,b)>q+1.4 or 0)+n*.8 if PO_ else -9
     if k in 'NS': s=1 if k=='N' else -1; return (y*s-(LY-7.2)+1.5*math.sin(x*.24)+n) if VILA!='mar' else (y*s-(LY-13)+1.0*math.sin(x*.24)+n-max(0,(-9-x))*1.4)
+if TOCO:   # o ramal que não leva a outro mapa nunca entra na água
+    for k in range(16):
+        Q_=TR[-1]
+        if all(agua(HUB[0]+(Q_[-1][0]-HUB[0])*t*1.2,HUB[1]+(Q_[-1][1]-HUB[1])*t*1.2)<-1 for t in(.3,.6,.8,1)) : break
+        a+=.4; TR[-1]=[HUB,(HUB[0]+math.cos(a)*6,HUB[1]+math.sin(a)*7)]
 via_=via; PO_=[p for p in POC if via(p[0],p[1])>p[2]+1.4]; PONTES=[]
 C_,E_=CH[r_['ch']],ES[r_['es']]; W_=AGU[AGT[0]] if AGT else None; PRAIA=AGT and AGT[0] in('mar','rio'); LAVA=AGT and AGT[0]=='lava'; ANC=[]; TRG=[]
 def praca(x,y): return VILA and math.hypot(x-HUB[0],(y-HUB[1])*1.05)<4.6
@@ -128,19 +134,22 @@ if VILA:
     AZM=[mat('m%d'%i,c) for i,c in enumerate(((78,72,150),(96,88,176),(66,60,130)))]; DOU=[mat('d%d'%i,c) for i,c in enumerate(((196,60,48),(216,80,58),(176,48,44)))]; MARF=matr('marf',[(224,206,180),(238,224,200),(248,238,220)],1.4); PRATA=matr('prata',[(170,180,204),(192,202,222),(214,222,238)],1.4); BARRO=matr('barro',[(196,150,100),(214,170,118),(230,190,140)],1.2)
     L=[(-10.4,3.8),(0.2,8.6),(10.2,4.0),(-10.6,-6.8),(10.4,-7.0),(-4.4,-11.4),(5.0,-11.8),(-17,-1.2),(16.6,-1.6),(-7.2,14.4),(8.0,14.8)]; n=0
     for x,y in L:
-        if via(x,y)<2.6 or agua(x,y)>-2.6 or praca(x,y-1.5): x+=random.choice((-2.2,2.2))
-        if via(x,y)<2.1 or agua(x,y)>-2.4: continue
+        ok=[(x+dx,y+dy) for dy in(0,1.4,-1.4,2.8,-2.8,4.2,-4.2,5.4,-5.4) for dx in(0,1.2,-1.2) if min(via(x+dx+q,y+dy+z) for q in(-2,0,2) for z in(1.4,0,-2.4))>1.3 and agua(x+dx,y+dy)<-2.8 and not praca(x+dx,y+dy-1.5) and abs(x+dx)<18.2 and all(abs(x+dx-u)>5.4 or abs(y+dy-v)>6.4 for u,v,w in OCU if w==2.5)]
+        if not ok: continue
+        x,y=ok[0]
         nm=['taverna','casa','casa','loja','casa','casa','casa','casa','casa','casa','casa'][n]; n+=1; OCU.append((x,y,2.5)); OCU.append((x,y-2.6,1.0))
         if VILA=='lua': casa_elfa(x,y,rs(1,1.15),PRATA,AZM,nm)
         if VILA=='sol': casa_elfa(x,y,rs(1,1.15),MARF,DOU,nm)
         if VILA=='orc': tenda(x,y,1.2,LON[1],MAD); PORTAS.append((x,y-2.3,nm))
         if VILA in('mar','deserto'): casa_barro(x,y,4.2,3.0,rs(2.2,3.2),BARRO if VILA=='deserto' else PAR,nm)
     (lua(HUB[0],HUB[1]) if VILA=='lua' else fogueira(*HUB) if VILA=='orc' else poco(HUB[0],HUB[1])); [((braseiro if VILA=='orc' else poste2)(HUB[0]+math.cos(a)*5.0,HUB[1]+math.sin(a)*4.8)) for a in[k*math.tau/6+.4 for k in range(6)]]
-    for a,b in((-3.4,3.2),(3.4,3.3)): banca(HUB[0]+a*1.0,HUB[1]+b+2.2,random.choice(LON[1:])); OCU.append((HUB[0]+a,HUB[1]+b+2.2,1.2))
-    if VILA=='orc': totem(-3.2,3.6); totem(3.4,-6.4); caveira(13.8,9.4,.9); OCU.append((13.8,9.4,2.6)); [estacas(x,y,8) for x,y in((-19,3.4),(-13,15.6),(6,15.8))]
+    for a,b in((-3.4,3.2),(3.4,3.3)): a*=1.55 if VILA in('mar','deserto','orc') else 1; banca(HUB[0]+a,HUB[1]+b+2.2-(1.6 if VILA in('mar','deserto','orc') else 0),random.choice(LON[1:])); OCU.append((HUB[0]+a,HUB[1]+b+2.2,1.2))
+    if VILA=='orc': totem(-6.6,-2.2); totem(6.6,-2.4); OCU.extend([(-6.6,-2.2,.6),(6.6,-2.4,.6)]); caveira(13.8,9.4,.9); OCU.append((13.8,9.4,2.6)); [estacas(x,y,8) for x,y in((-19,3.4),(-13,15.6),(6,15.8))]
     if VILA=='mar': naufragio(-15.6,-12); OCU.append((-15.6,-12,3))
 AJ=acha(1.2,-8,8,-9,9) or acha(1.2); AJ and anjo(*AJ)
+NM_=len(OCU)
 for k in r_['marco']: marco(k)
+MARC=OCU[NM_:]
 TRG+=[]
 # pontes onde a estrada cruza a água
 if AGT:
@@ -162,7 +171,7 @@ if AGT:
 sobre=lambda x,y:any(dist([(a,b),(c,d)],x,y)<1.12 for a,b,c,d in PONTES)
 chao(f)
 # bordas: paredão nos lados fechados, árvores no resto
-arvf=r_['arv'](); PAM=dict(rubro=R1,pedra=PR,basalto=RB,arcano=RX,areia=RD); TOP=dict(rubro=[(206,118,70),(226,142,86),(240,168,108)],pedra=[(186,200,222),(214,226,242),(240,246,255)] if r_['ch']=='neve' else [(110,112,128),(132,134,150),(156,158,172)],basalto=[(96,74,82),(118,92,96),(142,112,110)],arcano=[(104,78,146),(128,98,170),(156,126,196)],areia=[(212,176,124),(230,198,148),(244,220,176)])
+_ar=r_['arv'](); arvf=lambda x,y,e:_ar(x,y,e) if via(x,y+1.8)>1.5 and via(x,y+3.0)>1.5 and not any(abs(x-a)<w+.6 and 0<b-y<w+3 for a,b,w in MARC) else None; PAM=dict(rubro=R1,pedra=PR,basalto=RB,arcano=RX,areia=RD); TOP=dict(rubro=[(206,118,70),(226,142,86),(240,168,108)],pedra=[(186,200,222),(214,226,242),(240,246,255)] if r_['ch']=='neve' else [(110,112,128),(132,134,150),(156,158,172)],basalto=[(96,74,82),(118,92,96),(142,112,110)],arcano=[(104,78,146),(128,98,170),(156,126,196)],areia=[(212,176,124),(230,198,148),(244,220,176)])
 if r_['par']:
     ms=PAM[r_['par']](); tp=matr('topo',TOP[r_['par']],.8)
     for i in range(46):

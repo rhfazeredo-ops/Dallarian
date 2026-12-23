@@ -23,3 +23,27 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - **Gente:** `gente.py` (um dicionário por morador: roupa, cabelo, barba, chapéu; ~1,5 min cada) e `variantes.py` (troca de cores). **Bichos de quatro patas:** `bicho.py`. **Interiores:** `dentro.py casa|taverna|capela`, no tamanho real da casa.
 - Regra do golpe já programada: comum tira no máximo 30% da vida; elite, 40%.
 - Teste automático: `ferramentas/tjogo.py <pasta>` joga o começo (missões, portas, troca de mapa, combate).
+
+
+# Dezembro/2026: mundo completo (ler primeiro)
+
+**Regras do dono:** orcs SEMPRE vermelhos e musculosos (alguns laranjas), nunca verdes. Tudo em escala real. Dá para andar pela plantação; cerca e casa são sólidas. Heróis por último.
+
+**Pasta de trabalho:** `/home/claude/mundo40` (cópia das fontes em `aventura40/cenarios`). Publicar: `bash publica.sh` (monta `aventura/jogo/mundo40`), commit, push no `main`. NÃO usar `aventura/sincronizar.sh`.
+
+| Arquivo | O que faz |
+|---|---|
+| `gera.py <id>` | qualquer mapa selvagem ou vila, pela receita `RE[id]` |
+| `masmorra.py dg_<id>` | interior das 13 masmorras (temas em `TM`) |
+| `dentro.py casa/taverna/capela/loja/botica/ferraria/catedral` | interiores; `vagas` = onde ficam as pessoas |
+| `soltos.py` | estátua do anjo, porta de masmorra, baús |
+| `ferramentas/fera.py <família> [g]` | bichos, montarias e voadores (`g` = chefe) |
+| `ferramentas/bando.py mob/npc <id> [g]` | humanoides inimigos, guardas, elfos, orcs |
+| `ferramentas/converte.cjs` | lê os dados do 2D e gera `base.js`: missões, lojas, NPCs, itens, monstros |
+| `cores.py` | junta cores e tamanhos das folhas em `cores.js` |
+| `confere.cjs` | confere passagens, portas e chão ligado de todos os mapas |
+
+**No jogo:** `dados.js` (ligação), `sistemas.js` (bolsa, artefatos, lojas, taverna/lar, espírito, montaria, voo, missões especiais, fauna, troca de cores), `motor.js` (andar, combate, desenho).
+- Os sprites são poucos (cerca de 100 folhas) e o jogo repinta na hora com a troca exata das cores (`folha(base, {roupa:[r,g,b]})`).
+- Quem trabalha dentro de cada casa está em `DE`, no `converte.cjs`. Toda vila tem taberneiro, poções, artefatos simples e artefatos raros.
+- Falta: talentos, os outros 8 heróis, idiomas, reputação.

@@ -3,7 +3,7 @@
 import sys,json,os
 from cena3d import *
 from pix import *
-N=sys.argv[1]; G='g' in sys.argv[2:]; T='t' in sys.argv[2:]; PP=54; PX=176 if G else 96; K0=1.75 if G else 1.0; Z0=.25*(PX/96); S=math.sin; Co=math.cos; TAU=math.tau
+N=sys.argv[1]; G='g' in sys.argv[2:]; T='t' in sys.argv[2:]; PP=54; PX=240 if G else 132; K0=1.75 if G else 1.0; Z0=(.36*1.75 if G else .36); S=math.sin; Co=math.cos; TAU=math.tau
 sc=zera(); bpy.data.objects['sol'].data.energy=3.3; camera(sc,PX/PP,(0,0,Z0),PX,ss=4 if not G else 3,elev=40); idm=mat_id()
 R=bpy.data.objects.new('r',None); sc.collection.objects.link(R); VIV=[]; CR={}; M={}; MALHA={}
 def cores(**k):
@@ -170,7 +170,7 @@ def gigante(f,mo,pelo=0,arma=0):
     X((0,y*.8,.42+b),(.18,.15,.13),'claro',(0,0,ro),3); X((0,y,.64+b),(.28,.21,.2),'pelo',(.12,0,ro),0); X((0,y-.1,.9+b),(.125,.125,.12),'claro',(0,0,.2+ro),1); olhos((0,y-.215,.92+b),.05,0,0,.03); E((0,y-.19,.64+b),(.075,.04,.075),'luz') if not pelo else (E((0,y-.21,.86+b),(.07,.05,.05),'cara'),[C((s*.045,y-.23,.84+b),(s*.05,y-.25,.9+b),.016,.003,'dente',5) for s in(-1,1)])
     pelo and [C((s*.09,y-.06,1.0+b),(s*.2,y-.04,1.14+b),.04,.005,'dente',7) for s in(-1,1)]
     for s in(-1,1):
-        u=([.1,.62,-.25,-.1][f] if mo=='bate' else 0); q=(-S(f*TAU)*s*.12 if ca else 0); o=V3(s*.34,y+.0,.74+b); c=o+V3(s*.08,-.08+q*.5-(.1 if u else 0),-.2+u*.55); d=c+V3(-s*.02,-.1+q-(.14 if mo=='bate' and f==2 else 0),-.2+u*.6); C(o,c,.085,.075,'pelo',8); C(c,d,.075,.08,'pelo',8); X(o,(.135,.135,.13),'claro',(s,0,0),2); X(c,(.09,.095,.13),'pelo',(0,0,0),1); X(d,(.12,.125,.12),'claro',(0,s,0),0)
+        u=([.1,.62,-.06,-.05][f] if mo=='bate' else 0); q=(-S(f*TAU)*s*.12 if ca else 0); o=V3(s*.34,y+.0,.74+b); c=o+V3(s*.08,-.08+q*.5-(.1 if u else 0),-.2+u*.55); d=c+V3(-s*.02,-.1+q-(.14 if mo=='bate' and f==2 else 0),-.2+u*.6); C(o,c,.085,.075,'pelo',8); C(c,d,.075,.08,'pelo',8); X(o,(.135,.135,.13),'claro',(s,0,0),2); X(c,(.09,.095,.13),'pelo',(0,0,0),1); X(d,(.12,.125,.12),'claro',(0,s,0),0)
     if not pelo: [C((x,y+.12,.78+b),(x*1.5,y+.22,.98+b+h),.06,.006,'marca',5) for x,h in((-.12,0),(.02,.06),(.14,.0))]
 def cobra(f,mo,cap=0,cabs=1,naga=0,peixe=0):
     av=AV[f] if mo=='bate' else 0; m=mo=='morre'; n=14; pts=[]
@@ -223,12 +223,12 @@ CAT=dict(
  manticora=lambda:Q(dict(H=.54,L=.48,W=.19,pesc=(0,-.18,.2),cab=.14,foc=.1,fw=.07,orelha='redonda',rabo='ferrao',juba=1,dente=1.8,sela=1,asas=('couro',1.15),tp=.075),pelo=(190,92,56),claro=(228,152,96),crina=(92,36,40),pata=(150,70,50),asa=(110,44,48),membr=(196,84,66),olho=(255,226,90),sela=(74,56,60),manta=(140,40,44)))
 MONT=N.split('_')[0] in('cavalo','tigre','lobog','ave','grifo','hipogrifo','manticora')
 VOO=N.endswith('_v'); base=N[:-2] if VOO else N; fn=CAT[base]()
-if N=='dragao' and G: PX=256; Z0=.62; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=3,elev=40)
-if VOO: PX=208; Z0=.52; K0=1.2; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=3,elev=40)
+if N=='dragao' and G: PX=296; Z0=.72; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=3,elev=40)
+if VOO: PX=240; Z0=.6; K0=1.2; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=3,elev=40)
 MONT=base in('cavalo','tigre','lobog','ave','grifo','hipogrifo','manticora'); 
 if MONT and not VOO: PX=150; Z0=.5; K0=1.2; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=4,elev=40)
 R.scale=(K0,)*3; SS=sc.render.resolution_x//PX; CORES=list(CR.values()); BR=tuple(i for i,k in enumerate(CR) if k in BRILHO)
-FR=[(i/6,'corre') for i in range(6)]+([(i,'bate') for i in range(4)]+[(0,'morre')] if not MONT else [(.25*0,'para')]); FR=FR[:6] if VOO else FR; DS=(1,2,4) if T else (0,1,2,3,4,5,6,7); FR=[FR[1],FR[4],FR[-3],FR[-1]] if T and len(FR)>7 else FR; cels={}
+FR=[((i+.25)/6,'corre') for i in range(6)]+([(i,'bate') for i in range(4)]+[(0,'morre')] if not MONT else [(.25*0,'para')]); FR=FR[:6] if VOO else FR; DS=(1,2,4) if T else (0,1,2,3,4,5,6,7); FR=[FR[1],FR[4],FR[-3],FR[-1]] if T and len(FR)>7 else FR; cels={}
 for q in FR:
     [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); 
     if VOO: ob=globals()['quad']; globals()['_v']=1; import builtins; fnv=fn; quad=lambda f,m,**k:ob(f,m,**{**k,'voa':.12}); fnv(*q); quad=ob

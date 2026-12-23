@@ -8,8 +8,8 @@ if QUAL=='ferraria':
     for i in range(10):
         for j in range(7): s.cx(-W/2+.24+i*.48,-D/2+.23+j*.457,-.05,.46,.44,.1,PED if (i*7+j*3)%5 else PED2)
 elif IGR:
-    for i in range(int(W/.425)):
-        for j in range(int(D/.45)): s.cx(-W/2+.21+i*.425,-D/2+.225+j*.45,-.05,.41,.435,.1,PED2 if (i+j)%2 else PED)
+    for i in range(math.ceil(W/.425-1e-6)):
+        for j in range(math.ceil(D/.45-1e-6)): s.cx(-W/2+.21+i*.425,-D/2+.225+j*.45,-.05,.41,.435,.1,PED2 if (i+j)%2 else PED)
     s.cx(0,-.15,.01,.8,D-.4,.03,VERM_); [s.cx(l*.36,-.15,.02,.05,D-.4,.03,OURO) for l in(-1,1)]
 else:
     for j in range(int(D/.25)): 

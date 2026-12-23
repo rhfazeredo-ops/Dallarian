@@ -33,6 +33,18 @@ def monta(n):
     if g.get('vela'): h(cx((0,.05,z(1.9)),(.06,.06,.1)),'dente'); h(el((0,.05,z(1.95)),(0,.05,z(2.06)),.03,.004,6),'luz')
     if g.get('ombreira'): [P(es((s*.23*w,-.06,1.5),(.13*w,.12*w,.1)),'clavicle'+l,'aco') for s,l in((-1,'_l'),(1,'_r'))]
     if g.get('elmo'): h(es((0,-.01,z(1.76)),(.142,.148,.135)),'aco'); h(cx((0,.13,z(1.7)),(.21,.05,.035)),'preto'); g['elmo']==2 and [h(el((s*.12,0,z(1.8)),(s*.27,.02,z(1.95)),.045,.005,7),'dente') for s in(-1,1)]
+    mu=g.get('musculo')
+    if mu:   # corpo de orc: pele à mostra, peitoral, barriga marcada, ombros e braços grandes
+        nu=('upperarm','lowerarm','clavicle')+(('spine_01','spine_02','spine_03') if mu==1 else ('spine_01','spine_02') if mu==2 else ())
+        for o in novos:
+            if o.parent_bone.startswith(nu) and o.data.materials and o.data.materials[0] in(M['roupa'],M['sob']): o.data.materials[0]=M['pele']
+        for s,l in((-1,'_l'),(1,'_r')):
+            if mu==1: P(es((s*.088*w,.1,1.37),(.105*w,.075,.085),(0,0,s*.25)),'spine_03','pele')
+            mu!=3 and P(es((s*.23*w,-.05,1.47),(.115*w,.11*w,.105)),'clavicle'+l,'pele'); P(es((s*.1*w,-.05,1.53),(.13*w,.09,.07)),'spine_03','pele')
+            P(es((s*.36,-.03,1.45),(.12,.088*w,.082*w)),'upperarm'+l,'pele'); P(es((s*.34,-.11,1.43),(.1,.06*w,.07*w)),'upperarm'+l,'pele'); P(es((s*.56,-.07,1.44),(.12,.082*w,.078*w)),'lowerarm'+l,'pele'); P(to((s*.69,-.07,1.44),.07*w,.024,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'couro')
+            mu!=3 and [P(es((s*.045*w,.115*w+.012*(k==1),1.12+k*.075),(.046*w,.032,.036)),'spine_01' if k<1 else 'spine_02','pele') for k in range(3)]
+        if mu==1: P(to((0,.0,1.28),.235*w,.026,(.78,.66,1),(0,.72,0)),'spine_03','roupa')
+        P(cx((0,.17*w,.8),(.2,.03,.34),(.06,0,0),.02),'pelvis','roupa'); P(cx((0,-.15*w,.8),(.22,.03,.36),(-.06,0,0),.02),'pelvis','roupa')
     if g.get('faixas'):
         for k in range(5): P(to((0,0,1.02+k*.1),.165*w,.02,(1.05,.82,1),(.15*(-1)**k,0,0)),'spine_02','sob')
         [h(to((0,.01,z(1.64+k*.07)),.118,.014,(1,1.05,1),(.2*(-1)**k,.1,0)),'sob') for k in range(3)]
@@ -50,7 +62,7 @@ def monta(n):
 _g0=globals()['monta']
 # materiais extras
 src2=open('gente.py').read(); exec(src2[src2.index('def monta(n):'):src2.index("exec(src[src.index(\"rig.data.pose_position='POSE'\")")].replace('def monta(n):','def _monta(n):').replace("NM=['pele'","NM=['dente','preto','pele'").replace("C=dict(olho=","C=dict(dente=(248,238,214),preto=(30,22,34),olho="))
-VERDE=(116,158,82)
+RUBRO=(186,58,44)   # regra do dono: orcs sempre vermelhos e musculosos
 G_.update(
  # moradores
  taverneiro=dict(pele=(238,182,140),cab=(140,72,44),roupa=(236,226,204),sob=(120,72,48),avental=(120,72,48),calca=(90,76,70),bota=(70,50,44),barba='bigode',careca=1,forte=1.2,K=1.04),nobre=dict(pele=(246,200,164),cab=(120,84,58),roupa=(120,60,130),sob=(236,196,96),calca=(70,58,86),bota=(66,46,52),capa=(92,44,104),barba='cheia',K=1.04),
@@ -58,8 +70,8 @@ G_.update(
  dama=dict(f=1,pele=(250,206,172),cab=(92,58,44),roupa=(176,70,96),sob=(244,222,190),saia=1,longo=1,K=1.0),marujo=dict(pele=(216,156,112),cab=(66,46,42),roupa=(236,236,240),sob=(64,104,170),calca=(56,66,104),bota=(70,50,46),barba='cheia',mascara=0,forte=1.08,K=1.04),
  elfo=dict(pele=(250,214,178),cab=(246,220,140),roupa=(196,70,56),sob=(246,206,110),calca=(120,60,54),bota=(96,56,44),orelha=1.2,longo=1,manto=1,K=1.08),elfa=dict(f=1,pele=(252,216,184),cab=(248,226,150),roupa=(204,74,60),sob=(248,212,120),saia=1,longo=1,orelha=1.2,K=1.05),
  guardaelfo=dict(pele=(250,214,178),cab=(246,220,140),roupa=(196,70,56),sob=(236,196,110),calca=(120,60,54),bota=(150,110,70),armadura=1,longo=1,orelha=1.2,arma='lanca',capa=(176,50,46),K=1.1),
- orc=dict(pele=VERDE,cab=(44,38,48),roupa=(130,80,54),sob=(92,60,48),calca=(104,72,54),bota=(66,48,44),presas=1,orelha=.7,forte=1.26,careca=1,K=1.12),orca=dict(f=1,pele=(134,172,94),cab=(60,40,48),roupa=(150,60,50),sob=(226,196,150),calca=(104,72,54),bota=(66,48,44),presas=1,orelha=.7,longo=1,forte=1.12,K=1.06),
- guardaorc=dict(pele=VERDE,cab=(44,38,48),roupa=(150,50,44),sob=(110,104,116),calca=(84,62,54),bota=(74,64,70),armadura=1,presas=1,orelha=.7,ombreira=1,forte=1.24,arma='machado',K=1.14),
+ orc=dict(pele=RUBRO,cab=(36,28,36),roupa=(104,72,50),sob=(226,196,150),calca=(92,66,54),bota=(66,48,44),olho=(255,214,90),presas=1,orelha=.7,forte=1.3,careca=1,coque=1,musculo=1,K=1.16),orca=dict(f=1,pele=(200,74,54),cab=(40,30,38),roupa=(104,72,50),sob=(226,196,150),calca=(92,66,54),bota=(66,48,44),olho=(255,214,90),presas=1,orelha=.7,longo=1,forte=1.26,musculo=2,K=1.1),
+ guardaorc=dict(pele=RUBRO,cab=(36,28,36),roupa=(70,62,72),sob=(110,104,116),calca=(84,62,54),bota=(74,64,70),olho=(255,214,90),armadura=1,presas=1,orelha=.7,ombreira=1,forte=1.32,musculo=3,arma='machado',K=1.14),
  # inimigos
  bandido=dict(pele=(222,166,124),cab=(66,46,44),roupa=(120,58,52),sob=(66,52,60),calca=(84,70,70),bota=(62,46,44),capuz=1,mascara=1,arma='espada',K=1.04),bandida=dict(f=1,pele=(240,190,150),cab=(196,72,48),roupa=(96,60,72),sob=(206,150,84),calca=(70,58,70),bota=(62,46,50),longo=1,mascara=1,arma='adaga',arma2='adaga',K=1.02),
  bruto=dict(pele=(216,152,112),cab=(74,46,40),roupa=(140,92,60),sob=(96,64,50),calca=(82,72,84),bota=(66,48,44),careca=1,barba='cheia',forte=1.34,ombreira=1,arma='maca',K=1.16),arqueiro=dict(pele=(226,172,130),cab=(110,74,50),roupa=(94,104,62),sob=(120,84,56),calca=(88,72,60),bota=(70,50,44),capuz=1,arma='arco',K=1.03),
@@ -78,8 +90,8 @@ def pose_mob(g,m,i):
     m!='morre' and gira_osso(pb['neck_01'],'X',math.radians(16))
 if __name__=='__main__' or 1:
     T='t' in ARGS; GG='g' in ARGS; ids=[a for a in ARGS if a in G_]; import json,os
-    if MODO=='mob': PX=132 if not GG else 224
-    PPx=PP; alvo=.95 if MODO=='npc' else .95+.12*0
+    if MODO=='mob': PX=172 if not GG else 296
+    PPx=PP; PX=108 if MODO=='npc' else PX; alvo=1.05
     camera(sc,PX/PPx,(0,0,alvo*(1.7 if GG else 1)),PX,ss=4 if not GG else 3,elev=40); idm=mat_id(); out=[]
     for n in ids:
         rig.data.pose_position='REST'; R0.scale=(1,1,1); R0.rotation_euler=(0,0,0); R0.location=(0,0,0); [setattr(b,'matrix_basis',Matrix()) for b in pb]; up(); novos,g=monta(n); rig.data.pose_position='POSE'; R0.scale=(1.2*g['K']*(1.7 if GG else 1),)*3; cels=[]
@@ -93,7 +105,7 @@ if __name__=='__main__' or 1:
         nome=n+('_g' if GG else '')
         if T: out.append(W)
         else:
-            W.save(nome+'.png'); J=json.load(open('cores2.json')) if os.path.exists('cores2.json') else {}; J[n]={k:list(c) for k,c in zip(M,CORES)}; J.setdefault('_cel',{})[nome]=[PX,len(FR),{84:64,132:88,224:150}[PX]]; json.dump(J,open('cores2.json','w')); print('OK',nome,flush=True)
+            W.save(nome+'.png'); J=json.load(open('cores2.json')) if os.path.exists('cores2.json') else {}; J[n]={k:list(c) for k,c in zip(M,CORES)}; J.setdefault('_cel',{})[nome]=[PX,len(FR),round(PX/2+alvo*(1.7 if GG else 1)*PPx*math.cos(math.radians(40)))]; json.dump(J,open('cores2.json','w')); print('OK',nome,flush=True)
         for o in novos: bpy.data.objects.remove(o)
     if T:
         nc=3 if MODO=='mob' else 6; w,h=out[0].size; V=Image.new('RGBA',(w*nc,h*((len(out)+nc-1)//nc)),(96,130,72,255)); [V.alpha_composite(o,(k%nc*w,k//nc*h)) for k,o in enumerate(out)]; V.save(f'/tmp/bando_{MODO}.png')
