@@ -35,7 +35,7 @@ def fotos(sc,px,ss,idm,tmp):
 def leve(sc,px,cores,brilho=(),ss=4,idm=None,tmp='/tmp/r.png',linha=True):
     """cores = lista RGB dos materiais; brilho = índices que ignoram a sombra"""
     A,L,I=fotos(sc,px,ss,idm,tmp); K=np.array(cores,float); h=A.shape[0]; ch=A[...,3]>127
-    ix=np.argmin(((A[...,None,:3].astype(float)-K[None,None])**2).sum(-1),-1) if h<900 else None
+    ix=np.concatenate([np.argmin(((A[j:j+64,:,None,:3].astype(np.float32)-K[None,None].astype(np.float32))**2).sum(-1),-1) for j in range(0,h,64)])
     ix=np.where(ch,ix,-1); B=blocos(ix,px,ss)[...,0]; cont=np.stack([(B==i).sum(-1) for i in range(len(K))],-1).astype(float); cheio=cont.sum(-1)>ss*ss*.5
     for i in brilho: cont[...,i]*=1.5
     id_=cont.argmax(-1); lb=blocos(L.astype(float),px,ss); al=lb[...,3]/255; lu=(lb[...,:3].mean(-1)*al).sum(-1)/np.maximum(al.sum(-1),1e-3)/255; t=(lu>LIM[0]).astype(int)+(lu>LIM[1])+(lu>LIM[2])

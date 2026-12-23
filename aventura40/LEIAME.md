@@ -106,3 +106,12 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Limite: dungeon 5 por dia (renova à meia-noite), raid 2 por semana (segunda-feira), em `dgLim`/`S.dge`. Sair e voltar em até 30 min não gasta outra (`S.dgr`). Difícil abre depois de vencer: vida x1,9, dano x1,45 e artefatos `_h_`.
 - Fotos em `img/dg/<id>.jpg` (640x360). As atuais são provisórias (`foto_dg.py`); o dono vai mandar as artes pelos prompts.
 - Ninguém nasce atrás de prédio ou copa: `escondido()` em `sistemas.js`; confere com `testa_escondidos.py`.
+
+## Masmorras com planta própria e chefes novos (23/dez/2026)
+- `masmorra.py`: cada id tem a sua planta (listas `SALAS` e `F` com formas r/e/c/o/h/l e buracos x/y; `POC` poças, `FAI` rios de lava com ponte, `CAR` tapetes, `TRI` trilho) e tamanho próprio (`TAM`). **A última sala é sempre a do chefe** e a primeira é a entrada (sem monstros). Ver só o desenho: `PLANTA=1 python3 masmorra.py dg_x` -> `/tmp/pl_x.png`. Fila: `filad.sh`.
+- `cena3d.py` usa `sensor_fit='HORIZONTAL'`: sem isso, mapa mais alto do que largo sai com a escala errada.
+- Minas = túneis com trilho; Tecelã = teia em anel; Templo = praça alagada; Abadia = igreja com nave e abside; Forja = três pisos entre rios de lava; Inverno = palácio com sala do trono; Tumba = pirâmide em zigue-zague; Coral = grutas em curva; Colmeia = favos; Santuário = estrela; Necrópole = galerias em pente; Cidadela = ilhas em espiral no céu; Covil = três guardas e o ninho.
+- Fotos do menu (`img/dg/<id>.jpg`) são as artes que o dono mandou em 23/dez.
+- `ferramentas/chefes.py` (usa `montaria.py`): 16 chefes, cada um igual à arte do dono. `python3 chefes.py <nome> [p|t|cai|h3]`. Saídas `ch_<nome>.png` (11 colunas) e `ch_<nome>_h.png` (6 colunas da habilidade: 0-3 preparo, 4-5 golpe).
+- `chefes.js`: `MAG[chefe]` = habilidades (nome, tempo, desenho). `ar()` cria área no chão (circ, anel, linha, cone; `fica` deixa poça, `pre` prende, `len` deixa lento, `puxa` puxa), `tiro()` cria projétil (`seg` persegue, `poca`, `onda`, `torn`, `bolha`). Cores por tema em `TE`. Eclipse (Nyxaros): ficar num círculo de luz.
+- Teste: `ferramentas/testa_chefe.py <dg> <chefe>` fotografa cada habilidade em 4 momentos.
