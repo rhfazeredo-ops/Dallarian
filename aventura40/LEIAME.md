@@ -79,3 +79,10 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - História: capítulos (missões com `p`), 78 pergaminhos (`PERG`: no chão do mapa indicado ou `bau` = baú de masmorra e chefes) e o passado do herói (`h` em `dados.js`). Lidos em `S.pg`.
 - Conquistas em `CONQ`; contadores em `S.st`; título escolhido em `S.tit`.
 - Teste: `ferramentas/testa_menu.py 844 390` e `667 375`; `testa_skill2.py` confere a segunda habilidade dos três heróis no nível 1.
+
+## Thrakar, guerreiro Gor da fúria (dez/2026) — `thrakar.js`
+
+- Classe `orc` (`GU`), save `pa40_save_orc`, começa em Rakk'Gor. Folhas `thr0` (inicial: a arte do espadão no ombro, `orc_ini`) e `thr` (nível 20: armadura escura com ouro, `orc`). A arte antiga parecida com a inicial, de espada para baixo, foi **descartada pelo dono**.
+- A Espadão · B Punho Gor (soco no chão: pouco dano, atordoa 2 s em volta) · X Golpe Sedento (suga 12% do dano: o dono pediu porcentagem baixa). Depois: Salto Esmagador 5, Urro de Guerra 8, Redemoinho 12, Fúria de Sangue 20.
+- A mana dele se chama **fúria** (`MANA`), barra laranja; cada acerto do Espadão devolve 4%.
+- Modelo em `ferramentas/thrakar.txt`, poses das skills em `hab.py`. Teste: `ferramentas/testa_thrakar.py`.

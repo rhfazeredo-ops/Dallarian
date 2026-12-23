@@ -16,7 +16,7 @@ class L(http.server.SimpleHTTPRequestHandler):
 N=123; a=http.server.ThreadingHTTPServer(('127.0.0.1',8791),functools.partial(S,directory=J)); b=http.server.ThreadingHTTPServer(('127.0.0.1',8792),L); [threading.Thread(target=x.serve_forever,daemon=True).start() for x in(a,b)]
 with sync_playwright() as p:
     br=p.chromium.launch(); ok=True
-    for cl,m,lv in(('paladino','ribeira',7),('xama','rakkgor',5),('druida','lunaria',22),('paladino','cidade',25)):
+    for cl,m,lv in(('paladino','ribeira',7),('xama','rakkgor',5),('druida','lunaria',22),('orc','rakkgor',21),('paladino','cidade',25)):
         er=[]; c=br.new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True); pg=c.new_page(); pg.on('pageerror',lambda e:er.append(str(e)[:200])); pg.on('console',lambda q:q.type=='error' and er.append(q.text[:200])); 
         pg.goto('http://localhost:8792/'); pg.evaluate("([c,m,lv])=>{localStorage['pa40_save'+(c==='paladino'?'':'_'+c)]=JSON.stringify({lv,mapa:m});localStorage.pa40_ultimo=JSON.stringify(c)}",[cl,m,lv]); pg.goto('http://localhost:8792/'); pg.wait_for_selector('#go',timeout=20000); pg.tap('#go'); pg.wait_for_timeout(500); pg.tap('#jg'); pg.wait_for_timeout(9000)
         f=pg.frames[-1]; r=f.evaluate("[!!window.JOGO&&JOGO.id,window.JOGO&&JOGO.pausa,document.getElementById('veu').className+'|'+document.getElementById('veu').textContent]"); print(cl,m,r,er[:3]); pg.screenshot(path=f'/tmp/apk_{cl}.png'); c.close()
