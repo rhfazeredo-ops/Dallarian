@@ -155,3 +155,8 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - `cenarios/estabulos.py` gera `estabulos.png` (5 estilos: hum, sol, lua, orc, des) e `estabulos_i.json`. Posição em `ESTAB` (`sistemas.js`): um por vila, vendedor na frente e **uma** montaria ao lado (regra do dono).
 - Árvores que atrapalhavam: `ESTAR` (tira a peça e abre a colisão) + `tira_arvore.py` (refaz o chão; originais em `antes_estabulo/`).
 - Vendedores novos: Anselma (Brumamar), Nuno (Amanhecer), Karim (Sahrim). Em Folháurea, Sylvara vende aves e os cavalos que eram do Tarel. Teste: `ferramentas/testa_estabulos.py`.
+
+## Monstros, versão 2 (dez/2026)
+- Bichos: `ferramentas/fera_novo.py` (anatomia nova, lido pelo `fera.py`). Humanoides: função `trato()` do `ferramentas/bando.py`. Mesmas células, colunas e nomes de cor, então as variações por cor seguem valendo. `bando.py mob <id> [g] m` refaz só o quadro caído.
+- Conferência: `ferramentas/testa_monstros.py` (os 309 monstros com a cor do jogo).
+- Morte: `desfaz.js` faz o monstro caído virar pixels azul-turquesa (0,5 s caído, depois ~1 a 2,4 s). Poções: `bebe('v')` vermelho com cruzinhas, `bebe('m')` azul com gotas. Teste: `ferramentas/testa_desfaz.py`.
