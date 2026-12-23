@@ -123,3 +123,13 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Modelo em `ferramentas/elarion.txt`: arco na mão esquerda, corda (`CO`) e flecha (`FL`, `FG` de energia) são curvas refeitas a cada quadro por `arco()`; a cambalhota gira a raiz (`ROLA` no `hab.py`).
 - Recorte com olhos verdes: `OLHOS="x0,y0,x1,y1;..." python3 recorta.py ...` protege os olhos do corte do fundo.
 - Teste: `ferramentas/testa_elarion.py` (telas) e `ferramentas/testa_elarion_combate.py` (cada habilidade passo a passo).
+
+## Lyandra, paladina Sanvari (23/dez/2026) — `lyandra.js`
+
+- Classe `paladina` (`LY`), save `pa40_save_paladina`, começa em Folháurea. Folhas `lya0` (inicial: couro e túnica vermelha, arte do dono, `paladina_ini`) e `lya` (nível 20: carmesim e ouro com capa, `paladina`).
+- **Pedidas pelo dono**: A Golpe de Espada · B Corte Divino (lâmina de luz que atravessa) · X Escudo Divino (três escudos giram, absorvem e explodem no fim). Depois: Voo da Fênix 5 (ave que pula entre inimigos), Voto Solar 8 (cura, provoca, -30% de dano), Carga de Escudo 12, Renascer da Fênix 20.
+- Modelo em `ferramentas/lyandra.txt`: `espada(p,z,plano)` na mão direita, `escudo(p,n)` na esquerda, `brilho(e)` acende a lâmina, `rastro(i,POSES,vert)` faz o risco de luz entre duas poses. Na sela, espada e escudo vão nas costas.
+- Cabelo solto: em `rabo()` as mechas fecham (`fe`) quando balançam; abertas, de frente viram aba de chapéu. Orelha alta demais vira chifre de perfil (câmera de 40°).
+- Talento de aparar: `aoApanhar` devolve `'aparou'` e o motor pula o dano. Asas de fogo = `asas_luz` tingida em `preparaHeroi`.
+- Ícones 3 e 5 do `hab2` tiveram o cabelo loiro pintado de ruivo para combinar com ela.
+- Testes: `ferramentas/testa_lyandra.py` (telas), `testa_lyandra_combate.py` (passo a passo), `testa_lyandra_talentos.py` (aparar, quebra, renascer, cura).
