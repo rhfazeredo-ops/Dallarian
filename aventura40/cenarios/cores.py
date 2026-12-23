@@ -1,0 +1,9 @@
+"""Junta as cores e tamanhos das folhas (gente, bando, fera) em cores.js e copia os sprites para cá."""
+import json,shutil,os,glob
+G='/home/claude/gente/'; L=lambda f:json.load(open(G+f)) if os.path.exists(G+f) else {}
+c={**L('cores0.json'),**L('cores2.json'),**L('cores.json')}; cel={}
+for f in('cores.json','cores2.json'): cel.update(L(f).get('_cel',{}))
+c.pop('_cel',None); open('cores.js','w').write('const CORES='+json.dumps(c,separators=(',',':'))+',CEL='+json.dumps(cel,separators=(',',':'))+',SOL='+open('soltos_i.json').read()+';')
+for n in list(cel)+[k for k in L('cores0.json')]+['v1','v2','v3']:
+    if os.path.exists(G+n+'.png'): shutil.copy(G+n+'.png',n+'.png')
+shutil.copy('/home/claude/heroi30/paladino_sela.png','paladino_sela.png'); print(len(cel),'folhas')

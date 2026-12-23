@@ -1,0 +1,35 @@
+# Copia o mundo 2.5D para o jogo (aventura/jogo/mundo40) e as fontes para aventura40/cenarios
+set -e
+O=/home/claude/mundo40; J=/home/claude/dallarian/aventura/jogo/mundo40; F=/home/claude/dallarian/aventura40/cenarios
+cd $O; python3 cores.py
+python3 - <<'P'
+import json,os,re,shutil
+from PIL import Image
+O='/home/claude/mundo40/';J='/home/claude/dallarian/aventura/jogo/mundo40/'
+s=open(O+'base.js').read(); B=json.loads(s[len('const B='):-1]); L=[]
+for m in list(B['mapa'])+['i_casa','i_taverna','i_capela','i_loja','i_botica','i_ferraria','i_catedral']: L+=[m+'_fundo.png',m+'_frente.png',m+'.json']
+u=set()
+for q in B['mob'].values(): u.add(q['f']+('_g' if q.get('g') else ''))
+for q in B['npc'].values(): u.add(q['b'])
+u|=set('zeca dama odilon elisa dimas rosalva juvencio nobre elfa elfo orc orca guarda guardaelfo guardaorc v1 v2 v3 cavalo tigre ave lobog grifo hipogrifo manticora grifo_v hipogrifo_v manticora_v coelho raposa cervo soltos paladino paladino_sela continente'.split())
+L+=[x+'.png' for x in u]+['base.js','cores.js','dados.js','sistemas.js','motor.js','jogo.html']
+t=0
+for f in L:
+    if f.endswith('.png'):
+        a=Image.open(O+f)
+        if not(os.path.exists(J+f) and os.path.getmtime(J+f)>os.path.getmtime(O+f)):
+            if a.mode=='RGBA' and f.endswith('_fundo.png'): a=a.convert('RGB')
+            n=a.getcolors(256)
+            if n:   # até 256 cores: paleta exata, sem perda
+                import numpy as np
+                b=np.array(a.convert('RGBA')); u32=b.view(np.uint32)[...,0]; c,i=np.unique(u32,return_inverse=True); p=c.view(np.uint8).reshape(-1,4); q=Image.fromarray(i.reshape(u32.shape).astype(np.uint8),'P'); q.putpalette(p[:,:3].tobytes()); 
+                if (p[:,3]<255).any(): q.info['transparency']=bytes(p[:,3]); q.save(J+f,transparency=bytes(p[:,3]),optimize=True)
+                else: q.save(J+f,optimize=True)
+            else: a.save(J+f,optimize=True)
+    else: shutil.copy(O+f,J+f)
+    t+=os.path.getsize(J+f)
+for f in os.listdir(J):
+    if f not in L: os.remove(J+f); print('saiu',f)
+print(len(L),'arquivos',round(t/1e6,1),'MB')
+P
+cp *.py *.cjs publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,variantes}.py /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/sela.py $F/ferramentas/
