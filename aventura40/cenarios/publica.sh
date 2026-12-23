@@ -32,4 +32,4 @@ for f in os.listdir(J):
     if f not in L: os.remove(J+f); print('saiu',f)
 print(len(L),'arquivos',round(t/1e6,1),'MB')
 P
-cp *.py *.cjs publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,variantes}.py /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/{sela,hab,luzes,efeitos}.py $F/ferramentas/
+cp *.py *.cjs publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,variantes}.py /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/{sela,hab,luzes,efeitos,icones}.py $F/ferramentas/

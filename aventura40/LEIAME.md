@@ -53,3 +53,10 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - `TAL` = 3 árvores (Proteção, Retribuição, Sagrado), 5 linhas; `LINHA` = pontos exigidos para abrir cada linha. 1 ponto por nível a partir do 2, máximo 39. `tl('id')` = nível do talento; os efeitos estão em `habil.js` e `motor.js`.
 - Botão "Testar tudo" (`S.teste`) libera tudo sem mudar o nível: tirar antes do lançamento.
 - Arte: `ferramentas/hab.py` (poses, célula 160, pé 80,109), `luzes.py` (martelo dourado e asas), `efeitos.py` (círculo, bolha, anel, raio, cura em pixel exato), `icones.py`, leão = `fera.py leao g`.
+
+## Telas de fora do jogo (`aventura/jogo/index.html` + `front.js`)
+- Início → Seus heróis (seleção, com lixeira para deletar e "Desfazer" por 8 s) → Criar herói (escolhe a raça, aparecem os heróis dela). "Sair" do jogo volta para a seleção.
+- `RACAS` e `HER` no `front.js`. Herói novo pronto no 2.5D: pôr `ok: 1` nele e fazer o `motor.js` ler o save dele (`pa40_save_<classe>`; Dallarian usa `pa40_save`).
+- Fundo do salão: `img/ui/salao.jpg`; `PE` = ponto onde o herói pisa e `TOC` = tochas, em pixels da imagem 1914x822. O dono vai mandar um fundo novo, de dia.
+- Peças em pixel (logo, brasões, molduras, ícones): `ferramentas/telas/pecas.py` e `logo.py` → `img/tela/`. Letra: Almendra (títulos) e Nunito.
+- `index.html` não carrega mais os dados do 2D antigo. Som: `pa_audio` = [música, efeitos], vale também dentro do jogo.
