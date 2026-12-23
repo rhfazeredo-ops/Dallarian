@@ -133,3 +133,20 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Talento de aparar: `aoApanhar` devolve `'aparou'` e o motor pula o dano. Asas de fogo = `asas_luz` tingida em `preparaHeroi`.
 - Ícones 3 e 5 do `hab2` tiveram o cabelo loiro pintado de ruivo para combinar com ela.
 - Testes: `ferramentas/testa_lyandra.py` (telas), `testa_lyandra_combate.py` (passo a passo), `testa_lyandra_talentos.py` (aparar, quebra, renascer, cura).
+
+## Vaelor, mago arcano Sanvari (23/dez/2026) — `vaelor.js`
+
+- Classe `arcano` (`AR`), save `pa40_save_arcano`, começa em Folháurea. Folhas `vae0` (inicial: manto vinho e capinha roxa, arte do dono, `arcano_ini`) e `vae` (nível 20: roxo, magenta e ouro, `arcano`).
+- **Pedidas pelo dono**: A Tiro Arcano · B Mísseis Arcanos (setas que perseguem) · X Teleporte (para no primeiro obstáculo, nunca atravessa parede). Depois: Fenda do Vazio 5, Barreira de Prisma 8, Raio Arcano 12 (`hab_vae.png`), Ascensão Arcana 20.
+- Modelo em `ferramentas/vaelor.txt`. **Manto comprido**: `manto(sw,on)` refaz a malha a cada quadro em volta das pernas (anéis; `lim_` limita quanto um anel cresce sobre o de cima, senão a barra pisca na corrida; montado = manto curto e aberto). Serve para qualquer herói de saia ou manto longo.
+- De costas (direções 3, 4 e 5) o raio e as setas que acabaram de nascer são desenhados atrás dele (`costas()`).
+- Testes: `ferramentas/testa_vaelor.py`, `testa_vaelor_combate.py`, `testa_vaelor_casos.py`.
+
+## Vilas vivas, nomes, câmera e mapas (23/dez/2026, pedidos do dono)
+
+- **Nenhum civil parado à toa, em nenhuma vila, cidade, taverna, loja ou casa** (`vida.js`): vendedor, estábulo e ponto de voo sempre têm um freguês negociando; os outros conversam de dois em dois (`pr` = parceiro, `tp` = tipo de conversa em `PROSA`) ou andam sem parar (`vidaNpc`). Balões em `vidaBaloes`. Quem passeia para quando o herói chega perto, para dar para falar.
+- **Nomes** (`nomes.js`): todo NPC tem nome e sobrenome no jeito da raça (Corre-Luar, Alta-Terra, Quebra-Crânio). `SOBRE` = pessoas da história; `POVO` = moradores e guardas, sem repetir no mesmo mapa. NPC novo entra no `SOBRE`.
+- **Câmera**: zoom 25% mais perto (`Z` em passos de 0,5; 2,5 na maioria dos celulares). Interiores mostram a sala inteira.
+- **Botões de ação** a 78% (`#ac{transform:scale(.78)}`). Não diminuir mais: já estão no limite do dedo.
+- **Minimapa** abre só a área atual (`local.js`: arrastar, pinça, saídas, casas, missões). **Menu > Mapa** abre o mapa-múndi, que arrasta com o dedo mesmo começando em cima de um lugar.
+- Teste: `ferramentas/testa_vilas.py` (conta civis parados em todas as vilas).

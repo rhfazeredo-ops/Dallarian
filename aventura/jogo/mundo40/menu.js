@@ -1,5 +1,5 @@
 // HUD (minimapa, alvo, avisos) e o menu dos três tracinhos: talentos, história, coleção (skins e montarias), conquistas, missões e mapa.
-let mmc=null;function menuIni(){S.st=Object.assign({k:0,m:0,ch:{},dg:{}},S.st);S.conq=S.conq||{};S.pg=S.pg||{};mmc=$('mmc');if(GU)$('bar').classList.add('gu');$('bn').onclick=abreMenu;$('mm').onclick=()=>!conv&&!JAN&&abre(true);vejaConq(1)}
+let mmc=null;function menuIni(){S.st=Object.assign({k:0,m:0,ch:{},dg:{}},S.st);S.conq=S.conq||{};S.pg=S.pg||{};mmc=$('mmc');if(GU)$('bar').classList.add('gu');$('bn').onclick=abreMenu;$('mm').onclick=()=>!conv&&!JAN&&abreLocal();vejaConq(1)}
 const T0='../img/tela/',ico=(t,i,n,s)=>icoH([t,i,n],s),cad=()=>{const i=el('img','cdo');i.src=T0+'cadeado.png';i.alt='Bloqueado';return i};
 // ---------- pergaminhos no chão ----------
 const lidos=()=>PERG.filter(p=>S.pg[p[0]]).length;let PGS=[];
