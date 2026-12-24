@@ -16,7 +16,7 @@ maga:[['Brinco de Salamandra','A cada quatro Setas de Fogo, uma explode em volta
 bruxo:[['Frasco de Almas','O Dreno de Vida cura 40% mais.','As almas lá dentro discutem o tempo todo.','calice_ametista'],['Crânio Sussurrante','Quem morre no Dreno de Vida vira dois espíritos, que lutam por você.','Sabe o nome de todo mundo que ele já matou.','idolo_ametista']],
 gelo:[['Relógio Parado','Inimigos ficam congelados por mais 0,8 segundo.','Parou na noite do eclipse. Sylveth ainda dá corda nele.','sinete_safira'],['Lágrima do Eclipse Eterno','A Lança Glacial ricocheteia em mais um inimigo.','Chorada há cem anos, e nunca derreteu.','orbe_safira']],
 feral:[['Presa da Primeira Caçada','O Bote recarrega na hora se matar o alvo.','Fenric não lembra da caçada. O gosto ele lembra.','garra_ametista'],['Coração da Fera','Trocar de forma solta uma onda que fere e atordoa em volta. Uma vez a cada 4 segundos.','Bate no mesmo ritmo que o dele.','runa_ametista']]};
-const HA_IC=null,HK=['e','l'].map(q=>'hr_'+CLASSE+'_'+q);
+const HA_IC='hart',HK=['e','l'].map(q=>'hr_'+CLASSE+'_'+q);
 HK.forEach((k,i)=>{const[n,ef,d,ic]=HA[CLASSE][i],j=Object.keys(HA).indexOf(CLASSE)*2+i,v=i?{hp:8,dm:.9,mp:4}:{hp:5,dm:.6,mp:2.5},it={n,ef,d,ty:'art',q:i?'l':'e',rq:i?20:12,cl:1,ic:'hr_'+k};
  for(const a in v)Object.defineProperty(it,a,{enumerable:true,get:()=>Math.round(v[a]*Math.max(S.lv,it.rq))});Object.defineProperty(it,'il',{enumerable:true,get:()=>Math.max(S.lv,it.rq)+(i?12:8)});B.it[k]=it;B.ic['hr_'+k]=HA_IC?[HA_IC,j,24]:B.ic[ic]||B.ic.orbe_topazio});
 const temHA=k=>S.eq.includes(k)||tem(k)>0;

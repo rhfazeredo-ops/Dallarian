@@ -228,7 +228,7 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 ## Artefatos de herói, ícones de equipamento e moedas (24/dez/2026) — `heroart.js`, `equip.js`
 - **Artefatos de herói:** 2 por classe (épico nv 12, lendário nv 20), definidos em `HA`. Só existem para o herói certo, crescem com o nível e mudam uma habilidade. O efeito mora no arquivo de cada herói, atrás de `AE()` (épico em uso) e `AL()` (lendário em uso).
 - Queda: `HA_CH`, uma vez por entrada, do chefe final. Épico em qualquer dungeon ou raid; lendário só nas 4 dungeons das raças e nas raids. Cada tentativa sem sorte aumenta a chance seguinte. Aba Artefatos na Coleção; com `S.teste` tem botão de pegar.
-- Ícones provisórios (joias antigas) até o dono mandar a folha de 30: aí `HA_IC='hart'` em `heroart.js` e bolsas em `bolsas.png`.
+- Ícones definitivos do dono: `icones_hart.py folha.png` gera `img/hart.png` (24, na ordem das chaves de `HA`, épico e lendário) e `img/bolsas.png` (pano, couro, reforçada, estrelas, mochila, moedas), com células de 192 px. O monte de moedas aparece ao lado do dinheiro por `dinJ()`.
 - **Ícones de armas, luvas e elmos das dungeons:** `icones_equip.py` corta a folha do dono e gera `img/equip.png` + `equip.js` com clarão da cor da dungeon (raios na Difícil). `icones_dono.py` encaixa folhas em tiras já existentes.
 - **Dinheiro:** `moeda()` devolve sinais (\ue001 ouro, \ue002 prata, \ue003 bronze); `rico()` troca por moedinha no HTML e `txtMo` no canvas. Nunca pôr `moeda()` direto em `textContent`.
 - Testes: `testa_artefatos.py [classes]` (compara com e sem cada artefato), `testa_moedas.py`.
