@@ -232,3 +232,5 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - **Ícones de armas, luvas e elmos das dungeons:** `icones_equip.py` corta a folha do dono e gera `img/equip.png` + `equip.js` com clarão da cor da dungeon (raios na Difícil). `icones_dono.py` encaixa folhas em tiras já existentes.
 - **Dinheiro:** `moeda()` devolve sinais (\ue001 ouro, \ue002 prata, \ue003 bronze); `rico()` troca por moedinha no HTML e `txtMo` no canvas. Nunca pôr `moeda()` direto em `textContent`.
 - Testes: `testa_artefatos.py [classes]` (compara com e sem cada artefato), `testa_moedas.py`.
+
+**Skins de fragmento da Sylveth e do Fenric (24/dez):** `sylg` Sacerdotisa da Lua Antiga, `sylp` Viajante das Neves (sem cajado, cristal na mão), `sylc` Dama dos Cristais (cristais nas duas mãos); `fenw` Lobo do Luar, `fenu` Guardião dos Ursos. Feras por skin em `FERAS`: `_lobo` (juba branca, marcas azuis; lobisomem `fenlw`) e `_mel` (juba castanha; `fenlu`). Skin nova também precisa entrar em `sk` do herói em `front.js` (tela Seus heróis), `SKIN_CONQ`, `FR_ART` e `icones_frag.py`.

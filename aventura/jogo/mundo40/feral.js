@@ -1,7 +1,7 @@
 // Fenric, o druida feral: vira tigre e urso a qualquer hora (as habilidades mudam junto) e, na Fúria da Lua Cheia, lobisomem. Só vale quando ele é o herói (FL).
 // P.forma: 0 elfo · 1 tigre · 2 urso · 3 lobisomem. Folhas fen_*: célula 200, 12 colunas x 16 linhas, 24 quadros por direção (0-3 parado, 4-9 corrida, 10-14 patada, 15-19 especial, 20-23 urro).
 // Cada roupa pode ter as próprias feras: basta uma linha em FERAS com a arte da roupa.
-const FERAS={padrao:['','fen_tigre','fen_urso','fenl']},feraDe=i=>(FERAS[HEROI.art[roupa()]]||FERAS.padrao)[i];
+const FERAS={padrao:['','fen_tigre','fen_urso','fenl'],feral_lobo:['','fen_tigre_lobo','fen_urso_lobo','fenlw'],feral_urso:['','fen_tigre_mel','fen_urso_mel','fenlu']},feraDe=i=>(FERAS[HEROI.art[roupa()]]||FERAS.padrao)[i];
 const FPE=126,FCOL=n=>[n%12,Math.floor(n/12)];let RISC=[],LUAS=[],PUFO=[],ONDA=[];
 if(FL){
 const NF=['Elfo','Tigre','Urso','Lobisomem'];

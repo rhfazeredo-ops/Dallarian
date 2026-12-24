@@ -1,10 +1,10 @@
 # Lunara, druida elfa da noite (lido pelo heroi.py; EL = roupa elevada)
-OF=.02; Xs=lambda sg:(lambda x,z=0,y=0:(sg*(x+OF),-.07+y,1.44+z))
+AM=globals().get('AM','creme'); OF=.02; Xs=lambda sg:(lambda x,z=0,y=0:(sg*(x+OF),-.07+y,1.44+z))
 def curva(pts,rs,m,b):
     cu=bpy.data.curves.new('g','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; s=cu.splines.new('BEZIER'); s.bezier_points.add(len(pts)-1)
     for p,r,q in zip(pts,rs,s.bezier_points): q.co=p; q.handle_left_type=q.handle_right_type='AUTO'; q.radius=r
     o=bpy.data.objects.new('g',cu); sc.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH'); return P(bpy.context.object,b,m) if b else bpy.context.object
-for m_ in('pele','creme','couro','calca'): man.data.materials.append(M[m_])
+for m_ in('pele',AM,'couro','calca'): man.data.materials.append(M[m_])
 for f_ in man.data.polygons:   # o corpo de baixo aparece nas frestas: pele no rosto, manga no braço, couro no pé
     w_=man.matrix_world@f_.center; f_.material_index=1 if w_.z>1.5 and abs(w_.x)<.14 else 2 if abs(w_.x)>.15 and w_.z>1.2 else 3 if w_.z<.4 else 4 if w_.z<.95 else 0
 S3,S1='spine_03','spine_01'; bd='couroe' if LL_ else 'prata2' if GL_ else 'ouro' if EL else 'folha'; NV_=LL_ or BQ_ or GL_
@@ -21,6 +21,13 @@ elif GL_ and not EL:   # maga de gelo, inicial: capinha gasta com constelação,
     for i in range(18): a=i*math.tau/18; P(co((math.cos(a)*.285,math.sin(a)*.225-.02,1.325),(math.cos(a)*.318,math.sin(a)*.25-.02,1.225+.035*(i%3)),.052,.004,5),S3,'barra' if i%2 else 'capaz')
     P(es((0,.205,1.41),(.034,.022,.034)),S3,'prata'); [P(co((0,.21,1.41),(math.sin(a)*(.075 if k%2==0 else .045),.215,1.41+math.cos(a)*(.075 if k%2==0 else .045)),.018,.003,5),S3,'prata') for k,a in enumerate(j*math.tau/8 for j in range(8))]
     for x_,z_ in((-.13,1.42),(-.19,1.375),(-.12,1.345),(-.05,1.36),(.17,1.38)): P(es((x_,.2-.55*abs(x_)+.05,z_),(.017,.014,.017)),S3,'prata')
+elif G1:   # Sacerdotisa da Lua: peitoral de prata, gola alta e pedra
+    P(to((0,-.0,1.48),.085,.034,(1.2,1.1,1)),S3,'prata2'); P(es((0,.03,1.42),(.13,.1,.06)),S3,'pele'); [P(es((q*.075,.095,1.335),(.075,.07,.062)),S3,'prata') for q in(-1,1)]; [P(to((q*.075,.155,1.335),.03,.009,(1,1,1),(math.pi/2,0,0)),S3,'prata2') for q in(-1,1)]; los((0,.14,1.455),.045,.035,m='gema',b=S3); los((0,.165,1.27),.04,.03,m='gema',b=S3)
+    [curva([(q*.13,.09,1.27),(q*.06,.14,1.2),(q*.03,.135,1.06)],[.014]*3,'prata2',S3) for q in(-1,1)]; P(to((0,-.0,1.23),.158,.014,(1.05,.85,1)),S3,'prata2')
+elif G2:   # Viajante das Neves: blusa creme cruzada, gola azul
+    P(to((0,-.0,1.485),.085,.034,(1.2,1.1,1)),S3,'verde2'); P(es((0,.05,1.4),(.06,.085,.06)),S3,'pele'); P(es((0,.015,1.31),(.165,.13,.1)),S3,'creme'); [P(es((q*.075,.088,1.315),(.082,.077,.072)),S3,'creme') for q in(-1,1)]; [curva([(q*.12,.13,1.4),(q*.05,.165,1.345),(0,.168,1.3)],[.018]*3,'prata2',S3) for q in(-1,1)]; los((0,.14,1.455),.034,.03,m='gema',b=S3); P(to((0,-.0,1.215),.156,.014,(1.05,.87,1)),S3,'prata2')
+elif G3:   # Dama dos Cristais: corpete com bojo cinza, ombros nus, gola alta
+    P(es((0,.0,1.435),(.17,.115,.085)),S3,'pele'); P(to((0,-.0,1.485),.08,.034,(1.15,1.1,1)),S3,'verde2'); P(to((0,-.0,1.512),.076,.01,(1.15,1.1,1)),S3,'prata2'); [P(es((q*.075,.09,1.335),(.08,.075,.066)),S3,'cinza') for q in(-1,1)]; [curva([(q*.155,.06,1.4),(q*.08,.15,1.385),(0,.165,1.34)],[.014]*3,'prata2',S3) for q in(-1,1)]; [curva([(q*.15,.07,1.29),(q*.07,.155,1.27),(0,.15,1.19)],[.014]*3,'prata2',S3) for q in(-1,1)]; [curva([(q*.13,.09,1.24),(0,.135,1.1)],[.01]*2,'prata2',S3) for q in(-1,1)]
 elif GL_:   # elevada: gola alta, pedra de gelo no peito, decote claro
     P(to((0,-.0,1.48),.085,.032,(1.2,1.1,1)),S3,'prata2'); P(es((0,.055,1.38),(.05,.082,.07)),S3,'pele'); los((0,.155,1.43),.05,.04,m='gema',b=S3); [curva([(q*.1,.1,1.46),(q*.06,.155,1.38),(q*.11,.14,1.28),(q*.05,.14,1.12)],[.013]*4,'prata2',S3) for q in(-1,1)]
 else:
@@ -32,7 +39,22 @@ else:
 c=co((0,0,.99),(0,0,1.05),.155,.15,20); c.scale=(1.08,.86,1); P(c,'pelvis','couro'); P(cx((.03,.135,1.02),(.07,.025,.055),b=.008),'pelvis','ouro'); P(cx((.03,.145,1.02),(.036,.025,.026),b=.004),'pelvis','couroe')
 if not GL_: P(es((-.18,.09,.92),(.066,.056,.075)),'pelvis','couro'); P(to((-.175,.09,.975),.034,.011),'pelvis','folha'); [P(co((-.175+d*.018,.09,.98),(-.18+d*.05,.1,1.07),.016,.003,5),'pelvis','flor' if d==0 else 'verde') for d in(-1,0,1)]
 # vestido: saia aberta com barra clara em pontas
-c=co((0,0,.36 if BQ_ else .28 if GE_ else .6),(0,0,1.0),.3 if BQ_ else .33 if GE_ else .235,.15,24); c.scale=(1,.86,1); P(c,'pelvis','vest' if BQ_ or GE_ else 'couro2' if LL_ else 'verde')
+if G1:   # tanga de prata, placas no quadril e penas lilás; frente aberta
+    c=co((0,0,.86),(0,0,1.0),.13,.165,20); c.scale=(1.04,.86,1); P(c,'pelvis','verde'); P(co((0,.13,.98),(0,.12,.78),.085,.01,4,False),'pelvis','prata2')
+    for q in(-1,1): P(es((q*.15,.02,.96),(.07,.13,.09),(0,q*.3,0)),'pelvis','prata'); [P(co((q*(.13+.03*k),.1-.07*k,.93),(q*(.17+.05*k),.12-.09*k,.66-.05*k),.045,.008,5,False),'pelvis','pena' if k%2 else 'pena2') for k in range(4)]
+    for i in range(9): a=-math.pi/2+(i-4)*.36; P(co((math.cos(a)*.16,math.sin(a)*.14,.97),(math.cos(a)*.33,math.sin(a)*.32,.1),.08,.1,4,False),'pelvis','pena' if i%2 else 'pena2'); P(co((math.cos(a)*.325,math.sin(a)*.315,.12),(math.cos(a)*.37,math.sin(a)*.37,.03),.095,.02,4,False),'pelvis','prata' if i%2 else 'pena')
+if G3:   # vestido longo com duas fendas na frente e barra de prata
+    for i in range(17):
+        a=i*math.tau/17+math.pi/2; f_=abs(math.atan2(math.sin(a-math.pi/2),math.cos(a-math.pi/2)))
+        if .3<f_<.85: continue
+        e_=.35+.02*(i%2); p0=(math.cos(a)*.15,math.sin(a)*.13,1.0); p1=(math.cos(a)*e_,math.sin(a)*e_*.92,.085); P(co(p0,p1,.07,.105,4,False),'pelvis','verde' if i%2 else 'verde2'); P(co((math.cos(a)*(e_-.008),math.sin(a)*(e_-.008)*.92,.12),(math.cos(a)*(e_+.012),math.sin(a)*(e_+.012)*.92,.05),.107,.11,4,False),'pelvis','prata2')
+    c=co((0,0,.84),(0,0,1.0),.19,.158,24); c.scale=(1.02,.88,1); P(c,'pelvis','verde')
+    for q in(-1,1): curva([(q*.1,.15,1.0),(q*.15,.19,.75),(q*.2,.25,.4),(q*.24,.31,.07)],[.014]*4,'prata2','pelvis'); curva([(q*.2,.09,.92),(q*.26,.15,.6),(q*.33,.2,.08)],[.013]*3,'prata2','pelvis')
+if G2:   # casaco azul curto, pelo na cintura
+    for i in range(12): a=i*math.tau/12; P(co((math.cos(a)*.14,math.sin(a)*.12,.98),(math.cos(a)*.21,math.sin(a)*.18,.87-.02*(i%2)),.055,.004,6),'pelvis','pluma' if i%2 else 'pluma2')
+    for i in range(9): a=-math.pi/2+(i-4)*.42; P(co((math.cos(a)*.15,math.sin(a)*.13,.98),(math.cos(a)*.27,math.sin(a)*.25,.34),.075,.085,4,False),'pelvis','verde' if i%2 else 'verde2'); P(co((math.cos(a)*.267,math.sin(a)*.247,.36),(math.cos(a)*.276,math.sin(a)*.257,.31),.087,.088,4,False),'pelvis','prata2')
+if G1 or G2 or G3: pass
+else: c=co((0,0,.36 if BQ_ else .28 if GE_ else .6),(0,0,1.0),.3 if BQ_ else .33 if GE_ else .235,.15,24); c.scale=(1,.86,1); P(c,'pelvis','vest' if BQ_ or GE_ else 'couro2' if LL_ else 'verde')
 if GL_ and not EL: P(to((0,0,.605),.236,.015,(1,.86,1)),'pelvis','prata2'); P(co((-.075,.2,.62),(-.055,.15,.96),.013,.01,6),'pelvis','prata2')
 if GE_:   # sobressaia azul aberta na frente, com barra de prata
     P(to((0,0,.29),.328,.014,(1,.86,1)),'pelvis','gelo2')
@@ -62,6 +84,9 @@ if LL_: T(cx((0,.204,.68),(.13,.024,.62)),'couroe'); T(cx((0,.214,.68),(.095,.02
 elif GE_:
     T(cx((0,.25,.7),(.17,.024,.56)),'prata2'); T(cx((0,.26,.7),(.13,.024,.56)),'verde'); o_=co((0,.25,.43),(0,.25,.3),.12,.0,4,False); o_.scale=(1,.12,1); T(o_,'prata2'); o_=co((0,.26,.44),(0,.26,.34),.092,.0,4,False); o_.scale=(1,.12,1); T(o_,'verde')
     for z in(.84,.68,.52): [T(cx((0,.273,z),(.075,.01,.014),(0,a,0),.002),'prata') for a in(0,math.pi/3,-math.pi/3)]
+elif G1: T(co((0,.16,.93),(0,.2,.7),.05,.004,4,False),'verde')
+elif G2: T(cx((0,.2,.72),(.12,.024,.52)),'creme'); o_=co((0,.2,.47),(0,.2,.38),.085,.0,4,False); o_.scale=(1,.14,1); T(o_,'creme'); [T(cx((q*.052,.206,.72),(.012,.024,.5),b=.003),'prata2') for q in(-1,1)]
+elif G3: T(cx((0,.2,.8),(.02,.02,.3),b=.003),'prata2')
 elif GL_:   # faixa azul amarrada, com franja
     [T(cx((x_,.2+.012*k,.8-.05*k),(.075,.022,.4),(0,.06*(1-2*k),0),.006),'faixa' if k else 'faixa2') for k,x_ in enumerate((.02,.075))]; [T(cx((x_,.2+.012*k,.58-.05*k),(.075,.024,.045)),'creme') for k,x_ in enumerate((.033,.063))]; T(to((0,.0,.965),.172,.03,(1.05,.88,1)),'faixa')
 elif BQ_: T(cx((0,.236,.74),(.19,.024,.46)),'oliva'); o_=co((0,.236,.52),(0,.236,.36),.135,.0,4,False); o_.scale=(1,.12,1); T(o_,'oliva'); T(cx((0,.246,.75),(.15,.024,.46)),'verde'); o_=co((0,.246,.53),(0,.246,.4),.106,.0,4,False); o_.scale=(1,.12,1); T(o_,'verde'); [T(to((q*.035,.258,z),.026,.009,(1,1,1),(math.pi/2,0,0)),'folha') for q in(-1,1) for z in(.84,.6)]
@@ -70,14 +95,29 @@ if EL and not NV_:
     for z in(.86,.76,.66): [T(co((0,.222,z-.03),(q*.055,.222,z+.03),.018,.003,5),'folha') for q in(-1,1)]
 for sg,l in ((-1,'_l'),(1,'_r')):
     cl='clavicle'+l; X=Xs(sg); lt=lambda x,R,r,m,b: P(to(X(x),R,r,(1,1,1),(0,math.pi/2,0)),b+l,m)
-    P(co(X(.18),X(.46),.066,.07),'upperarm'+l,'creme'); P(es(X(.46),(.07,.076,.076)),'lowerarm'+l,'creme'); P(es(X(.52),(.045,.07,.07)),'lowerarm'+l,'creme')
-    P(co(X(.53),X(.72),.062,.05),'lowerarm'+l,'couroe'); [lt(x,.058,.01,'ouro' if EL else 'couro','lowerarm') for x in((.55,.71) if EL else (.58,.65))]
-    P(es(X(.78),(.05,.054,.046)),'hand'+l,'pele'); P(co(X(.8),X(.87),.042,.022),'hand'+l,'pele')
+    P(co(X(.18),X(.46),.066,.07 if AM!='pele' else .056),'upperarm'+l,AM); P(es(X(.46),(.07,.076,.076) if AM!='pele' else (.06,.06,.06)),'lowerarm'+l,AM); P(es(X(.52),(.045,.07,.07) if AM!='pele' else (.045,.058,.058)),'lowerarm'+l,AM)
+    P(co(X(.53),X(.72),.062,.05),'lowerarm'+l,'couroe' if not(G1 or G3) else 'prata'); [lt(x,.058,.01,'ouro' if EL else 'couro','lowerarm') for x in((.55,.71) if EL else (.58,.65))]
+    hm='couroe' if G2 else 'pele'; P(es(X(.78),(.05,.054,.046)),'hand'+l,hm); P(co(X(.8),X(.87),.042,.022),'hand'+l,hm)
+    if G3 or G2 and sg>0:   # cristais flutuando na palma
+        for d_,h_,r_ in((0,.27,.054),(-.065,.18,.042),(.065,.19,.042)): P(co(X(.93,.0,d_),X(.93+h_*.45,.0,d_*1.3),r_*.7,r_,5,False),'hand'+l,'gelo2' if d_ else 'gema'); P(co(X(.93+h_*.45,.0,d_*1.3),X(.93+h_,.0,d_*1.5),r_,.002,5,False),'hand'+l,'gema' if d_ else 'prata')
     x=sg*.1
     P(co((x,0,.94),(x,0,.56),.1,.072),'thigh'+l,'calca'); P(es((x,0,.53),(.073,.073,.075)),'calf'+l,'calca'); P(co((x,-.005,.52),(x,-.03,.33),.07,.062),'calf'+l,'calca')
     P(co((x,-.022,.37),(x,-.035,.1),.074,.064),'calf'+l,'couro'); P(co((x,-.02,.4),(x,-.022,.34),.094,.082),'calf'+l,'ouro' if EL else 'couro'); [P(to((x,-.028,z),.074,.013),'calf'+l,'couroe') for z in(.26,.18)]
     P(es((x,.03,.052),(.062,.112,.055)),'foot'+l,'couro'); P(es((x,.11,.046),(.058,.08,.045)),'ball'+l,'couroe')
-    if GE_:   # mangas largas brancas e ombreiras de cristal
+    if G1:   # ombreira de prata com orbe, penas lilás e véu branco caindo do braço; botas de prata com gemas
+        for k in range(7): a=-1.3+k*.43; P(co((sg*(.27+.02*math.cos(a)),-.055+math.sin(a)*.08,1.45),(sg*(.35+.05*math.cos(a)),-.055+math.sin(a)*.17,1.14+.03*(k%2)),.045,.01,5,False),cl,'pena' if k%2 else 'pena2')
+        P(es((sg*.255,-.055,1.505),(.13,.15,.08),(0,sg*.5,0)),cl,'prata'); P(to((sg*.29,-.055,1.475),.125,.02,(1,1.2,1),(0,sg*.55,0)),cl,'prata2'); P(es((sg*.285,.03,1.535),(.065,.07,.055),(0,sg*.5,0)),cl,'gema'); P(co((sg*.24,-.12,1.55),(sg*.36,-.2,1.62),.04,.003,6),cl,'prata2')
+        for k in range(3): x0=.46+.0*k; curva([X(.44,.0,-.02),X(.5,-.12-.07*k,-.03),X(.6,-.2-.1*k,-.03),X(.7,-.12-.07*k,-.02),X(.74,.0,.0)],[.03,.045,.05,.045,.02],'creme' if k%2==0 else 'prata2','lowerarm'+l)
+        P(co((x,.0,.56),(x,-.035,.1),.086,.066),'calf'+l,'prata'); [los((x,.085-.02*k,.5-.19*k),.045,.03,m='gema',b='calf'+l) for k in range(3)]; P(co((x,.05,.52),(x,.04,.64),.07,.01,5,False),'calf'+l,'prata2'); [P(to((x,-.03,z),.083,.012),'calf'+l,'prata2') for z in(.4,.22)]; P(es((x,.03,.052),(.066,.115,.058)),'foot'+l,'prata'); P(es((x,.115,.046),(.06,.082,.047)),'ball'+l,'prata2')
+    elif G2:   # manto de pelo branco nos ombros, manga azul, punho claro, botas marrons de amarrar
+        for r_ in range(3):
+            for k in range(8): a=-1.6+k*.457+.2*(r_%2); x0=.14+.06*r_; P(co((sg*(x0+.03*math.cos(a)),-.05+math.sin(a)*(.1+.02*r_),1.56-.04*r_),(sg*(x0+.1+.05*math.cos(a)),-.05+math.sin(a)*(.18+.03*r_),1.42-.07*r_),.06,.004,6),cl,'pluma' if (k+r_)%3 else 'pluma2')
+        P(es((sg*.2,-.05,1.49),(.12,.13,.07),(0,sg*.4,0)),cl,'pluma'); P(co(X(.44),X(.56),.082,.08),'lowerarm'+l,'verde'); P(to(X(.57),.074,.02,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'pluma'); [P(co((x-.05,.06-.01*k,.36-.07*k),(x+.05,.06-.01*k,.31-.07*k),.01,.01,5),'calf'+l,'bota2') for k in range(4)]
+        P(co((x,-.02,.52),(x,-.035,.1),.086,.068),'calf'+l,'bota'); P(co((x,.05,.46),(x,.05,.6),.06,.01,5,False),'calf'+l,'prata2'); P(es((x,.03,.052),(.064,.114,.057)),'foot'+l,'bota'); P(es((x,.112,.046),(.06,.082,.047)),'ball'+l,'bota2')
+    elif G3:   # braceletes de prata e meias-botas cinza até a coxa
+        P(co(X(.5),X(.72),.074,.056),'lowerarm'+l,'prata'); [P(co(X(.52+.05*k,.05,0),X(.44+.05*k,.1,0),.03,.003,5),'lowerarm'+l,'prata2') for k in range(3)]
+        P(co((x,0,.7),(x,0,.54),.102,.082),'thigh'+l,'cinza'); [P(co((x+d_,.07,.68),(x+d_*1.1,.085,.78),.03,.003,4,False),'thigh'+l,'prata2') for d_ in(-.035,.035)]; P(to((x,0,.695),.1,.012),'thigh'+l,'prata2'); P(es((x,0,.53),(.082,.082,.08)),'calf'+l,'cinza'); P(co((x,-.005,.52),(x,-.035,.1),.08,.064),'calf'+l,'cinza'); P(es((x,.03,.052),(.064,.114,.057)),'foot'+l,'cinza'); P(es((x,.112,.046),(.06,.082,.047)),'ball'+l,'cinza2')
+    elif GE_:   # mangas largas brancas e ombreiras de cristal
         P(co(X(.42),X(.72),.075,.155,16),'lowerarm'+l,'creme'); P(to(X(.72),.148,.012,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'prata2'); P(es((sg*.235,-.055,1.5),(.1,.13,.06),(0,sg*.5,0)),cl,'prata2')
         for k,(a,l_,z_,r_) in enumerate(((-1.1,.2,.12,.045),(-.55,.27,.2,.055),(0.,.33,.1,.06),(.0,.28,.3,.055),(.55,.27,.18,.055),(1.1,.2,.1,.045),(.3,.22,-.02,.045),(-.3,.22,-.02,.045))):
             o0=Vector((sg*.24,-.055+math.sin(a)*.08,1.51)); d_=Vector((sg*math.cos(a)*l_,math.sin(a)*l_*.8,z_)); P(co(o0,o0+d_*.45,r_*.7,r_,5,False),cl,'gelo' if k%2 else 'gelo2'); P(co(o0+d_*.45,o0+d_,r_,.002,5,False),cl,'gelo2' if k%2 else 'gelo')
@@ -100,7 +140,8 @@ for sg,l in ((-1,'_l'),(1,'_r')):
         P(co((x,.04,.49),(x,.06,.58),.062,.02,6),'calf'+l,'ouro'); los((x,.09,.52),.034,.03,m='gema',b='calf'+l)
 if BQ_:   # disco de madeira com pedra rosa e coroa de folhas
     [P(co((math.sin(a)*.06,.17,1.03+math.cos(a)*.06),(math.sin(a)*.15,.175,1.03+math.cos(a)*.15),.03,.003,5),'pelvis','folha') for a in(-1.2,-.7,-.23,.23,.7,1.2)]; P(es((0,.165,1.03),(.09,.04,.09)),'pelvis','mad'); P(to((0,.185,1.03),.075,.014,(1,1,1),(math.pi/2,0,0)),'pelvis','couroe'); P(es((0,.2,1.03),(.036,.024,.044)),'pelvis','gema')
-elif GE_: los((0,.16,1.02),.07,.04,m='prata',b='pelvis'); los((0,.18,1.02),.045,.035,m='gema',b='pelvis')
+elif G2: P(to((.02,.16,1.03),.036,.012,(1,1,1),(math.pi/2,0,0)),'pelvis','prata'); curva([(-.19,.08,.88),(-.08,.18,.94),(.06,.18,1.0),(.17,.08,1.04)],[.018]*4,'couro','pelvis')
+elif GE_ or G1 or G3: los((0,.16,1.02),.07,.04,m='prata',b='pelvis'); los((0,.18,1.02),.045,.035,m='gema',b='pelvis')
 elif EL: los((0,.15,1.02),.055,.04,m='couro' if LL_ else 'ouro',b='pelvis'); los((0,.168,1.02),.034,.035,m='gema',b='pelvis')
 # cabeça
 H='Head'; HZ=.05; HK=1.1; PIV=Vector((0,.01,1.6)); RS=[]
@@ -117,6 +158,16 @@ if not GL_: c_(to((.07,.085,1.815),.026,.01,(1,1,1),(math.pi/2,0,0)),'prata'); [
 if GL_:   # brincos de gelo, estrelinhas no rosto e topete claro
     for q in(-1,1): c_(co((q*.1,.03,1.66),(q*.102,.035,1.585),.014,.003,5),'gema'); [c_(es((q*x_,.098,z_),(.009,.008,.009)),'gelo') for x_,z_ in((.066,1.672),(.08,1.688))]
     c_(es((-.05,.07,1.812),(.07,.04,.035),(0,.4,0)),'cab'); c_(es((.05,.06,1.815),(.055,.04,.03),(0,-.4,0)),'cab3')
+    if G2:   # rabo de cavalo alto e pedra na testa
+        c_(co((0,.112,1.79),(0,.12,1.745),.018,.002,4),'gema'); c_(co((0,.112,1.79),(0,.11,1.82),.018,.002,4),'gema'); c_(to((0,-.075,1.86),.045,.018,(1,1,1),(-.6,0,0)),'verde2'); c_(es((0,-.1,1.92),(.07,.075,.06)),'cab'); c_(es((.03,-.13,1.9),(.045,.06,.05)),'cab2')
+    if G1:   # galhada clara com correntes, duas luas crescentes e coroa de prata
+        c_(to((0,.0,1.805),.108,.02,(1,1.03,1),(.1,0,0)),'prata2'); c_(es((0,.115,1.83),(.032,.02,.038)),'gema'); [c_(es((q*.06,.1,1.82),(.018,.014,.02)),'gema') for q in(-1,1)]; c_(co((0,.12,1.79),(0,.12,1.735),.015,.002,4),'gema'); c_(co((0,.1,1.86),(0,.1,1.93),.02,.002,4),'gema')
+        def tb(L,R,m,_f=lambda p,m:(p[0],p[1]+((p[2]-1.86)*.45 if m=='gelo' else -max(0,p[2]-1.84)*1.15),p[2])):
+          L=[_f(p,m) for p in L]; [(c_(co(a_,b_,r0,r1,8),m),c_(es(b_,(r1,r1,r1),n=8),m)) for a_,b_,r0,r1 in zip(L,L[1:],R,R[1:])]
+        for q in(-1,1):
+            tb([(q*(.05+.095*math.sin(a)*1.0),.02,1.86+.1*(1-math.cos(a))) for a in(.0,.5,1.0,1.5,2.0,2.5)],(.02,.034,.038,.034,.022,.004),'gelo')
+            tb([(q*.09,-.01,1.82),(q*.18,-.02,1.86),(q*.27,-.03,1.92),(q*.33,-.03,2.03)],(.028,.026,.022,.006),'chif'); tb([(q*.18,-.02,1.86),(q*.2,-.02,1.96),(q*.19,-.02,2.05)],(.02,.016,.004),'chif'); tb([(q*.26,-.03,1.91),(q*.36,-.03,1.94)],(.018,.004),'chif'); tb([(q*.3,-.03,1.97),(q*.27,-.03,2.07)],(.016,.004),'chif')
+            for x_,z_ in((.2,1.75),(.29,1.78),(.35,1.82)): c_(co((q*x_,-.02,1.9),(q*x_,-.02,z_),.006,.006,5),'prata2'); c_(co((q*x_,-.02,z_+.01),(q*x_,-.02,z_-.045),.017,.002,5),'gema')
     if GE_: c_(to((0,.0,1.795),.108,.011,(1,1.03,1),(.1,0,0)),'prata'); [c_(co((.05*math.sin(a),.118,1.838-.05*math.cos(a)),(.05*math.sin(a+.4),.118,1.838-.05*math.cos(a+.4)),.014*max(.3,1-abs(a+.2)/2.6),.014*max(.3,1-abs(a+.6)/2.6),6),'prata') for a in[-2.4+k*.4 for k in range(11)]]; c_(co((0,.12,1.79),(0,.12,1.745),.016,.002,4),'gema')
 elif LL_:   # galhada com pontas douradas, contas penduradas e lua na testa
     def tubo(L,R,m): [(c_(co(a_,b_,r0,r1,9),m),c_(es(b_,(r1,r1,r1),n=9),m)) for a_,b_,r0,r1 in zip(L,L[1:],R,R[1:])]
@@ -143,9 +194,9 @@ def rabo(sw,on):
     for k,o in enumerate(RAB):
         w1,w2=.035*math.sin(on+k*.9),.06*math.sin(on+1+k*.9)
         if k<7:
-            u=(k-3)/3; a=hd((u*.085,-.07-.035*(1-u*u),1.80)); c=1-u*u; L=[a+Yw@Vector(p) for p in((0,0,0),(u*.05,-.07-.03*c-.05*sw,-.1),(u*.105+w1,-.1-.05*c-.32*sw,-.3+.12*sw),(u*.14-w1,-.1-.03*c-.62*sw,-.5+.26*sw),(u*.19+w2,-.13-.95*sw,-.72+.44*sw+.07*abs(u)))]; R=(.036,.052,.06,.05,.005)
+            u=(k-3)/3; a=hd((u*.085,-.07-.035*(1-u*u),1.80) if not G2 else (u*.04,-.13-.02*(1-u*u),1.93)); c=1-u*u; L=[a+Yw@Vector(p) for p in((0,0,0),(u*.05,-.07-.03*c-.05*sw,-.1),(u*.105+w1,-.1-.05*c-.32*sw,-.3+.12*sw),(u*.14-w1,-.1-.03*c-.62*sw,-.5+.26*sw),(u*.19+w2,-.13-.95*sw,-.72+.44*sw+.07*abs(u)))]; R=(.036,.052,.06,.05,.005)
         else:
-            q=-1 if k==7 else 1; L=[hd((q*.1,.03,1.76)),hd((q*.12,.03,1.65)),ds@Vector((q*.125,.15,1.47)),ds@Vector((q*.115,.175,1.36)),ds@Vector((q*(.12+.03*math.sin(on)),.21-.12*sw,1.14))]; R=(.016,.022,.024,.024,.005)
+            q=-1 if k==7 and not G2 else 1; L=[hd((q*.1,.03,1.76)),hd((q*.12,.03,1.65)),ds@Vector((q*.125,.15,1.47)),ds@Vector((q*.115,.175,1.36)),ds@Vector((q*(.12+.03*math.sin(on)),.21-.12*sw,1.14))]; R=(.016,.022,.024,.024,.005)
         for g_,p,r in zip(o.data.splines[0].bezier_points,L,R): g_.co=p; g_.radius=r
         o.data.update_tag()
 #@@
@@ -153,8 +204,12 @@ def rabo(sw,on):
 def gal(pts,rs,m): Q(curva(pts,rs,m,None),m)
 if LL_:   # sem cajado: uma lua crescente flutua na mão
     Q(curva([(.13*math.cos(a),0,.24+.13*math.sin(a)) for a in[-2.75+j*.52 for j in range(7)]],[.006,.032,.048,.056,.048,.032,.006],'gema',None),'gema'); [Q(es((.11*math.cos(a),.0,.27+.13*math.sin(a)),(.014,.014,.014)),'prata') for a in(1.2,2.0)]
+elif G2 or G3: Q(es((0,0,.0),(.004,.004,.004)),'prata')
 else: gal([(0,0,-.95),(.02,.01,-.5),(-.015,0,0),(.02,-.01,.45),(0,0,.72)],[.022,.028,.028,.03,.036],'mad')
-if LL_: pass
+if LL_ or G2 or G3: pass
+elif G1:   # báculo de prata em gancho, com pedras e lâminas de lua
+    [gal([(math.sin(z*9)*.03,math.cos(z*9)*.03,z) for z in(-.6,-.45,-.3,-.15)],[.012]*4,'prata')]; [Q(es((0,0,z),(.045,.045,.06)),'gema') for z in(-.78,-.42)]; [Q(to((0,0,z),.036,.012),'prata2') for z in(-.7,.12,.5)]; Q(co((0,0,-.95),(0,0,-1.12),.034,.002,5),'prata')
+    gal([(0,0,.6),(-.03,0,.76),(-.02,0,.92),(.07,0,1.05),(.2,0,1.05),(.28,0,.95),(.27,0,.83),(.2,0,.78)],[.034,.042,.046,.048,.044,.036,.024,.004],'prata'); Q(es((-.03,.0,.78),(.05,.055,.055)),'gema'); gal([(-.02,0,.9),(-.11,0,.98),(-.12,0,1.1)],[.03,.026,.003],'gelo'); gal([(.05,0,1.05),(.04,0,1.15),(.12,0,1.22)],[.03,.026,.003],'gelo'); gal([(.13,0,1.06),(.13,0,.96)],[.007,.007],'prata2'); Q(es((.13,0,.91),(.04,.04,.045)),'gema')
 elif GE_:   # cajado de prata: lua crescente e floco de neve
     [gal([(math.sin(z*9)*.03,math.cos(z*9)*.03,z) for z in(-.5,-.38,-.26,-.14)],[.012]*4,'prata')]; [Q(to((0,0,z),.036,.012),'prata') for z in(-.7,.1,.55)]; Q(co((0,0,-.95),(0,0,-1.08),.032,.002,5),'gema'); Q(es((0,0,.7),(.05,.05,.055)),'prata'); Q(es((0,0,.72),(.03,.055,.04)),'gema')
     gal([(.2*math.sin(a),0,.95-.2*math.cos(a)) for a in[-2.5+k*.52 for k in range(9)]],[.006,.026,.038,.046,.048,.044,.034,.02,.004],'prata'); [Q(cx((.03,0,1.0),(.24,.024,.024),(0,a,0),.002),'gema') for a in(0,math.pi/3,-math.pi/3)]; [Q(cx((.03+.085*math.cos(b_)+.0,0,1.0+.085*math.sin(b_)),(.06,.022,.018),(0,-b_+math.pi/2,0),.002),'gelo2') for b_ in[k*math.tau/6 for k in range(6)]]
@@ -171,11 +226,11 @@ else:
 if NV_:   # gira o gancho e a lua para aparecerem também de frente
     bpy.context.view_layer.update(); R4=Matrix.Rotation(math.radians(48),4,'Z')
     for o_ in list(G.children): o_.matrix_world=G.matrix_world@R4@G.matrix_world.inverted()@o_.matrix_world
-    if BQ_: G.scale=(.9,)*3
-CP.hide_render=not BQ_ and not GE_
+    if BQ_ or G1: G.scale=(.9 if BQ_ else .87,)*3
+CP.hide_render=not BQ_ and not GE_ and not G2
 if GE_: CPV.scale=(1.0,.9,.98)
-if BQ_:   # manto de folhas até o chão
-    TF=bpy.data.meshes.new('tufos'); TFO=bpy.data.objects.new('tufos',TF); sc.collection.objects.link(TFO); TFO.parent=CPV; [TF.materials.append(M[k]) for k in('verde','verde2','oliva')]; CPV.scale=(1.05,.9,.97)
+if BQ_ or G2:   # manto de folhas (ou de pelo branco) até o chão
+    TF=bpy.data.meshes.new('tufos'); TFO=bpy.data.objects.new('tufos',TF); sc.collection.objects.link(TFO); TFO.parent=CPV; [TF.materials.append(M[k]) for k in(('verde','verde2','oliva') if BQ_ else ('pluma','pluma2','pluma'))]; CPV.scale=(1.05,.9,.97)
     _cap0=capa
     def capa(sw,on):
         _cap0(sw,on); W=NX+1

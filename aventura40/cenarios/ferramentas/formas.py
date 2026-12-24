@@ -1,12 +1,16 @@
 """Formas de fera do Fenric: python3 formas.py tigre|urso [t] -> fen_<nome>.png
 Célula 200 px, 12 colunas x 16 linhas (2 por direção), 24 quadros: 0-3 parado, 4-9 corrida, 10-14 ataque, 15-19 especial (bote / pancada em pé), 20-23 urro. Desenho original, na cor da pele dele."""
-import os,sys
+import os,sys,re
 NOME=sys.argv[1]; T_='t' in sys.argv[2:]; sys.argv=['montaria.py','tigre']+(['t'] if T_ else [])
 _s=open('montaria.py').read(); _s=_s[:_s.index('def frente(')]
 UR=NOME.startswith('urso')
 # uma paleta por roupa do herói: <forma> = a base; outras skins entram aqui (ex.: tigre_xxx)
 PALS=dict(tigre='pelo=(172,108,188),dorso=(134,80,156),claro=(228,204,234),crina=(66,34,88),crina2=(94,52,122),pata=(148,90,168),olho=(255,200,40),marca=(246,246,255),boca=(150,34,64),lingua=(232,110,130)',
  urso='pelo=(160,104,176),dorso=(128,80,148),claro=(228,204,234),crina=(74,40,96),crina2=(110,66,134),pata=(138,86,158),olho=(255,200,40),marca=(246,246,255),boca=(150,34,64),lingua=(232,110,130)')
+# skins: lobo do luar (juba branca, marcas azuis) e guardião dos ursos (juba castanha, marcas de mel); o corpo segue roxo, da cor dele
+_t=lambda b,**k: ','.join(f'{a}={k.get(a,v)}' for a,v in re.findall(r'(\w+)=(\([^)]*\))',PALS[b]))
+for b_ in('tigre','urso'):
+    PALS[b_+'_lobo']=_t(b_,crina='(240,242,252)',crina2='(186,192,222)',claro='(242,242,252)',marca='(120,214,255)',olho='(120,220,255)'); PALS[b_+'_mel']=_t(b_,crina='(150,90,52)',crina2='(100,58,38)',claro='(236,212,186)',marca='(255,214,130)')
 PAL=PALS[NOME]
 _s=_s.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=200").replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=.62").replace("K0=1.2","K0=%s"%(1.42 if UR else 1.36))
 _i=_s.index(" tigre=dict(pelo="); _j=_s.index("\n",_i)
