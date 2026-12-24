@@ -176,7 +176,7 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Testes: `testa_ignara.py`, `testa_ignara_sopro.py`.
 
 ## Skins de conquista do Vaelor, da Lyandra e do Dallarian (24/dez/2026)
-- `vaer` = Magistrado Rubro (`arcano_sangue`), `lyae` = Guardiã da Estrela (`paladina_estrela`), `pal2` = Leão Carmesim (`paladino_leao`: vale a arte nova, olhos vermelhos e martelo plantado; a antiga foi trocada).
+- `vaer` = Magistrado Rubro (`arcano_sangue`), `lyae` = Paladina Estelar (`paladina_estrela`), `pal2` = Leão Carmesim (`paladino_leao`: vale a arte nova, olhos vermelhos e martelo plantado; a antiga foi trocada).
 - Modelos nos mesmos textos dos heróis: `RB` em `vaelor.txt`, `ES_` em `lyandra.txt`, bloco `HR=='pal2'` em `heroi.py` (parado usa `plantado(i)`: martelo no chão, duas mãos no cabo).
-- Conquista de cada uma em `SKIN_CONQ` (`dados.js`), ainda vazia: até o dono escolher, só abrem com "Testar tudo".
+- **Regra do dono:** skin Carmesim (vermelha) = vencer a raid com aquele herói (`raid`); skin Estelar (azul) = vencer as 12 dungeons com ele (`estelar`). `SKIN_CONQ` em `dados.js`, conquistas em `menu.js`; vale por herói (cada save é separado). A dos 10 capítulos fica para outra skin. Teste: `testa_conquistas_skin.py`.
 - Recorte `arte_skins.py`: protege os olhos verdes (não são fundo). Teste: `testa_skins.py <classe> x x`.
