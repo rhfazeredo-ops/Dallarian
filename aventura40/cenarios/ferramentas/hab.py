@@ -1,9 +1,10 @@
+import os
 """Animações das habilidades do paladino: python3 hab.py [t] -> paladino_hab.png (160 px, pé em 80,109, 12 colunas, 2 linhas por direção = 24 quadros)
 0-4 escudo (crava o martelo) · 5-10 martelo sagrado (chama do céu) · 11-15 luz curadora (mão para o alto) · 16-18 investida · 19-23 avatar (flutua de braços abertos)"""
-import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HR,HR); KAZ=HR.startswith('kaz')
+import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HR,HR); KAZ=HR.startswith(('kaz','fen'))
 PX=160; camera(sc,PX/PP,(0,0,1.25),PX,ss=4,elev=40); idm=mat_id()
 for o in G.children: o.visible_shadow=False   # o martelo não escurece o rosto
-LUN=HR.startswith('lun')
+LUN=HR.startswith(('lun','syl'))
 if LUN:   # Lunara: 0-4 clarão (mão ao alto) · 5-10 raízes (crava o cajado) · 11-15 casca (cajado junto ao peito e abre) · 16-18 passo do cervo · 19-23 lua cheia (cajado ao céu)
     def q(t,i):
         R0.location=(0,0,0); rastro(-1)
@@ -141,10 +142,14 @@ else:   # Kazhra: 0-4 totem (levanta e finca no chão) · 5-10 tempestade (braç
             ln,dz,r,sw=[(30,-.24,(.18,.34,-.2),.1),(34,-.28,(.14,.34,-.18),.06),(-16,-.06,(.6,.0,-.1),.42),(-22,-.05,(.62,-.04,-.13),.34),(-19,-.06,(.63,-.01,-.09),.42)][i]; corpo(ln,0,dz,0,abre=.17,av=.1); maos(r,(-r[0],r[1],r[2]),(.9,-.5,-.2),(-.9,-.5,-.2))
         acessorios(sw,i*1.3)
 F=[('e',i) for i in range(5)]+[('m',i) for i in range(6)]+[('l',i) for i in range(5)]+[('i',i) for i in range(3)]+[('v',i) for i in range(5)]
-DS=(1,6) if T_ else range(8); W=Image.new('RGBA',(PX*12,PX*2*len(DS)))
+DS=(1,6) if T_ else range(8); W=Image.new('RGBA',(PX*12,PX*2*len(DS))); FZ_=[int(x) for x in os.environ['DIRS'].split(',')] if 'DIRS' in os.environ else DS   # DIRS=1,2,3 refaz só essas direções
+if 'DIRS' in os.environ: W=Image.open(NOME+'_hab.png').convert('RGBA')
+GR_=[[d for d in FZ_ if (d in(2,3) and HR.startswith('syl'))==g] for g in(False,True)]
 for n,f in enumerate(F):
-    q(*f)
-    for k,d in enumerate(DS): rol=globals().get('ROLA',0); z_=math.pi+math.radians(45*d); R0.rotation_euler=(rol,0,z_); piv=Vector((0,0,.95*K)); R0.location=(R0.location if not rol else Matrix.Rotation(z_,3,'Z')@(piv-Matrix.Rotation(rol,3,'X')@piv)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
+  for g_ in GR_:
+    if not g_: continue
+    DIR=g_[0]; q(*f)
+    for d in g_: k=list(DS).index(d); rol=globals().get('ROLA',0); z_=math.pi+math.radians(45*d); R0.rotation_euler=(rol,0,z_); piv=Vector((0,0,.95*K)); R0.location=(R0.location if not rol else Matrix.Rotation(z_,3,'Z')@(piv-Matrix.Rotation(rol,3,'X')@piv)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
 if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/hab_{HR}_t.png')
 else: W.save(NOME+'_hab.png')
 print('OK')

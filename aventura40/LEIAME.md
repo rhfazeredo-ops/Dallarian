@@ -213,7 +213,14 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Recorte de arte com roupa verde: usar `limpa()` de `arte_lun.py` (só mexe na beirada do fundo puro).
 - Botões de luta menores e com folga mínima de 8 px na tela (`testa_botoes.py` mede); a área de toque passa 5 px do desenho.
 - Magia Verde da Lunara: 0,95 → 0,82.
-- A melhorar: galhada da `lunl` de perfil vira uma haste; cotovelo do `thrf` aparece na pele ao correr para o lado.
-- Classes planejadas: Sylveth (maga de gelo) e Fenric (druida feral: pantera, urso, lobisomem), elfos lunares.
 
 **Corrida (24/dez):** `corre.js`. Botão `#cr` acima do joystick (tecla Shift no PC): liga/desliga, +55% de velocidade, gasta a estamina em 3 s andando e enche em ~8 s; precisa de 25% para ligar. Barra `#be` embaixo da mana. Rastro com a folha `ALMA`, riscos de vento e poeira. Não vale montado nem como espírito.
+
+## Sylveth, maga de gelo, e Fenric, druida feral (24/dez/2026) — `gelo.js`, `feral.js`
+- Elfos lunares, os dois começam em Lunária. Modelos: `syl0`/`syl` em `lunara.txt`, `fen0`/`fen`/`fenl` em `fenric.txt`, feras em `gente/formas.py`. Ícones: `icones_lua.py`.
+- **Sylveth** (`GL`): cada golpe deixa Frio; com 3 o inimigo congela e o próximo golpe estilhaça (dobro). Seta, Nova Gélida, Bloco de Gelo, Nevasca, Lança Glacial (triplo em congelado), Deslizar e Elemental (nv 20, folha `elemental_g` tingida em `ELZ`, entra na fila de desenho com k=11.5).
+- **Fenric** (`FL`): `P.forma` 0 elfo, 1 tigre, 2 urso, 3 lobisomem. As formas trocam na hora (`viraForma`, interceptado em `golpe`), sem animação de conjurar. As habilidades 3, 4 e 5 mudam com a forma (`KIT`), cada forma guarda a própria recarga (`CDF`) e os próprios tempos (`TS`). Lobisomem só na Fúria da Lua Cheia (nv 20).
+- **Feras sem roupa, sempre roxas como a pele dele** (pedido do dono; pantera preta com azul foi recusada). Folhas `fen_*`: célula 200, 12x16, 24 quadros por direção (0-3 parado, 4-9 corrida, 10-14 patada, 15-19 especial, 20-23 urro), pé em y=126.
+- **Skin nova do Fenric:** cada skin tem feras próprias no estilo dela. Paleta nova em `PALS` de `formas.py` (`tigre_xxx`, `urso_xxx`), lobisomem novo em `fenric.txt`, e uma linha em `FERAS` no topo de `feral.js` com a chave da arte da roupa. Acrescentar as folhas em `publica.sh`.
+- Ganchos em `habil.js` para outra classe que mude de forma: `viraForma, velForma, defForma, durAtk, desForma, fantForma, altoF`.
+- Testes: `testa_heroi.py <classe> <roupa> <montaria>` e `testa_feral.py <roupa>`.
