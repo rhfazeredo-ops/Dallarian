@@ -1,6 +1,6 @@
 // Murgash, o bruxo Gor: Seta Sombria, Orbe das Sombras, Dreno de Vida (canaliza), maldição, almas, passo da sombra, forma demoníaca e a árvore de talentos. Só entra em ação quando ele é o herói (BX).
 let SOM=[],XPS=[],ALM=[],MAN=[],GTV=[];   // tiros de sombra, explosões, almas, manchas no chão, gotas de vida que voltam
-const vb_=v=>String(Math.round(v*10)/10).replace('.',','),orbR=()=>74*(1+.15*tl('ampla')),dreT=()=>3+.5*tl('sede'),dreC=()=>.05*(1+.12*tl('gula'))*poder(),dreM=()=>Math.round((60+7*(S.lv-1))*.085*(tl('graca')?.75:1)),nAlm=()=>4+tl('coro'),demT=()=>14+4*tl('semfim');
+const vb_=v=>String(Math.round(v*10)/10).replace('.',','),orbR=()=>74*(1+.15*tl('ampla')),dreT=()=>3+.5*tl('sede'),dreC=()=>.05*(1+.12*tl('gula'))*(AE()?1.4:1)*poder(),dreM=()=>Math.round((60+7*(S.lv-1))*.085*(tl('graca')?.75:1)),nAlm=()=>4+tl('coro'),demT=()=>14+4*tl('semfim');
 if(BX){
 HAB=[
 {n:'Seta Sombria',nv:1,cd:.74,mn:0,al:275,ic:['tal',82,144],d:()=>'Um dardo de sombra, de longe, que deixa o inimigo apodrecendo. Segure o botão para atacar sem parar.',v:.9},
@@ -45,6 +45,7 @@ aoAcertar=()=>{};aoApanhar=()=>{};
 const alvo2=m=>{let q=110,r=null;for(const o of MB)if(o!==m&&o.hp>0&&dist(o,m)<q&&(o.st!=='para'||o.hp<o.mhp)){q=dist(o,m);r=o}return r};
 const atkB=habAtk;habAtk=dt=>{
  if(P.s===2){if(!P.h&&P.t>ANH[2][3]){P.h=1;habEfeito(2)}const D=P.dr;if(!D){P.st='idle';P.t=0;return}
+  if(AL()&&D.m.hp<=0&&D.ult!==D.m){D.ult=D.m;cinza(D.m.x,D.m.y,18,90,40);for(let i=0;i<2&&ALM.length<14;i++)ALM.push({x:D.m.x+(i?10:-10),y:D.m.y-24,a:-1.57+(i?.8:-.8),v:60,t:.3,k:.5,n:0,i:ALM.length});som(196,.7,.08,'sine',.6)}
   if(D.m.hp<=0||dist(D.m,P)>280){const o=alvo2(D.m)||MB.filter(m=>m.hp>0&&m.st!=='para'&&dist(m,P)<220).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(o&&dist(o,P)<280)D.m=o;else{solta();P.st='idle';P.t=0;return}}
   if(P.mx||P.my)D.mv+=dt;else D.mv=0;if(P.t<ANH[2][3])return;if(D.mv>.18){solta();P.st='idle';P.t=0;return}
   P.d=dirDe(D.m.x-P.x,D.m.y-P.y);D.t-=dt;D.k-=dt;P.fora=0;P.mp-=dreM()*dt;if(P.mp<=0){P.mp=0;hud();diz('Acabou a mana: o dreno soltou','#8cb8ff');solta();P.st='idle';P.t=0;return}if(P.esr)P.esr.t=D.t;tr=Math.max(tr,1);

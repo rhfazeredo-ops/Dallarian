@@ -1,6 +1,6 @@
 // Thrakar, o guerreiro Gor da fúria: espadão, pisão que atordoa, golpe que suga vida, e árvore de talentos. Só entra em ação quando ele é o herói (GU).
 let RACH=[],GOT=[];   // rachaduras no chão, gotas de vida que voltam para ele
-const sugaP=()=>.12+.03*tl('sede'),pisT=()=>2+.5*tl('pisao'),pisR=()=>88*(1+.15*tl('alcance')),urrT=()=>8+2*tl('urro'),furT=()=>14+5*tl('frenesi'),virg=v=>String(Math.round(v*10)/10).replace('.',',');
+const sugaP=()=>(.12+.03*tl('sede'))*(AE()?1.6:1),pisT=()=>2+.5*tl('pisao'),pisR=()=>88*(1+.15*tl('alcance')),urrT=()=>8+2*tl('urro'),furT=()=>14+5*tl('frenesi'),virg=v=>String(Math.round(v*10)/10).replace('.',',');
 if(GU){
 HAB=[
 {n:'Espadão',nv:1,cd:.72,mn:0,al:120,ic:['hab2',27,30],d:()=>'Corte largo que acerta todos à frente. Cada acerto enche um pouco a fúria. Segure o botão para bater sem parar.',v:1},
@@ -30,7 +30,7 @@ habComeca=(b,al)=>{P.al=al;
  if(b===5)P.gi=.12};
 habEfeito=b=>{
  if(b===2){const[vx,vy]=DV[P.d];let s=0,n=0;for(const m of MB)if(m.hp>0){const ux=m.x-P.x,uy=(m.y-P.y)*1.25,q=Math.hypot(ux,uy)||1;if(q<90+m.B.r&&(tl('banho')||q<26||(ux*vx+uy*vy)/q>-.15)){const a=m.hp;fere(m,HAB[2].v*forca(2),ux/q*110,uy/q*80);s+=a-Math.max(0,m.hp);n++;chupa(m);for(let i=0;i<8;i++)pt(m.x,m.y,18,i%2?'#ff4a3c':'#a01428',130)}}if(n){ganha(Math.max(1,s*sugaP()));tr=6;hs=.06;som(120,.22,.2,'square',.4);setTimeout(()=>som(420,.3,.08,'sine',1.4),130)}}
- if(b===3)tremeChao(P.x+DV[P.d][0]*22,P.y+DV[P.d][1]*18,72,HAB[3].v*forca(3),.8);
+ if(b===3){const x=P.x+DV[P.d][0]*22,y=P.y+DV[P.d][1]*18,f=HAB[3].v*forca(3),n=id;tremeChao(x,y,72,f,.8);if(AL())for(const i of[1,2])setTimeout(()=>{if(id===n&&P.st!=='cai')tremeChao(x,y,72+i*32,f*.45,.5)},i*380)}
  if(b===4){P.ur=urrT();P.esr={t:P.ur,r:.7};efx('anel',P.x,P.y,16,1);tr=6;for(const m of mobsPerto(P,115))atorda(m,1);for(let i=0;i<24;i++)pt(P.x,P.y,30,i%2?'#ff7a4a':'#ffd0a0',190)}
  if(b===6){P.av=P.avm=furT();P.km=S.st.k;efx('anel',P.x,P.y,14,1);efx('raio',P.x,P.y,11);racha(P.x,P.y,70);tr=8;for(const m of mobsPerto(P,110)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,1.2*poder(),Math.cos(a)*260,Math.sin(a)*200);atorda(m,.8)}for(let i=0;i<40;i++)pt(P.x+rnd(-20,20),P.y,rnd(0,60),i%2?'#ff4a3c':'#ffb070',130)}};
 const atk0=habAtk;habAtk=dt=>{const b=P.s;

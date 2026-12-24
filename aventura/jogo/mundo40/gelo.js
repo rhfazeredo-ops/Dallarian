@@ -1,7 +1,7 @@
 // Sylveth, a maga de gelo: Seta de Gelo, Nova Gélida, Bloco de Gelo, Nevasca, Lança Glacial, Deslizar, Elemental e a árvore de talentos. Só vale quando ela é a heroína (GL).
 // Regra dela: cada magia põe Frio (até 3). Com Frio o inimigo anda devagar; com 3 ele congela, e o próximo golpe estilhaça e dói em dobro.
 let GEL=[],NOVA_=[],NEV=null,LAN=[],TRI=[],CACO=[],ELG=null,ELZ='';
-const nevT=()=>5+tl('inverno'),blocoT=()=>2+.3*tl('muralha'),elgT=()=>16+4*tl('semfim'),friT=()=>4+tl('friagem'),gelT=()=>1.5+.25*tl('prisao');
+const nevT=()=>5+tl('inverno'),blocoT=()=>2+.3*tl('muralha'),elgT=()=>16+4*tl('semfim'),friT=()=>4+tl('friagem'),gelT=()=>1.5+.25*tl('prisao')+(AE()?.8:0);
 if(GL){folhasH=()=>[ELZ];
 HAB=[
 {n:'Seta de Gelo',nv:1,cd:.72,mn:0,al:275,ic:['hab_gelo',0,7],d:()=>'Um estilhaço de gelo, de longe, que põe 1 de Frio. Com 3 de Frio o inimigo congela, e o próximo golpe dói em dobro.',v:.88},
@@ -46,7 +46,7 @@ const updG=habUpd;habUpd=dt=>{updG(dt);
   for(let i=0;i<2&&f.t<9;i++){f.x+=Math.cos(f.a)*f.v*dt/2;f.y+=Math.sin(f.a)*f.v*dt/2;for(const m of MB)if(m.hp>0&&Math.hypot(m.x-f.x,m.y-20-f.y)<12+m.B.r*.5){f.t=9;fereG(m,HAB[0].v,Math.cos(f.a)*60,Math.sin(f.a)*45,1);efx('faisca',m.x,m.y-20,20);neve(m.x,m.y,6,90);som(520,.1,.07,'triangle',.6);break}}
   if(f.t<9&&(f.t>.68||f.t>.05&&!livre(f.x,f.y+34))){f.t=9;neve(f.x,f.y+30,5,60)}if(f.t<9&&Math.random()<dt*34)FX.push({k:'f',x:f.x+rnd(-4,4),y:f.y+rnd(-4,4),vx:0,vy:16,t:0,m:.4,c:CG,s:2})}GEL=GEL.filter(f=>f.t<9);
  if(NEV){const n=NEV;n.t+=dt;n.k-=dt;if(n.al&&n.al.hp>0&&n.t<.3){n.x=n.al.x;n.y=n.al.y}if(n.k<=0&&n.t<n.m){n.k=.5;n.n++;for(const m of mobsPerto(n,nevR()))fereG(m,HAB[3].v*forca(3),0,0,n.n%2);som(rnd(500,800),.1,.03,'triangle',.7)}if(n.t>n.m+.5)NEV=null}
- for(const l of LAN){l.t+=dt;if(l.t<.62){l.x+=Math.cos(l.a)*560*dt;l.y+=Math.sin(l.a)*560*dt;for(const m of mobsPerto(l,24))if(!l.ja.has(m)){l.ja.add(m);fereG(m,HAB[4].v*forca(4),Math.cos(l.a)*230,Math.sin(l.a)*170,1,3);efx('faisca',m.x,m.y-20,18);neve(m.x,m.y,10,140);hs=.04;tr=5}if(!livre(l.x,l.y)){l.t=.62}neve(l.x,l.y,1,30)}}LAN=LAN.filter(l=>l.t<.7);
+ for(const l of LAN){l.t+=dt;if(l.t<.62){l.x+=Math.cos(l.a)*560*dt;l.y+=Math.sin(l.a)*560*dt;for(const m of mobsPerto(l,24))if(!l.ja.has(m)){l.ja.add(m);fereG(m,HAB[4].v*forca(4),Math.cos(l.a)*230,Math.sin(l.a)*170,1,3);efx('faisca',m.x,m.y-20,18);neve(m.x,m.y,10,140);hs=.04;tr=5}if(!livre(l.x,l.y)){l.t=.62}neve(l.x,l.y,1,30)}}if(AL())for(const l of[...LAN])if(l.t>=.62&&!l.ric){l.ric=1;const L=MB.filter(m=>m.hp>0&&(m.st!=='para'||m.hp<m.mhp)&&dist(m,l)<330).sort((a,b)=>(l.ja.has(a)-l.ja.has(b))||dist(a,l)-dist(b,l)),m=l.ja.size&&L[0];if(m){LAN.push({x:l.x,y:l.y,a:Math.atan2(m.y-l.y,m.x-l.x),t:0,ja:new Set(),ric:1});sino(760,.1)}}LAN=LAN.filter(l=>l.t<.7);
  if(P.st==='atk'&&P.s===5&&(P.tk=(P.tk||0)-dt)<=0){P.tk=.03;TRI.push({x:P.x,y:P.y,t:0,s:rnd(9,14)})}for(const t of TRI)t.t+=dt;TRI=TRI.filter(t=>t.t<3);
  if(TRI.length&&(P.trk=(P.trk||0)-dt)<=0){P.trk=.5;for(const m of MB)if(m.hp>0&&TRI.some(t=>Math.hypot(t.x-m.x,t.y-m.y)<18+m.B.r*.6))fereG(m,.18*poder(),0,0,1)}
  for(const c of CACO){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=330*dt;c.a+=dt*9}CACO=CACO.filter(c=>c.t<.5);for(const n of NOVA_)n.t+=dt;NOVA_=NOVA_.filter(n=>n.t<.8);

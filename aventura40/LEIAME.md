@@ -224,3 +224,11 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - **Skin nova do Fenric:** cada skin tem feras próprias no estilo dela. Paleta nova em `PALS` de `formas.py` (`tigre_xxx`, `urso_xxx`), lobisomem novo em `fenric.txt`, e uma linha em `FERAS` no topo de `feral.js` com a chave da arte da roupa. Acrescentar as folhas em `publica.sh`.
 - Ganchos em `habil.js` para outra classe que mude de forma: `viraForma, velForma, defForma, durAtk, desForma, fantForma, altoF`.
 - Testes: `testa_heroi.py <classe> <roupa> <montaria>` e `testa_feral.py <roupa>`.
+
+## Artefatos de herói, ícones de equipamento e moedas (24/dez/2026) — `heroart.js`, `equip.js`
+- **Artefatos de herói:** 2 por classe (épico nv 12, lendário nv 20), definidos em `HA`. Só existem para o herói certo, crescem com o nível e mudam uma habilidade. O efeito mora no arquivo de cada herói, atrás de `AE()` (épico em uso) e `AL()` (lendário em uso).
+- Queda: `HA_CH`, uma vez por entrada, do chefe final. Épico em qualquer dungeon ou raid; lendário só nas 4 dungeons das raças e nas raids. Cada tentativa sem sorte aumenta a chance seguinte. Aba Artefatos na Coleção; com `S.teste` tem botão de pegar.
+- Ícones provisórios (joias antigas) até o dono mandar a folha de 30: aí `HA_IC='hart'` em `heroart.js` e bolsas em `bolsas.png`.
+- **Ícones de armas, luvas e elmos das dungeons:** `icones_equip.py` corta a folha do dono e gera `img/equip.png` + `equip.js` com clarão da cor da dungeon (raios na Difícil). `icones_dono.py` encaixa folhas em tiras já existentes.
+- **Dinheiro:** `moeda()` devolve sinais (\ue001 ouro, \ue002 prata, \ue003 bronze); `rico()` troca por moedinha no HTML e `txtMo` no canvas. Nunca pôr `moeda()` direto em `textContent`.
+- Testes: `testa_artefatos.py [classes]` (compara com e sem cada artefato), `testa_moedas.py`.

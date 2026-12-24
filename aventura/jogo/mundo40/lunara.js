@@ -27,7 +27,7 @@ tiroBase=()=>{const[vx,vy]=DV[P.d],x=P.x+vx*30,y=P.y-32+vy*18;P.nat=(P.nat||0)+1
 magia1=()=>{tr=4;brota(nPl());efx('anel',P.x,P.y,24,1)};
 habComeca=(b,al)=>{P.al=al;if(b===5){let x=P.mx||DV[P.d][0],y=P.my||DV[P.d][1];const h=Math.hypot(x,y)||1;P.dj={x:x/h,y:y/h,ja:new Set()};P.d=dirDe(x,y);som(520,.3,.08,'triangle',1.8);tr=1}if(b===6)[294,440,587,880].forEach((f,i)=>setTimeout(()=>som(f,.7,.08,'sine',1),i*130))};
 habEfeito=b=>{
- if(b===2){const h=Math.round(clarV());P.hp=Math.min(vmax(),P.hp+h);num(P.x,P.y-64,'+'+h,'#8ef0a0');efx('cura',P.x,P.y,13);efx('anel',P.x,P.y,18,1);espalha(P.x,P.y,22,70,50);if(tl('seiva'))P.sv={t:5,k:1};[440,554,659].forEach((f,i)=>setTimeout(()=>som(f,.35,.09,'sine',1),i*80));hud()}
+ if(b===2){const h=Math.round(clarV());P.hp=Math.min(vmax(),P.hp+h);num(P.x,P.y-64,'+'+h,'#8ef0a0');efx('cura',P.x,P.y,13);efx('anel',P.x,P.y,18,1);espalha(P.x,P.y,22,70,50);if(tl('seiva'))P.sv={t:5,k:1};if(AE())brota(1);[440,554,659].forEach((f,i)=>setTimeout(()=>som(f,.35,.09,'sine',1),i*80));hud()}
  if(b===3){const a=P.al&&P.al.hp>0?P.al:{x:P.x+DV[P.d][0]*95,y:P.y+DV[P.d][1]*70},L=[];for(let i=0;i<11;i++){const q=i/11*TAU+rnd(-.2,.2),r=i%3?rnd(46,70):rnd(8,28);L.push([Math.cos(q)*r,Math.sin(q)*r*.62,rnd(18,34),rnd(-1,1)])}RZ={x:a.x,y:a.y,t:0,m:raizT(),k:.8,L:L.sort((a,b)=>a[1]-b[1])};tr=7;som(75,.6,.22,'square',1.4);for(const m of mobsPerto(a,76)){fere(m,HAB[3].v*forca(3),0,0);m.vx=m.vy=0;atorda(m,raizT())}espalha(a.x,a.y,26,130)}
  if(b===4){P.esr={t:cascaT(),r:.6,k:9};efx('anel',P.x,P.y,22,1);espalha(P.x,P.y,20,60,50);som(140,.4,.14,'square',.8)}
  if(b===6){P.av=14+3*tl('luar');P.avm=P.av;P.lk=.3;tr=5;efx('anel',P.x,P.y,14,1);if(tl('bosque'))brota(3);for(const m of mobsPerto(P,110)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,poder(),Math.cos(a)*220,Math.sin(a)*170);atorda(m,.6)}for(let i=0;i<30;i++)pt(P.x+rnd(-20,20),P.y,rnd(0,60),i%2?'#e8e0ff':'#b9a4ff',110)}};
@@ -41,7 +41,7 @@ const upd1=habUpd;habUpd=dt=>{upd1(dt);
  FLE=FLE.filter(f=>f.t<.85&&livre(f.x,f.y+24));
  for(const m of MB)if(m.vn>0&&m.hp>0){m.vn-=dt;m.vnk-=dt;if(m.vnk<=0){m.vnk=1;fere(m,.0625*tl('veneno'),0,0);pt(m.x,m.y,20,'#b45cf0',40)}}
  for(const p of PLA){p.t+=dt;p.cd-=dt;p.mo-=dt;const al=alvoDe(p,185);if(al){p.d=dirDe(al.x-p.x,al.y-p.y);if(p.cd<=0&&p.t>.4){p.cd=1.1;p.mo=.4;const[vx,vy]=DV[p.d];tiro(p.x+vx*10,p.y-26,al,HAB[1].v*forca(1),'e');som(420,.09,.05,'square',.6)}}if(p.t>=p.m)espalha(p.x,p.y,14)}PLA=PLA.filter(p=>p.t<p.m);
- if(RZ){RZ.t+=dt;RZ.k-=dt;if(RZ.k<=0&&RZ.t<RZ.m){RZ.k=.7;for(const m of mobsPerto(RZ,76))fere(m,.22*forca(3),0,0)}if(RZ.t>RZ.m+.35)RZ=null}
+ if(RZ){RZ.t+=dt;RZ.k-=dt;if(RZ.k<=0&&RZ.t<RZ.m){RZ.k=.7;for(const m of mobsPerto(RZ,76))fere(m,.22*forca(3),0,0)}if(AL()&&!RZ.fim&&RZ.t>=RZ.m){RZ.fim=1;for(const m of mobsPerto(RZ,84).slice(0,8))luarCai(m,1.1*poder())}if(RZ.t>RZ.m+.35)RZ=null}
  if(P.sv){P.sv.t-=dt;P.sv.k-=dt;if(P.sv.k<=0){P.sv.k=1;const h=Math.round(vmax()*.02*tl('seiva'));P.hp=Math.min(vmax(),P.hp+h);num(P.x,P.y-64,'+'+h,'#8ef0a0');hud()}if(P.sv.t<=0||P.st==='cai')P.sv=null}
  if(P.esr&&((P.esr.t-=dt)<=0||P.st==='cai'))P.esr=null;
  if(P.av>0&&(P.lk-=dt)<=0){P.lk=.75;const L=MB.filter(m=>m.hp>0&&(m.st!=='para'||m.hp<m.mhp)&&dist(m,P)<240);if(L.length)luarCai(L[Math.floor(Math.random()*L.length)],.62*poder())}

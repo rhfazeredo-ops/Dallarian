@@ -109,7 +109,7 @@
 
   // =====================  SELEÇÃO
   let sel = ler('pa40_ultimo', null);
-  const moeda = o => { o = Math.floor(o || 0); const a = Math.floor(o / 10000), p = Math.floor(o / 100) % 100, b = o % 100; return [a && a + ' ouro', p && p + ' prata', (b || !(a || p)) && b + ' bronze'].filter(Boolean).slice(0, 2).join(', '); };
+  const moeda = o => { o = Math.floor(o || 0); const a = Math.floor(o / 10000), p = Math.floor(o / 100) % 100, b = o % 100; const m = (n, k, t) => n ? `${n}<i class="mo_ ${k}" aria-label="${t}"></i>` : ''; return [m(a, 'mo', 'ouro'), m(p, 'mp', 'prata'), m(b, 'mb', 'bronze') || (a || p ? '' : '0<i class="mo_ mb" aria-label="bronze"></i>')].filter(Boolean).join(' '); };
   const horas = s => !s ? '< 1 min' : s < 60 ? '< 1 min' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
   function lista(aviso) {
     const L = meus(); if (!L.includes(sel)) sel = L[0] || null; const c = sel, s = c && save(c), H = HER[c];
