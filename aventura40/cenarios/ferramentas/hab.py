@@ -28,8 +28,8 @@ elif HR.startswith('thr'):   # Thrakar: 0-4 golpe sedento (corte de volta) · 5-
             base('Sprint_Loop',[.1,.43,.76][i]); firma(); [gira_osso(pb[b],'X',math.radians(8)) for b in('spine_01','spine_02')]; olha(12); c,Y=giro(); uma(c+Y@Vector((.46,.3,-.14)),Y@Vector((.93,.36,-.04)),c+Y@Vector((-.62,.0,.02)),1.57,c+Y@Vector((.9,-.6,-.2)),c+Y@Vector((-.9,-.5,-.2))); sw=.6
         if t=='v':
             p,dr,e,ln,dz,sw=[((.3,.34,1.0),(.3,.3,.85),(-.3,.36,1.0),24,-.2,.05),((.4,.2,1.4),(.2,.1,.97),(-.4,.26,1.2),0,-.08,.02),((.6,.1,1.6),(.42,-.02,.9),(-.62,.16,1.2),-14,.0,.3),((.62,.09,1.64),(.4,-.04,.9),(-.64,.14,1.18),-20,.01,.4),((.61,.1,1.62),(.42,-.02,.9),(-.63,.15,1.19),-17,.0,.34)][i]; corpo(ln,0,dz,0,abre=.2,av=.12); uma(p,dr,e)
-        if HR=='thrf' and t=='m' and i in(1,2): sw=.42   # capa longe das pernas dobradas
-        if HR in('thro','thrc','thrf'): G.scale=((.76 if HR=='thro' else .7) if t=='v' else .82,)*3
+        if HR in('thrf','thre') and t=='m' and i in(1,2): sw=.42   # capa longe das pernas dobradas
+        if HR in('thro','thrc','thrf','thrv','thre'): G.scale=((.76 if HR=='thro' else .7) if t=='v' else .82,)*3
         acessorios(sw,i*1.3)
 elif HR.startswith('ela'):   # Elarion: 0-4 rede mágica (arremessa) · 5-10 chuva de flechas (atira para o céu) · 11-15 olhar de falcão · 16-18 salto élfico (cambalhota) · 19-23 fênix
     def larga(p,z,y,e,pe=(-.9,-.4,.6),pr=(.9,-.5,.6)): arco(p,z,y); braco('_l',Vector(p),pe); braco('_r',Vector(e),pr); rede()

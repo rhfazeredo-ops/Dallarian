@@ -243,3 +243,11 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Manto comprido: `heroi.py` afasta do corpo de costas, encurta na corrida (para o pé aparecer) e recolhe na cambalhota. `DIRS=3,4,5 QF=c python3 folha.py` refaz só esses quadros (`QF` também em `hab.py`).
 - Coleção: com 6 skins ou mais a lista rola de lado (`.sk4` em `jogo.html`).
 - Teste: `testa_cores_skin.py classe:roupa ...`.
+
+## Carmesim e Estelar da Kazhra, do Thrakar, do Vaelor e do bruxo (24/dez/2026) — `skins7.py`
+- Kazhra `kazc`/`kaze`, Thrakar `thrv`/`thre`, Vaelor `vaen`/`vaee`, bruxo `bruc`/`brue`. `skins7.py` é lido pelo `heroi.py` logo antes de montar: parte da roupa que já existia, troca cores (`_cores`) e peças (`_troca`, `_entre`).
+- As Carmesins antigas (Thrakar dos chifres vermelhos `thrc`, agora "Dente-de-Sabre"; Vaelor `vaer`, Magistrado Rubro) viraram skins de **fragmento**; a raid libera só as novas.
+- Bruxo: a barra do manto sobe quando a passada abre, para as pernas aparecerem na corrida.
+- Fogo na mão da Ignara Carmesim ficou vermelho vivo (`luz_skin.py`, cores chapadas).
+- Artes: `arte_skins7.py` (devolve o verde dos olhos do Vaelor depois do recorte).
+
