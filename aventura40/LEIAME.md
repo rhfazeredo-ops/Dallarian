@@ -160,3 +160,9 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Bichos: `ferramentas/fera_novo.py` (anatomia nova, lido pelo `fera.py`). Humanoides: função `trato()` do `ferramentas/bando.py`. Mesmas células, colunas e nomes de cor, então as variações por cor seguem valendo. `bando.py mob <id> [g] m` refaz só o quadro caído.
 - Conferência: `ferramentas/testa_monstros.py` (os 309 monstros com a cor do jogo).
 - Morte: `desfaz.js` faz o monstro caído virar pixels azul-turquesa (0,5 s caído, depois ~1 a 2,4 s). Poções: `bebe('v')` vermelho com cruzinhas, `bebe('m')` azul com gotas. Teste: `ferramentas/testa_desfaz.py`.
+
+## Aurélia, sacerdotisa do Sol (23/dez/2026) — `aurelia.js`
+- Classe `sacerdotisa` (`SA`), save `pa40_save_sacerdotisa`, começa em Ribeira. Quatro folhas: `aur0` (inicial creme e azul-marinho, arte do dono), `aur` (nível 20, branca e ouro, arte do dono), `aus` (Arauta do Sol) e `auc` (Sacerdotisa Carmesim: a luz dela fica vermelha, `tintaSA()`).
+- **Skins de conquista**: `aus` e `auc` ficam trancadas até o dono escolher a conquista. É só pôr o id da conquista em `SKIN_CONQ` (`dados.js`). `podeSkin(i)`/`roupa()` aceitam qualquer número de skins em `HEROI.sp`; "Testar tudo" libera.
+- Pedidas pelo dono: A Luz Dourada · B Clarão Sagrado (cone) · X Clarão Restaurador (cura). Depois: Juízo do Sol 5, Terra Santa 8, Asas da Aurora 12, Encarnação do Sol 20.
+- Modelo `ferramentas/aurelia.txt` (`VA` = roupa), saia por `manto()`. Testes: `testa_aurelia.py`, `testa_aurelia_skins.py`.
