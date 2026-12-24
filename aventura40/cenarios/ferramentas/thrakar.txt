@@ -66,7 +66,7 @@ else:
 for sg,l in ((-1,'_l'),(1,'_r')):
     cl='clavicle'+l; X=Xs(sg); lt=lambda x,R,r,m,b: P(to(X(x),R,r,(1,1,1),(0,math.pi/2,0)),b+l,m)
     P(es(X(.2,.02),(.125,.13,.125)),cl,'pelo2' if FR_ and sg<0 else 'pele'); P(co(X(.2),X(.44),.105,.082),'upperarm'+l,'pele'); P(es(X(.32,.012,.02),(.12,.105,.105)),'upperarm'+l,'pele'); P(es(X(.32,-.035,-.03),(.11,.085,.08)),'upperarm'+l,'pele')
-    P(es(X(.47),(.085,.085,.085)),'lowerarm'+l,'pele'); P(co(X(.48),X(.72),.1,.07),'lowerarm'+l,'pele')
+    P(es(X(.47),(.085,.085,.085)),'lowerarm'+l,'pelo2' if FR_ and sg<0 else 'pele'); P(co(X(.48),X(.72),.1,.07),'lowerarm'+l,'pele')
     if CR_: P(co(X(.51),X(.72),.115,.088),'lowerarm'+l,'verm'); lt(.51,.108,.024,'ferro','lowerarm'); lt(.725,.084,.022,'ferro','lowerarm'); [P(co(X(.615,.0,.085),X(.615,.0,.15),.032,.0,4),'lowerarm'+l,'ferroc'),P(co(X(.615,.085,.0),X(.615,.15,.0),.032,.0,4),'lowerarm'+l,'ferroc')]
     elif OS: P(co(X(.5),X(.7),.112,.092),'lowerarm'+l,'osso2'); P(co(X(.7),X(.755),.088,.08),'lowerarm'+l,'couroe'); lt(.5,.098,.02,'faixa','lowerarm'); [P(co(X(.54+.07*k,.07),X(.5+.07*k,.175),.04,.004,6),'lowerarm'+l,'osso') for k in(0,1)]; [P(es(X(x,.0,.1),(.018,.018,.018)),'lowerarm'+l,'ferroc') for x in(.55,.62,.68)]
     elif FR_ and sg>0: P(co(X(.49),X(.73),.122,.094),'lowerarm'+l,'ferro'); [lt(x_,.118-.11*(x_-.49),.018,'ferroc','lowerarm') for x_ in(.5,.6,.72)]; P(es(X(.47,.0,-.02),(.095,.1,.095)),'lowerarm'+l,'ferro')
