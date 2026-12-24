@@ -276,14 +276,15 @@ if HR.startswith('bru'):   # bruxo Gor: peças em bruxo.txt (bru0 trapos, bru cr
     _cor=("pano=(98,50,112),pano2=(72,34,88),borda=(152,82,146),panof=(98,50,112),mad=(140,92,60)","pano=(104,48,124),pano2=(74,32,96),borda=(166,80,156),panof=(104,48,124),mad=(104,56,112)","pano=(66,62,78),pano2=(46,42,56),borda=(98,92,108),panof=(150,124,104),mad=(108,72,58)")[VA]
     _S=_troca(_S,_C0,"C=dict(pele=(226,62,50),pele2=(168,36,40),cab=(248,234,216),cab2=(214,194,176),"+_cor+",calca=(100,70,60),couro=(134,80,54),couroc=(170,108,70),couroe=(84,50,42),faixa=(220,190,146),faixa2=(172,138,102),corda=(214,176,116),osso=(242,224,184),folha=(92,156,66),cristal=(44,214,232),ferro=(80,76,92),ferroc=(142,138,156),chifre=(104,86,84),pelo=("+("232,194,132" if VA<2 else "166,142,128")+"),pelo2=("+("190,146,94" if VA<2 else "120,100,94")+"),fogo=(150,52,224),energia=(208,112,255),olho=(255,206,60),ouro=(238,172,62),preto=(40,20,34),luz=(252,234,255))"); _S=_troca(_S,"dx=.085 if braco","dx=.1 if braco"); _S=_troca(_S,"K=1.2\n","K=1.28\n"); _S=_troca(_S,"man.data.materials.append(M['malha'])","man.data.materials.append(M['pele'])"); _S=_troca(_S,"for k in('azul','ouro')]","for k in('pano','borda')]")
     _S=_troca(_S,"NM.index('gema'),",""); _S=_troca(_S,"NM.index('olho')]","NM.index('olho'),NM.index('energia'),NM.index('fogo'),NM.index('cristal')]"); _S=_bloco(_S,'# tronco','# capa',_A); _S=_bloco(_S,"Q(co((0,0,-.28)","RT=bpy.data.meshes",_B); _S=_troca(_S,"for o in (rig,TB,CPV,G,RO): o.parent=R0","for o in (rig,TB,CPV,G,RO,SAI,FD,LM,*RAB): o.parent=R0"); _S=_troca(_S,"CPV.location=h;","rabo(sw,on); CPV.location=h;"); _S+=_D
+if HR in('lune','lyac','lyaf'): exec(open('skins3.py').read())
 if HR in('kazc','kaze','thrv','thre','vaen','vaee','bruc','brue'): exec(open('skins7.py').read())
-if HR in('elac','elae','elab','sylp','vaee'):   # manto longo: de costas, afastado do corpo; correndo, mais curto para a passada aparecer; na cambalhota, recolhido
+if HR in('elac','elae','elab','sylp','vaee','lyac','lyaf'):   # manto longo: de costas, afastado do corpo; correndo, mais curto para a passada aparecer; na cambalhota, recolhido
     _S+="""
 _ac0=acessorios; _cz=CPV.scale.copy()
 def acessorios(sw,on,frente=0):
     _ac0(sw,on,frente); D_=globals().get('DIR',0); c_=globals().get('CORRE',0); CPV.scale=(_cz[0],_cz[1],_cz[2]*(.52 if globals().get("ROLA",0) else .6 if c_ and D_ in(3,4,5) and HR not in('sylp','vaee') else 1))
-    if D_ in(3,4,5):
-        f=delta('pelvis').to_3x3()@Vector((0,1,0)); f.z=0; CPV.location=CPV.location-f.normalized()*(.1 if HR in('sylp','vaee') else .05)
+    if D_ in(3,4,5) or HR in('lyac','lyaf') and D_ in(2,6):
+        f=delta('pelvis').to_3x3()@Vector((0,1,0)); f.z=0; CPV.location=CPV.location-f.normalized()*(.1 if HR in('sylp','vaee') else .085 if HR in('lyac','lyaf') else .05)
     up()
 _fz0=faz
 def faz(t,i):

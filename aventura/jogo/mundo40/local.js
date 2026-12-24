@@ -1,5 +1,5 @@
 // Mapa da área: abre pelo minimapa e mostra só o lugar onde o herói está. Arrasta com um dedo, aproxima com dois.
-let LC=null;const PORTA_N={taverna:'Taverna',loja:'Artefatos',botica:'Boticário',ferraria:'Ferraria',capela:'Capela',catedral:'Catedral',estabulo:'Estábulo'};
+let LC=null;const PORTA_N={taverna:'Taverna',loja:'Artefatos',botica:'Boticário',ferraria:'Ferraria',capela:'Capela',templo:'Templo · Poções',catedral:'Catedral',estabulo:'Estábulo'};
 function abreLocal(){if(!M||VOO)return;const e=Math.min(1,2600/Math.max(M.w,M.h)),c=document.createElement('canvas');c.width=Math.ceil(M.w*e);c.height=Math.ceil(M.h*e);const h=c.getContext('2d');h.imageSmoothingQuality='high';h.fillStyle=M.cor||'#12101c';h.fillRect(0,0,c.width,c.height);h.drawImage(I[id+'_fundo'],0,0,c.width,c.height);for(const p of[...M.pecas].sort((a,b)=>a[6]-b[6]))h.drawImage(I[p[8]||id+'_frente'],p[0],p[1],p[4],p[5],p[2]*e,p[3]*e,p[4]*e,p[5]*e);
  pausa=true;P.mx=P.my=0;$('local').style.display='block';$('lcn').textContent=M.nome||'';$('lcs').textContent=M.sub||'';const mn=Math.min(AW/M.w,AH/M.h);LC={c,mn,s:mn*1.15,x:0,y:0,dd:new Map()};LC.x=AW/2-P.x*LC.s;LC.y=AH/2-P.y*LC.s;desLocal()}
 function fechaLocal(){if(!LC)return;LC=null;$('local').style.display='none';pausa=false}

@@ -251,3 +251,15 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Fogo na mão da Ignara Carmesim ficou vermelho vivo (`luz_skin.py`, cores chapadas).
 - Artes: `arte_skins7.py` (devolve o verde dos olhos do Vaelor depois do recorte).
 
+
+## Lunara Estelar e Lyandra Carmesim / Fênix Esmeralda (dez/2026) — `skins3.py`
+- `lune` Guardiã Estelar (`druida_estrela`, Estelar: 16 dungeons), `lyac` Lâmina Carmesim (`paladina_carmesim`, Carmesim: raid), `lyaf` Fênix Esmeralda (`paladina_fenix`, 10 fragmentos, `FR_ART` 15).
+- A roupa de nível 20 da Lyandra (`lya`) passou a se chamar **Fênix Escarlate**, para não confundir com a regra das Carmesins.
+- Artes recortadas com `arte_skins3.py` (guarda olhos verdes e esmeraldas no recorte do fundo verde).
+
+## Templos, vendedor de artefatos simples e estátuas novas (dez/2026) — `vilas.js`
+- **Pedido do dono, vale para toda vila:** quem vende poção atende num **templo** bem diferente das casas (`TEMPLO`: um estilo por povo, `templos.py`), com placa de frasco. Na Cidade Real é a própria Catedral. Quem atendia em casa comum mudou para dentro do templo.
+- **Toda vila tem barraca de artefatos simples na rua** (`BARRACA`, `bancas.py`), NPC `art_<vila>`, peças de nível 1, 4 e 8.
+- **Estátuas** (`estatuas.py`): corpos dos heróis em pedra. `heroi30/pose_malha.py` exporta a pose (`HEROI=aur python3 pose_malha.py p 0 aur.npz`) para `mundo40/estatuas_malha/`. Anjo de renascer muda por povo (`anjoDe`); guardas nas ruínas/trono, chacal na tumba, forja na caldeira, rei e moça nas fontes. `ANJOF` = lugar fixo onde o mapa não tem estátua desenhada.
+- As peças entram por cima do mapa pronto; `remenda.py` apaga a casa/estátua antiga do chão (originais em `mundo40/antes_vilas/`, só na máquina). **Renderizou um mapa de novo? Apagar o original dele em `antes_vilas/` e rodar `remenda.py <mapa>`.** `TIRA` = postes e enfeites que saíram da frente.
+- `escondido()` agora lê também a transparência das folhas extras, e freguês/morador não é mais posto atrás de casa.
