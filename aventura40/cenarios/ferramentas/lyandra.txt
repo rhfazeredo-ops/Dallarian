@@ -8,6 +8,9 @@ def chapa(pts,y,m,th=.016,curv=0,esc=1,c=(0,0)):   # polígono fino no plano XZ 
     n=len(pts); V=[(c[0]+(x-c[0])*esc,y-curv*(x*esc)**2,c[1]+(z-c[1])*esc) for x,z in pts]; me_=bpy.data.meshes.new('ch'); cx_=sum(v[0] for v in V)/n; cz_=sum(v[2] for v in V)/n
     me_.from_pydata(V+[(cx_,y-curv*cx_*cx_,cz_)],[],[(i,(i+1)%n,n) for i in range(n)]); o=bpy.data.objects.new('ch',me_); sc.collection.objects.link(o); so_=o.modifiers.new('s','SOLIDIFY'); so_.thickness=th; so_.offset=0; return o
 FENIX=[[(0,.15),(.026,.12),(.034,.05),(.024,-.05),(.05,-.15),(0,-.22),(-.05,-.15),(-.024,-.05),(-.034,.05),(-.026,.12)]]+[[(q*x,z) for x,z in((.015,.05),(.06,.045),(.09,.08),(.12,.17),(.15,.13),(.155,.05),(.13,-.02),(.08,-.07),(.02,-.05))] for q in(-1,1)]
+if ES_:   # Guardiã da Estrela: estrela de oito pontas no lugar da fênix
+    _r=[(.17,.05),(.095,.05)]; FENIX=[[((.0 if False else 1)*math.sin(i*math.pi/8)*(.05 if i%2 else (.24 if i%8==0 else .2 if i%4==0 else .13)),math.cos(i*math.pi/8)*(.05 if i%2 else (.24 if i%8==0 else .2 if i%4==0 else .13))+.03) for i in range(16)]]
+    ASAS=[[(q*x,z) for x,z in((.0,-.2),(.05,-.17),(.1,-.1),(.13,.02),(.09,-.03),(.085,.03),(.05,-.04),(.04,.0),(.015,-.09))] for q in(-1,1)]
 for m_ in('pele','calca','couro','calca'): man.data.materials.append(M[m_])
 for f_ in man.data.polygons: w_=man.matrix_world@f_.center; f_.material_index=1 if w_.z>1.5 and abs(w_.x)<.14 else 2 if abs(w_.x)>.15 and w_.z>1.2 else 3 if w_.z<.4 else 4 if w_.z<.95 else 0
 S3,S1='spine_03','spine_01'
@@ -41,8 +44,13 @@ for sg in(-1,1):
 TB=bpy.data.objects.new('tb',None); sc.collection.objects.link(TB); TB.location=(0,.18,.99); bpy.context.view_layer.update()
 def T(o,m): o.data.materials.clear(); o.data.materials.append(M[m]); bpy.context.view_layer.update(); w=o.matrix_world.copy(); o.parent=TB; o.matrix_parent_inverse=TB.matrix_world.inverted(); o.matrix_world=w
 if EL:
-    T(cx((0,.18,.76),(.19,.02,.42)),'verm'); o=co((0,.18,.555),(0,.18,.46),.134,.0,4,False); o.scale=(1,.12,1); T(o,'verm'); T(cx((0,.19,.775),(.14,.022,.4)),'preto2'); o=co((0,.19,.58),(0,.19,.5),.098,.0,4,False); o.scale=(1,.14,1); T(o,'preto2')
-    for p_ in FENIX: T(chapa([(x*.5,.74+z*.62) for x,z in p_],.21,'ouroc'),'ouroc')
+    T(cx((0,.18,.76),(.19,.02,.42)),'verm' if not ES_ else 'ouro'); o=co((0,.18,.555),(0,.18,.46),.134,.0,4,False); o.scale=(1,.12,1); T(o,'verm' if not ES_ else 'ouro'); T(cx((0,.19,.775),(.14,.022,.4)),'preto2' if not ES_ else 'verm'); o=co((0,.19,.58),(0,.19,.5),.098,.0,4,False); o.scale=(1,.14,1); T(o,'preto2' if not ES_ else 'verm')
+    if ES_:
+        for p_ in FENIX: T(chapa([(x*.42,.83+z*.42) for x,z in p_],.212,'ouroc'),'ouroc')
+        for p_ in ASAS: T(chapa([(x*.55,.76+z*.55) for x,z in p_],.212,'ouroc'),'ouroc')
+        T(co((0,.205,.66),(0,.205,.56),.016,.004,4),'ouroc')
+    else:
+        for p_ in FENIX: T(chapa([(x*.5,.74+z*.62) for x,z in p_],.21,'ouroc'),'ouroc')
 else: T(cx((0,.12,.9),(.07,.012,.14)),'calca')
 for sg,l in ((-1,'_l'),(1,'_r')):
     cl='clavicle'+l; X=Xs(sg); lt=lambda x,R,r,m,b: P(to(X(x),R,r,(1,1,1),(0,math.pi/2,0)),b+l,m)
@@ -52,7 +60,10 @@ for sg,l in ((-1,'_l'),(1,'_r')):
         P(co(X(.52),X(.72),.07,.053),'lowerarm'+l,'couro'); [lt(x,.066-.08*(x-.54),.009,'couroe','lowerarm') for x in(.545,.61,.675,.72)]
     else:   # três placas com beirada de ouro em cada ombro
         for k,(x,z,r,m) in enumerate(((.33,1.4,.105,'verm'),(.285,1.46,.12,'vermc'),(.23,1.52,.115,'vermc'))): P(es((sg*x,-.055,z),(r,r*1.12,.065),(0,sg*.5,0)),cl,m); P(to((sg*(x+.022),-.055,z-.022),r*.95,.017,(1,1.1,1),(0,sg*.55,0)),cl,'ouro' if k else 'ouroc')
-        P(co((sg*.24,-.055,1.55),(sg*.4,-.07,1.64),.05,.004,6),cl,'ouro'); los((sg*.24,.075,1.52),.05,.03,(.4,0,-sg*.3),'ouroc',cl); los((sg*.242,.093,1.525),.03,.03,(.4,0,-sg*.3),'gema',cl)
+        if ES_:   # folhas douradas abertas para fora
+            for x,z,x1,z1,y in((.24,1.55,.42,1.66,-.06),(.3,1.5,.49,1.55,-.02),(.33,1.43,.5,1.44,-.07),(.22,1.56,.33,1.7,-.12)): o=co((sg*x,y,z),(sg*x1,y-.01,z1),.062,.003,8); o.scale=(1,.55,1); P(o,cl,'ouro'); o=co((sg*x,y+.02,z+.012),(sg*(x+(x1-x)*.75),y+.012,z+(z1-z)*.75+.01),.044,.003,8); o.scale=(1,.55,1); P(o,cl,'vermc')
+        else: P(co((sg*.24,-.055,1.55),(sg*.4,-.07,1.64),.05,.004,6),cl,'ouro')
+        los((sg*.24,.075,1.52),.05,.03,(.4,0,-sg*.3),'ouroc',cl); los((sg*.242,.093,1.525),.03,.03,(.4,0,-sg*.3),'gema',cl)
         P(co(X(.2),X(.47),.07,.06),'upperarm'+l,'preto2'); P(es(X(.47),(.066,.068,.068)),'lowerarm'+l,'ouro'); P(co(X(.5),X(.72),.084,.06),'lowerarm'+l,'vermc'); [lt(x,.08-.09*(x-.52),.017,'ouro','lowerarm') for x in(.52,.715)]; los(X(.6,.075),.045,.03,(math.pi/2,0,0),'gema','lowerarm'+l)
     P(es(X(.78),(.052,.056,.05)),'hand'+l,'calca'); P(co(X(.79),X(.85),.046,.032),'hand'+l,'calca')
     x=sg*.105

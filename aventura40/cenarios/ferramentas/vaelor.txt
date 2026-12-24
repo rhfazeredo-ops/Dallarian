@@ -10,11 +10,20 @@ S3,S1='spine_03','spine_01'; bd='barra'
 P(es((0,-.01,1.33),(.2,.138,.2)),S3,'tunica'); [P(es((q*.08,.07,1.36),(.092,.076,.085)),S3,'tunica') for q in(-1,1)]; P(es((0,-.003,1.13),(.158,.118,.18)),S1,'tunica2' if not EL else 'tunica')
 curva([(0,.155,1.42),(0,.152,1.3),(0,.13,1.2)],[.012]*3,bd,S3); curva([(0,.128,1.2),(0,.125,1.06)],[.012]*2,bd,S1)
 P(co((0,.095,1.5),(0,.15,1.42),.04,.006,4),S3,'pele'); [curva([(q*.085,.0,1.59),(q*.07,.085,1.55),(q*.018,.152,1.42)],[.03,.028,.014],'tunica',S3) for q in(-1,1)]; [curva([(q*.092,-.01,1.615),(q*.078,.092,1.575),(q*.022,.162,1.43)],[.011]*3,bd,S3) for q in(-1,1)]; P(to((0,-.03,1.56),.085,.03,(1.1,.95,.9)),S3,'tunica')
-# capinha dupla nos ombros, com barra
-for k,(z0,z1,r0,r1,m) in enumerate(((1.25,1.5,.245,.16,'capa2'),(1.31,1.545,.25,.1,'capa'))):
+# capinha dupla nos ombros, com barra (RB = Magistrado Rubro: uma só, mais ombreiras em pétalas)
+for k,(z0,z1,r0,r1,m) in enumerate(((1.25,1.5,.245,.16,'capa2'),(1.31,1.545,.25,.1,'capa')) if not RB else ((1.33,1.53,.235,.11,'capa'),)):
     c=co((0,-.035,z0),(0,-.03,z1),r0,r1,28); c.scale=(1.1,.74,1); P(c,S3,m); P(to((0,-.035,z0+.004),r0*.99,.0165 if not EL else .021,(1.1,.74,1)),S3,bd)
 for sg in(-1,1): P(es((sg*.225,-.05,1.45),(.105,.115,.06),(0,sg*.5,0)),'clavicle'+('_l' if sg<0 else '_r'),'capa'); 
-if EL:
+if RB:
+    PT_=((.36,1.37,.125,.115,.05,.75),(.32,1.45,.135,.13,.052,.5),(.25,1.525,.12,.12,.05,.28))
+    for sg in(-1,1):
+        cl='clavicle'+('_l' if sg<0 else '_r')
+        for x,z,rx,ry,rz,an in PT_: P(es((sg*x,-.05,z),(rx,ry,rz),(0,sg*an,0)),cl,'rubro'); P(to((sg*(x+.012),-.05,z-.014),1,.13,(rx*1.0,ry*1.03,.13),(0,sg*an,0)),cl,'ouro'); P(co((sg*(x+rx*.8*math.cos(an)),-.05,z-rx*.8*math.sin(an)),(sg*(x+rx*1.35*math.cos(an)),-.055,z-rx*.75*math.sin(an)+.05),.036,.003,6),cl,'ouroc')
+        los((sg*.215,.095,1.5),.068,.035,(.35,0,-sg*.3),'ouroc',cl); los((sg*.217,.116,1.507),.045,.035,(.35,0,-sg*.3),'gema',cl)
+        curva([(sg*.045,.115,1.53),(sg*.1,.06,1.57),(sg*.125,-.04,1.6)],[.03,.036,.03],'tunica',S3); curva([(sg*.05,.13,1.55),(sg*.145,.075,1.635),(sg*.15,-.06,1.67)],[.013,.018,.015],'ouro',S3); curva([(sg*.05,.12,1.54),(sg*.128,.065,1.605),(sg*.138,-.05,1.64)],[.02,.032,.03],'tunica',S3)
+        [curva([(sg*a,.155-.2*a,1.42),(sg*(a+.02),.15-.2*a,1.28),(sg*(a-.01),.13-.15*a,1.08)],[.011]*3,'ouro',S3) for a in(.075,)]
+    los((0,.18,1.44),.058,.035,(.15,0,0),'ouroc',S3); los((0,.198,1.44),.038,.03,(.15,0,0),'gema',S3); curva([(-.13,.1,1.44),(0,.165,1.36),(.13,.1,1.44)],[.013]*3,'ouro',S3); los((0,.165,1.25),.034,.03,m='ouroc',b=S3)
+elif EL:
     for sg in(-1,1): cl='clavicle'+('_l' if sg<0 else '_r'); P(to((sg*.27,-.05,1.425),.115,.02,(1,1.08,1),(0,sg*.55,0)),cl,'ouroc'); los((sg*.25,.07,1.45),.05,.03,(.4,0,-sg*.3),'ouroc',cl); los((sg*.25,.087,1.455),.03,.03,(.4,0,-sg*.3),'magenta',cl); P(co((sg*.22,-.06,1.5),(sg*.42,-.09,1.55),.045,.004,6),cl,'ouro')
     los((0,.175,1.43),.055,.035,(.15,0,0),'ouroc',S3); los((0,.193,1.43),.034,.03,(.15,0,0),'verdeg',S3); [curva([(q*.04,.16,1.4),(q*.075,.15,1.28),(q*.03,.135,1.12)],[.02,.026,.018],'magenta',S3) for q in(-1,1)]; los((0,.16,1.27),.055,.03,m='ouroc',b=S3); los((0,.177,1.27),.03,.025,m='capa',b=S3)
 else: los((0,.172,1.455),.05,.035,(.2,0,0),'ouro',S3); los((0,.187,1.458),.028,.03,(.2,0,0),'ouroc',S3)
@@ -31,8 +40,9 @@ MS_=('tunica','tunica2',bd,'capa','magenta'); [SME.materials.append(M[k]) for k 
 for f_ in SME.polygons:
     i,j=f_.index%NC,f_.index//NC; a=min(i,NC-1-i)   # 0 = bem na frente
     if not EL: k=2 if j==NR-2 or i in(0,5) else 1 if 0<i<5 or a%8==7 else 0
+    elif RB: k=2 if j==NR-2 or a==3 or a==7 and j>1 or a==0 and j in(3,7) or a==1 and j in(4,6) else 4 if a in(4,5,6) or a in(8,9) else 1 if a%5==3 else 0
     else: k=2 if j==NR-2 or a==3 or (a==9 and j>1) or a==17 else 3 if a<3 else 4 if a in(4,5,6) else 3 if a>9 else 0
-    if EL and (a==0 and j in(3,6) or a==1 and j in(4,5)): k=2
+    if EL and not RB and (a==0 and j in(3,6) or a==1 and j in(4,5)): k=2
     f_.material_index=k; f_.use_smooth=True
 so=SAI.modifiers.new('s','SOLIDIFY'); so.thickness=.014
 def manto(sw,on):
@@ -53,11 +63,11 @@ def manto(sw,on):
     SME.update()
 for sg,l in ((-1,'_l'),(1,'_r')):
     X=Xs(sg); lt=lambda x,R,r,m,b: P(to(X(x),R,r,(1,1,1),(0,math.pi/2,0)),b+l,m); mg='creme' if not EL else 'tunica'
-    P(co(X(.08),X(.33),.095,.127),'upperarm'+l,'capa2'); lt(.33,.122,.016 if not EL else .02,bd,'upperarm'); P(co(X(.06),X(.25),.105,.133),'upperarm'+l,'capa'); lt(.25,.13,.016 if not EL else .02,bd,'upperarm')
+    P(co(X(.08),X(.33),.095,.127),'upperarm'+l,'capa2' if not RB else 'capa'); lt(.33,.122,.016 if not EL else .02,bd,'upperarm'); P(co(X(.06),X(.25),.105,.133),'upperarm'+l,'capa' if not RB else 'capa2'); lt(.25,.13,.016 if not EL else .02,bd,'upperarm')
     P(co(X(.18),X(.44),.082,.092),'upperarm'+l,mg); P(es(X(.44),(.085,.098,.098)),'upperarm'+l,mg); P(es(X(.5),(.06,.09,.09)),'lowerarm'+l,'creme2' if not EL else mg)
     if not EL: P(co(X(.52),X(.62),.06,.054),'lowerarm'+l,'pele'); P(co(X(.6),X(.74),.064,.056),'lowerarm'+l,'couroe'); [lt(x,.06,.009,'couro','lowerarm') for x in(.61,.66,.71)]
     else: P(co(X(.52),X(.73),.082,.058),'lowerarm'+l,'calca'); [lt(x,.08-.1*(x-.53),.017,'ouro','lowerarm') for x in(.53,.72)]; los(X(.62,.078),.05,.03,(math.pi/2,0,0),'ouroc','lowerarm'+l)
-    P(es(X(.79),(.052,.056,.05)),'hand'+l,'pele'); P(co(X(.8),X(.88),.046,.026),'hand'+l,'pele')
+    P(es(X(.79),(.052,.056,.05)),'hand'+l,'pele' if not RB else 'ouro'); P(co(X(.8),X(.88),.046,.026),'hand'+l,'pele' if not RB else 'ouro')
     x=sg*.115
     P(co((x,0,.94),(x,0,.56),.1,.082),'thigh'+l,'calca'); P(es((x,0,.54),(.083,.083,.083)),'calf'+l,'calca'); P(co((x,-.005,.52),(x,-.03,.33),.084,.08),'calf'+l,'calca')
     P(co((x,-.022,.33),(x,-.035,.1),.082,.07),'calf'+l,'couro'); P(es((x,.03,.053),(.07,.118,.058)),'foot'+l,'couro'); P(es((x,.115,.047),(.066,.086,.048)),'ball'+l,'couro' if not EL else 'ouroc')
@@ -73,7 +83,8 @@ for q in(-1,1):
     c_(co((q*.08,.02,1.7),(q*.27,-.045,1.765),.038,.003,8),'pele'); c_(cx((q*.043,.112,1.71),(.046,.026,.027),(0,q*.1,0),.004),'preto'); c_(cx((q*.043,.121,1.709),(.03,.022,.02),b=.003),'olho'); c_(cx((q*.048,.118,1.745),(.074,.026,.016),(0,q*.28,0),.004),'cab2')
 c_(cx((0,.12,1.627),(.046,.016,.011),b=.003),'labio')
 c_(es((0,-.03,1.768),(.105,.11,.098)),'cab'); c_(es((.035,.035,1.815),(.072,.06,.04)),'cabc'); c_(es((-.045,.032,1.812),(.055,.056,.038)),'cab'); [c_(es((q*.094,-.005,1.765),(.024,.056,.062)),'cab2' if q<0 else 'cab') for q in(-1,1)]
-if not EL: c_(to((0,-.105,1.828),.036,.018,(1,1,1),(.7,0,0)),'laco'); c_(es((0,-.13,1.85),(.055,.05,.042)),'cab'); c_(es((.02,-.13,1.866),(.03,.03,.024)),'cabc')
+if RB: c_(to((0,-.115,1.8),.034,.018,(1,1,1),(1.0,0,0)),'laco'); c_(es((0,-.145,1.812),(.05,.045,.036)),'cab'); c_(es((0,-.04,1.845),(.07,.08,.03)),'cabc')
+elif not EL: c_(to((0,-.105,1.828),.036,.018,(1,1,1),(.7,0,0)),'laco'); c_(es((0,-.13,1.85),(.055,.05,.042)),'cab'); c_(es((.02,-.13,1.866),(.03,.03,.024)),'cabc')
 else: c_(es((0,-.04,1.85),(.07,.08,.03)),'cabc')
 for o in RS: bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH')
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in RS]; bpy.context.view_layer.objects.active=RS[0]; bpy.ops.object.join(); P(bpy.context.object,H)
@@ -97,7 +108,7 @@ def rabo(sw,on):
 RO_=.088 if not EL else .112
 Q(es((0,0,0),(RO_,)*3),'orbe'); Q(to((0,0,0),RO_*.93,RO_*.3,(1,1,1),(.5,.3,0)),'orbec'); Q(es((0,RO_*.5,RO_*.62),(RO_*.42,)*3),'luz'); [Q(es((sx*RO_*.6,sy*RO_*.6,RO_*.2),(RO_*.42,)*3),'luz') for sx,sy in((1,0),(-1,0),(0,-1),(0,1))]
 ANEL=bpy.data.objects.new('anel',None); sc.collection.objects.link(ANEL); ANEL.parent=G; CR=[]
-if EL:
+if EL and not RB:
     for k in range(4): a=k*math.tau/4; o=co((math.cos(a)*.2,math.sin(a)*.2,-.032),(math.cos(a)*.2,math.sin(a)*.2,.05),.026,.0,4,False); o.data.materials.append(M['energia']); o.parent=ANEL; o2=co((math.cos(a)*.2,math.sin(a)*.2,-.032),(math.cos(a)*.2,math.sin(a)*.2,-.075),.026,.0,4,False); o2.data.materials.append(M['energia']); o2.parent=ANEL
     o=to((0,0,0),.165,.011,(1,1,1),(.5,.2,0)); o.data.materials.append(M['energia']); o.parent=ANEL
 def globo(m): o=es((0,0,0),(1,1,1),n=14); o.data.materials.append(M[m]); return o

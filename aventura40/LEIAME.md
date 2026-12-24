@@ -174,3 +174,9 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Chamas, explosão, jato e bola são quadros gerados na carga por `quadros()` (pixel de verdade, sem PNG novo).
 - Modelo `ferramentas/ignara.txt` (`EL` = roupa elevada): saia por `manto()`, chamas `FD`/`FE2` nas mãos, pele com sombra quente. No motor, só Kazhra e Lunara ficam transparentes na habilidade do nível 12.
 - Testes: `testa_ignara.py`, `testa_ignara_sopro.py`.
+
+## Skins de conquista do Vaelor, da Lyandra e do Dallarian (24/dez/2026)
+- `vaer` = Magistrado Rubro (`arcano_sangue`), `lyae` = Guardiã da Estrela (`paladina_estrela`), `pal2` = Leão Carmesim (`paladino_leao`: vale a arte nova, olhos vermelhos e martelo plantado; a antiga foi trocada).
+- Modelos nos mesmos textos dos heróis: `RB` em `vaelor.txt`, `ES_` em `lyandra.txt`, bloco `HR=='pal2'` em `heroi.py` (parado usa `plantado(i)`: martelo no chão, duas mãos no cabo).
+- Conquista de cada uma em `SKIN_CONQ` (`dados.js`), ainda vazia: até o dono escolher, só abrem com "Testar tudo".
+- Recorte `arte_skins.py`: protege os olhos verdes (não são fundo). Teste: `testa_skins.py <classe> x x`.
