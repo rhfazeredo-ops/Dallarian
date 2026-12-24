@@ -27,6 +27,7 @@ elif HR.startswith('thr'):   # Thrakar: 0-4 golpe sedento (corte de volta) · 5-
             base('Sprint_Loop',[.1,.43,.76][i]); firma(); [gira_osso(pb[b],'X',math.radians(8)) for b in('spine_01','spine_02')]; olha(12); c,Y=giro(); uma(c+Y@Vector((.46,.3,-.14)),Y@Vector((.93,.36,-.04)),c+Y@Vector((-.62,.0,.02)),1.57,c+Y@Vector((.9,-.6,-.2)),c+Y@Vector((-.9,-.5,-.2))); sw=.6
         if t=='v':
             p,dr,e,ln,dz,sw=[((.3,.34,1.0),(.3,.3,.85),(-.3,.36,1.0),24,-.2,.05),((.4,.2,1.4),(.2,.1,.97),(-.4,.26,1.2),0,-.08,.02),((.6,.1,1.6),(.42,-.02,.9),(-.62,.16,1.2),-14,.0,.3),((.62,.09,1.64),(.4,-.04,.9),(-.64,.14,1.18),-20,.01,.4),((.61,.1,1.62),(.42,-.02,.9),(-.63,.15,1.19),-17,.0,.34)][i]; corpo(ln,0,dz,0,abre=.2,av=.12); uma(p,dr,e)
+        if HR=='thro': G.scale=(.76 if t=='v' else .82,)*3
         acessorios(sw,i*1.3)
 elif HR.startswith('ela'):   # Elarion: 0-4 rede mágica (arremessa) · 5-10 chuva de flechas (atira para o céu) · 11-15 olhar de falcão · 16-18 salto élfico (cambalhota) · 19-23 fênix
     def larga(p,z,y,e,pe=(-.9,-.4,.6),pr=(.9,-.5,.6)): arco(p,z,y); braco('_l',Vector(p),pe); braco('_r',Vector(e),pr); rede()
@@ -88,6 +89,21 @@ elif HR.startswith(('vae','ign')):   # Ignara usa as mesmas poses com uma chama 
             if h: [gira_osso(pb['thigh'+q_],'X',math.radians(a)) for q_,a in(('_l',-12),('_r',10))]; [gira_osso(pb['calf'+q_],'X',math.radians(a)) for q_,a in(('_l',26),('_r',34))]; [gira_osso(pb['foot'+q_],'X',math.radians(34)) for q_ in('_l','_r')]
             dir_(r,l); esq(e,g,k=k)
         acessorios(sw,i*1.3)
+elif HR.startswith('bru'):   # bruxo: 0-4 dreno de vida (0-1 prepara, 2-4 segura e puxa) · 5-10 maldição (mão ao céu, aponta) · 11-15 invocar almas (crava o cajado, abre) · 16-18 passo da sombra · 19-23 forma demoníaca
+    def q(t,i):
+        R0.location=(0,0,0); rastro(-1); sw=.06; CHN[0]=i*3+11; dr=(-.06,.04,1)
+        if t=='e':
+            u=[0,0,0,1,-1][i]*.014; r,l,ln,tw,dz,dy,e,dr,sw=[((.4,.2,1.16),.03,6,-14,-.08,0,(-.46,.32,1.12),(-.04,.06,1),.05),((.5,-.04,1.3),.06,-6,-30,-.06,-.04,(-.44,.4,1.12),(-.04,.12,1),.04),((.16,.66,1.34),.07,9,10,-.11,.07,(-.54,.1,1.14),(-.14,-.12,1),.2),((.16,.67+u,1.35),.09,10,11,-.12,.07,(-.54,.1,1.14),(-.14,-.12,1),.26),((.16,.65+u,1.33),.08,8,10,-.1,.06,(-.54,.1,1.14),(-.14,-.12,1),.22)][i]; corpo(ln,tw,dz,dy,av=.28)
+        if t=='m':
+            r,l,ln,tw,dz,dy,e,dr,sw=[((.38,.3,1.16),.01,8,0,-.08,0,(-.46,.32,1.12),(-.04,.06,1),.05),((.44,.12,1.62),.05,-8,-6,-.03,-.03,(-.5,.24,1.14),(-.08,-.02,1),.04),((.44,.06,1.72),.08,-13,-6,-.01,-.05,(-.5,.2,1.14),(-.08,-.06,1),.08),((.14,.66,1.3),.07,16,12,-.13,.1,(-.52,.12,1.1),(-.12,-.1,1),.34),((.14,.67,1.29),.03,16,13,-.13,.1,(-.52,.1,1.1),(-.12,-.12,1),.26),((.32,.42,1.16),-.02,7,4,-.06,.04,(-.48,.28,1.12),(-.06,.02,1),.12)][i]; corpo(ln,tw,dz,dy,av=.26)
+        if t=='l':
+            r,l,ln,tw,dz,dy,e,dr,sw=[((.36,.32,1.14),.0,6,0,-.06,0,(-.3,.42,1.24),(.02,.04,1),.05),((.4,.26,1.2),.02,-2,0,-.03,0,(-.28,.44,1.36),(.03,.03,1),.03),((.3,.42,.98),.02,24,0,-.22,.03,(-.24,.5,1.02),(.02,.06,1),.3),((.6,.14,1.36),.08,-8,0,-.08,0,(-.42,.4,1.14),(-.02,.04,1),.3),((.58,.16,1.32),.05,-5,0,-.07,0,(-.42,.4,1.14),(-.02,.04,1),.18)][i]; corpo(ln,tw,dz,dy,av=.24)
+        if t=='i':
+            base('Sprint_Loop',[0,.333,.667][i]); firma(); [gira_osso(pb[b],'X',math.radians(-9)) for b in('spine_01','spine_02')]; olha(26); c,Y=giro(); dir_(c+Y@Vector((.3,.44,-.02)),.03,c+Y@Vector((.95,-.6,-.4))); esq(c+Y@Vector((-.5,-.02,-.1)),0,c+Y@Vector((-.95,-.9,-.2)),dr=Y@Vector((-.2,.62,.76))); acessorios(.62,i*1.3); return
+        if t=='v':
+            r,l,ln,tw,dz,dy,e,dr,sw,h=[((.28,.38,1.0),.03,24,0,-.2,0,(-.36,.4,1.0),(.02,.1,1),.05,0),((.5,.24,1.36),.06,4,0,-.05,0,(-.48,.3,1.2),(-.08,.04,1),.08,0),((.6,.08,1.58),.1,-13,0,.0,0,(-.6,.14,1.3),(-.2,.0,1),.26,1),((.62,.06,1.64),.12,-17,0,.0,0,(-.62,.12,1.33),(-.22,-.02,1),.34,1),((.61,.07,1.61),.1,-15,0,.0,0,(-.61,.13,1.31),(-.21,-.01,1),.28,1)][i]; corpo(ln,tw,dz,dy,pes=1-h,abre=.18)
+            if h: [gira_osso(pb['thigh'+q_],'X',math.radians(a)) for q_,a in(('_l',-12),('_r',10))]; [gira_osso(pb['calf'+q_],'X',math.radians(a)) for q_,a in(('_l',26),('_r',34))]; [gira_osso(pb['foot'+q_],'X',math.radians(34)) for q_ in('_l','_r')]
+        dir_(r,l); esq(e,dr=dr); acessorios(sw,i*1.3)
 elif not KAZ:
     def corpo(lean,tw,dz,dy,pes=1,abre=.12):
         base('A_TPose',0); FE={l:Matrix.Translation((sx*abre,sy,0))@ler('foot'+l) for l,sx,sy in(('_l',-1,.2),('_r',1,-.16))}; m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((0,dy,dz))@m; up()

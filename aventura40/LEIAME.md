@@ -180,3 +180,11 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Modelos nos mesmos textos dos heróis: `RB` em `vaelor.txt`, `ES_` em `lyandra.txt`, bloco `HR=='pal2'` em `heroi.py` (parado usa `plantado(i)`: martelo no chão, duas mãos no cabo).
 - **Regra do dono:** skin Carmesim (vermelha) = vencer a raid com aquele herói (`raid`); skin Estelar (azul) = vencer as 12 dungeons com ele (`estelar`). `SKIN_CONQ` em `dados.js`, conquistas em `menu.js`; vale por herói (cada save é separado). A dos 10 capítulos fica para outra skin. Teste: `testa_conquistas_skin.py`.
 - Recorte `arte_skins.py`: protege os olhos verdes (não são fundo). Teste: `testa_skins.py <classe> x x`.
+
+## Murgash, o bruxo Gor (24/dez/2026) — `bruxo.js` + skin de ossos do Thrakar
+- Classe `bruxo` (flag `BX`), save `pa40_save_bruxo`, começa em Rakk'Gor. Roupas: `bru0` Curandeiro Expulso (inicial), `bru` Senhor dos Cristais (nível 20), `brun` Arauto dos Ossos (skin de conquista). Nome e história são sugestão do Claude: o dono pode trocar.
+- A Seta Sombria · B Orbe das Sombras (bola roxa) · X Dreno de Vida (canaliza ~3 s, cura por puxada, andar solta) · 5 Maldição da Agonia (pula ao matar) · 8 Almas Famintas · 12 Passo da Sombra · 20 Forma Demoníaca. Árvores: Pacto, Maldição, Almas.
+- Dreno: `P.dr={m,t,k,mv,o}`; quadros 2-4 da folha `_hab` em laço (`habQuadro`). Corrupção `m.co`, maldição `m.mj`.
+- `fogo.js`: `fogoKit(6 cores)` gera chama, explosão, novelo e bola em pixel (Ignara usa laranja, bruxo usa roxo).
+- Thrakar `thro` = Caçador de Ossos (`orc_ossos`), marca `OS` em `thrakar.txt`. `SKIN_CONQ` de `orc_ossos` e `bruxo_negro` vazias até o dono escolher.
+- Modelo `bruxo.txt` (`VA` 0/1/2): chama na mão direita, cajado na esquerda; chifres das costas presos no `CPV`. Recorte `arte_gor.py`. Teste `testa_bruxo.py`.

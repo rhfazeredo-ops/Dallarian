@@ -18,19 +18,9 @@ for(const k in TALI)delete TALI[k];TAL.forEach((a,i)=>a.L.forEach(t=>{TALI[t.id]
 ANH={2:[0,[0,.09,.2,.32,.42],.56,.33],3:[5,[0,.09,.2,.32,.42,.56],.66,.33],4:[11,[0,.09,.2,.32,.44],.58,.33],5:[16,[0,.1,.2],1.55,.12],6:[19,[0,.14,.28,.5,.74],1.0,.32]};
 const CF=['#fff2b0','#ffb02e','#f0501c'],mao=(k=1)=>{const[vx,vy]=DV[P.d];return[P.x+vx*24*k,P.y-36+vy*15*k]};
 const fagulha=(x,y,n,v=100,z=16)=>{for(let i=0;i<n;i++)pt(x+rnd(-6,6),y+rnd(-4,4),rnd(2,z*2),CF[i%3],v)};
-// ---------- quadros de fogo feitos aqui, em pixel de verdade ----------
-const ruido=(x,y,s)=>{const X=Math.floor(x),Y=Math.floor(y),u=x-X,v=y-Y,h=(a,b)=>{const q=Math.sin(a*127.1+b*311.7+s*74.7)*43758.5;return q-Math.floor(q)},f=t=>t*t*(3-2*t),a=h(X,Y)+(h(X+1,Y)-h(X,Y))*f(u),b=h(X,Y+1)+(h(X+1,Y+1)-h(X,Y+1))*f(u);return a+(b-a)*f(v)};
+// quadros de fogo em pixel de verdade: fogo.js
 const RF=[[70,16,30],[168,30,26],[240,80,28],[255,146,40],[255,206,80],[255,246,196]];
-const quadros=(w,h,n,cor)=>{const c=document.createElement('canvas');c.width=w*n;c.height=h;const k=c.getContext('2d'),d=k.createImageData(w*n,h);for(let f=0;f<n;f++)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=cor(x+.5,y+.5,f);if(v<0)continue;const q=RF[Math.min(5,v)],i=(y*w*n+f*w+x)*4;d.data[i]=q[0];d.data[i+1]=q[1];d.data[i+2]=q[2];d.data[i+3]=255}k.putImageData(d,0,0);return{c,w,h,n}};
-// labareda: três línguas de alturas diferentes que sobem, dobram (8 quadros em volta fechada)
-const chama=(w,h,s)=>quadros(w,h,8,(x,y,f)=>{const k=f/8*6.2832,v=1-y/h,u=(x-w/2)/(w/2);let e=-9;for(const[o,H,L,q]of[[0,.96,.56,0],[-.46,.64,.4,2.1],[.48,.72,.4,4.2]]){const T=H*(.88+.12*Math.sin(k+q+s)),t=v/T;if(t>1)continue;const c=o*(1-t*.35)+Math.sin(t*4.2-k+q+s)*.24*t,l=L*Math.pow(1-t,.62)*(t<.16?.62+t*2.4:1);e=Math.max(e,(1-Math.abs(u-c)/l)*(1.12-t*.75))}return e<=0?-1:e<.16?1:e<.38?2:e<.6?3:e<.82?4:5});
-const FP=chama(12,18,3),FM_=chama(20,32,7),FG_=chama(32,52,11);
-// explosão: cacho de bolas de fogo que se afastam, esfriam por fora e abrem em fumaça escura
-const explo=R=>{const n=9,w=R*2+8,B_=[];for(let i=0;i<15;i++){const a=i*2.4,r=i?.24+.44*Math.sqrt(i/15):0;B_.push([Math.cos(a)*r,Math.sin(a)*r*.86,.36-.13*(i/15)+.08*((i*37%10)/10),(i*53%10)/10])}return quadros(w,Math.round(w*.86),n,(x,y,f)=>{const k=(f+.7)/n,X0=(x-w/2)/R*1.24,Y0=(y-w*.43)/R*1.24,wr=.16+.3*k,X=X0+(ruido(X0*4+9,Y0*4+k*2,3)-.5)*wr+(ruido(X0*9+3,Y0*9,8)-.5)*.1,Y=Y0+(ruido(X0*4+31,Y0*4+k*2,5)-.5)*wr,ab=1-Math.pow(1-k,3);let e=-9;for(const[bx,by,br,q]of B_){const r=br*(.5+.75*ab)*(k>.5?1-(k-.5)*(1.1+q*.9):1);if(r<=0)continue;const dx=X-bx*(.35+.95*ab),dy=Y-by*(.35+.95*ab)+k*k*.12,d=Math.hypot(dx,dy)/r;if(d>1)continue;const l=(1-d*d)*.62-(dx+dy*1.4)/r*.17+.6-k*(.95+q*.35);e=Math.max(e,l)}if(e<-8)return-1;return e<.02?0:e<.2?1:e<.42?2:e<.64?3:e<.86?4:5})};
-const XP=explo(38),XG=explo(84);
-// novelo do jato: nasce branco e pequeno, cresce, avermelha e some
-const PUF=quadros(44,44,8,(x,y,f)=>{const k=f/7,R=7+14*Math.sqrt(k),d=Math.hypot(x-22,y-22)/R,q=ruido(x/7+f*2,y/7+3,5);if(d>.78+q*.4)return-1;const e=1.1-k*1.05-d*.45+(q-.5)*.55;return e<-.12?-1:e<.06?1:e<.32?2:e<.55?3:e<.8?4:5});
-const BOLA=quadros(38,38,8,(x,y,f)=>{const X=(x-19)/15,Y=(y-19)/15,d=Math.hypot(X,Y),a=Math.atan2(Y,X)+f*Math.PI/4,q=ruido(Math.cos(a)*2.4+5,Math.sin(a)*2.4+5,4),z=ruido(Math.cos(a)*d*3+9,Math.sin(a)*d*3+9,6);if(d>.86+q*.34)return-1;const e=1.18-d*.95+(z-.5)*.5;return e<.18?1:e<.42?2:e<.66?3:e<.92?4:5});
+const{FP,FM_,FG_,XP,XG,PUF,BOLA}=fogoKit(RF);
 const PED=(()=>{const c=document.createElement('canvas');c.width=c.height=26;const k=c.getContext('2d');for(let y=0;y<26;y++)for(let x=0;x<26;x++){const X=x-12.5,Y=y-12.5,d=Math.hypot(X,Y)/(10.4+2.6*ruido(Math.atan2(Y,X)*1.6+9,2,4));if(d>1)continue;const q=ruido(x/4.2,y/4.2,9),l=q+(-X+Y)/34;k.fillStyle=q>.44&&q<.53?'#ffd45c':q>.4&&q<.57?'#f0641c':d>.88?'#2c1420':l>.62?'#8a4a3a':l>.4?'#5c2c30':'#3c1c28';k.fillRect(x,y,1,1)}return c})();
 const poe=(F,f,x,y,p=1)=>g.drawImage(F.c,(((f%F.n)+F.n)%F.n)*F.w,0,F.w,F.h,Math.round(x-F.w/2),Math.round(y-(p?F.h:F.h/2)),F.w,F.h);
 // ---------- regras ----------

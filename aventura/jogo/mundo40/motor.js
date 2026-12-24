@@ -1,7 +1,7 @@
 const APP=window.parent!==window,VER=(()=>{try{return window.parent.PA_VER||''}catch(e){return ''}})(),vq=VER?'?v='+VER:'';
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.25);
 const DV=[[0,1],[.71,.71],[1,0],[.71,-.71],[0,-1],[-.71,-.71],[-1,0],[-.71,.71]],dirDe=(x,y)=>(Math.round(Math.atan2(x,y)/(TAU/8))+8)%8;
-const LUZ_=FORA?LY||SA||MF?['fx_pal','asas_luz']:['fx_pal']:['fx_pal','martelo_luz','asas_luz','leao_g'];let I={},D={},M=null,id='',Z=2,VW=0,VH=0,rot=false,AW=0,AH=0,cx=0,cy=0,gt=0,zo=0,tr=0,hs=0,pausa=true,FX=[],NUM=[],NP=[],MB=[],EV=[],LZ=null,alvoC=null;
+const LUZ_=FORA?LY||SA||MF||BX?['fx_pal','asas_luz']:['fx_pal']:['fx_pal','martelo_luz','asas_luz','leao_g'];let I={},D={},M=null,id='',Z=2,VW=0,VH=0,rot=false,AW=0,AH=0,cx=0,cy=0,gt=0,zo=0,tr=0,hs=0,pausa=true,FX=[],NUM=[],NP=[],MB=[],EV=[],LZ=null,alvoC=null;
 // ---------- progresso ----------
 const KS=HEROI.ks;let S={lv:1,xp:0,ou:0,q:{},mapa:HEROI.ini,hp:0,inv:[['pocao',3],['mana1',2],['pao',3]],eq:[null,null,null,null,null,null],mts:[],mt:null,lar:null,voo:[],corpo:null,fraco:0,pedra:0,vis:[],tal:{},teste:0};try{const j=JSON.parse(localStorage.getItem(KS));if(j&&j.lv)S=Object.assign(S,j)}catch(e){}if((KZ||GU)&&!S.q.f_g1)S.q.f_g0=S.q.f_g1={s:'d'};
 const vmax=()=>Math.round((100+24*(S.lv-1)+AT.hp)*(1+.04*tl('pele'))*(fraco()?.75:1)),nec=()=>Math.round(90*S.lv*(1+S.lv/40));const P={x:0,y:0,d:0,t:0,st:'idle',hp:1,mp:1,fora:9,cd:[0,0,0,0,0,0,0],cdp:0,inv:0,mx:0,my:0,fan:0};
