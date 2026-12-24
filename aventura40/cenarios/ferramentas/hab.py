@@ -71,7 +71,8 @@ elif HR.startswith('au'):   # Aurélia: 0-4 clarão de cura (luz no peito, abre)
             if h: [gira_osso(pb['thigh'+q_],'X',math.radians(a)) for q_,a in(('_l',-10),('_r',8))]; [gira_osso(pb['calf'+q_],'X',math.radians(a)) for q_,a in(('_l',22),('_r',30))]; [gira_osso(pb['foot'+q_],'X',math.radians(34)) for q_ in('_l','_r')]
             cajado(p,dr,e,l=l)
         acessorios(sw,i*1.3)
-elif HR.startswith('vae'):   # Vaelor: 0-4 teleporte (recolhe, some, abre) · 5-10 fenda do vazio (arremessa o orbe) · 11-15 barreira (cruza e abre) · 16-18 raio arcano (segura) · 19-23 ascensão (flutua)
+elif HR.startswith(('vae','ign')):   # Ignara usa as mesmas poses com uma chama em cada mão: 0-4 escudo · 5-10 meteoro · 11-15 nova · 16-18 sopro · 19-23 fênix
+    # Vaelor: 0-4 teleporte (recolhe, some, abre) · 5-10 fenda do vazio (arremessa o orbe) · 11-15 barreira (cruza e abre) · 16-18 raio arcano (segura) · 19-23 ascensão (flutua)
     def q(t,i):
         R0.location=(0,0,0); rastro(-1); sw=.06; g=i*.6
         if t=='e':

@@ -166,3 +166,11 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - **Skins de conquista**: `aus` e `auc` ficam trancadas até o dono escolher a conquista. É só pôr o id da conquista em `SKIN_CONQ` (`dados.js`). `podeSkin(i)`/`roupa()` aceitam qualquer número de skins em `HEROI.sp`; "Testar tudo" libera.
 - Pedidas pelo dono: A Luz Dourada · B Clarão Sagrado (cone) · X Clarão Restaurador (cura). Depois: Juízo do Sol 5, Terra Santa 8, Asas da Aurora 12, Encarnação do Sol 20.
 - Modelo `ferramentas/aurelia.txt` (`VA` = roupa), saia por `manto()`. Testes: `testa_aurelia.py`, `testa_aurelia_skins.py`.
+
+## Ignara, maga de fogo (23/dez/2026) — `ignara.js`
+- Classe `maga` (flag `MF`), save `pa40_save_maga`, começa em Ribeira. Roupas: `ign0` = Fagulha Errante (inicial, arte `maga_ini`), `ign` = Senhora das Chamas (nível 20, arte `maga`).
+- A Seta de Fogo · B Bola de Fogo · X Escudo de Fogo · 5 Chuva de Meteoros · 8 Anel de Chamas · 12 Sopro de Dragão (segura e mira) · 20 Forma de Fênix. Árvores: Chama Protetora, Incêndio, Arcano do Fogo.
+- Queimadura: `acende(m,t)` liga `m.qm`; morde a cada 0,8 s (talento `queima`). Quem cai queimando cura com `sangue`.
+- Chamas, explosão, jato e bola são quadros gerados na carga por `quadros()` (pixel de verdade, sem PNG novo).
+- Modelo `ferramentas/ignara.txt` (`EL` = roupa elevada): saia por `manto()`, chamas `FD`/`FE2` nas mãos, pele com sombra quente. No motor, só Kazhra e Lunara ficam transparentes na habilidade do nível 12.
+- Testes: `testa_ignara.py`, `testa_ignara_sopro.py`.
