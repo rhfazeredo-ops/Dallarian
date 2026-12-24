@@ -5,7 +5,7 @@ import sys
 NOME=sys.argv[1]; T='t' in sys.argv[2:]; _a=sys.argv; sys.argv=['montaria.py','cavalo']+(['t'] if T else [])
 _s=open('montaria.py').read(); _i=_s.index("# ---- volumes fundidos"); _j=_s.index("def cavalo("); _h=_s[:_i]
 PXS=dict(tirano=384,nyxaros=416,aracna=304,mare=348)
-exec(_h.replace("PX=240 if VOO else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
+exec(_h.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
 NS=1
 CB=dict(
  grosk=dict(pele=(178,64,52),claro=(226,166,124),couro=(116,74,48),pano=(178,150,112),metal=(150,150,164),ferro=(74,68,80),ouro=(240,190,76),vela=(246,236,210),fogo=(255,206,84),olho=(255,226,70),dente=(250,240,216),chifre=(222,206,178)),
@@ -23,6 +23,10 @@ CB=dict(
  nyxaros=dict(pelo=(58,48,68),claro=(136,66,170),ouro=(150,64,204),asa=(48,38,56),membr=(150,58,206),chifre=(150,134,152),raio=(255,196,84),olho=(214,90,255),garra=(222,200,176),dente=(250,240,220),crina=(98,52,146),foc=(112,96,128),boca=(206,84,255),preto=(30,20,38)),
  maelor=dict(pele=(188,48,46),claro=(222,150,104),ferro=(58,56,72),ferro2=(92,92,112),ouro=(206,166,110),pano=(110,44,150),capa=(150,32,42),olho=(255,214,80),dente=(250,240,220),chifre=(226,206,170),gema=(190,90,255)),
  syrith=dict(pele=(214,204,220),claro=(240,232,240),manto=(112,46,160),manto2=(74,34,112),ouro=(222,178,112),olho=(226,80,140),dente=(250,240,250),chifre=(206,184,170),fogo=(176,84,255),pau=(170,134,96),gema=(222,170,255)),
+ perjuro=dict(pele=(222,180,150),ferro=(92,98,116),ferro2=(150,158,178),ouro=(232,180,74),capa=(42,66,144),capa2=(28,42,98),pano=(176,38,48),couro=(98,64,50),barba=(196,190,196),lamina=(204,214,232),olho=(255,70,60),fogo=(255,96,70)),
+ eclipsada=dict(pele=(186,168,226),cab=(230,236,252),cab2=(170,184,226),manto=(64,54,142),manto2=(44,36,104),prata=(196,210,240),pano=(108,84,196),pau=(120,112,170),olho=(190,240,255),fogo=(120,190,255),fogo2=(236,246,255)),
+ regente=dict(pele=(250,206,166),cab=(238,196,96),cab2=(196,146,60),ouro=(240,184,64),ouro2=(200,132,48),pano=(188,34,46),pano2=(126,22,40),branco=(246,232,208),couro=(120,64,48),olho=(120,255,110),fogo=(255,190,60),fogo2=(255,244,190)),
+ quebracla=dict(pele=(204,52,44),pele2=(150,30,36),cab=(40,32,40),osso=(236,222,186),osso2=(196,172,132),ferro=(82,78,92),ferro2=(142,140,156),couro=(110,68,48),couro2=(78,48,40),pelo=(150,112,84),ver=(140,26,36),tinta=(250,236,214),olho=(255,214,70),dente=(250,240,216),lamina=(186,190,206)),
  ignarok=dict(pele=(62,92,160),claro=(222,196,158),ferro=(62,58,72),ferro2=(196,120,246),ouro=(206,166,110),pano=(118,44,160),olho=(255,220,90),dente=(250,240,220),chifre=(218,196,166),lava=(224,160,255),lava2=(250,226,255),couro=(96,72,68)))
 CR=CB[NOME]; M.clear(); [M.setdefault(n,mat('b'+n,c)) for n,c in CR.items()]; CORES=list(CR.values()); BR=tuple(i for i,k in enumerate(CR) if (k in('boca','preto') and NOME=='nyxaros') or k in('olho','fogo','fogo2','lava','lava2','raio','luz','gema','brilho','veneno','ciano'))
 L3=lambda a,b,u:Vector(a).lerp(Vector(b),u)
@@ -73,7 +77,7 @@ def pose(J,f,mo):
     if mo=='bate': return trilha(J['bate'],f)
     if mo=='mag': return trilha(J['mag'],f)
     p=mist(J['anda'],J['anda'],0); p.update(hr=(-.6,-.12,1.0),hl=(.6,-.1,1.0),wd=(-.12,-.15,-1),wl=(.12,-.6,-1)); return p
-MORTO=0; DZ=dict(najtess=.4,inverno=.6,vorgath=0).get(NOME,1)   # pulo menor de quem encosta no alto do quadro
+MORTO=0; DZ=dict(perjuro=.3,quebracla=.2,eclipsada=.4,najtess=.4,inverno=.6,vorgath=0).get(NOME,1)   # pulo menor de quem encosta no alto do quadro
 class Q_: pass
 def hum(f,mo,J,larg=1.0,barr=0.,pern=1,br=1.0,tag='pele',mb='pele',perna='pano',pe='couro',ox=0,cau=None,pz=.78):
     """monta tronco, braços e pernas em PR; devolve pontos (cabeça, mãos, ombros, quadril) já com inclinação e giro"""
@@ -335,6 +339,7 @@ def ignarok(f,mo):
         d=q.dv(q.p[k]); n=V3(1,0,0).cross(d); n=n.normalized() if n.length>.3 else V3(0,0,1).cross(d).normalized(); r=d.cross(n).normalized(); h=q.h[i]; C(h-d*.16,h+d*.1,.034,.034,'pano',7); C(h+d*.1-n*.14,h+d*.1+n*.14,.04,.04,'ouro',7); V=[]
         for u,wn,wp in((.1,.06,.06),(.32,.05,.11),(.54,.0,.165),(.74,-.08,.2),(.95,-.22,.23)): V+=[h+d*u-n*wn,h+d*u+n*(wp+wn)/2*.4+r*.028,h+d*u+n*wp,h+d*u+n*(wp+wn)/2*.4-r*.028]
         F=[]; [F.extend([(4*j+a,4*j+(a+1)%4,4*j+4+(a+1)%4,4*j+4+a) for a in range(4)]) for j in range(4)]; poli(V,F,'ferro2',47+i); fio([h+d*u+n*w for u,w in((.14,.06),(.32,.11),(.54,.165),(.74,.2),(.93,.225))],.024,'lava',5); fio([h+d*u+n*w for u,w in((.18,.02),(.42,.04),(.7,.12))],.034,'lava2',4)
+exec(open('chefes_racas.txt').read())   # chefes das dungeons das raças
 ECL=[]
 def dragao(f,mo,nyx=0):
     i6=min(5,int(f*5.99)); i4=min(3,int(f*3.99)); er=(.25,.6,.95,1,.15,.05)[i6] if mo=='mag' else 0; mord=(.3,.55,-.3,-.18)[i4] if mo=='bate' else 0; H,L,W=.3 if MORTO else .62,.6,.25; bz=.02*S(f*TAU*2)*(mo=='corre'); c=lambda x,y,z:V3(x,y,z+bz+er*max(0,-y)*.55); mv='corre' if mo=='corre' else 'para'
@@ -376,7 +381,7 @@ def dragao(f,mo,nyx=0):
         for k in range(4): a=k*1.57+f*TAU; b=c(S(a)*.5,Co(a)*.5,H+.35); fio([b,b+V3(.09,.04,.13),b+V3(-.02,0,.2),b+V3(.1,.05,.36)],.016,'raio',4)
 def tirano(f,mo): dragao(f,mo,0)
 def nyxaros(f,mo): dragao(f,mo,1)
-ESCA=dict(grosk=1.42,aracna=1.35,najtess=1.32,morvane=1.38,ignaroth=1.42,inverno=1.4,sahrek=1.36,mare=1.3,esporo=1.3,guardia=1.36,vorgath=1.4,tirano=1.42,nyxaros=1.55,maelor=1.28,syrith=1.32,ignarok=1.4)
+ESCA=dict(perjuro=1.42,eclipsada=1.38,regente=1.38,quebracla=1.44,grosk=1.42,aracna=1.35,najtess=1.32,morvane=1.38,ignaroth=1.42,inverno=1.4,sahrek=1.36,mare=1.3,esporo=1.3,guardia=1.36,vorgath=1.4,tirano=1.42,nyxaros=1.55,maelor=1.28,syrith=1.32,ignarok=1.4)
 BICHO=NOME in('aracna','mare','tirano','nyxaros')
 if __name__=='__main__':
     R.scale=(ESCA[NOME],)*3; FN=globals()[NOME]

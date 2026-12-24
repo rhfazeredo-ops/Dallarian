@@ -188,3 +188,21 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - `fogo.js`: `fogoKit(6 cores)` gera chama, explosão, novelo e bola em pixel (Ignara usa laranja, bruxo usa roxo).
 - Thrakar `thro` = Caçador de Ossos (`orc_ossos`), marca `OS` em `thrakar.txt`. `SKIN_CONQ` de `orc_ossos` e `bruxo_negro` vazias até o dono escolher.
 - Modelo `bruxo.txt` (`VA` 0/1/2): chama na mão direita, cajado na esquerda; chifres das costas presos no `CPV`. Recorte `arte_gor.py`. Teste `testa_bruxo.py`.
+
+## Dungeons das raças, fragmentos e montarias novas (24/dez/2026)
+
+- **4 dungeons grandes, uma por raça** (`B.dg[x].gr`), cada uma com missão verde no mapa do portal: `dg_bastilha` (humanos, Ruínas de Velmor, 18-21, Isaura), `dg_arena` (orcs, Passo das Brasas, 24-27, Drogha), `dg_observatorio` (elfos lunares, Orla Esmeralda, 27-30, Nyrelle), `dg_palacio` (elfos do sol, Mangue Assombrado, 38-41, Caerith). Dados: `ferramentas/poe_racas.py` escreve em `base.js` (pode rodar de novo). Planta e enfeites em `masmorra.py`; chefes em `ferramentas/chefes_racas.txt` (carregado por `chefes.py`): perjuro, quebracla, eclipsada, regente. Magias em `chefes.js`.
+- Com elas, a skin **Estelar** pede as **16** dungeons.
+- **Fragmentos** (`frag.js`): regra do dono. Skins que não são Carmesim nem Estelar saem com **10 fragmentos**; montarias de fragmento, com **15**. Caem do chefe final, raro (`FR_CH`), **um só por entrada** (skin ou montaria, nunca os dois; `S.dgr.fr`). Contador `3/10` na bolsa; completo, botão **Combinar** e recado na tela. Lagartos **só** na dungeon dos orcs; cervos **só** na dos elfos lunares (`MT_FRAG`). Skin: `SKIN_CONQ[arte]='frag'` e ícone em `icones_frag.py`.
+- `SKIN_CONQ` decide como cada roupa libera (`modoSkin`). O Thrakar não tem mais o Javali: a 2ª roupa dele é a Carmesim (raid) e ele ficou sem roupa de nível 20 (`NVS=0`; no `front.js`, `s20:1`).
+- A Coleção sempre mostra **Como conseguir**, para skin e montaria (`comoSkin`, `comoMont`).
+- **Montarias** `varano` (lagarto) e `galhado` (cervo), célula 200 px, 4 cores cada em `MONT`. A ponta acesa do chifre é a cor `brilho`; `aura()` põe a luz em volta.
+- **Ignara azul** (`igna`): `corIgnara(1)` troca os quadros de fogo e as cores das magias; `tintaMF()` troca asas e efeitos.
+- Dreno do Murgash gasta mana por segundo (`dreM`); acabou a mana, o raio solta.
+
+**Aprendido com os fiscais (24/dez):**
+- Capa de chefe: usar `capa()` de `chefes_racas.txt` (pregas presas ao tronco inclinado); chapa solta deixa a armadura furar o pano.
+- `masmorra.py`: vão entre salas precisa ter mais que 1,4 (passo da grade), senão o muro não nasce e vira barreira invisível. Formas vizinhas devem se sobrepor, não só encostar.
+- Nas dungeons de raça (`RACA`) os enfeites só entram com folga da parede da frente e da água (`folga`), e a lava não recebe sombra.
+- Conferir mapa: montar fundo + peças e pintar a `mask` por cima em vermelho.
+- Cartões `img/dg/dg_{bastilha,arena,observatorio,palacio}.jpg` são fotos provisórias do jogo, até o dono mandar as artes.

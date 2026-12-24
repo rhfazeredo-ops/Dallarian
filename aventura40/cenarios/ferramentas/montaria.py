@@ -5,7 +5,7 @@ import sys,json,os
 from cena3d import *
 from pix import *
 from skimage.measure import marching_cubes
-N=sys.argv[1]; T='t' in sys.argv[2:]; VOO=N.endswith('_v'); BA=N[:-2] if VOO else N; PP=54; K0=1.2; PX=240 if VOO else 150; Z0=.6 if VOO else .5; S=math.sin; Co=math.cos; TAU=math.tau; A=np.array
+N=sys.argv[1]; T='t' in sys.argv[2:]; VOO=N.endswith('_v'); BA=N[:-2] if VOO else N; PP=54; K0=1.2; PX=240 if VOO else 200 if BA in('varano','galhado') else 150; Z0=.6 if VOO else .6 if BA=='galhado' else .5; S=math.sin; Co=math.cos; TAU=math.tau; A=np.array
 sc=zera(); bpy.data.objects['sol'].data.energy=3.3; SS=3 if VOO else 4; camera(sc,PX/PP,(0,0,Z0),PX,ss=SS,elev=40); idm=mat_id()
 R=bpy.data.objects.new('r',None); sc.collection.objects.link(R); R.scale=(K0,)*3; VIV=[]; M={}; MALHA={}
 B0=dict(olho=(30,22,28),dente=(248,238,214),focinho=(48,46,62),garra=(56,50,62))
@@ -17,6 +17,8 @@ CAT=dict(
  ave=dict(pelo=(214,206,226),claro=(244,240,248),crina=(236,238,250),pata=(102,72,104),bico=(92,80,128),asa=(186,172,212),membr=(236,230,246),olho=(255,120,60),sela=(150,40,52),manta=(168,46,54),metal=(224,150,56)),
  grifo=dict(pelo=(140,80,54),claro=(188,126,84),cara=(240,232,214),crina=(212,198,174),pata=(222,154,58),bico=(244,176,56),asa=(98,56,48),membr=(166,132,100),olho=(120,220,230),sela=(110,66,48),manta=(52,92,176),metal=(228,176,76)),
  hipogrifo=dict(pelo=(120,104,106),claro=(170,152,144),cara=(74,164,104),crina=(214,100,44),pata=(84,68,72),casco=(66,50,50),bico=(96,78,74),asa=(36,112,88),membr=(132,202,104),ponta=(206,122,52),chifre=(204,164,118),olho=(255,196,60),sela=(104,66,52),manta=(92,62,132),metal=(120,214,220)),
+ varano=dict(pelo=(58,164,150),claro=(204,226,178),crina=(232,150,60),lista=(30,104,112),pata=(44,134,130),crista=(250,196,92),olho=(255,206,60),chifre=(238,220,184),garra=(60,50,62),sela=(116,70,48),manta=(150,44,56),metal=(232,176,76)),
+ galhado=dict(pelo=(150,104,74),claro=(228,206,172),crina=(196,160,122),pata=(96,68,60),casco=(44,40,54),chifre=(206,184,154),ponta=(120,190,110),brilho=(110,255,90),olho=(60,40,48),focinho=(52,42,50),sela=(92,62,52),manta=(44,92,80),metal=(226,178,84)),
  manticora=dict(pelo=(206,108,52),claro=(214,182,160),crina=(140,66,34),juba=(176,90,44),lista=(66,40,40),pata=(196,164,146),chifre=(58,58,72),asa=(172,152,138),membr=(94,70,64),ferr=(92,104,128),ferr2=(62,72,96),ponta=(168,84,186),olho=(255,70,70),sela=(76,54,56),manta=(128,34,46),metal=(196,152,92)))
 CR={**B0,**CAT[BA]}; [M.setdefault(n,mat(n,c)) for n,c in CR.items()]; CORES=list(CR.values()); NM=list(CR); BR=tuple(i for i,k in enumerate(CR) if k in('olho','brilho'))
 def V3(*a): return Vector(a)
@@ -252,6 +254,44 @@ def manticora(f,mo):
     E(a+V3(0,-.04,-.0),(.075,.095,.07),'ferr'); C(a+V3(0,-.11,.0),a+V3(0,-.2,-.06),.036,.022,'ponta',8); C(a+V3(0,-.195,-.055),a+V3(0,-.23,-.17),.022,.002,'ponta',7); [C(c(0,L*(.35+k*.2),H+W*.95),c(0,L*(.42+k*.2),H+W*1.35),.04,.003,'ferr2',5) for k in range(3)]
     for s in(-1,1): asa_voo(c,c(s*W*.75,-L*.3,H+W*.72),s,f,'couro',1.12) if VOO else asa_fechada(c,H,L,W,s,'couro')
     sela(c,H,W,.0)
+def varano(f,mo):   # lagarto de sela: corpo comprido, pescoço erguido, leque de escamas na nuca, crista até o rabo
+    H,L,W=.47,.5,.165; b,pi=passo(f,mo); cu=lambda y:.045*S(f*TAU+y*2.2)*(1 if mo=='corre' else .3); c=lambda x,y,z:V3(x+(cu(y) if y>.35 else 0),y,z+b-y*pi*.3)
+    tronco(c,H,L,W,1.08,1.06); q=pernas(f,mo,c,H,L,W,'pata',(.115,.076,.056,.058),(.14,.09,.062,.062),esp=.95)
+    n0=c(0,-L*.78,H+.07); nm=c(0,-L*.78-.15,H+.25+b*.3); n1=c(0,-L*.78-.21,H+.43+b*.5+pi*.2); cap(n0,nm,.155,.112,'pelo'); cap(nm,n1,.112,.092,'pelo'); cap(n0+V3(0,-.06,-.03),nm+V3(0,-.055,0),.11,.07,'claro')
+    eli(n1+V3(0,-.02,.0),(.112,.13,.092),'pelo'); s=n1+V3(0,-.27,-.055); cap(n1+V3(0,-.09,-.0),s,.086,.056,'pelo'); cap(n1+V3(0,-.05,-.062),s+V3(0,.03,-.045),.066,.042,'claro'); [eli(n1+V3(k*.072,-.05,.055),(.036,.055,.034),'pelo') for k in(-1,1)]
+    R_=((.17,-.045),(.18,-.07),(.18,-.065),(.17,-.03),(.15,.03),(.1,.07)) if mo!='corre' else ((.18,.01),(.18,-.01),(.18,-.02),(.17,.0),(.15,.03),(.12,.06)); P=[c(0,L*.95,H+W*.25)]
+    for k,(y,z) in enumerate(R_): P.append(P[-1]+V3(.07*S(f*TAU-k*.85)*(1 if mo=='corre' else .5),y,z))
+    rs=(.135,.115,.094,.074,.054,.036,.012); [cap(P[k],P[k+1],rs[k],rs[k+1],'pelo') for k in range(6)]
+    li=('lista',lambda p:((S_(p[:,1]*21+np.abs(p[:,0])*7)>.45)&(p[:,2]>.2)&(np.abs(p[:,1])>.27)&(p[:,1]>-.6))|((p[:,1]<-.72)&(p[:,2]>n1.z+.045)&(np.abs(p[:,0])<.05)))
+    funde(pinta_base(li,H),capas=manto(c,H,W,-.22,.24)+[('sela',.014,anel(s+V3(0,.075,0),(0,.95,.25),.014,.12)),('sela',.016,anel(n0+V3(0,-.03,0),(0,.75,-.66),.024,.27))])
+    olhos(n1,.092,-.075,.062,.026); [E(n1+V3(k*.104,-.083,.062),(.01,.011,.02),'garra') for k in(-1,1)]; [E(s+V3(k*.028,-.045,.022),(.012,.012,.01),'garra') for k in(-1,1)]
+    for k in range(9):   # leque de escamas atrás da cabeça
+        a=-1.45+k*.3625; d=V3(S(a),.55,Co(a)*.85+.1); pena(n1+V3(S(a)*.075,.055,Co(a)*.05),d,.27-.045*abs(a),.05,V3(S(a)*.3,-1,.3),'crista' if k%2 else 'crina',k%2,.12)
+    for k in range(7): a=-1.3+k*.433; pena(n1+V3(S(a)*.08,.0,Co(a)*.045+.02),V3(S(a)*.95,.75,Co(a)*.6+.15),.15,.034,V3(S(a)*.3,-1,.4),'crina' if k%2 else 'crista',2+k%2,.1)
+    [C(n1+V3(k*.052,.02,.07),n1+V3(k*.085,.13,.17),.03,.004,'chifre',7) for k in(-1,1)]
+    def crista(p,l,m): pena(p,V3(0,.62,1),l,l*.36,V3(1,0,0),m,6,0); pena(p,V3(0,.62,1),l,l*.36,V3(-1,0,0),m,7,0)
+    for k in range(5): u=k/4; crista(n1.lerp(n0,u*.95)+V3(0,.075+.03*u,.03+.03*u),.13,'crista' if k%2 else 'crina')
+    for k in range(6):
+        for j in(0,.5): o=P[k].lerp(P[k+1],j); r=rs[k]+(rs[k+1]-rs[k])*j; crista(o+V3(0,0,r*.8),.05+r*.85,'crista' if j else 'crina')
+    [fio([s+V3(k*.06,.07,.0),n0+V3(k*.17,-.02,.08),c(k*W*.6,-.16,H+W+.05)],.009,'sela',5) for k in(-1,1)]; [E(s+V3(k*.062,.075,.0),(.018,)*3,'metal') for k in(-1,1)]; sela(c,H,W); [E(c(k*(W+.06),.2,H+.02),(.05,.085,.085),'sela') for k in(-1,1)]; [E(c(k*(W+.1),.2,H+.03),(.02,.02,.026),'metal') for k in(-1,1)]
+def galhado(f,mo):   # cervo grande de sela: juba no peito, galhada de ponta acesa
+    H,L,W=.62,.41,.15; b,pi=passo(f,mo); c=lambda x,y,z:V3(x,y,z+b-y*pi*.35); tronco(c,H,L,W,1.08,1.04); q=pernas(f,mo,c,H,L,W,'casco',(.1,.056,.034,.034),(.122,.066,.036,.035))
+    n0=c(0,-L*.74,H+.1); n1=c(0,-L*.74-.17,H+.45+b*.4+pi*.15); cap(n0,n1,.145,.08,'pelo'); eli(n1+V3(0,-.03,0),(.08,.095,.078),'pelo'); s=n1+V3(0,-.24,-.1); cap(n1+V3(0,-.08,-.03),s,.066,.043,'pelo'); eli(s+V3(0,-.012,.004),(.044,.038,.04),'focinho'); cap(n1+V3(0,-.05,-.07),s+V3(0,.05,-.02),.045,.032,'claro')
+    cap(c(0,L*.95,H+W*.5),c(0,L*1.22,H+W*.75+(.06 if mo=='corre' else -.1)),.055,.02,'claro')
+    funde(pinta_base(('claro',lambda p:(p[:,1]>L*.86)&(p[:,2]>H-.12)),H),capas=manto(c,H,W)+[('sela',.013,anel(n1+V3(0,-.19,-.08),(0,.9,.4),.012,.11)),('sela',.013,anel(n1+V3(0,-.03,0),(0,.6,-.8),.012,.14))])
+    olhos(n1,.07,-.085,.015,.02)
+    for k in(-1,1): pena(n1+V3(k*.065,.02,.045),V3(k*1,.35,.3),.19,.045,V3(0,-1,.4),'pelo',0,.05); pena(n1+V3(k*.075,.008,.043),V3(k*1,.35,.28),.14,.024,V3(0,-1,.4),'claro',1,.05)
+    for k in(-1,1):   # galhada: haste principal para trás e para fora, cinco pontas; do meio para cima acende
+        P_=[V3(k*.038,.0,.07),V3(k*.12,.1,.17),V3(k*.25,.13,.29),V3(k*.34,.05,.42),V3(k*.33,-.05,.55),V3(k*.27,-.1,.66)]; P_=[n1+p for p in P_]; R_=(.036,.033,.031,.029,.025,.018,.005); M_=('chifre','chifre','ponta','brilho','brilho')
+        for j in range(5): C(P_[j],P_[j+1],R_[j],R_[j+1],M_[j],7); E(P_[j+1],(R_[j+1],)*3,M_[j])
+        for (j,u,d,r) in((0,.75,(.03,-.17,.1),.022),(1,.6,(.02,-.13,.17),.022),(2,.3,(.17,.05,.08),.022),(3,.05,(.17,-.02,.13),.021),(4,.0,(.13,.04,.16),.018),(4,.1,(-.09,-.1,.1),.016)):
+            a=P_[j].lerp(P_[j+1],u); d=V3(k*d[0],d[1],d[2]); m=a+d*.5; C(a,m,r,r*.8,'chifre' if j<2 else 'ponta' if j==2 else 'brilho',6); C(m,a+d,r*.8,.004,'brilho',6)
+    for r_,(u,l,n) in enumerate(((.3,.16,9),(.6,.2,11),(.92,.22,12))):   # juba do pescoço e do peito
+        o=n1.lerp(n0,u)
+        for k in range(n): a=k*TAU/n+r_*.3; d=V3(S(a),-Co(a),0); tufo(o+V3(d.x*(.07+.07*u),d.y*(.075+.07*u),.0),V3(d.x*.5,d.y*.45,-1),l*(1.25 if d.y<-.5 else 1),.046,'claro' if d.y<-.35 or k%3==0 else 'crina',r_*2+k%2,.0)
+    for p,t,tr,sg,j in q: [tufo(p.lerp(t,.4)+V3(S(a)*.028,Co(a)*.028,.03),V3(S(a)*.5,Co(a)*.5,-1),.08,.028,'crina',k%2,0) for k,a in enumerate(i*TAU/6 for i in range(6))]
+    [fio([s+V3(k*.046,.045,.03),n0+V3(k*.17,-.02,.1),c(k*W*.6,-.16,H+W+.05)],.009,'sela',5) for k in(-1,1)]; sela(c,H,W); E(n0+V3(0,-.2,-.1),(.03,.02,.034),'metal'); [E(c(k*(W+.055),.2,H+.02),(.045,.08,.08),'sela') for k in(-1,1)]
+    [C(c(k*(W*.95),-.19,H-.13),c(k*(W*.95),-.19,H-.25),.014,.022,'metal',6) for k in(-1,1)]
 def frente(yc=-.2):   # máscara do que fica na frente do cavaleiro: só as faces com y < yc
     esc=[]; nov=[]
     for o in VIV:

@@ -4,7 +4,7 @@ let RAI=[],TOT=null,TEM=null,LOB=[];   // raios na tela, totem, tempestade, lobo
 if(KZ){
 HAB=[
 {n:'Garras',nv:1,cd:.62,mn:0,al:120,ic:['hab8',2,5],d:()=>'Rasga tudo à frente com as garras. Segure o botão para atacar sem parar.',v:1},
-{n:'Relâmpago Saltador',nv:1,cd:7,mn:.15,al:290,ic:['hab8',3,5],d:()=>'Raio que salta por '+saltos()+' inimigos. Cada salto sai 20% mais fraco.',v:1.7},
+{n:'Relâmpago Saltador',nv:1,cd:7,mn:.15,al:290,ic:['hab8',3,5],d:()=>'Raio que salta por '+saltos()+' inimigos. Cada salto sai 20% mais fraco.',v:2},
 {n:'Totem Ancestral',nv:1,cd:18,mn:.18,al:0,ic:['hab8',4,5],d:()=>'Finca um totem por '+totT()+' s. Perto dele você recupera '+Math.round(totCura())+' de vida por segundo.'},
 {n:'Tempestade',nv:5,cd:13,mn:.22,al:290,ic:['hab_kaz',0,4],d:()=>'Chama '+nRaios()+' raios do céu sobre os inimigos em volta do alvo.',v:.95},
 {n:'Escudo de Raios',nv:8,cd:17,mn:.16,al:0,ic:['hab_kaz',1,4],d:()=>'Por 9 s, três esferas giram à sua volta: você leva 25% menos dano, quem bate toma choque e os mais próximos também.',v:.7},
@@ -24,7 +24,7 @@ function linhaPx(L,s,c){g.fillStyle=c;for(let i=1;i<L.length;i++){const[a,b]=L[i
 function desRaios(){for(const r of RAI){if(r.t>.1&&Math.floor(r.t*40)%2)continue;const s=r.t<.12?1:0;linhaPx(r.L,4+s*2,'#1c4a9a');linhaPx(r.L,3+s,'#5cc8ff');linhaPx(r.L,1+s,'#f2ffff')}}
 function choque(m,k,x,y){raio(x,y,m.x,m.y-20);fere(m,k,0,0);efx('faisca',m.x,m.y-20,18);if(tl('estatico')&&Math.random()<.1*tl('estatico'))atorda(m,.8)}
 const zap=(q=1)=>{som(1500*q,.14,.07,'sawtooth',.18);som(260,.2,.08,'square',.4)};
-function raioSaltador(){const[vx,vy]=DV[P.d];let x=P.x+vx*22,y=P.y-26+vy*14,k=1.7*forca(1),n=saltos(),de=P,pr=null;const ja=new Set();zap();tr=4;
+function raioSaltador(){const[vx,vy]=DV[P.d];let x=P.x+vx*22,y=P.y-26+vy*14,k=HAB[1].v*forca(1),n=saltos(),de=P,pr=null;const ja=new Set();zap();tr=4;
  const salta=()=>{if(n--<=0)return fim();let al=null,md=ja.size?150:290;for(const m of MB)if(m.hp>0&&!ja.has(m)){const q=dist(m,de);if(q<md+m.B.r){md=q;al=m}}if(!al){if(!ja.size)raio(x,y,x+vx*150,y+vy*110);return fim()}ja.add(al);pr=pr||al;choque(al,k,x,y);k*=.8;x=al.x;y=al.y-20;de=al;hs=.03;setTimeout(salta,85)},fim=()=>{if(tl('repique')&&pr&&pr.hp>0&&ja.size>1){choque(pr,k,x,y);zap(1.3)}};salta()}
 // ---------- habilidades ----------
 if(KZ){magia1=raioSaltador;

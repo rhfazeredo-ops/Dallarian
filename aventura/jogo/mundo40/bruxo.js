@@ -1,11 +1,11 @@
 // Murgash, o bruxo Gor: Seta Sombria, Orbe das Sombras, Dreno de Vida (canaliza), maldição, almas, passo da sombra, forma demoníaca e a árvore de talentos. Só entra em ação quando ele é o herói (BX).
 let SOM=[],XPS=[],ALM=[],MAN=[],GTV=[];   // tiros de sombra, explosões, almas, manchas no chão, gotas de vida que voltam
-const vb_=v=>String(Math.round(v*10)/10).replace('.',','),orbR=()=>74*(1+.15*tl('ampla')),dreT=()=>3+.5*tl('sede'),dreC=()=>.05*(1+.12*tl('gula'))*poder(),nAlm=()=>4+tl('coro'),demT=()=>14+4*tl('semfim');
+const vb_=v=>String(Math.round(v*10)/10).replace('.',','),orbR=()=>74*(1+.15*tl('ampla')),dreT=()=>3+.5*tl('sede'),dreC=()=>.05*(1+.12*tl('gula'))*poder(),dreM=()=>Math.round((60+7*(S.lv-1))*.085*(tl('graca')?.75:1)),nAlm=()=>4+tl('coro'),demT=()=>14+4*tl('semfim');
 if(BX){
 HAB=[
 {n:'Seta Sombria',nv:1,cd:.74,mn:0,al:275,ic:['tal',82,144],d:()=>'Um dardo de sombra, de longe, que deixa o inimigo apodrecendo. Segure o botão para atacar sem parar.',v:.9},
 {n:'Orbe das Sombras',nv:1,cd:7,mn:.17,al:290,ic:['tal',80,144],d:()=>'Arremessa uma bola roxa de energia que explode e fere todos em volta.',v:2.1},
-{n:'Dreno de Vida',nv:1,cd:11,mn:.16,al:235,ic:['tal',85,144],d:()=>'Um raio roxo prende o inimigo e puxa a vida dele por '+vb_(dreT())+' s: cura até '+Math.round(vmax()*dreC()*Math.round(dreT()/.4))+' de vida. Enquanto puxa você leva 25% menos dano. Andar solta o raio.',v:.34},
+{n:'Dreno de Vida',nv:1,cd:11,mn:.05,al:235,ic:['tal',85,144],d:()=>'Um raio roxo prende o inimigo e puxa a vida dele por '+vb_(dreT())+' s: cura até '+Math.round(vmax()*dreC()*Math.round(dreT()/.4))+' de vida. Gasta '+dreM()+' de mana por segundo enquanto puxa; sem mana, o raio solta. Você leva 25% menos dano nesse tempo. Andar também solta.',v:.34},
 {n:'Maldição da Agonia',nv:5,cd:12,mn:.18,al:280,ic:['tal',44,144],d:()=>'Amaldiçoa o inimigo e quem estiver perto por 8 s. A dor cresce com o tempo e, se um cair, a maldição pula para outro.',v:.13},
 {n:'Almas Famintas',nv:8,cd:18,mn:.2,al:0,ic:['tal',131,144],d:()=>'Crava o cajado e solta '+nAlm()+' almas que caçam os inimigos por 8 s. Cada mordida cura um pouco.',v:.42},
 {n:'Passo da Sombra',nv:12,cd:11,mn:.12,al:0,ic:['tal',74,144],d:()=>'Vira sombra e atravessa tudo na direção em que você anda, sem levar dano. Quem fica no caminho trava de medo.',v:1},
@@ -47,8 +47,8 @@ const atkB=habAtk;habAtk=dt=>{
  if(P.s===2){if(!P.h&&P.t>ANH[2][3]){P.h=1;habEfeito(2)}const D=P.dr;if(!D){P.st='idle';P.t=0;return}
   if(D.m.hp<=0||dist(D.m,P)>280){const o=alvo2(D.m)||MB.filter(m=>m.hp>0&&m.st!=='para'&&dist(m,P)<220).sort((a,b)=>dist(a,P)-dist(b,P))[0];if(o&&dist(o,P)<280)D.m=o;else{solta();P.st='idle';P.t=0;return}}
   if(P.mx||P.my)D.mv+=dt;else D.mv=0;if(P.t<ANH[2][3])return;if(D.mv>.18){solta();P.st='idle';P.t=0;return}
-  P.d=dirDe(D.m.x-P.x,D.m.y-P.y);D.t-=dt;D.k-=dt;if(P.esr)P.esr.t=D.t;tr=Math.max(tr,1);
-  D.o=tl('garras')?alvo2(D.m):null;if(D.k<=0){D.k=.4;fere(D.m,HAB[2].v*poder(),0,0);D.m.at=Math.max(D.m.at||0,D.m.B.ch?0:.25);chupa_(D.m,4);if(D.o){fere(D.o,HAB[2].v*.6*poder(),0,0);chupa_(D.o,2)}const s=cura_(vmax()*dreC()*(D.o?1.25:1));if(s&&tl('casca')){const mx=vmax()*.25,v=Math.min(mx,(P.esc?P.esc.v:0)+s);P.esc={v,m:mx,t:8};hud()}som(rnd(180,230),.22,.05,'sine',.6)}
+  P.d=dirDe(D.m.x-P.x,D.m.y-P.y);D.t-=dt;D.k-=dt;P.fora=0;P.mp-=dreM()*dt;if(P.mp<=0){P.mp=0;hud();diz('Acabou a mana: o dreno soltou','#8cb8ff');solta();P.st='idle';P.t=0;return}if(P.esr)P.esr.t=D.t;tr=Math.max(tr,1);
+  D.o=tl('garras')?alvo2(D.m):null;if(D.k<=0){D.k=.4;hud();fere(D.m,HAB[2].v*poder(),0,0);D.m.at=Math.max(D.m.at||0,D.m.B.ch?0:.25);chupa_(D.m,4);if(D.o){fere(D.o,HAB[2].v*.6*poder(),0,0);chupa_(D.o,2)}const s=cura_(vmax()*dreC()*(D.o?1.25:1));if(s&&tl('casca')){const mx=vmax()*.25,v=Math.min(mx,(P.esc?P.esc.v:0)+s);P.esc={v,m:mx,t:8};hud()}som(rnd(180,230),.22,.05,'sine',.6)}
   if(D.t<=0){solta();P.st='idle';P.t=0}return}
  if(P.s===5){P.inv=Math.max(P.inv,.2);const v=560*dt,x=P.dj.x*v,y=P.dj.y*v*.82;P.rt=(P.rt||0)-dt;if(P.rt<0){P.rt=.04;RAS.push({x:P.x,y:P.y,d:P.d,q:habQuadro(),t:0})}if(livre(P.x+x,P.y+y)){P.x+=x;P.y+=y}else if(livre(P.x+x,P.y))P.x+=x;else if(livre(P.x,P.y+y))P.y+=y;for(let i=0;i<2;i++)FX.push({k:'f',x:P.x+rnd(-14,14),y:P.y-rnd(4,44),vx:0,vy:-14,t:0,m:.5,c:CS,s:4});
   for(const m of mobsPerto(P,36))if(!P.dj.ja.has(m)){P.dj.ja.add(m);fere(m,HAB[5].v*forca(5),P.dj.x*40,P.dj.y*30);corrompe(m);atorda(m,1.2);num(m.x,m.y-60,'medo','#d8a8ff')}
