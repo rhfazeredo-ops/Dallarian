@@ -205,4 +205,4 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - `masmorra.py`: vão entre salas precisa ter mais que 1,4 (passo da grade), senão o muro não nasce e vira barreira invisível. Formas vizinhas devem se sobrepor, não só encostar.
 - Nas dungeons de raça (`RACA`) os enfeites só entram com folga da parede da frente e da água (`folga`), e a lava não recebe sombra.
 - Conferir mapa: montar fundo + peças e pintar a `mask` por cima em vermelho.
-- Cartões `img/dg/dg_{bastilha,arena,observatorio,palacio}.jpg` são fotos provisórias do jogo, até o dono mandar as artes.
+- Cartões `img/dg/dg_{bastilha,arena,observatorio,palacio}.jpg`: artes do dono (24/dez), 828x465. NÃO rodar `foto_dg.py` por cima delas.
