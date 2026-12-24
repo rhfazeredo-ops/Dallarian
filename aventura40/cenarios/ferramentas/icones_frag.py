@@ -35,7 +35,7 @@ for b in('varano','galhado'):
         if b=='varano': a=a.crop((a.width-86,0,a.width,a.height))   # cabeça, leque e sela
         z=min(80/a.width,80/a.height,1); a=a.resize((round(a.width*z),round(a.height*z)),0 if z==1 else Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,((96-a.width)//2,(96-a.height)//2)); cor=c.get('brilho') or c.get('pelo') or CO[b]['pelo']; cor=[int(v*.55+90*.45) for v in cor] if b=='varano' else cor
         full=fundo(cor); full.alpha_composite(T); W.paste(caco(T,cor),(k*96,0)); W.paste(moldura(full),(k*96+96,0)); k+=2
-W.save(J+'frag_m.png'); S=Image.new('RGBA',(96*6,96))
-for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)))):
+W.save(J+'frag_m.png'); S=Image.new('RGBA',(96*10,96))
+for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)),('druida_lua',(200,170,60)),('druida_bosque',(70,170,90)))):
     a=Image.open(J+'ui/'+n+'_busto.png').convert('RGBA').resize((92,92),Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,(2,4)); f=fundo(c); f.alpha_composite(T); S.paste(caco(T,c),(i*192,0)); S.paste(moldura(f),(i*192+96,0))
 S.save(J+'frag_s.png'); V=Image.new('RGB',(1536,200),(60,50,70)); V.paste(W,(0,0),W); V.paste(S,(0,100),S); V.save('/tmp/x.png')

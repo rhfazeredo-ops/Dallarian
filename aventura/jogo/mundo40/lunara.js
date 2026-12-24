@@ -3,7 +3,7 @@ let FLE=[],PLA=[],RZ=null,LUAR_=[],PLZ='',CERZ='';   // tiros, plantas brotadas,
 const plT=()=>10+3*tl('semente'),clarV=()=>vmax()*.3*(1+.15*tl('orvalho'))*poder(),raizT=()=>2+.5*tl('raizes'),cascaT=()=>8+2*tl('casca'),nPl=()=>tl('jardim')?3:2;
 if(DR){
 HAB=[
-{n:'Magia Verde',nv:1,cd:.72,mn:0,al:260,ic:['hab2',24,30],d:()=>'Um tiro de folhas que persegue o inimigo, de longe. Segure o botão para atirar sem parar.',v:.95},
+{n:'Magia Verde',nv:1,cd:.72,mn:0,al:260,ic:['hab2',24,30],d:()=>'Um tiro de folhas que persegue o inimigo, de longe. Segure o botão para atirar sem parar.',v:.82},
 {n:'Brotar',nv:1,cd:15,mn:.17,al:260,ic:['hab2',25,30],d:()=>(tl('jardim')?'Três plantas nascem':'Duas plantas nascem')+' ao lado dela e atacam por '+plT()+' s.',v:.42},
 {n:'Clarão Verde',nv:1,cd:13,mn:.22,al:0,ic:['hab2',26,30],d:()=>'Recupera '+Math.round(clarV())+' de vida'+(tl('seiva')?' e continua curando por 5 s':'')+'.'},
 {n:'Raízes Vivas',nv:5,cd:12,mn:.2,al:270,ic:['tal',117,144],d:()=>'Raízes saem do chão, ferem e prendem os inimigos por '+pct(raizT()).replace('%','')+' s.',v:1.5},

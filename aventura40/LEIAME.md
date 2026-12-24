@@ -206,3 +206,12 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Nas dungeons de raça (`RACA`) os enfeites só entram com folga da parede da frente e da água (`folga`), e a lava não recebe sombra.
 - Conferir mapa: montar fundo + peças e pintar a `mask` por cima em vermelho.
 - Cartões `img/dg/dg_{bastilha,arena,observatorio,palacio}.jpg`: artes do dono (24/dez), 828x465. NÃO rodar `foto_dg.py` por cima delas.
+
+**Rodada de 24/dez (manhã):**
+- Thrakar: roupa do nível 20 `thrf` "Guarda de Ferro" (arte `orc_*`). Fica no índice 3 para não mexer na roupa salva de ninguém; `SKIN_CONQ.orc='nivel'` e `NVS` acha a roupa do nível 20 pelo tipo, não mais pela posição.
+- Lunara: `lunl` "Rainha do Luar" (galhada, sem cajado, lua na mão) e `lunb` "Mãe do Bosque" (manto de folhas), as duas por fragmento. `frag_s.png` agora tem 10 células.
+- Recorte de arte com roupa verde: usar `limpa()` de `arte_lun.py` (só mexe na beirada do fundo puro).
+- Botões de luta menores e com folga mínima de 8 px na tela (`testa_botoes.py` mede); a área de toque passa 5 px do desenho.
+- Magia Verde da Lunara: 0,95 → 0,82.
+- A melhorar: galhada da `lunl` de perfil vira uma haste; cotovelo do `thrf` aparece na pele ao correr para o lado.
+- Classes planejadas: Sylveth (maga de gelo) e Fenric (druida feral: pantera, urso, lobisomem), elfos lunares.
