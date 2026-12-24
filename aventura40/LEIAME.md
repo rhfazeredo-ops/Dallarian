@@ -215,3 +215,5 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Magia Verde da Lunara: 0,95 → 0,82.
 - A melhorar: galhada da `lunl` de perfil vira uma haste; cotovelo do `thrf` aparece na pele ao correr para o lado.
 - Classes planejadas: Sylveth (maga de gelo) e Fenric (druida feral: pantera, urso, lobisomem), elfos lunares.
+
+**Corrida (24/dez):** `corre.js`. Botão `#cr` acima do joystick (tecla Shift no PC): liga/desliga, +55% de velocidade, gasta a estamina em 3 s andando e enche em ~8 s; precisa de 25% para ligar. Barra `#be` embaixo da mana. Rastro com a folha `ALMA`, riscos de vento e poeira. Não vale montado nem como espírito.
