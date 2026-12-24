@@ -11,7 +11,7 @@
   const RACAS = {
     humano: ['Humanos', 'Humanos de Aldren', ['paladino', 'maga', 'sacerdotisa']],
     sol: ['Elfos do Sol', 'Elfos do Sol, os Sanvari', ['arqueiro', 'paladina', 'arcano']],
-    lua: ['Elfos da Noite', 'Elfos da Noite de Lunária', ['druida', 'gelo', 'feral']],
+    lua: ['Elfos Lunares', 'Elfos Lunares de Lunária', ['druida', 'gelo', 'feral']],
     gor: ['Orcs Gor', 'Orcs Gor de Rakk\'Gor', ['orc', 'xama', 'bruxo']],
   };
   // ok = já dá para jogar no 2.5D. bar = ataque, defesa, magia (1 a 5). hab = [tira, posição, total, nome, texto]

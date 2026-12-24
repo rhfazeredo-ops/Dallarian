@@ -1,4 +1,4 @@
-// Lunara, a druida elfa da noite: magia verde de longe, plantas, raízes, cura e luar. Só entra em ação quando ela é a heroína (DR).
+// Lunara, a druida elfa lunar: magia verde de longe, plantas, raízes, cura e luar. Só entra em ação quando ela é a heroína (DR).
 let FLE=[],PLA=[],RZ=null,LUAR_=[],PLZ='',CERZ='';   // tiros, plantas brotadas, raízes, raios de lua, folhas repintadas
 const plT=()=>10+3*tl('semente'),clarV=()=>vmax()*.3*(1+.15*tl('orvalho'))*poder(),raizT=()=>2+.5*tl('raizes'),cascaT=()=>8+2*tl('casca'),nPl=()=>tl('jardim')?3:2;
 if(DR){
