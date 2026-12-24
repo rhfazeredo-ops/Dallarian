@@ -1,0 +1,77 @@
+# ===== peças comuns das duas skins (EST = Estelar com capuz; senão Titã da Alvorada)
+TB=bpy.data.objects.new('tb',None); sc.collection.objects.link(TB); TB.location=(0,.18,.99); bpy.context.view_layer.update()
+def T(o,m): o.data.materials.clear(); o.data.materials.append(M[m]); bpy.context.view_layer.update(); w=o.matrix_world.copy(); o.parent=TB; o.matrix_parent_inverse=TB.matrix_world.inverted(); o.matrix_world=w
+def estrela(x,y,z,s,b,m,fx=None):   # estrela de 4 pontas
+    f=fx or (lambda o:P(o,b,m)); [f(co((x,y,z),(x+dx*s,y,z+dz*s),s*.26,.002,4,False)) for dx,dz in((0,1),(0,-1),(.72,0),(-.72,0))]
+if EST:
+    P(es((0,-.01,1.33),(.28,.185,.235)),'spine_03','malha'); P(es((0,.012,1.31),(.205,.197,.235)),'spine_03','ouro'); P(es((0,.026,1.305),(.168,.206,.24)),'spine_03','noite')
+    P(es((0,0,1.12),(.21,.16,.17)),'spine_01','malha'); P(es((0,.016,1.12),(.155,.166,.18)),'spine_01','ouro'); P(es((0,.026,1.12),(.122,.17,.19)),'spine_01','noite')
+    estrela(0,.236,1.29,.125,'spine_03','ouroc')
+    # manto em volta do pescoço, com pregas, presilhas de estrela e a ponta solta
+    P(to((0,-.02,1.5),.17,.062,(1.12,1.0,.95)),'spine_03','azul'); P(to((0,.045,1.445),.165,.05,(1.12,1.12,.9),(-.16,0,0)),'spine_03','azulc'); P(es((0,-.13,1.43),(.21,.09,.12)),'spine_03','azul')
+    P(cx((-.165,.2,1.27),(.075,.03,.3),(.08,.06,0)),'spine_03','azulc'); P(cx((-.125,.198,1.25),(.03,.03,.25),(.08,.06,0)),'spine_03','azul')
+    for q in(-1,1): los((q*.185,.2,1.44),.082,.04,m='ouro',b='spine_03'); los((q*.185,.222,1.44),.05,.05,m='gema',b='spine_03')
+    # saia do manto até o joelho, barra dourada
+    c=co((0,-.01,.68),(0,0,1.0),.29,.195,24); c.scale=(1.0,.84,1); P(c,'pelvis','azul'); P(to((0,-.01,.69),.288,.022,(1.0,.84,1)),'pelvis','ouro')
+    for q in(-1,1): P(co((q*.1,.2,.7),(q*.09,.16,.98),.024,.018,6),'pelvis','ouro')
+    T(cx((0,.215,.74),(.22,.022,.46)),'ouro'); T(cx((0,.224,.755),(.165,.022,.44)),'noite'); T(co((0,.215,.52),(0,.215,.45),.155,.0,4,False),'ouro'); bpy.context.object.scale=(1,.12,1); estrela(0,.243,.76,.085,None,'ouroc',lambda o:T(o,'ouroc')); T(es((-.045,.236,.62),(.016,.012,.016)),'ouroc'); T(es((.045,.236,.9),(.016,.012,.016)),'ouroc')
+else:
+    P(es((0,-.01,1.33),(.29,.188,.235)),'spine_03','aco'); P(es((0,0,1.12),(.215,.165,.17)),'spine_01','malha'); P(es((0,.02,1.13),(.15,.17,.19)),'spine_01','aco')
+    # peito aceso: losango, asas curvas e a faixa que desce
+    for q in(-1,1):
+        P(co((q*.02,.185,1.40),(q*.2,.15,1.335),.066,.03,8),'spine_03','ouro'); P(co((q*.02,.21,1.40),(q*.19,.172,1.34),.044,.018,8),'spine_03','gema')
+        P(co((q*.24,.09,1.2),(q*.1,.17,1.14),.02,.02,6),'spine_01','ouro')
+    P(co((0,.18,1.36),(0,.165,1.08),.07,.034,8),'spine_03','ouro'); P(co((0,.205,1.36),(0,.187,1.1),.046,.016,8),'spine_03','gema')
+    los((0,.235,1.385),.095,.045,m='ouro',b='spine_03'); los((0,.262,1.385),.06,.05,m='luz',b='spine_03')
+    P(co((0,-.015,1.44),(0,-.03,1.535),.17,.155,20),'spine_03','aco'); P(to((0,-.03,1.535),.155,.02),'spine_03','ouro'); P(co((0,-.17,1.42),(0,-.155,1.06),.075,.04,8),'spine_03','ouro'); P(co((0,-.2,1.4),(0,-.18,1.1),.05,.018,8),'spine_03','gema'); [P(co((q*.03,-.17,1.36),(q*.22,-.11,1.27),.04,.016,8),'spine_03','ouro') for q in(-1,1)]; P(to((0,.0,1.47),.165,.024,(1.1,1.05,.9)),'spine_03','ouro')
+    T(cx((0,.2,.74),(.18,.022,.48)),'ouro'); T(cx((0,.209,.755),(.13,.022,.46)),'cinza'); T(co((0,.2,.51),(0,.2,.44),.127,.0,4,False),'ouro'); bpy.context.object.scale=(1,.12,1)
+c=co((0,0,.985),(0,0,1.065),.2,.2,24); c.scale=(1.1,.9,1); P(c,'pelvis','couro' if EST else 'aco')
+if EST: P(cx((0,.2,1.025),(.13,.04,.09),b=.02),'pelvis','ouro'); los((0,.225,1.025),.045,.03,m='ouroc',b='pelvis')
+else: P(to((0,0,1.06),.2,.016,(1.1,.9,1)),'pelvis','ouro'); los((0,.195,1.025),.07,.05,m='ouro',b='pelvis')
+for sg in (-1,1):
+    for x,y,rz in ((.13,.135,-.35),(.215,.0,-1.45),(.13,-.14,-2.7)):
+        if EST: P(cx((sg*x,y*1.04,.95),(.17,.035,.12),(.16,0,sg*rz)),'pelvis','aco'); P(cx((sg*x*1.03,y*1.1,.895),(.18,.045,.03),(.16,0,sg*rz)),'pelvis','ouro')
+        else:
+            P(cx((sg*x,y,.9),(.18,.035,.2),(.2,0,sg*rz)),'pelvis','aco'); P(cx((sg*x*1.05,y*1.08,.8),(.19,.045,.035),(.2,0,sg*rz)),'pelvis','ouro'); P(cx((sg*x*1.12,y*1.16,.74),(.17,.035,.12),(.26,0,sg*rz)),'pelvis','aco'); P(cx((sg*x*1.16,y*1.22,.685),(.18,.04,.03),(.26,0,sg*rz)),'pelvis','ouro')
+            if y>=0: P(cx((sg*x*1.05,y*1.05+(.03 if y else 0),.9),(.07,.04,.15),(.2,0,sg*rz)),'pelvis','gema')
+for sg,l in ((-1,'_l'),(1,'_r')):
+    cl='clavicle'+l; X=lambda x:(sg*(x+.085),-.07,1.44); x=sg*.125
+    if EST:
+        P(es((sg*.33,-.055,1.47),(.16,.17,.105),(0,sg*.38,0)),cl,'aco'); P(es((sg*.31,-.055,1.5),(.112,.14,.08),(0,sg*.38,0)),cl,'acoc'); P(to((sg*.335,-.055,1.485),.142,.022,(1,1.12,1.1),(0,sg*.42,0)),cl,'ouro'); P(to((sg*.36,-.055,1.425),.147,.03,(1.0,1.14,1.2),(0,sg*.42,0)),cl,'ouro'); P(to((sg*.255,-.055,1.525),.11,.024,(.6,1.15,1),(0,sg*.7,0)),cl,'ouro')
+        P(es((sg*.37,-.06,1.37),(.12,.135,.07),(0,sg*.3,0)),cl,'aco'); P(to((sg*.38,-.06,1.325),.113,.022,(1,1.1,1),(0,sg*.36,0)),cl,'ouro')
+    else:   # ombreira em três lâminas, guarda alta e o chifre de luz
+        P(es((sg*.345,-.055,1.465),(.18,.185,.115),(0,sg*.38,0)),cl,'aco'); P(to((sg*.385,-.055,1.415),.16,.032,(1.0,1.14,1.2),(0,sg*.42,0)),cl,'ouro'); P(es((sg*.39,-.06,1.36),(.125,.14,.07),(0,sg*.3,0)),cl,'aco'); P(to((sg*.4,-.06,1.315),.118,.022,(1,1.1,1),(0,sg*.36,0)),cl,'ouro')
+        P(to((sg*.355,-.055,1.49),.155,.022,(1,1.12,1.1),(0,sg*.42,0)),cl,'ouro'); P(es((sg*.4,-.17,1.47),(.07,.06,.06)),cl,'gema'); P(cx((sg*.235,-.05,1.6),(.05,.24,.17),(0,-sg*.35,0),.015),cl,'aco'); P(cx((sg*.262,-.05,1.675),(.07,.26,.035),(0,-sg*.35,0),.01),cl,'ouro'); P(co((sg*.225,.07,1.5),(sg*.25,.07,1.69),.024,.02,6),cl,'ouro')
+        P(es((sg*.34,.04,1.5),(.1,.1,.085),(0,sg*.38,0)),cl,'gema'); P(co((sg*.37,-.01,1.52),(sg*.53,-.02,1.6),.09,.055,8),cl,'gema'); P(es((sg*.53,-.02,1.6),(.056,.056,.056)),cl,'chama'); P(co((sg*.53,-.02,1.595),(sg*.625,-.03,1.775),.055,.004,8),cl,'chama'); P(es((sg*.33,.135,1.485),(.045,.03,.045)),cl,'ouro'); P(es((sg*.33,.155,1.485),(.03,.025,.03)),cl,'luz')
+    P(co(X(.24),X(.46),.082,.072),'upperarm'+l,'malha'); P(co(X(.34),X(.42),.088,.084),'upperarm'+l,'aco'); P(to(X(.42),.08,.014,(1,1,1),(0,math.pi/2,0)),'upperarm'+l,'ouro')
+    P(es(X(.47),(.082,.08,.08)),'lowerarm'+l,'aco'); P(co(X(.5),X(.71),.105,.07),'lowerarm'+l,'aco' if not EST else 'acoc'); P(to(X(.52),.097,.024,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'ouro'); P(to(X(.7),.068,.022,(1,1,1),(0,math.pi/2,0)),'lowerarm'+l,'ouro')
+    if not EST:
+        for d in((0,.0,.085),(0,.085,0),(0,-.085,0)): a=Vector(X(.55))+Vector(d); b=Vector(X(.68))+Vector(d)*.75; P(co(a,b,.04,.018,8),'lowerarm'+l,'gema')
+    P(es(X(.79),(.06,.062,.056)),'hand'+l,'malha'); P(es((sg*(.785+.085),-.07,1.465),(.062,.06,.04)),'hand'+l,'aco')
+    P(co((x,0,.94),(x,0,.56),.12,.092),'thigh'+l,'malha'); P(es((x,.0,.53),(.092,.09,.09)),'calf'+l,'malha')
+    los((x,.095,.545),.115,.05,m='ouro',b='calf'+l)
+    if EST: los((x,.115,.545),.08,.06,m='acoc',b='calf'+l)
+    else: P(es((x,.115,.545),(.062,.045,.062)),'calf'+l,'aco'); P(es((x,.145,.545),(.042,.03,.042)),'calf'+l,'gema')
+    P(co((x,-.012,.5),(x,-.035,.14),.098,.074),'calf'+l,'aco'); P(to((x,-.01,.48),.092,.02),'calf'+l,'ouro'); P(to((x,-.03,.14),.082,.03,(1,1.1,1)),'calf'+l,'ouro')
+    if EST: P(co((x,.05,.48),(x,.02,.16),.05,.036,4,False),'calf'+l,'acoc')
+    else: P(co((x,.045,.47),(x,.03,.15),.075,.026,6),'calf'+l,'ouro'); P(co((x,.068,.47),(x,.052,.17),.055,.012,6),'calf'+l,'gema')
+    P(es((x,.03,.055),(.078,.125,.062)),'foot'+l,'aco'); P(es((x,.115,.05),(.076,.095,.052)),'ball'+l,'acoc'); P(to((x,.06,.06),.07,.014,(1.05,1.3,1),(.5,0,0)),'foot'+l,'ouro')
+#@@
+# capuz: casca de pano aberta na frente, barra dourada, ponta para trás
+def casca():
+    V=[];F=[];NA,NB=24,9
+    for j in range(NB+1):
+        t=j/NB
+        for i in range(NA+1):
+            ab_=[38,40,56,70,72,66,50,30,3,3][j]; a=math.radians(ab_+(360-2*ab_)*i/NA)   # 0 = frente; a abertura fica no rosto
+            z=[1.44,1.52,1.6,1.68,1.76,1.83,1.89,1.935,1.96,1.972][j]; r=[.25,.222,.202,.194,.192,.186,.168,.136,.08,.012][j]; ab=max(0,(t-.45)/.55)
+            V.append((math.sin(a)*r,math.cos(a)*r*1.02-.02-.035*ab+[0,0,0,0,0,0,0,.015,.02,.02][j],z+.0*ab))
+    for j in range(NB):
+        for i in range(NA): F.append((j*(NA+1)+i,j*(NA+1)+i+1,(j+1)*(NA+1)+i+1,(j+1)*(NA+1)+i))
+    m=bpy.data.meshes.new('cz'); m.from_pydata(V,[],F); [setattr(p,'use_smooth',True) for p in m.polygons]; o=bpy.data.objects.new('cz',m); sc.collection.objects.link(o); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=.022; s.offset=1
+    bd=[Vector(V[j*(NA+1)]) for j in range(8)]+[Vector(V[j*(NA+1)+NA]) for j in range(7,-1,-1)]; return o,bd
+CZ,BD=casca(); P(CZ,H,'azul')
+cu=bpy.data.curves.new('bd','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.019; cu.bevel_resolution=2; s=cu.splines.new('POLY'); s.points.add(len(BD)-1)
+for q,p in zip(s.points,BD): q.co=(p.x*1.02,p.y+.012,p.z,1)
+o=bpy.data.objects.new('bd',cu); sc.collection.objects.link(o); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.convert(target='MESH'); P(bpy.context.object,H,'ouro')
+P(co((0,-.1,1.91),(0,-.25,1.88),.1,.02,12),H,'azul'); P(co((0,-.12,1.86),(0,-.215,1.6),.04,.03,8),H,'azulc')

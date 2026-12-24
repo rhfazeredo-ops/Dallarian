@@ -146,6 +146,7 @@ DS=(1,6) if T_ else range(8); W=Image.new('RGBA',(PX*12,PX*2*len(DS))); FZ_=[int
 if 'DIRS' in os.environ: W=Image.open(NOME+'_hab.png').convert('RGBA')
 GR_=[[d for d in FZ_ if (d in(2,3) and HR.startswith('syl'))==g] for g in(False,True)]
 for n,f in enumerate(F):
+  if 'QF' in os.environ and f[0] not in os.environ['QF']: continue   # QF=i refaz só essa habilidade
   for g_ in GR_:
     if not g_: continue
     DIR=g_[0]; q(*f)

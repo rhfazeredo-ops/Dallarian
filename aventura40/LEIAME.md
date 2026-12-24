@@ -209,7 +209,7 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 
 **Rodada de 24/dez (manhã):**
 - Thrakar: roupa do nível 20 `thrf` "Guarda de Ferro" (arte `orc_*`). Fica no índice 3 para não mexer na roupa salva de ninguém; `SKIN_CONQ.orc='nivel'` e `NVS` acha a roupa do nível 20 pelo tipo, não mais pela posição.
-- Lunara: `lunl` "Rainha do Luar" (galhada, sem cajado, lua na mão) e `lunb` "Mãe do Bosque" (manto de folhas), as duas por fragmento. `frag_s.png` agora tem 10 células.
+- Lunara: `lunl` "Rainha do Luar" (galhada, sem cajado, lua na mão) e `lunb` "Mãe do Bosque" (manto de folhas), as duas por fragmento. `frag_s.png` cresce 2 células por skin (`icones_frag.py`).
 - Recorte de arte com roupa verde: usar `limpa()` de `arte_lun.py` (só mexe na beirada do fundo puro).
 - Botões de luta menores e com folga mínima de 8 px na tela (`testa_botoes.py` mede); a área de toque passa 5 px do desenho.
 - Magia Verde da Lunara: 0,95 → 0,82.
@@ -234,3 +234,12 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - Testes: `testa_artefatos.py [classes]` (compara com e sem cada artefato), `testa_moedas.py`.
 
 **Skins de fragmento da Sylveth e do Fenric (24/dez):** `sylg` Sacerdotisa da Lua Antiga, `sylp` Viajante das Neves (sem cajado, cristal na mão), `sylc` Dama dos Cristais (cristais nas duas mãos); `fenw` Lobo do Luar, `fenu` Guardião dos Ursos. Feras por skin em `FERAS`: `_lobo` (juba branca, marcas azuis; lobisomem `fenlw`) e `_mel` (juba castanha; `fenlu`). Skin nova também precisa entrar em `sk` do herói em `front.js` (tela Seus heróis), `SKIN_CONQ`, `FR_ART` e `icones_frag.py`.
+
+## Cor das magias por skin, Elarion e Dallarian (24/dez/2026) — `corskin.js`
+- **Regra do dono, vale para todo herói atual e futuro:** skin **Carmesim** = todas as magias em **vermelho vivo**; skin **Estelar** = todas em **azul-marinho vivo**. `corskin.js` decide por `SKIN_CONQ` (`raid`/`estelar`), então skin nova já sai certa sem código. Troca só a matiz do que o herói desenha (`desHabAr, desHabChao, leaoLuz, asas, quadroFx`) e das partículas dele; nada muda nos inimigos.
+- O arco do golpe fica desenhado na folha: depois de `folha.py` rodar `luz_skin.py` (herói novo entra na lista dele).
+- Elarion: `elac` Caçador Carmesim, `elae` Flecha Estelar, `elaf` Asa da Fênix e `elab` Alvorada Branca (as duas últimas por fragmento). Peças em `elarion.txt`.
+- Dallarian: `pal3` Guardião das Estrelas (Estelar, capuz) e `pal4` Titã da Alvorada (fragmento). Peças em `dallarian.txt`.
+- Manto comprido: `heroi.py` afasta do corpo de costas, encurta na corrida (para o pé aparecer) e recolhe na cambalhota. `DIRS=3,4,5 QF=c python3 folha.py` refaz só esses quadros (`QF` também em `hab.py`).
+- Coleção: com 6 skins ou mais a lista rola de lado (`.sk4` em `jogo.html`).
+- Teste: `testa_cores_skin.py classe:roupa ...`.

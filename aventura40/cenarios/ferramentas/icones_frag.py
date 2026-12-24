@@ -27,7 +27,7 @@ PT=[(30,14),(58,10),(76,30),(66,52),(80,70),(52,86),(36,70),(16,62),(26,40)]
 def caco(im,c):   # pedaço quebrado da figura, com borda clara e faísca
     f=fundo([int(v*.7) for v in c]); m=Image.new('L',(96,96),0); ImageDraw.Draw(m).polygon(PT,fill=255); g=Image.new('RGBA',(96,96)); d=ImageDraw.Draw(g); d.polygon(PT,fill=tuple(c)+(255,)); f.alpha_composite(g.filter(ImageFilter.GaussianBlur(6))); base=fundo(c); base.alpha_composite(im); f.paste(base,(0,0),m); d=ImageDraw.Draw(f); d.line(PT+[PT[0]],fill=(255,244,206,255),width=3); d.line([(30,14),(44,40),(36,70)],fill=(255,244,206,150),width=1); d.line([(44,40),(66,52)],fill=(255,244,206,150),width=1)
     for x,y in((80,18),(16,78)): d.rectangle([x-1,y-5,x+1,y+5],fill=(255,250,220,255)); d.rectangle([x-5,y-1,x+5,y+1],fill=(255,250,220,255))
-    return moldura(f)
+    f.putalpha(255); return moldura(f)
 W=Image.new('RGBA',(96*16,96)); k=0
 for b in('varano','galhado'):
     for c in var(b):
@@ -35,7 +35,7 @@ for b in('varano','galhado'):
         if b=='varano': a=a.crop((a.width-86,0,a.width,a.height))   # cabeça, leque e sela
         z=min(80/a.width,80/a.height,1); a=a.resize((round(a.width*z),round(a.height*z)),0 if z==1 else Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,((96-a.width)//2,(96-a.height)//2)); cor=c.get('brilho') or c.get('pelo') or CO[b]['pelo']; cor=[int(v*.55+90*.45) for v in cor] if b=='varano' else cor
         full=fundo(cor); full.alpha_composite(T); W.paste(caco(T,cor),(k*96,0)); W.paste(moldura(full),(k*96+96,0)); k+=2
-W.save(J+'frag_m.png'); S=Image.new('RGBA',(96*20,96))
-for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)),('druida_lua',(200,170,60)),('druida_bosque',(70,170,90)),('gelo_lua',(150,130,230)),('gelo_neve',(90,130,210)),('gelo_cristal',(70,180,230)),('feral_lobo',(130,120,200)),('feral_urso',(190,120,60)))):
+W.save(J+'frag_m.png'); S=Image.new('RGBA',(96*26,96))
+for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)),('druida_lua',(200,170,60)),('druida_bosque',(70,170,90)),('gelo_lua',(150,130,230)),('gelo_neve',(90,130,210)),('gelo_cristal',(70,180,230)),('feral_lobo',(130,120,200)),('feral_urso',(190,120,60)),('arqueiro_fenix',(220,80,50)),('arqueiro_branco',(210,170,80)),('paladino_tita',(230,170,40)))):
     a=Image.open(J+'ui/'+n+'_busto.png').convert('RGBA').resize((92,92),Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,(2,4)); f=fundo(c); f.alpha_composite(T); S.paste(caco(T,c),(i*192,0)); S.paste(moldura(f),(i*192+96,0))
 S.save(J+'frag_s.png'); V=Image.new('RGB',(1536,200),(60,50,70)); V.paste(W,(0,0),W); V.paste(S,(0,100),S); V.save('/tmp/x.png')
