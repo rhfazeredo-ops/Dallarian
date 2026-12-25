@@ -158,8 +158,13 @@ def rastro(i,lado=False):
     RT.clear_geometry(); RT.from_pydata([tuple(v) for v in V],[],F); RT.update()
 Q_=[('p',i) for i in range(4)]+[('c',i) for i in range(8)]+[('a',i) for i in range(8)]+[('s',i) for i in range(8)]
 def firma(k=.78):   # corrida: o tronco balança só um pouco, senão ele mostra as costas correndo de lado
-    f=delta('spine_03').to_3x3()@Vector((0,1,0)); y=math.atan2(-f.x,f.y)
-    for b in ('spine_01','spine_02'): gira_osso(pb[b],'Z',-y*k/2)
+    vi=lambda: (lambda f: math.atan2(-f.x,f.y))(delta('spine_03').to_3x3()@Vector((0,1,0))); m=ler('pelvis'); pb['pelvis'].matrix=RI@Matrix.Translation((-m.translation.x,0,(.875-m.translation.z)*.45))@m; up()   # quadril no meio e pulo menor
+    alvo=vi()*(1-k)*.8
+    for _ in range(4):   # peito quase de frente e cabeça sempre em cima do quadril: sem a segunda parte o herói se joga para os lados
+        y=vi()-alvo
+        for b in ('spine_01','spine_02'): gira_osso(pb[b],'Z',-y/2)
+        h=ler('Head').translation; o=ler('spine_01').translation; gira_osso(pb['spine_01'],'Y',-math.atan2(h.x,h.z-o.z))
+    for l,q in(('_l',1),('_r',-1)): gira_osso(pb['thigh'+l],'Y',-q*.065)   # o pé pisa mais perto da linha do meio, como em corrida de verdade
     f=delta(H).to_3x3()@Vector((0,1,0)); gira_osso(pb['neck_01'],'Z',-math.atan2(-f.x,f.y)*.9)   # e o rosto olha para onde corre
 def faz(t,i):
     if t=='p': base('Idle_Loop',i/4); olha(); na_frente(); acessorios(.02+.02*math.sin(i*1.57),i*1.57); rastro(-1)

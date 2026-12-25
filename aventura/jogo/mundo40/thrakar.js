@@ -21,21 +21,21 @@ const racha=(x,y,R,n=9)=>{const L=[];for(let i=0;i<n;i++){let a=i/n*TAU+rnd(-.25
 const terra=(x,y,n,v=150)=>{for(let i=0;i<n;i++)pt(x+rnd(-16,16),y+rnd(-9,9),3,['#a08468','#6e5244','#d8b48c','#ff9a5a'][i%4],v)};
 const ganha=(h,x,y)=>{h=Math.round(h);if(h<1)return;P.hp=Math.min(vmax(),P.hp+h);num(P.x,P.y-64,'+'+h,'#8ef0a0');hud()};
 const chupa=m=>{for(let i=0;i<7;i++)GOT.push({x:m.x+rnd(-12,12),y:m.y-20+rnd(-12,12),vx:rnd(-90,90),vy:rnd(-110,20),t:-i*.02})};
-const tremeChao=(x,y,R,d,s)=>{racha(x,y,R);efx('anel',x,y,20,1);terra(x,y,26,170);tr=9;hs=.05;som(70,.5,.26,'square',.4);som(48,.7,.2,'sine',.6);for(const m of mobsPerto({x,y},R)){const a=Math.atan2(m.y-y,m.x-x);fere(m,d,Math.cos(a)*70,Math.sin(a)*50);atorda(m,s)}};
+const tremeChao=(x,y,R,d,s)=>{racha(x,y,R);efx('anel',x,y,20,1);terra(x,y,26,170);tr=9;hs=.05;som_(70,.5,.26,'square',.4);som_(48,.7,.2,'sine',.6);for(const m of mobsPerto({x,y},R)){const a=Math.atan2(m.y-y,m.x-x);fere(m,d,Math.cos(a)*70,Math.sin(a)*50);atorda(m,s)}};
 magia1=()=>{const[vx,vy]=DV[P.d],x=P.x+vx*24,y=P.y+vy*20,f=HAB[1].v*forca(1);tremeChao(x,y,pisR(),f,pisT());if(tl('tremor')){const n=id;setTimeout(()=>{if(id===n&&P.st!=='cai')tremeChao(x,y,pisR()*1.3,f*.6,1)},480)}};
 habComeca=(b,al)=>{P.al=al;
- if(b===2)som(300,.22,.1,'sawtooth',.5);
- if(b===3){let x=al?al.x-P.x:P.mx||DV[P.d][0],y=al?al.y-P.y:P.my||DV[P.d][1];const h=Math.hypot(x,y)||1,q=al?Math.max(0,Math.min(250,h-28)):150;P.dj={x:x/h*q,y:y/h*q*(al?1:.82),k:0};P.d=dirDe(x,y);som(180,.3,.12,'triangle',2)}
- if(b===4||b===6){som(110,.8,.2,'sawtooth',.75);som(82,.9,.16,'square',.7)}
+ if(b===2)som_(300,.22,.1,'sawtooth',.5);
+ if(b===3){let x=al?al.x-P.x:P.mx||DV[P.d][0],y=al?al.y-P.y:P.my||DV[P.d][1];const h=Math.hypot(x,y)||1,q=al?Math.max(0,Math.min(250,h-28)):150;P.dj={x:x/h*q,y:y/h*q*(al?1:.82),k:0};P.d=dirDe(x,y);som_(180,.3,.12,'triangle',2)}
+ if(b===4||b===6){som_(110,.8,.2,'sawtooth',.75);som_(82,.9,.16,'square',.7)}
  if(b===5)P.gi=.12};
 habEfeito=b=>{
- if(b===2){const[vx,vy]=DV[P.d];let s=0,n=0;for(const m of MB)if(m.hp>0){const ux=m.x-P.x,uy=(m.y-P.y)*1.25,q=Math.hypot(ux,uy)||1;if(q<90+m.B.r&&(tl('banho')||q<26||(ux*vx+uy*vy)/q>-.15)){const a=m.hp;fere(m,HAB[2].v*forca(2),ux/q*110,uy/q*80);s+=a-Math.max(0,m.hp);n++;chupa(m);for(let i=0;i<8;i++)pt(m.x,m.y,18,i%2?'#ff4a3c':'#a01428',130)}}if(n){ganha(Math.max(1,s*sugaP()));tr=6;hs=.06;som(120,.22,.2,'square',.4);setTimeout(()=>som(420,.3,.08,'sine',1.4),130)}}
+ if(b===2){const[vx,vy]=DV[P.d];let s=0,n=0;for(const m of MB)if(m.hp>0){const ux=m.x-P.x,uy=(m.y-P.y)*1.25,q=Math.hypot(ux,uy)||1;if(q<90+m.B.r&&(tl('banho')||q<26||(ux*vx+uy*vy)/q>-.15)){const a=m.hp;fere(m,HAB[2].v*forca(2),ux/q*110,uy/q*80);s+=a-Math.max(0,m.hp);n++;chupa(m);for(let i=0;i<8;i++)pt(m.x,m.y,18,i%2?'#ff4a3c':'#a01428',130)}}if(n){ganha(Math.max(1,s*sugaP()));tr=6;hs=.06;som_(120,.22,.2,'square',.4);setTimeout(()=>som_(420,.3,.08,'sine',1.4),130)}}
  if(b===3){const x=P.x+DV[P.d][0]*22,y=P.y+DV[P.d][1]*18,f=HAB[3].v*forca(3),n=id;tremeChao(x,y,72,f,.8);if(AL())for(const i of[1,2])setTimeout(()=>{if(id===n&&P.st!=='cai')tremeChao(x,y,72+i*32,f*.45,.5)},i*380)}
  if(b===4){P.ur=urrT();P.esr={t:P.ur,r:.7};efx('anel',P.x,P.y,16,1);tr=6;for(const m of mobsPerto(P,115))atorda(m,1);for(let i=0;i<24;i++)pt(P.x,P.y,30,i%2?'#ff7a4a':'#ffd0a0',190)}
  if(b===6){P.av=P.avm=furT();P.km=S.st.k;efx('anel',P.x,P.y,14,1);efx('raio',P.x,P.y,11);racha(P.x,P.y,70);tr=8;for(const m of mobsPerto(P,110)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,1.2*poder(),Math.cos(a)*260,Math.sin(a)*200);atorda(m,.8)}for(let i=0;i<40;i++)pt(P.x+rnd(-20,20),P.y,rnd(0,60),i%2?'#ff4a3c':'#ffb070',130)}};
 const atk0=habAtk;habAtk=dt=>{const b=P.s;
  if(b===3&&P.dj){const k=lim((P.t-.1)/.32,0,1),d=k-P.dj.k;P.dj.k=k;if(d>0){P.inv=Math.max(P.inv,.1);const x=P.dj.x*d,y=P.dj.y*d;if(livre(P.x+x,P.y+y)){P.x+=x;P.y+=y}else if(livre(P.x+x,P.y))P.x+=x;else if(livre(P.x,P.y+y))P.y+=y}}
- if(b===5){const v=165*dt,x=P.mx*v,y=P.my*v*.82;if(livre(P.x+x,P.y+y)){P.x+=x;P.y+=y}else if(livre(P.x+x,P.y))P.x+=x;else if(livre(P.x,P.y+y))P.y+=y;P.d=Math.floor(P.t*22)%8;P.gi-=dt;if(P.gi<=0){P.gi=.28;som(rnd(210,260),.16,.09,'sawtooth',.5);let n=0;for(const m of mobsPerto(P,76)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,HAB[5].v*forca(5),Math.cos(a+1.1)*70,Math.sin(a+1.1)*50);efx('faisca',m.x,m.y-20,20);n++}if(n){tr=Math.max(tr,4);hs=.02}}if(Math.random()<dt*30)pt(P.x+rnd(-40,40),P.y+rnd(-22,22),2,'#a08468',60);
+ if(b===5){const v=165*dt,x=P.mx*v,y=P.my*v*.82;if(livre(P.x+x,P.y+y)){P.x+=x;P.y+=y}else if(livre(P.x+x,P.y))P.x+=x;else if(livre(P.x,P.y+y))P.y+=y;P.d=Math.floor(P.t*22)%8;P.gi-=dt;if(P.gi<=0){P.gi=.28;som_(rnd(210,260),.16,.09,'sawtooth',.5);let n=0;for(const m of mobsPerto(P,76)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,HAB[5].v*forca(5),Math.cos(a+1.1)*70,Math.sin(a+1.1)*50);efx('faisca',m.x,m.y-20,20);n++}if(n){tr=Math.max(tr,4);hs=.02}}if(Math.random()<dt*30)pt(P.x+rnd(-40,40),P.y+rnd(-22,22),2,'#a08468',60);
   if(P.t>ANH[5][2]){P.st='idle';P.t=0;if(P.mx||P.my)P.d=dirDe(P.mx,P.my);efx('anel',P.x,P.y,22,1)}return}
  atk0(dt);if(P.st!=='atk')P.dj=null};
 aoAcertar=m=>{efx('faisca',m.x,m.y-20,18);for(let i=0;i<4;i++)pt(m.x,m.y,18,'#d8302c',90);P.mp=Math.min(mmax(),P.mp+mmax()*.04);if(tl('sangria')&&m.hp>0){m.sg=4;m.sgk=.5}const v=tl('vampiro')+(P.av>0?2:0);if(v)P.hp=Math.min(vmax(),P.hp+vmax()*.01*v);hud()};

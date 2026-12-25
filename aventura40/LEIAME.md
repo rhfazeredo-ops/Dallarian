@@ -275,3 +275,10 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Teste de ponta a ponta:** `ferramentas/testa_morgelia.py [missoes]`.
 - **Ícones 60+:** `cenarios/icones_gelo.py folha.png` recorta a folha do dono em `img/gelo_ic.png` (30 células de 240, tamanho original).
 - **Faltam:** 8 mapas, Lar dos Skarn, 5 dungeons, raid Cidadela Sem Aurora, capítulos 3 a 9.
+
+## Sons de combate (25/dez/2026) — `sons.py`, `sons.js`
+
+- `sons.py` cria os 116 sons por síntese (nada de terceiros) e grava `aventura/jogo/audio/sfx.ogg` + `sons_i.js` (início e duração de cada um). Mudou um som: rodar `python3 sons.py` e publicar.
+- Nomes: `martelo/espada/machado/garras/arco` (golpe no ar), `h_*` (acerto), `t_*` (tiro), `c_*` (conjura), `b_*` (estouro), `n_*` (nota de magia), por elemento. Cada golpe tem 3 variações e muda um pouco de tom, para não repetir.
+- `sfx(nome,{v,q,x,y,g})`: volume pela distância, lado esquerdo/direito e intervalo mínimo entre sons iguais. `som_()` traduz os bipes antigos dos heróis no som do elemento; em código novo usar `sfx` direto.
+- `sons.js` carrega DEPOIS do `motor.js`. Teste: `testa_sons.py` (12 heróis, todas as habilidades; o contador de bipes tem que dar 0).
