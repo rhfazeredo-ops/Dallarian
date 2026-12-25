@@ -282,3 +282,10 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Nomes: `martelo/espada/machado/garras/arco` (golpe no ar), `h_*` (acerto), `t_*` (tiro), `c_*` (conjura), `b_*` (estouro), `n_*` (nota de magia), por elemento. Cada golpe tem 3 variações e muda um pouco de tom, para não repetir.
 - `sfx(nome,{v,q,x,y,g})`: volume pela distância, lado esquerdo/direito e intervalo mínimo entre sons iguais. `som_()` traduz os bipes antigos dos heróis no som do elemento; em código novo usar `sfx` direto.
 - `sons.js` carrega DEPOIS do `motor.js`. Teste: `testa_sons.py` (12 heróis, todas as habilidades; o contador de bipes tem que dar 0).
+
+## Corrida firme (25/dez/2026) — `firma()` em `pala41.py`
+
+- O dono reclamou que os heróis se jogavam para os lados correndo. Causa: o tronco inclinado para a frente girava com a passada (Z) e levava a cabeça ±0,15 m; e a cabeça ainda tombava 11° para cada lado.
+- `firma()` agora prende o quadril no meio, corta o pulo pela metade, põe o topo da cabeça em cima do quadril (4 voltas de ajuste), deixa a cabeça de pé e aproxima os pés da linha do meio. Medido: topo da cabeça com 0,000 de desvio nos 8 quadros. Vale para todos os heróis, porque todos chamam `firma()`.
+- Refazer só a corrida: `HEROI=x DIRS=0,1,2,3,4,5,6,7 QF=c python3 folha.py` e `QF=i python3 hab.py` (sem `DIRS` a folha sai em branco). Depois `junta.py` leva para `mundo40` só as células mudadas (as folhas de lá têm cores trocadas por `luz_skin.py`) e rodar `luz_skin.py` de novo.
+- Sobrou (fiscal, 25/dez): a cabeça desce 4 a 8 px em q5 e q9 na frente. Se o dono achar que "cabeceia", em `firma()` usar a inclinação média do tronco com ~30% da variação e refazer (testar em thrv e elac).

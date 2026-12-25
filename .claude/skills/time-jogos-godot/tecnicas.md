@@ -985,3 +985,9 @@
   `anima.py` anima por partes: pernas recortadas (frente/costas: metades levantam 2 px; lado: perna da frente
   e cópia escurecida atrás, inclinadas em sentidos opostos), corpo sobe 1 px, martelo desenhado à mão e girado
   pela pegada. As exportações do Pixelwright não chegam ao ambiente (download bloqueado): montar em Python.
+
+## Corrida que "se joga para os lados" (personagem 3D virando sprite)
+
+- Medir em número, não no olho: posição x do quadril, do topo da cabeça e dos pés em cada quadro. O balanço costuma vir do tronco inclinado que gira no eixo vertical: a inclinação vira deslocamento lateral.
+- Corrigir na pose (quadril no meio, topo da cabeça em cima do quadril, cabeça de pé, pés perto da linha do meio), nunca deslocando o desenho pronto. Em personagem cabeçudo, olhar o TOPO da cabeça e não a junta do pescoço.
+- Sons: dá para criar golpes, impactos e magias por síntese em camadas (corpo + estalo + brilho) sem baixar nada; 3 variações por golpe e tom levemente sorteado tiram a cara de repetido.

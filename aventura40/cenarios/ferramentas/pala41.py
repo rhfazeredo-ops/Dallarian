@@ -165,7 +165,10 @@ def firma(k=.78):   # corrida: o tronco balança só um pouco, senão ele mostra
         for b in ('spine_01','spine_02'): gira_osso(pb[b],'Z',-y/2)
         h=ler('Head').translation; o=ler('spine_01').translation; gira_osso(pb['spine_01'],'Y',-math.atan2(h.x,h.z-o.z))
     for l,q in(('_l',1),('_r',-1)): gira_osso(pb['thigh'+l],'Y',-q*.065)   # o pé pisa mais perto da linha do meio, como em corrida de verdade
-    f=delta(H).to_3x3()@Vector((0,1,0)); gira_osso(pb['neck_01'],'Z',-math.atan2(-f.x,f.y)*.9)   # e o rosto olha para onde corre
+    for _ in range(4):   # o rosto olha para onde corre e a cabeça fica de pé: sem isso ela tomba 11 graus para cada lado e o topo balança
+        f=delta(H).to_3x3()@Vector((0,1,0)); gira_osso(pb['neck_01'],'Z',-math.atan2(-f.x,f.y)*.9)
+        r=delta(H).to_3x3()@Vector((1,0,0)); gira_osso(pb['neck_01'],'Y',math.atan2(r.z,math.hypot(r.x,r.y))*.9)
+        z=delta(H).to_3x3()@Vector((0,0,1)); h=ler('Head').translation; o=ler('spine_01').translation; gira_osso(pb['spine_01'],'Y',-math.atan2(h.x+z.x*.15,h.z+.15-o.z))
 def faz(t,i):
     if t=='p': base('Idle_Loop',i/4); olha(); na_frente(); acessorios(.02+.02*math.sin(i*1.57),i*1.57); rastro(-1)
     if t=='c': base('Sprint_Loop',i/8); firma(); olha(16); na_frente(1,i/8); acessorios(.42+.07*math.sin(i*1.57),i*1.57); rastro(-1)
