@@ -273,4 +273,5 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Modelos:** `ferramentas/chefes_gelo.txt` (12 chefes) e `mobs_gelo.txt` (8 monstros), feitos por `chefes.py <nome> [mob]`. Se sair "cortado", aumentar o PX do nome.
 - **Templo novo:** `templos.py norte` renderiza só ele e junta em `templos.png` (todos de uma vez estouram a memória).
 - **Teste de ponta a ponta:** `ferramentas/testa_morgelia.py [missoes]`.
-- **Faltam:** ícones próprios dos artefatos 60+ (hoje usam os antigos), 8 mapas, Lar dos Skarn, 5 dungeons, raid Cidadela Sem Aurora, capítulos 3 a 9.
+- **Ícones 60+:** `cenarios/icones_gelo.py folha.png` recorta a folha do dono em `img/gelo_ic.png` (30 células de 240, tamanho original).
+- **Faltam:** 8 mapas, Lar dos Skarn, 5 dungeons, raid Cidadela Sem Aurora, capítulos 3 a 9.

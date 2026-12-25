@@ -67,22 +67,25 @@ FEM={'coroa','garra','pena','runa'}
 TEMA={60:['do Marujo Afogado','da Costa Branca','do Porto Sem Volta','da Maré Parada','do Casco Partido','da Lanterna Fria','do Sal Negro','da Âncora Perdida'],62:['do Longo Uivo','da Tundra','do Lobo Sem Sono','da Presa Longa','do Vento Mudo','da Pedra em Pé','do Lamento','da Trilha Apagada']}
 QM=dict(u=1.0,r=1.4,e=2.0); PRM=dict(u=9800,r=33000,e=620000); SEM=dict(u=700,r=1500,e=15500)
 def base(rq): return 1+(rq-60)*.045
-usados=set()
+# ícones do dono (img/gelo_ic.png, 30 células, feitos por icones_gelo.py)
+GI='anel amuleto broche coroa garra idolo orbe pena runa sinete talisma tomo totem calice chapeu sabre medalhao ancora anelcorda tricornio sabre_l coracao ancora_l alianca presa cranio lanterna coroapresa machado estrela'.split()
+B['ic']={k:v for k,v in B['ic'].items() if not k.startswith('gl_')}; B['ic'].update({'gl_'+k:['gelo_ic',i,30] for i,k in enumerate(GI)})
+EPI={60:[('Lanterna do Último Vigia','lanterna'),('Machado de Osso e Gelo','machado'),('Estrela da Aurora Perdida','estrela')],62:[('Coroa de Presas','coroapresa'),('Crânio do Lobo Sem Sono','cranio'),('Totem da Manada Antiga','totem')]}
 for rq in(60,62):
+    L=[f for f in FAM if f!='totem']; R.shuffle(L); L+=R.sample(L[:8],2); tms=TEMA[rq]*2; R.shuffle(tms); k=0   # cada família aparece uma vez por faixa de nível (só duas repetem)
     for q,n in(('u',8),('r',7),('e',3)):
         for i in range(n):
-            tp=i%5; fam=R.choice(list(FAM)); tm=R.choice(TEMA[rq])
-            while (fam,tm) in usados: fam=R.choice(list(FAM)); tm=R.choice(TEMA[rq])
-            usados.add((fam,tm)); g=base(rq)*QM[q]; hp,dm,mp=((400,0,0),(0,34,0),(210,17,0),(0,18,150),(120,8,200))[tp]
-            gema=('esmeralda','rubi','topazio','ametista','safira')[tp]
-            B['it'][f'mg_{rq}{q}{i}']=dict(n=f'{FAM[fam]} {tm}',ic=f'{fam}_{gema}',ty='art',q=q,il={60:80,62:84}[rq]+{'u':0,'r':5,'e':11}[q],rq=rq,hp=round(hp*g),dm=round(dm*g),mp=round(mp*g),se=SEM[q],pr=PRM[q])
+            tp=i%5; g=base(rq)*QM[q]; hp,dm,mp=((400,0,0),(0,34,0),(210,17,0),(0,18,150),(120,8,200))[tp]
+            if q=='e': nome,fam=EPI[rq][i]
+            else: fam=L[k]; nome=f'{FAM[fam]} {tms[k]}'; k+=1
+            B['it'][f'mg_{rq}{q}{i}']=dict(n=nome,ic='gl_'+fam,ty='art',q=q,il={60:80,62:84}[rq]+{'u':0,'r':5,'e':11}[q],rq=rq,hp=round(hp*g),dm=round(dm*g),mp=round(mp*g),se=SEM[q],pr=PRM[q])
 def cj(st,h):
-    n=[('Chapéu da Capitã','coroa'),('Sabre de Abordagem','garra'),('Medalhão do Último Porto','amuleto'),('Âncora de Bolso','totem'),('Anel da Tripulação','anel')] if not h else [('Tricórnio de Morwenna','coroa'),('Sabre Que Não Enferruja','garra'),('Coração da Frota','amuleto'),('Âncora do Fim do Mar','totem'),('Aliança da Capitã Morta','anel')]
+    n=[('Chapéu da Capitã','chapeu'),('Sabre de Abordagem','sabre'),('Medalhão do Último Porto','medalhao'),('Âncora de Bolso','ancora'),('Anel da Tripulação','anelcorda')] if not h else [('Tricórnio de Morwenna','tricornio'),('Sabre Que Não Enferruja','sabre_l'),('Coração da Frota','coracao'),('Âncora do Fim do Mar','ancora_l'),('Aliança da Capitã Morta','alianca')]
     v=[(520,24,0),(0,64,0),(290,0,340),(340,34,0),(0,30,310)]; m=1.5 if h else 1
-    for i,((a,ic),(hp,dm,mp)) in enumerate(zip(n,v)): B['it'][f'dga_frota_{"h_" if h else ""}{i}']=dict(n=a,ic=ic+('_topazio' if h else '_safira'),ty='art',q='l' if h else 'e',il=100 if h else 92,rq=60,hp=round(hp*m),dm=round(dm*m),mp=round(mp*m),se=16000 if h else 5200,st=st,pr=640000 if h else 208000)
+    for i,((a,ic),(hp,dm,mp)) in enumerate(zip(n,v)): B['it'][f'dga_frota_{"h_" if h else ""}{i}']=dict(n=a,ic='gl_'+ic,ty='art',q='l' if h else 'e',il=100 if h else 92,rq=60,hp=round(hp*m),dm=round(dm*m),mp=round(mp*m),se=16000 if h else 5200,st=st,pr=640000 if h else 208000)
     B['conj'][st]=dict(n=('Conjunto Lendário' if h else 'Conjunto')+': Frota Congelada',b={'2':dict(hp=round(520*m)),'3':dict(dmg=round(60*m)),'5':dict(hp=round(1250*m),dmg=round(124*m),mp=round(330*m))})
 cj('frota',0); cj('frota_h',1)
-B['it']['mg_presa_urgoth']=dict(n='Presa de Urgoth',ic='garra_safira',ty='art',q='l',il=108,rq=62,hp=1900,dm=122,mp=980,se=70000,pr=6200000,d='Mil anos no gelo e ainda empurra.')
+B['it']['mg_presa_urgoth']=dict(n='Presa de Urgoth',ic='gl_presa',ty='art',q='l',il=108,rq=62,hp=1900,dm=122,mp=980,se=70000,pr=6200000,d='Mil anos no gelo e ainda empurra.')
 B['dg']['dg_frota']=dict(n='Frota Congelada',m='costa_ossos',nv=[60,63],ch='dgb_frota',cn='Capitã Morwenna',tema='Marujos mortos presos no gelo',art=[f'dga_frota_{i}' for i in range(5)]+[f'dga_frota_h_{i}' for i in range(5)],gr=1,mg=1)
 # ---- história
 M=[]
