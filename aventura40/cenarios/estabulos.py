@@ -1,14 +1,14 @@
 # Estábulos (um estilo por povo). Gera estabulos.png + estabulos_i.json {nome:[x,w,h,ax,ay]}: ax,ay = meio da frente, no chão
-import os,sys; os.environ['TAM']='1080x620'; sys.argv=['estabulos.py']
+import os,sys; os.environ['TAM']='1080x980'; sys.argv=['estabulos.py']
 from kit import *
 random.seed(5); chao(lambda x,y,r:((90,120,80),0)); COL.clear()
 OURO=mat('ouro9',(236,182,76)); ESC=mat('esc9',(34,26,36)); AGUA=mat('agua9',(96,176,214)); LUA_=mat('lua9',(170,220,255)); DOU=[mat('dou%d'%i,c) for i,c in enumerate(((226,166,62),(240,192,86),(206,140,52)))]
-TL=dict(hum=AZ,sol=[mat('ts%d'%i,c) for i,c in enumerate(((226,76,56),(204,62,50),(240,98,70)))],lua=[mat('tl%d'%i,c) for i,c in enumerate(((98,82,184),(82,68,160),(118,100,204)))],orc=[mat('to%d'%i,c) for i,c in enumerate(((150,46,40),(98,70,48),(120,84,54)))],des=[mat('td%d'%i,c) for i,c in enumerate(((232,214,176),(196,92,58)))])
+TL=dict(hum=AZ,gel=[mat('tg%d'%i,c) for i,c in enumerate(((232,242,254),(216,230,248),(250,252,255),(84,96,128)))],sol=[mat('ts%d'%i,c) for i,c in enumerate(((226,76,56),(204,62,50),(240,98,70)))],lua=[mat('tl%d'%i,c) for i,c in enumerate(((98,82,184),(82,68,160),(118,100,204)))],orc=[mat('to%d'%i,c) for i,c in enumerate(((150,46,40),(98,70,48),(120,84,54)))],des=[mat('td%d'%i,c) for i,c in enumerate(((232,214,176),(196,92,58)))])
 BAR=M3('barro9',(214,178,122),(230,198,142),(240,214,162),1.4); COU=M3('couro9',(98,66,46),(122,84,56),(142,100,66),2)
 def ferradura(s,x,y,z,e,m):
     p=[(x+math.sin(a)*.3*e,y,z-math.cos(a)*.34*e*-1) for a in[-2.5+k*.5 for k in range(11)]]; s.linha(p,.07*e,m,6); [s.cx(q[0],q[1]-.05*e,q[2],.05*e,.05*e,.05*e,ESC) for q in p[1::2]]
 def estab(X,Y,t):
-    W,D,h=4.3,2.3,2.05; yf=Y-D/2; yb=Y+D/2; par=dict(hum=PAR,sol=PAR,lua=PAR,orc=COU,des=BAR)[t]; pos=MAE if t!='des' else MAD; tel=TL[t]; s=Peca(); rf=dict(hum=OURO,sol=OURO,lua=LUA_,orc=OSSO,des=OURO)[t]
+    W,D,h=4.3,2.3,2.05; yf=Y-D/2; yb=Y+D/2; par=dict(hum=PAR,sol=PAR,lua=PAR,orc=COU,des=BAR,gel=MAD)[t]; pos=MAE if t!='des' else MAD; tel=TL[t]; s=Peca(); rf=dict(hum=OURO,sol=OURO,lua=LUA_,orc=OSSO,des=OURO,gel=OURO)[t]
     s.cx(X,Y,.06,W+.25,D+.2,.12,PED2 if t in('hum','sol','lua') else COU if t=='orc' else BAR).cx(X,Y,.13,W-.1,D-.1,.04,PALHA)
     s.cx(X,yb-.06,h/2,W,.12,h,MAD if t!='des' else BAR); [s.cx(X+a*(W/2-.06),Y,h/2,.12,D,h,par) for a in(-1,1)]; [s.cx(X+a*(W/2-.02),Y,h*.5,.18,D,.12,pos) for a in(-1,1)]
     # baias: três vãos, dois com meia porta e um de feno
@@ -44,7 +44,7 @@ def estab(X,Y,t):
     for q in(-1,1): X2=X+q*(W/2-.08); s.cx(X2,yf-.12,1.5,.2,.2,.3,VID).cx(X2,yf-.12,1.68,.28,.28,.07,FER)
     if t=='orc': caveira_=s.pedra(X-W/2+.1,yf-.2,.25,(.2,.2,.18),OSSO,.1,2)
     s.fecha('est_'+t,yf)
-P=[(-6.4,3.4,'hum'),(0,3.4,'sol'),(6.4,3.4,'lua'),(-4,-3.2,'orc'),(3,-3.2,'des')]
+P=[(-6.4,3.4,'hum'),(0,3.4,'sol'),(6.4,3.4,'lua'),(-4,-3.2,'orc'),(3,-3.2,'des'),(0,-10.2,'gel')]
 for x,y,t in P: estab(x,y,t)
 fecha('estabulos',lambda x,y:1,[(255,150,50)],(0,-3),n=50)
 j=json.load(open('estabulos.json')); F=Image.open('estabulos_frente.png'); O={}; X=0; ims=[]

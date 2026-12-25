@@ -1,9 +1,9 @@
 # Barraca do vendedor de artefatos simples (uma cor por povo). Gera bancas.png + bancas_i.json
-import os,sys; MODO=[a for a in sys.argv[1:] if a in('t','r')]; os.environ['TAM']='1200x640'; sys.argv=['bancas.py']+MODO
+import os,sys; MODO=[a for a in sys.argv[1:] if a in('t','r')]; os.environ['TAM']='1200x960'; sys.argv=['bancas.py']+MODO
 from kit import *
 random.seed(3); chao(lambda x,y,r:((90,120,80),0)); COL.clear(); BR.clear()
 OU=mat('oub',(236,182,76)); OUC=mat('oubc',(255,216,118)); ESC=mat('escb',(40,30,48)); VEL=mat('velb',(96,48,130)); G=[mat('gm%d'%i,c) for i,c in enumerate(((236,70,90),(90,170,250),(110,226,140),(200,120,255),(255,200,90)))]; PRTA=mat('prtb',(200,208,228)); PRG=mat('prgb',(236,216,170))
-COR=dict(hum=((62,106,176),(240,232,214)),mar=((54,162,168),(240,232,214)),lua=((84,82,188),(196,206,242)),sol=((206,60,50),(248,206,110)),orc=((150,42,38),(98,62,48)),des=((226,140,60),(246,226,180))); Z=[]
+COR=dict(hum=((62,106,176),(240,232,214)),mar=((54,162,168),(240,232,214)),lua=((84,82,188),(196,206,242)),sol=((206,60,50),(248,206,110)),orc=((150,42,38),(98,62,48)),gel=((70,96,140),(232,240,252)),des=((226,140,60),(246,226,180))); Z=[]
 def barr(X,Y,t):
     a,b=[mat('tb%s%d'%(t,i),c) for i,c in enumerate(COR[t])]; s=Peca(); yf=Y-.6; pau=MAE
     for l in(-1,1): s.cx(X+l*1.25,Y+.55,1.25,.13,.13,2.5,pau).cx(X+l*1.25,yf,1.05,.13,.13,2.1,pau).pedra(X+l*1.25,yf,2.15,(.1,.1,.1),OU,.02,1)
@@ -25,7 +25,7 @@ def barr(X,Y,t):
     s.pedra(X+1.02,y-.16,z+.05,(.05,.05,.05),G[4],.02,1)
     for l in(-1,1): s.cx(X+l*1.25,yf-.12,1.5,.2,.2,.28,VID).cx(X+l*1.25,yf-.12,1.67,.27,.27,.07,FER)
     caixote(s,X+1.62,yf+.25,.5,0,.15); s.pedra(X+1.6,yf+.2,.55,(.1,.1,.1),G[3],.02,1); s.fecha('B_'+t,yf-.2); Z.append((t,X,yf-.35))
-for (x,y),t in zip([(-7,3.2),(0,3.2),(7,3.2),(-7,-3.4),(0,-3.4),(7,-3.4)],COR): barr(x,y,t)
+for (x,y),t in zip([(-7,3.2),(0,3.2),(7,3.2),(-7,-3.4),(0,-3.4),(7,-3.4),(0,-10.6)],['hum','mar','lua','sol','orc','des','gel']): barr(x,y,t)
 fecha('bancas',lambda x,y:1,[tuple(int(v) for v in c) for c in((236,70,90),(90,170,250),(110,226,140),(200,120,255),(255,214,110))],(3.5,-6),n=90)
 if not TESTE:
     j=json.load(open('bancas.json')); F=Image.open('bancas_frente.png'); O={}; X=0; ims=[]

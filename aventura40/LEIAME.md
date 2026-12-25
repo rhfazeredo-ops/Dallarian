@@ -263,3 +263,14 @@ Morning in the Village = Vila de Ribeira · Pixel Capital = Cidade Real, Porto d
 - **Estátuas** (`estatuas.py`): corpos dos heróis em pedra. `heroi30/pose_malha.py` exporta a pose (`HEROI=aur python3 pose_malha.py p 0 aur.npz`) para `mundo40/estatuas_malha/`. Anjo de renascer muda por povo (`anjoDe`); guardas nas ruínas/trono, chacal na tumba, forja na caldeira, rei e moça nas fontes. `ANJOF` = lugar fixo onde o mapa não tem estátua desenhada.
 - As peças entram por cima do mapa pronto; `remenda.py` apaga a casa/estátua antiga do chão (originais em `mundo40/antes_vilas/`, só na máquina). **Renderizou um mapa de novo? Apagar o original dele em `antes_vilas/` e rodar `remenda.py <mapa>`.** `TIRA` = postes e enfeites que saíram da frente.
 - `escondido()` agora lê também a transparência das folhas extras, e freguês/morador não é mais posto atrás de casa.
+
+
+## Morgélia, o continente gelado (60 a 80) — começou em 25/dez/2026
+História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Capitã Yrsa, no Porto de Brumamar), vila Última Chama, Costa dos Ossos Brancos (60-62), Tundra do Longo Uivo (62-64), dungeon Frota Congelada, capítulos 1 e 2 (`mg_01` a `mg_14`), 10 secundárias, chefe do mundo Urgoth.
+- **Dados:** `cenarios/morgelia.py` escreve mapas, gente, monstros, missões e artefatos dentro de `base.js` (pode rodar de novo à vontade; mexer nele, não no base.js). `mg:1` marca mapa/dungeon de Morgélia. Os mapas ficam em `mundo.json` na coluna 20 em diante (não rodar `mundo.py`, que apaga essa parte).
+- **Regra do dono:** artefato `mg_*` e `dga_frota*` só cai em Morgélia, nunca é vendido, e lá não cai artefato velho (`ARTG` em `sistemas.js`). `NVMAX` = 80 em `dados.js`. A skin Estelar conta só as 16 dungeons de Aldren (`DG0`).
+- **Código:** `morgelia.js` (golpe próprio de cada monstro, magias de chefe em `MAG`, viagem de navio). Mapa: `continente_gelo.py`. Capa de dungeon nova: `cenarios/capa_dg.py`.
+- **Modelos:** `ferramentas/chefes_gelo.txt` (12 chefes) e `mobs_gelo.txt` (8 monstros), feitos por `chefes.py <nome> [mob]`. Se sair "cortado", aumentar o PX do nome.
+- **Templo novo:** `templos.py norte` renderiza só ele e junta em `templos.png` (todos de uma vez estouram a memória).
+- **Teste de ponta a ponta:** `ferramentas/testa_morgelia.py [missoes]`.
+- **Faltam:** ícones próprios dos artefatos 60+ (hoje usam os antigos), 8 mapas, Lar dos Skarn, 5 dungeons, raid Cidadela Sem Aurora, capítulos 3 a 9.

@@ -8,9 +8,10 @@ for v in MP['vizinhos']: a,b=MU['mapas'][v]['grade']; LADO['E' if a>gx else 'W' 
 # (chão 4 tons, estrada 3 tons)
 CH=dict(grama=[(62,116,60),(82,142,64),(108,166,70),(134,186,80)],mata=[(44,88,54),(58,110,58),(80,134,62),(104,156,70)],lua=[(46,72,96),(58,92,112),(76,116,128),(100,142,146)],ouro=[(150,122,58),(178,146,66),(204,170,78),(226,194,98)],outono=[(140,96,52),(170,118,58),(196,144,66),(216,172,84)],savana=[(172,146,74),(196,170,86),(216,192,102),(232,210,124)],
  seco=[(198,118,74),(218,140,88),(234,164,106),(246,188,132)],neve=[(188,206,230),(212,226,242),(232,240,250),(248,252,255)],brejo=[(56,76,54),(72,94,60),(92,114,66),(114,134,76)],areia=[(214,180,120),(230,200,140),(242,218,160),(250,232,184)],vidro=[(196,176,170),(214,198,190),(232,218,206),(244,236,226)],cinza=[(70,52,62),(86,64,72),(104,80,86),(124,96,98)],magia=[(70,52,100),(86,66,122),(108,84,146),(132,106,168)],
+ tundra=[(142,150,152),(178,190,202),(216,226,240),(240,246,255)],
  morto=[(66,80,82),(82,98,96),(100,116,108),(120,134,120)],osso=[(180,160,130),(200,180,148),(218,200,168),(234,220,190)],raio=[(64,68,98),(80,86,120),(100,108,144),(124,134,168)],selva=[(34,84,52),(46,108,56),(66,136,60),(92,160,68)],rubro=[(176,84,56),(200,104,66),(220,128,80),(236,154,100)])
 ES=dict(terra=[(142,106,70),(172,132,86),(198,160,106)],clara=[(186,156,112),(208,180,134),(226,202,158)],lua=[(118,130,160),(144,156,184),(172,184,206)],neve=[(150,164,190),(172,186,208),(196,208,226)],escura=[(98,74,78),(124,98,96),(150,122,116)],rubra=[(150,74,54),(176,94,68),(200,118,88)],roxa=[(120,92,150),(146,116,174),(174,146,198)])
-AGU=dict(rio=[(40,104,150),(58,134,176),(92,170,200)],brejo=[(48,78,72),(62,100,86),(90,130,104)],mar=[(46,116,164),(66,150,186),(104,190,204)],gelo=[(120,176,214),(160,206,234),(206,234,248)],lava=[(255,214,90),(255,150,40),(236,88,30)],arcano=[(110,60,190),(146,92,224),(190,140,250)])
+AGU=dict(rio=[(40,104,150),(58,134,176),(92,170,200)],brejo=[(48,78,72),(62,100,86),(90,130,104)],mar=[(46,116,164),(66,150,186),(104,190,204)],gelo=[(120,176,214),(160,206,234),(206,234,248)],frio=[(30,66,108),(46,90,134),(150,204,232)],lava=[(255,214,90),(255,150,40),(236,88,30)],arcano=[(110,60,190),(146,92,224),(190,140,250)])
 R1=lambda:[mat('ra%d'%i,c) for i,c in enumerate(((176,84,54),(206,108,64),(150,66,48),(222,130,76)))]; PR=lambda:[mat('rp%d'%i,c) for i,c in enumerate(((96,98,116),(118,120,138),(82,84,102),(134,136,152)))]; RB=lambda:[mat('rb%d'%i,c) for i,c in enumerate(((78,56,66),(98,70,76),(60,44,56),(116,82,82)))]; RX=lambda:[mat('rx%d'%i,c) for i,c in enumerate(((84,60,122),(106,78,148),(66,46,100),(128,98,172)))]; RD=lambda:[mat('rd%d'%i,c) for i,c in enumerate(((190,150,100),(212,174,122),(170,130,88),(228,196,146)))]
 FO=lambda n,a,b,c:matr(n,[a,b,c],3.2)
 AR=lambda *k:(lambda x,y,e:arvore(x,y,e,random.choice(k)))
@@ -43,6 +44,10 @@ RE=dict(
  trono=r(ch='raio',es='lua',par='pedra',arv=lambda:MO,nb=6,nm=8,extra=[('cristal',12)],marco=['dg','altar','estatuas','arco'],roc=14,flor=0,tuf=0),ossos=r(ch='osso',es='clara',par='areia',arv=lambda:MO,nb=6,nm=8,roM='areia',extra=[('espinho',14)],marco=['caveira','costelas','dg','caveira','costelas','tumbas'],flor=0,tuf=0),
  lunaria=r(ch='lua',es='lua',arv=lambda:AM(*LV['lua']()),nb=40,nm=0,vila='lua',agua=('rio','L'),extra=[('cogu',10)],tcor=[(56,96,116),(80,126,138),(126,170,170)]),folhaurea=r(ch='ouro',es='clara',arv=lambda:AM(*LV['ouro']()),nb=40,nm=0,vila='sol',extra=[('moita',8)],tcor=[(170,140,60),(204,172,76),(236,208,116)]),rakkgor=r(ch='rubro',es='rubra',par='rubro',arv=lambda:MO,nb=5,nm=0,roM='rubro',vila='orc',extra=[('cacto',6),('espinho',12)],flor=0,tuf=100,tcor=[(122,132,66),(150,158,78),(186,184,98)]),
  amanhecer=r(ch='areia',es='clara',arv=lambda:PA,nb=12,nm=0,vila='mar',agua=('mar','N'),extra=[('estrela',8)],flor=0,tuf=80,tcor=[(140,160,80),(170,186,96),(206,212,130)]),sahrim=r(ch='areia',es='clara',par='areia',arv=lambda:PA,nb=16,nm=0,vila='deserto',roM='areia',agua=('rio','L'),flor=0,tuf=80,tcor=[(140,160,80),(170,186,96),(206,212,130)]))
+RE.update(
+ ultima_chama=r(ch='neve',es='neve',par='pedra',arv=lambda:PN,nb=30,nm=0,vila='gelo',agua=('frio','S'),extra=[('estrela',0)],flor=0,tuf=0,roc=6),
+ costa_ossos=r(ch='neve',es='neve',par='pedra',arv=lambda:PN,nb=16,nm=9,agua=('frio','S'),marco=['dg','naufragio','caveira','costelas','naufragio','costelas','acamp'],extra=[('cristal',5),('ossada',7)],flor=0,tuf=0,roc=12),
+ tundra=r(ch='tundra',es='neve',par='pedra',arv=lambda:(lambda x,y,e:random.choice((PN,PN,MO))(x,y,e)),nb=26,nm=14,agua=('gelo','L'),marco=['pedras','costelas','torre','tumbas','acamp','totem'],extra=[('espinho',16),('cristal',3)],flor=0,tuf=230,tcor=[(120,132,120),(150,160,140),(188,196,182)],roc=14))
 r_=RE[ID]; VILA=r_.get('vila')
 # estradas até o centro
 HUB=(rs(-2,2),rs(-3,1)) if not VILA else (0,-1.0); PT={'N':(rs(-7,7),LY),'S':(rs(-7,7),-LY),'W':(-LX,rs(-6,4)),'E':(LX,rs(-6,4))}
@@ -70,7 +75,7 @@ def agua(x,y):   # >0 = dentro da água (distância até a margem)
     if k=='V': return 1.7-abs(x-(RX_+1.8*math.sin(y*.21)+.6*math.sin(y*.6)))+n*.35
     if k=='L': return LG[2]-math.hypot(x-LG[0],(y-LG[1])*1.1)+n
     if k=='P': return max(q-math.hypot(x-a,(y-b)*1.1) for a,b,q in POC if via_(a,b)>q+1.4 or 0)+n*.8 if PO_ else -9
-    if k in 'NS': s=1 if k=='N' else -1; return (y*s-(LY-7.2)+1.5*math.sin(x*.24)+n) if VILA!='mar' else (y*s-(LY-13)+1.0*math.sin(x*.24)+n-max(0,(-9-x))*1.4)
+    if k in 'NS': s=1 if k=='N' else -1; return (y*s-(LY-7.2)+1.5*math.sin(x*.24)+n) if not VILA else (y*s-(LY-12.4)+.9*math.sin(x*.3)+n*.7) if VILA=='gelo' else (y*s-(LY-13)+1.0*math.sin(x*.24)+n-max(0,(-9-x))*1.4)
 if TOCO:   # o ramal que não leva a outro mapa nunca entra na água
     for k in range(16):
         Q_=TR[-1]
@@ -81,9 +86,14 @@ C_,E_=CH[r_['ch']],ES[r_['es']]; W_=AGU[AGT[0]] if AGT else None; PRAIA=AGT and 
 def praca(x,y): return VILA and math.hypot(x-HUB[0],(y-HUB[1])*1.05)<4.6
 def f(x,y,r):
     n=fbm(x,y,.3)*.6+fbm(x,y,1.5,5)*.4; d=via(x,y)*.62+fbm(x,y,1.0,9)*.3; w=agua(x,y)
+    if w>0 and AGT[0]=='frio' and w>.9:   # placas de gelo soltas no mar
+        q=fbm(x*.8,y*1.25,.8,21)
+        if q>.26: return ((236,246,255) if q>.36 else (196,226,246)),-.36
+    if w>0 and AGT[0]=='frio' and w<.35: return (222,240,252),-.4
     if w>0:
         q=fbm(x*(1.5 if AGT[1]=='V' else .7),y*(.5 if AGT[1]=='V' else 1.4),1.1,8); return (W_[0] if (q<-.08 if LAVA else w>.8 and q<.12) else W_[2] if q>.3 or w<.2 else W_[1]),-.42
     if w>-.55 and AGT: return ((52,36,44) if LAVA else (E_[2] if VILA=='lua' or r_['ch'] in('lua','ouro','outono','magia') else (214,190,140)) if n>-.1 and PRAIA else tuple(int(v*.72) for v in C_[0])),-.42*(1+w/.55)
+    if AGT and AGT[0]=='frio' and w>-2.6+n*2: return ((128,140,164) if n<-.12 else (152,166,190) if n<.16 else (180,194,214)),0
     if AGT and AGT[0]=='mar' and w>-3.4+n*2: return (AREIA_[0] if w>-1.2 else AREIA_[1] if n<.1 else AREIA_[2]),0
     if praca(x,y): 
         R_=math.hypot(x-HUB[0],(y-HUB[1])*1.05); k=int(R_/.6); u=(math.atan2(y-HUB[1],x-HUB[0])/math.tau%1)*max(6,k*9); h=(k*7919+int(u)*104729)%97; b=E_[0] if (R_/.6)%1<.13 or u%1<.12 else E_[1+(h>50)]; return b,0
@@ -132,7 +142,24 @@ def marco(k):
     if k=='pesca': barraca(x,y,LON[2]); s=Peca(); barril(s,x+1.6,y-.8); s.fecha('barril',y-1,['c',x+1.6,y-.8,.28])
 if VILA:
     AZM=[mat('m%d'%i,c) for i,c in enumerate(((78,72,150),(96,88,176),(66,60,130)))]; DOU=[mat('d%d'%i,c) for i,c in enumerate(((196,60,48),(216,80,58),(176,48,44)))]; MARF=matr('marf',[(224,206,180),(238,224,200),(248,238,220)],1.4); PRATA=matr('prata',[(170,180,204),(192,202,222),(214,222,238)],1.4); BARRO=matr('barro',[(196,150,100),(214,170,118),(230,190,140)],1.2)
-    L=[(-10.4,3.8),(0.2,8.6),(10.2,4.0),(-10.6,-6.8),(10.4,-7.0),(-4.4,-11.4),(5.0,-11.8),(-17,-1.2),(16.6,-1.6),(-7.2,14.4),(8.0,14.8)]; n=0
+    if VILA=='gelo':
+        import re as _re; PNO=mat('pno',(92,62,50)); BR_=[mat('nv%d'%i,c) for i,c in enumerate(((236,244,255),(222,234,250),(246,250,255),(200,216,238)))]; TAB=[mat('tb%d'%i,c) for i,c in enumerate(((74,84,112),(88,98,128),(64,72,98)))]
+        def casa_norte(x,y,nm,w=4.4,d=3.2):   # casa comprida de madeira, neve no telhado e cabeças de dragão nas pontas
+            global PAR; g_=globals(); import nat; o=nat.PAR; nat.PAR=MAD; casa(x,y,w,d,h=2.0,porta=0,tel=TAB,cham=1,rot=nm); nat.PAR=o; ta=math.tan(.72); zt=2.3+(d/2)*ta+.2; s=Peca()
+            for lado in(-1,1):   # manta de neve com a borda irregular, grossa em cima
+                n=15; W=w+.86; q=[.60+.16*math.sin(k*1.7+x)+.11*math.sin(k*3.1+y) for k in range(n+1)]; X_=lambda k:x-W/2+k*W/n; P_=lambda k,u,e:(X_(k),y+lado*(d/2+.42)*u,2.3-.42*ta+(d/2+.42)*ta*(1-u)+.2+e)
+                V=[P_(k,u,e) for k in range(n+1) for u,e in((0,.14),(q[k]*.5,.17),(q[k],.07),(q[k],-.06))]; F_=[(4*k+c,4*k+4+c,4*k+5+c,4*k+1+c) for k in range(n) for c in(0,1)]
+                s.add(V,F_ if lado>0 else [t[::-1] for t in F_],NEVE); s.add(V,[(4*k+2,4*k+6,4*k+7,4*k+3) for k in range(n)],BR_[3])
+            for l in(-1,1): X=x+l*(w/2+.42); s.linha([(X-l*.3,y,zt),(X+l*.12,y,zt+.35),(X+l*.3,y,zt+.85),(X+l*.62,y,zt+.92)],.09,OURO,6); [s.linha([(X-l*.06,y-q*.55,zt-.45),(X-l*.06,y+q*.12,zt+.3)],.07,MAE,5) for q in(-1,1)]
+            [s.cil(x-w/2+.3+k*(w-.6)/7,y-d/2-.42,1.72-(k%3)*.06,.0,.3+(k%3)*.1,CRIS[1],.05,5) for k in range(8)]; s.fecha('empena',y-d/2-.05)
+        def pira(x,y):   # a Última Chama: a fogueira que nunca apagou
+            s=Peca().cil(x,y,0,2.3,.28,PED2,2.2,20).cil(x,y,.28,1.7,.26,PED,1.6,20).cil(x,y,.54,.75,.8,PED2,.6,12).cil(x,y,1.3,.7,.5,FER,1.25,14); [s.cx(x+math.cos(a)*1.16,y+math.sin(a)*1.16,1.86,.14,.14,.5,OURO) for a in[k*math.tau/8 for k in range(8)]]
+            [s.linha([(x+math.cos(a)*.7,y+math.sin(a)*.6,1.75),(x-math.cos(a)*.2,y-math.sin(a)*.2,2.5)],.13,MAE,6) for a in[k*1.05 for k in range(6)]]; F2=mat('fg2',(255,226,120)); F3=mat('fg3',(236,92,48))
+            for k in range(7): a=k*.9; s.cil(x+math.cos(a)*.55,y+math.sin(a)*.5,1.7,.42,1.5+.35*(k%3),F3 if k%2 else FOGO,0,7)
+            s.cil(x,y-.1,1.8,.62,2.6,FOGO,0,8).cil(x,y-.3,1.8,.42,1.8,F2,0,7); s.fecha('pira',y-2.0,['c',x,y,2.25]); [BR.append((x+a,y-.6,2.2,'b')) for a in(-.5,.5)]; BR.append((x,y,3.2,'b'))
+        _t=open('porto.py').read(); VELA=mat('vela',(226,232,240)); VELS=mat('vels',(196,208,226)); CAS=matr('cas',[(84,60,52),(102,74,60),(122,92,72)],2); BAN=mat('ban',(206,84,48)); CORD=mat('cord',(196,160,104)); exec(_t[_t.index('def barco('):_t.index('barco(NAVIO')])
+    L=[(-10.4,3.8),(0.2,8.6),(10.2,4.0),(-10.6,-6.8),(10.4,-7.0),(-4.4,-11.4),(5.0,-11.8),(-17,-1.2),(16.6,-1.6),(-7.2,14.4),(8.0,14.8)] if VILA!='gelo' else [(-10.4,4.6),(0.2,9.0),(-16.4,-3.4),(16.4,-3.0),(-8.0,15.0),(8.4,15.2),(-16.8,11.4),(16.8,11.6)]; n=0
+    if VILA=='gelo': OCU+=[(10.6,5.2,3.6),(8.2,-6.2,3.0)]   # lugar do templo e do estábulo (folhas próprias)
     for x,y in L:
         ok=[(x+dx,y+dy) for dy in(0,1.4,-1.4,2.8,-2.8,4.2,-4.2,5.4,-5.4) for dx in(0,1.2,-1.2) if min(via(x+dx+q,y+dy+z) for q in(-2,0,2) for z in(1.4,0,-2.4))>1.3 and agua(x+dx,y+dy)<-2.8 and not praca(x+dx,y+dy-1.5) and abs(x+dx)<18.2 and all(abs(x+dx-u)>5.4 or abs(y+dy-v)>6.4 for u,v,w in OCU if w==2.5)]
         if not ok: continue
@@ -141,10 +168,14 @@ if VILA:
         if VILA=='lua': casa_elfa(x,y,rs(1,1.15),PRATA,AZM,nm)
         if VILA=='sol': casa_elfa(x,y,rs(1,1.15),MARF,DOU,nm)
         if VILA=='orc': tenda(x,y,1.2,LON[1],MAD); PORTAS.append((x,y-2.3,nm))
+        if VILA=='gelo': casa_norte(x,y,nm); OCU.append((x,y-2.4,3.2))
         if VILA in('mar','deserto'): casa_barro(x,y,4.2,3.0,rs(2.2,3.2),BARRO if VILA=='deserto' else PAR,nm)
-    (lua(HUB[0],HUB[1]) if VILA=='lua' else fogueira(*HUB) if VILA=='orc' else poco(HUB[0],HUB[1])); [((braseiro if VILA=='orc' else poste2)(HUB[0]+math.cos(a)*5.0,HUB[1]+math.sin(a)*4.8)) for a in[k*math.tau/6+.4 for k in range(6)]]
-    for a,b in((-3.4,3.2),(3.4,3.3)): a*=1.55 if VILA in('mar','deserto','orc') else 1; banca(HUB[0]+a,HUB[1]+b+2.2-(1.6 if VILA in('mar','deserto','orc') else 0),random.choice(LON[1:])); OCU.append((HUB[0]+a,HUB[1]+b+2.2,1.2))
+    (lua(HUB[0],HUB[1]) if VILA=='lua' else fogueira(*HUB) if VILA=='orc' else pira(*HUB) if VILA=='gelo' else poco(HUB[0],HUB[1])); [((braseiro if VILA=='orc' else poste2)(HUB[0]+math.cos(a)*5.0,HUB[1]+math.sin(a)*4.8)) for a in[k*math.tau/6+.4 for k in range(6)]]
+    for a,b in((-3.4,3.2),(3.4,3.3))[:1 if VILA=='gelo' else 2]: a*=1.55 if VILA in('mar','deserto','orc','gelo') else 1; banca(HUB[0]+a,HUB[1]+b+2.2-(1.6 if VILA in('mar','deserto','orc','gelo') else 0),random.choice(LON[1:])); OCU.append((HUB[0]+a,HUB[1]+b+2.2,1.2))
     if VILA=='orc': totem(-6.6,-2.2); totem(6.6,-2.4); OCU.extend([(-6.6,-2.2,.6),(6.6,-2.4,.6)]); caveira(13.8,9.4,.9); OCU.append((13.8,9.4,2.6)); [estacas(x,y,8) for x,y in((-19,3.4),(-13,15.6),(6,15.8))]
+    if VILA=='gelo':
+        PIER=[(1.2,-9.2,1.2,-18.6)]; barco(8.4,-18.2,1.02,((-.5,4.4),(.02,5.2),(.52,4.0)),1,BAN); OCU.append((1.2,-9.6,2.6))
+        for x,y in((-2.6,-8.6),(5.2,-8.4)): s=Peca(); caixote(s,x,y); caixote(s,x+.6,y+.1,.45); barril(s,x-.6,y-.1); s.fecha('tralha',y-.3,['r',x-.9,y-.35,x+.9,y+.35]); OCU.append((x,y,1.2))
     if VILA=='mar': naufragio(-15.6,-12); OCU.append((-15.6,-12,3))
 AJ=acha(1.2,-8,8,-9,9) or acha(1.2); AJ and anjo(*AJ)
 NM_=len(OCU)
@@ -164,6 +195,7 @@ if AGT:
                 while j+1<len(seg) and seg[j+1][3]: j+=1
                 A_,B_=seg[max(0,i-2)],seg[min(len(seg)-1,j+2)]; PONTES.append((A_[0],A_[1],B_[0],B_[1])); i=j
             i+=1
+    if VILA=='gelo': PONTES+=PIER
     for a,b,c,d in PONTES:
         L=math.hypot(c-a,d-b); an=math.atan2(d-b,c-a); s=Peca(); [s.cx(a+(c-a)*t,b+(d-b)*t,.05+rs(0,.02),.33,2.6,.12,PED2 if LAVA else MAD,rz=an) for t in[(k+.5)/max(1,int(L/.35)) for k in range(int(L/.35))]]; s.fecha('ponte')
         for l in(-1,1):
@@ -171,7 +203,7 @@ if AGT:
 sobre=lambda x,y:any(dist([(a,b),(c,d)],x,y)<1.12 for a,b,c,d in PONTES)
 chao(f)
 # bordas: paredão nos lados fechados, árvores no resto
-_ar=r_['arv'](); arvf=lambda x,y,e:_ar(x,y,e) if via(x,y+1.8)>1.5 and via(x,y+3.0)>1.5 and not any(abs(x-a)<w+.6 and 0<b-y<w+3 for a,b,w in MARC) else None; PAM=dict(rubro=R1,pedra=PR,basalto=RB,arcano=RX,areia=RD); TOP=dict(rubro=[(206,118,70),(226,142,86),(240,168,108)],pedra=[(186,200,222),(214,226,242),(240,246,255)] if r_['ch']=='neve' else [(110,112,128),(132,134,150),(156,158,172)],basalto=[(96,74,82),(118,92,96),(142,112,110)],arcano=[(104,78,146),(128,98,170),(156,126,196)],areia=[(212,176,124),(230,198,148),(244,220,176)])
+_ar=r_['arv'](); arvf=lambda x,y,e:_ar(x,y,e) if via(x,y+1.8)>1.5 and via(x,y+3.0)>1.5 and not any(abs(x-a)<w+.6 and 0<b-y<w+3 for a,b,w in MARC) else None; PAM=dict(rubro=R1,pedra=PR,basalto=RB,arcano=RX,areia=RD); TOP=dict(rubro=[(206,118,70),(226,142,86),(240,168,108)],pedra=[(186,200,222),(214,226,242),(240,246,255)] if r_['ch'] in('neve','tundra') else [(110,112,128),(132,134,150),(156,158,172)],basalto=[(96,74,82),(118,92,96),(142,112,110)],arcano=[(104,78,146),(128,98,170),(156,126,196)],areia=[(212,176,124),(230,198,148),(244,220,176)])
 if r_['par']:
     ms=PAM[r_['par']](); tp=matr('topo',TOP[r_['par']],.8)
     for i in range(46):
@@ -194,7 +226,7 @@ for k,n in r_['extra']:
         for _ in range(n):
             x,y=rs(-19,19),rs(-20,18)
             if agua(x,y)<-.7 and via(x,y)>1.6: [MIUD.linha([(x,y,.05),(x+math.cos(a)*.17,y+math.sin(a)*.14,.04)],.045,VERM[1],5) for a in[q*1.257 for q in range(5)]]
-    fn=dict(junco=lambda x,y:junco(x,y),moita=lambda x,y:moita(x,y,rs(.6,.85),None if r_['ch'] in('grama','mata','selva') else random.choice(LV['ouro']()) if r_['ch'] in('ouro',) else None,random.choice(FLO)),cacto=lambda x,y:cacto(x,y,rs(.8,1.1)),espinho=lambda x,y:espinho(x,y,rs(.7,1.1)),gcogu=lambda x,y:gcogu(x,y,rs(.8,1.3),random.choice(CHAP)),cristal=lambda x,y:cristal(x,y,rs(.8,1.3),random.choice(CRIS)),coral=lambda x,y:coral(x,y,rs(.8,1.3),random.choice(COR)),morta=lambda x,y:morta(x,y,rs(.8,1.1))).get(k)
+    fn=dict(junco=lambda x,y:junco(x,y),moita=lambda x,y:moita(x,y,rs(.6,.85),None if r_['ch'] in('grama','mata','selva') else random.choice(LV['ouro']()) if r_['ch'] in('ouro',) else None,random.choice(FLO)),cacto=lambda x,y:cacto(x,y,rs(.8,1.1)),espinho=lambda x,y:espinho(x,y,rs(.7,1.1)),ossada=lambda x,y:costelas(x,y-.5,rs(.4,.6)),gcogu=lambda x,y:gcogu(x,y,rs(.8,1.3),random.choice(CHAP)),cristal=lambda x,y:cristal(x,y,rs(.8,1.3),random.choice(CRIS)),coral=lambda x,y:coral(x,y,rs(.8,1.3),random.choice(COR)),morta=lambda x,y:morta(x,y,rs(.8,1.1))).get(k)
     if fn and k=='junco' and AGT:   # na margem
         c=0
         for _ in range(4000):
@@ -213,7 +245,7 @@ if r_['flor']:
         x,y=rs(-20,20),rs(-21,20)
         if via(x,y)>1.7 and agua(x,y)<-.8 and not praca(x,y): [s.cx(x+rs(-.3,.3),y+rs(-.2,.2),.13,.09,.09,.09,FLO[i%4]) for _ in range(3)]
     s.fecha('flores')
-anda=lambda x,y:abs(x)<LX-.05 and -LY+.3<y<LY-.3 and (agua(x,y)<-.3 or sobre(x,y))
+anda=lambda x,y:abs(x)<LX-.05 and -LY+.3<y<LY-.3 and (agua(x,y)<-.3 or sobre(x,y) and not(VILA=='gelo' and y<-18.6))
 ini=(AJ[0],AJ[1]-1.3) if AJ else HUB
 if not anda(*ini): ini=HUB if not VILA else (HUB[0],HUB[1]-3)
 sd=[]; en={}

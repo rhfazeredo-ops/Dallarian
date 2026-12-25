@@ -1,5 +1,5 @@
 # Templos das vilas (um por povo; onde fica quem vende poção). Gera templos.png + templos_i.json {nome:[x,w,h,ax,ay]}: ax,ay = meio da porta, no chão
-import os,sys; MODO=[a for a in sys.argv[1:] if a in('t','r')]; os.environ['TAM']='1500x1300'; sys.argv=['templos.py']+MODO
+import os,sys; MODO=[a for a in sys.argv[1:] if a in('t','r')]; SO='norte' in sys.argv; os.environ['TAM']='700x760' if SO else '1500x1300'; sys.argv=['templos.py']+MODO
 from kit import *
 random.seed(11); chao(lambda x,y,r:((90,120,80),0)); COL.clear(); BR.clear(); PORTAS.clear()
 OURO=mat('ouro9',(236,182,76)); OUC=mat('ouroc9',(255,216,118)); ESC=mat('esc9',(34,26,36)); AGUA=mat('agua9',(96,206,226)); LUZ=mat('luz9',(150,230,255)); POC=mat('poc9',(232,60,84)); POA=mat('poa9',(70,130,240)); VDR=mat('vdr9',(214,238,248)); COR_=mat('cort9',(150,104,62))
@@ -102,11 +102,30 @@ def deserto(X,Y):
     porta(s,X,yf-.46,.24,1.0,1.2,OURO,MAD,ft=VID); s.add([(X-.6,yf-.53,1.45),(X+.6,yf-.53,1.45),(X,yf-.53,2.35)],[(0,1,2)],OURO).add([(X-.44,yf-.56,1.5),(X+.44,yf-.56,1.5),(X,yf-.56,2.16)],[(0,1,2)],VID); [janela(s,X+l*1.65,yf-.02,1.4,.4,.7,AZT[1],VID) for l in(-1,1)]
     degraus(s,X,yf-.46,1.9,2,BRC); [Pv(s,X+l*1.5,yf-1.0) for l in(-1,1)]; placa(s,X+2.3,yf-1.0,POA,MAD); fim(s,'des',X,yf-1.15)
 def Pv(s,x,y): s.cil(x,y,0,.2,.36,BRC,.28,10).cil(x,y,.3,.29,.08,AZT[1],.29,10); [s.linha([(x,y,.35),(x+math.cos(a)*.2,y+math.sin(a)*.15,.85),(x+math.cos(a)*.48,y+math.sin(a)*.3,.72)],.05,FOL[k%2],5) for k,a in enumerate([k*.9 for k in range(7)])]
-humano(-9.0,3.6); mares(0,3.6); lunar(9.0,3.6); solar(-9.0,-9.6); orc(0,-9.6); deserto(9.0,-9.6)
+# ---------- Morgélia: igreja de tábuas do norte, três telhados de neve, dragões nas pontas e a chama na torre ----------
+def norte(X,Y):
+    global XC; XC=X; s=Peca(); yf=Y-1.75; MA=M3('man',(84,54,46),(104,68,54),(124,84,64),2); TB=[mat('tn%d'%i,c) for i,c in enumerate(((66,76,106),(80,92,124),(56,64,92)))]; NV=M3('nvt',(206,220,240),(232,242,254),(250,252,255),1.2)
+    s.cx(X,Y,.14,5.2,4.0,.28,PED2)
+    def nivel(z,w,d,h,sub):   # corpo de madeira + telhado de duas águas com neve
+        s.cx(X,Y,z+h/2,w,d,h,MA); [s.cx(X-w/2+k*w/6,Y-d/2-.03,z+h/2,.12,.08,h,MAE) for k in range(7)]; a=.95; H=(w/2+.42)*math.tan(a)*.62; za=z+h
+        for l in(-1,1):
+            for i in range(5):
+                q=(i+.5)/5; s.cx(X+l*(w/2+.42)*(1-q),Y,za-.12+q*H,(w/2+.42)/5/math.cos(math.atan2(H,w/2+.42))*1.15,d+.7,.1,TB[i%3],ry=l*math.atan2(H,w/2+.42))
+            n=8; e=.1; Pn=lambda k,u:(X+l*(w/2+.42)*(1-u),Y-d/2-.38+k*(d+.76)/n,za-.12+u*H+e)
+            for k in range(n): a_,b_=[.34+.13*math.sin(j*2.1+z*3+l) for j in(k,k+1)]; s.add([Pn(k,1),Pn(k+1,1),Pn(k+1,b_),Pn(k,a_)],[(0,1,2,3) if l<0 else (3,2,1,0)],NV)
+        yf_=Y-d/2; s.add([(X-w/2,yf_-.02,za),(X+w/2,yf_-.02,za),(X,yf_-.02,za+H*w/(w+.84))],[(0,1,2)],MA); [s.linha([(X+l*(w/2+.44),yf_-.4,za-.14),(X,yf_-.4,za+H-.06)],.08,MAE,6) for l in(-1,1)]; zt=za+H
+        s.linha([(X,yf_-.35,zt),(X,yf_-.7,zt+.3),(X-.0,yf_-.95,zt+.72),(X,yf_-1.25,zt+.7)],.085,OURO,6); [s.cil(X+l*(w/2+.36)*(1-k*.28),yf_-.42,za-.3+k*.28*H-.1,0,.26+(k%2)*.1,LUZ,.05,5) for l in(-1,1) for k in range(3)]; return za+H*.52
+    z=nivel(.28,4.4,3.3,1.75,1); z=nivel(z,2.7,2.3,1.15,1); z=nivel(z,1.35,1.3,.95,0); s.cil(X,Y,z+.5,.34,.14,FER,.46,10).cil(X,Y,z+.62,.34,.9,FOGO,0,7).cil(X,Y-.1,z+.62,.2,.6,OUC,0,7); BR.append((X,Y,z+1.0,'b'))
+    porta(s,X,yf+.08,.28,1.1,1.25,OURO,MAD,ft=LUZ); s.cil(X,yf+.02,2.75,.34,.12,OURO,.34,16,rx=math.pi/2).cil(X,yf-.04,2.75,.24,.1,LUZ,.24,16,rx=math.pi/2); BR.append((X,yf,2.75,'l'))
+    for l in(-1,1): janela(s,X+l*1.5,yf+.04,1.2,.36,.6,MAE,VID); x=X+l*1.35; y=yf-.95; s.cil(x,y,0,.2,.6,FER,.12,8).cil(x,y,.55,.16,.24,FER,.4,10).cil(x,y,.8,.3,.6,FOGO,0,7); BR.append((x,y,1.05,'b'))
+    degraus(s,X,yf-.3,1.7,2,PED2); placa(s,X+2.45,yf-.75,POC,MAE); fim(s,'gel',X,yf-1.2)
+if SO: norte(0,-3.5)   # o templo de Morgélia sai sozinho (python3 templos.py norte) e entra no fim de templos.png: junto com os outros falta memória
+else: humano(-9.0,3.6); mares(0,3.6); lunar(9.0,3.6); solar(-9.0,-9.6); orc(0,-9.6); deserto(9.0,-9.6)
 P0=[(-9,3.6)]
-fecha('templos',lambda x,y:1,[(255,150,50),(255,214,110),(150,230,255),(232,60,84),(70,130,240)],(4.5,-14),n=110)
+fecha('templo_norte' if SO else 'templos',lambda x,y:1,[(255,150,50),(255,214,110),(150,230,255),(232,60,84),(70,130,240)],(4.5,-9) if SO else (4.5,-14),n=110)
 if not TESTE:
-    j=json.load(open('templos.json')); F=Image.open('templos_frente.png'); O={}; X=0; ims=[]
+    j=json.load(open(('templo_norte' if SO else 'templos')+'.json')); F=Image.open(('templo_norte' if SO else 'templos')+'_frente.png'); O={}; X=0; ims=[]
+    if SO: O={k:v for k,v in json.load(open('templos_i.json')).items() if k!='gel'}; V=Image.open('templos.png').convert('RGBA'); X=max(v[0]+v[1] for v in O.values())+2; ims=[V.crop((0,0,X-2,V.height))]
     for sx,sy,x,y,w,h,by,nm in j['pecas']:
         if nm[:2]!='T_': continue
         n,cx_,cy_=[q for q in Z if 'T_'+q[0]==nm][0]; ims.append(F.crop((sx,sy,sx+w,sy+h))); O[n]=[X,w,h,round(PX_(cx_)-x),round(PY_(cy_)-y)]; X+=w+2

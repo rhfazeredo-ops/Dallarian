@@ -21,7 +21,7 @@ HK.forEach((k,i)=>{const[n,ef,d,ic]=HA[CLASSE][i],j=Object.keys(HA).indexOf(CLAS
  for(const a in v)Object.defineProperty(it,a,{enumerable:true,get:()=>Math.round(v[a]*Math.max(S.lv,it.rq))});Object.defineProperty(it,'il',{enumerable:true,get:()=>Math.max(S.lv,it.rq)+(i?12:8)});B.it[k]=it;B.ic['hr_'+k]=HA_IC?[HA_IC,j,24]:B.ic[ic]||B.ic.orbe_topazio});
 const temHA=k=>S.eq.includes(k)||tem(k)>0;
 // sorteio: uma vez por entrada, só do que ainda falta. Cada chefe final sem sorte aumenta a chance seguinte (um terço da chance normal)
-const chHA=(i,d)=>{const r=ehRaid(d)?2:DGH?1:0,q=HA_CH[i?'l':'e'],z=(S.haz||[0,0])[i];return i&&r<2&&!HA_DG.includes(d)?0:q[r]*(1+z/3)};
+const chHA=(i,d)=>{const r=ehRaid(d)?2:DGH?1:0,q=HA_CH[i?'l':'e'],z=(S.haz||[0,0])[i];return B.dg[d]&&B.dg[d].mg||i&&r<2&&!HA_DG.includes(d)?0:q[r]*(1+z/3)};
 function sorteiaHA(d){const R=S.dgr;if(!R||R.d!==d||R.ha)return;R.ha=1;S.haz=S.haz||[0,0];for(const i of[1,0]){const k=HK[i],c=chHA(i,d);if(!c||temHA(k)||S.lv<B.it[k].rq-4)continue;if(Math.random()<c){daHA(i,1);return}S.haz[i]++}salva()}
 function daHA(i,depois){const k=HK[i];if(temHA(k))return;(S.haz=S.haz||[0,0])[i]=0;S.inv.push([k,1]);botoes();salva();const v=()=>{[523,659,784,1046,1318].forEach((f,j)=>setTimeout(()=>som(f,.4,.1,'triangle',1),j*100));recado(k,i?'Artefato lendário de herói!':'Artefato épico de herói!',B.it[k].n,'Abra a bolsa e toque em Usar artefato')};depois?setTimeout(v,$('recado')?5000:300):v()}
 const comoHA=i=>i?'Cai do chefe final das dungeons das raças ('+HA_DG.map(d=>B.dg[d].n).join(', ')+') e das raids.':'Cai do chefe final de qualquer dungeon ou raid.';

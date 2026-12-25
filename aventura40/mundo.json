@@ -901,6 +901,52 @@
    "ref": [
     "oasis_canion"
    ]
+  },
+  "ultima_chama": {
+   "nome": "Última Chama",
+   "grade": [
+    20,
+    8
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "costa_ossos"
+   ],
+   "ref": []
+  },
+  "costa_ossos": {
+   "nome": "Costa dos Ossos Brancos",
+   "grade": [
+    21,
+    8
+   ],
+   "nivel": [
+    60,
+    62
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "tundra",
+    "ultima_chama"
+   ],
+   "ref": []
+  },
+  "tundra": {
+   "nome": "Tundra do Longo Uivo",
+   "grade": [
+    21,
+    7
+   ],
+   "nivel": [
+    62,
+    64
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "costa_ossos"
+   ],
+   "ref": []
   }
  },
  "inicio": {

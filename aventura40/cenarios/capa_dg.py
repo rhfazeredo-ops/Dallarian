@@ -1,0 +1,10 @@
+"""Capa do menu para dungeon nova: chão e peças do mapa com o chefe em destaque. python3 capa_dg.py"""
+from PIL import Image,ImageFilter,ImageDraw
+import json
+def capa(dg,ch,cxy,mobs,L=552):
+    j=json.load(open(dg+'.json')); F=Image.open(dg+'_fundo.png').convert('RGB'); R=Image.open(dg+'_frente.png').convert('RGBA'); C=json.loads(open('cores.js').read().split(',CEL=')[1].split(',SOL=')[0]); V=[(p[6],R.crop((p[0],p[1],p[0]+p[4],p[1]+p[5])),p[2],p[3]) for p in j['pecas']]
+    def sp(n,q,d,x,y,k): s,_,pe=C[n]; i=Image.open(n+'.png').convert('RGBA').crop((q*s,d*s,q*s+s,d*s+s)).resize((int(s*k),)*2,0); return(y,i,int(x-s*k/2),int(y-pe*k))
+    x,y=cxy; V+=[sp(n,q,d,x+a,y+b,1) for n,q,d,a,b in mobs]+[sp(*ch,x,y,1)]
+    for _,i,a,b in sorted(V,key=lambda v:v[0]): F.paste(i,(a,b),i)
+    h=int(L*465/828); I=F.crop((x-L//2,y-int(h*.76),x-L//2+L,y-int(h*.76)+h)).resize((828,465),0); m=Image.new('L',I.size,0); ImageDraw.Draw(m).ellipse((-90,-70,918,535),fill=255); I=Image.composite(I,I.point(lambda v:int(v*.35)),m.filter(ImageFilter.GaussianBlur(70))); I.save(f'/home/claude/dallarian/aventura/jogo/img/dg/{dg}.jpg',quality=88); return I
+capa('dg_frota',('ch_morwenna_h',2,0),(1350,470),[('afogado',7,1,-170,20),('arpoeiro',7,7,190,10),('lamento',0,1,-250,-70),('afogado',2,7,270,-60)]).save('/tmp/v.png')
