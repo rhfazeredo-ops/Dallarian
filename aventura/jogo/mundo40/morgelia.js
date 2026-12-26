@@ -37,6 +37,32 @@ mg_costurado:[{n:'Gancho',d:1,i(m){m.H.a=ruma(m);some_(m,{f:'linha',a:m.H.a,r:23
 mg_skarnf:[{n:'Giro Furioso',d:.9,i(m){some_(m,{r:104,te:'sangue',k:1.35,corte:1,pos:.35,d:.9});some_(m,{r:104,te:'sangue',k:1,corte:1,pos:.35,d:1.35})}}],
 mg_xama:[{n:'Garra do Ancestral',d:1,i(m){const a=ruma(m);for(let i=-1;i<2;i++)some_(m,{x:P.x+Math.cos(a+Math.PI/2)*i*34,y:P.y+Math.sin(a+Math.PI/2)*i*34*YK,f:'linha',a,r:150,w:11,te:'geada',k:1.2,corte:1,d:1,pos:.4})}}],
 mg_urso:[{n:'Patada',d:1,i(m){const a=ruma(m);some_(m,{f:'cone',a,r:132,w:.8,te:'geada',k:1.5,racha:1,d:1});some_(m,{f:'cone',a,r:190,w:.45,te:'geada',k:1,racha:1,d:1.4})}}],
+// ---- parte 3: Remendo, Lago Sem Fundo e Penhascos das Serpes
+// O Remendo: braço de urso, goela de lobo, fios vivos que puxam, pontos que estouram e os refugos da oficina
+dgb_oficina:[{n:'Braço de Urso',d:1.05,nh:1,i(m){const a=ruma(m);some_(m,{f:'cone',a,r:190,w:.85,te:'sangue',k:1.6,racha:1,d:1.05});some_(m,{f:'cone',a:a+(Math.random()<.5?1:-1)*1.3,r:190,w:.85,te:'sangue',k:1.35,racha:1,d:1.6})}},
+ {n:'Vômito da Praga',d:1.1,i(m){const a=ruma(m);some_(m,{f:'cone',a,r:260,w:.42,te:'veneno',k:1.3,d:1.1,pos:.7,len:1.6});for(let i=0;i<5;i++){const p=anda_(m.x,m.y,a+rnd(-.38,.38),90+i*38);some_(m,{x:p[0],y:p[1],r:34,te:'veneno',k:.7,d:1.25+i*.08,fica:4.2})}}},
+ {n:'Fios Vivos',d:1,i(m){const s=ruma(m),n=m.hp<m.mhp*.5?8:6;m.H.a=s;for(let i=0;i<n;i++)some_(m,{f:'linha',a:s+i*TAU/n,r:270,w:12,te:'teia',k:1.05,len:1.6,pos:.6,d:1+(i%2)*.45})},h(m){const a=m.H.a,X=P.x-m.x,Y=(P.y-m.y)*1.25,l=Math.cos(a)*X+Math.sin(a)*Y,w=Math.abs(-Math.sin(a)*X+Math.cos(a)*Y);if(l>0&&l<280&&w<20&&P.st!=='cai'&&!P.fan){ARP={x:P.x,y:P.y,a:perto(...anda_(m.x,m.y,a,66)),t:0,m};num(P.x,P.y-90,'Costurado!','#c8ff9a')}}},
+ {n:'Pontos Estourados',d:1.1,so:.6,i(m){for(let i=0;i<11;i++){const p=i%3?perto_p(40,220):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:42,te:'veneno',k:1.1,d:1.05+i*.16,cai:1,fica:i%2?2.6:0})}}},
+ {n:'Refugos da Oficina',d:1.1,so:.75,i(){},h(m){invoca(m,3,'veneno')}}],
+// Velha Lanterna: a luz atrai, a boca fecha
+mg_lanternao:[{n:'Luz que Chama',d:1.6,i(m){some_(m,{r:112,te:'sol',k:1.7,puxa:105,gira:1,d:1.6})}},
+ {n:'Mordida de Barco',d:.95,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:290,w:44,te:'mar',k:1.7,d:.95,pos:.4,racha:1})}},
+ {n:'Água Preta',d:1.05,i(m){for(let i=0;i<8;i++){const p=i%3?perto_p(40,210):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:48,te:'mar',col:1,d:1+i*.17})}}},
+ {n:'Rabada',d:1,i(m){some_(m,{f:'anel',r:200,r0:86,te:'mar',k:1.3,d:1});some_(m,{r:90,te:'mar',k:1.3,d:1.55})}}],
+// Mestre dos Domadores: chicote, apito e chuva de serpes
+mg_mestre:[{n:'Chicote Longo',d:.85,rep:.34,i(m){const a=ruma(m),n=m.hp<m.mhp*.5?6:4;m.H.n=n-1;for(let i=0;i<n;i++)some_(m,{f:'linha',a:a+(i-(n-1)/2)*.3,r:300,w:15,te:'aco',corte:1,k:1.2,pos:.35,d:.85+i*.34})}},
+ {n:'Rasante',d:1.05,i(m){const h=Math.random()<.5;for(let i=0;i<4;i++){const v=(i-1.5)*84,x=P.x+(h?-260:v),y=P.y+(h?v:-260)*YK;some_(m,{x,y,f:'linha',a:h?0:Math.PI/2,r:520,w:22,te:'geada',k:1.3,pos:.5,d:1.05+(i*2%3)*.35})}}},
+ {n:'Apito da Noite',d:1,so:.8,i(){},h(m){roda(m,10,120,'sombra',{seg:.9,m:4,alma:1});if(vivos()<2)invoca(m,2,'geada')}},
+ {n:'Laço',d:.95,i(m){some_(m,{x:P.x,y:P.y,r:58,te:'aco',k:.9,pre:.9,d:.95});some_(m,{x:P.x,y:P.y,r:92,te:'geada',k:1.4,racha:1,d:1.75})}}],
+mg_mergulha:[{n:'Bolhas Geladas',d:.9,i(){},h(m){leque(m,3,.32,105,'mar',{seg:.8,m:4,k:.85})}}],
+mg_lanterneiro:[{n:'Isca',d:1.05,i(m){some_(m,{r:84,te:'sol',k:.6,puxa:80,gira:1,d:1.05});some_(m,{f:'cone',a:ruma(m),r:120,w:.8,te:'mar',k:1.4,d:1.45})}}],
+mg_carangelo:[{n:'Pinçada',d:.95,i(m){const a=ruma(m);for(const s of[-1,1])some_(m,{f:'cone',a:a+s*.55,r:138,w:.5,te:'geada',k:1.35,racha:1,d:s<0?.95:1.35})}}],
+mg_serpe:[{n:'Rasante',d:.75,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:250,w:19,te:'geada',k:1.35,d:.75,pos:.35})}},{n:'Sopro Oco',d:.95,i(m){some_(m,{f:'cone',a:ruma(m),r:190,w:.4,te:'geada',sopro:1,k:1.25,d:.95,len:1.3})}}],
+mg_domador:[{n:'Chicotada',d:.8,i(m){const a=ruma(m);some_(m,{f:'linha',a,r:240,w:12,te:'aco',corte:1,k:1.3,pos:.35,d:.8});some_(m,{f:'linha',a:a+.28,r:240,w:12,te:'aco',corte:1,k:1,pos:.35,d:1.2})}}],
+mg_filhote:[{n:'Bicada',d:.6,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:130,w:13,te:'geada',k:1.1,d:.6,pos:.3})}}],
+mg_aprendiz:[{n:'Dose Dupla',d:.9,i(m){some_(m,{x:P.x,y:P.y,r:46,te:'veneno',k:1,cai:1,d:.95,fica:3})},h(m){leque(m,2,.3,170,'veneno',{k:.8})}}],
+mg_caoret:[{n:'Bote Costurado',d:.7,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:200,w:18,te:'sangue',k:1.35,d:.7,pos:.3})}}],
+mg_pernalta:[{n:'Serrote',d:.9,i(m){const a=ruma(m);for(let i=0;i<3;i++)some_(m,{f:'linha',a:a+(i-1)*.5,r:190,w:17,te:'aco',corte:1,k:1.25,pos:.35,d:.9+i*.28})}}],
 // monstros comuns: um golpe próprio cada
 mg_afogado:[{n:'Água nos Pulmões',d:.9,i(m){some_(m,{f:'cone',a:ruma(m),r:118,w:.55,te:'mar',k:1.2,len:1.4,col:1})}}],
 mg_contramestre:[{n:'Chicote de Corrente',d:.95,i(m){some_(m,{r:92,te:'aco',k:1.3,corte:1,pos:.35});some_(m,{r:124,te:'aco',k:1,corte:1,pos:.35,d:1.5})}}],

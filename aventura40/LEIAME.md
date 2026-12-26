@@ -274,7 +274,7 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Templo novo:** `templos.py norte` renderiza só ele e junta em `templos.png` (todos de uma vez estouram a memória).
 - **Teste de ponta a ponta:** `ferramentas/testa_morgelia.py [missoes]`.
 - **Ícones 60+:** `cenarios/icones_gelo.py folha.png` recorta a folha do dono em `img/gelo_ic.png` (30 células de 240, tamanho original).
-- **Faltam:** 6 mapas (Lago Sem Fundo em diante), 4 dungeons, raid Cidadela Sem Aurora, capítulos 6 em diante.
+- **Faltam:** 4 mapas (Vale da Aurora Morta em diante), 3 dungeons (Ninho das Serpes, Cripta da Rainha, Portão dos Juramentos), raid Cidadela Sem Aurora, capítulos 8 em diante.
 
 ### Parte 2 (25/dez/2026): Floresta de Vidro Frio (64-66), Campos da Geada (66-68), Lar dos Skarn, Salão do Urso Pálido (65-68)
 - `cenarios/morgelia2.py` (executado por `morgelia.py`): capítulos 3 a 5 (`mg_15` a `mg_29`, com `dg_urso` no caminho da história), 10 secundárias (`mg_s11` a `mg_s20`), artefatos 64 e 66 e os conjuntos `dga_urso`. Lugares de gente e pontos de missão ficam em `morgelia_pos.json` (frações do mapa). Refez um mapa? Olhar com `ve_mapa.py <mapa>` (grade de 10%) e acertar esse arquivo.
@@ -285,6 +285,13 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Tundra: depois de `gera.py tundra`, rodar `congelados.py` (família congelada da `mg_12`).
 - Morto virado para a esquerda ou direita usa o quadro da diagonal (parecia em pé); vale para todos os chefes. `rt` no monstro = ritmo da corrida.
 - Ícones 64+: 2ª folha do dono, `icones_gelo.py folha.png gelo2_ic` -> `img/gelo2_ic.png` (células 0-15 em uso; 16-25 guardadas para o conjunto da Oficina do Costureiro, 26-29 para o Lago Sem Fundo).
+
+### Parte 3 (25/dez/2026): Lago Sem Fundo (68-70), Penhascos das Serpes (70-72), Oficina do Costureiro (68-71)
+- `cenarios/morgelia3.py`: capítulos 6 e 7 (`mg_30` a `mg_44`, com `dg_oficina` no caminho), secundárias `mg_s21` a `mg_s30`, artefatos 68 e 70, conjuntos `dga_oficina`, "A Trigésima Espada" (prêmio da `mg_35`). O Aldric fica segurando a passagem em `mg_44`: volta como Cavaleiro sem Nome no Portão dos Juramentos.
+- Depois de `gera.py lagofundo` ou `gera.py serpes`, rodar `enfeites.py` (flores, caixote, bota e marcas de trenó que as missões citam).
+- Monstros em `ferramentas/mobs_gelo3.txt`: lanterneiro, lanternao (chefe), carangelo, mergulha, serpeo, filhote, domador, mestre (chefe), aprendiz, caoret, pernalta.
+- `testa_historia_morgelia.py`: confere se quem dá e quem recebe cada missão está presente naquele momento da história.
+- Prontos e ainda sem uso: ch_hroth, ch_elyra, ch_vyrmira.
 
 ## Sons de combate (25/dez/2026) — `sons.py`, `sons.js`
 

@@ -4,10 +4,10 @@ Base orgânica do montaria.py (volumes fundidos). Gente: hum(); bichos: função
 import sys
 NOME=sys.argv[1]; T='t' in sys.argv[2:]; _a=sys.argv; sys.argv=['montaria.py','cavalo']+(['t'] if T else [])
 _s=open('montaria.py').read(); _i=_s.index("# ---- volumes fundidos"); _j=_s.index("def cavalo("); _h=_s[:_i]
-Z2={}; GELO2_=open('mobs_gelo2.txt').read().split('#---MODELOS')
+Z2={}; GELO2_=open('mobs_gelo2.txt').read().split('#---MODELOS'); GELO3_=open('mobs_gelo3.txt').read().split('#---MODELOS')
 PXS=dict(tirano=384,nyxaros=416,aracna=304,mare=348,vharen2=384,hroth=352,remendo=352,vyrmira=448,afogado=152,arpoeiro=144,lamento=152,cavgeada=160,morsa=144,lobop=168,mamute=288,urgoth=464)
 class _CB(dict): pass
-CB=_CB(); exec(GELO2_[0]); CB2_=dict(CB)
+CB=_CB(); exec(GELO2_[0]); exec(GELO3_[0]); CB2_=dict(CB)
 exec(_h.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85,vyrmira=1.3,vharen2=1.4,afogado=.55,arpoeiro=.6,lamento=.6,cavgeada=.65,morsa=.45,lobop=.45,mamute=.8,urgoth=2.2,**Z2).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
 NS=1
 CB=dict(
@@ -387,7 +387,7 @@ def dragao(f,mo,nyx=0):
 def tirano(f,mo): dragao(f,mo,0)
 def nyxaros(f,mo): dragao(f,mo,1)
 exec(open('chefes_gelo.txt').read().split('#---MODELOS')[1])   # chefes de Morgélia
-exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1]); exec(GELO2_[1])
+exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1]); exec(GELO2_[1]); exec(GELO3_[1])
 ESCA=dict(perjuro=1.42,eclipsada=1.38,regente=1.38,quebracla=1.44,grosk=1.42,aracna=1.35,najtess=1.32,morvane=1.38,ignaroth=1.42,inverno=1.4,sahrek=1.36,mare=1.3,esporo=1.3,guardia=1.36,vorgath=1.4,tirano=1.42,nyxaros=1.55,maelor=1.28,syrith=1.32,ignarok=1.4)
 ESCA.update(GELO); BICHO=NOME in('aracna','mare','tirano','nyxaros','vyrmira','morsa','lobop','mamute','urgoth')+BICHO2
 if __name__=='__main__':
@@ -404,7 +404,7 @@ if __name__=='__main__':
     for q in FU:
         [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); PR.clear(); MORTO=q[1]=='cai'; FN(q[0],'corre' if q[1]=='cai' and BICHO else 'para' if q[1]=='cai' else q[1]); solta()
         if q[1]=='cai':   # tombado
-            mx=Matrix.Translation((0,0,.32))@Matrix.Rotation(math.radians(165),4,'Y')@Matrix.Translation((0,0,-.55)) if NOME in('aracna','mare','fiandeira') else Matrix.Translation((0,0,.3))@Matrix.Rotation(math.radians(-88),4,'Y')@Matrix.Translation((0,0,-.4)) if NOME in('morsa','lobop','mamute','urgoth','cervov','ursop') else Matrix.Translation((.3 if NOME=='guardia' else .45,0,.2))@Matrix.Rotation(math.radians(-82),4,'Y') if not BICHO else Matrix()
+            mx=Matrix.Translation((0,0,.32))@Matrix.Rotation(math.radians(165),4,'Y')@Matrix.Translation((0,0,-.55)) if NOME in('aracna','mare','fiandeira','carangelo') else Matrix.Translation((0,0,.3))@Matrix.Rotation(math.radians(-88),4,'Y')@Matrix.Translation((0,0,-.4)) if NOME in('morsa','lobop','mamute','urgoth','cervov','ursop','lanterneiro','lanternao','filhote','caoret','serpeo') else Matrix.Translation((.3 if NOME=='guardia' else .45,0,.2))@Matrix.Rotation(math.radians(-82),4,'Y') if not BICHO else Matrix()
             if NOME=='guardia': mx=Matrix.Translation((.25,0,.2))@Matrix.Scale(.88,4)@Matrix.Rotation(math.radians(-82),4,'Y')
             bpy.context.view_layer.update(); m0=[(o,o.matrix_local.copy()) for o in VIV]; [setattr(o,'matrix_local',mx@m) for o,m in m0]
         bpy.context.view_layer.update(); em=[(o,x,x.matrix_local.copy()) for o,x in ECL]
@@ -419,7 +419,8 @@ if __name__=='__main__':
         W_=Image.new('RGBA',(PX*len(FU),PX*len(DS)),(96,100,112,255)); [W_.alpha_composite(Image.fromarray(cels[d,q]),(i*PX,j*PX)) for i,q in enumerate(FU) for j,d in enumerate(DS)]; W_.save(f'/tmp/ch_{NOME}.png')
     else:
         import fcntl
-        if not BICHO or NOME=='cervov': [cels.__setitem__((d,k),cels[o,k]) for k in FR if k[1]=='cai' for d,o in((6,7),(2,3))]   # morto de lado parecia em pé: usa a diagonal
+        if not BICHO or NOME in('cervov','caoret'): [cels.__setitem__((d,k),cels[o,k]) for k in FR if k[1]=='cai' for d,o in((6,7),(2,3))]   # morto de lado parecia em pé: usa a diagonal
+        if NOME in('lanterneiro','lanternao','filhote'): [cels.__setitem__((d,k),cels[o,k][:,::-1].copy()) for k in FR if k[1]=='cai' for d,o in((6,2),(5,3),(7,1))]
         def folha(fs,n): I_=Image.new('RGBA',(PX*len(fs),PX*8)); [I_.paste(Image.fromarray(cels[d,q]),(i*PX,d*PX)) for i,q in enumerate(fs) for d in range(8)]; I_.save(n)
         MB_='mob' in _a[2:] or NPC_; PF='' if MB_ else 'ch_'; folha(FR if NPC_ else FR[:11],f'{PF}{NOME}.png'); MB_ or folha(FR[11:],f'ch_{NOME}_h.png'); pe=round(PX/2+Z0*PP*Co(math.radians(40)))
         with open('/tmp/cores.lock','w') as lk:

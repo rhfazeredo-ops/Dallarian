@@ -1010,7 +1010,8 @@
    ],
    "seguro": false,
    "vizinhos": [
-    "geada"
+    "geada",
+    "serpes"
    ],
    "ref": []
   },
@@ -1026,7 +1027,25 @@
    ],
    "seguro": false,
    "vizinhos": [
-    "skarn"
+    "skarn",
+    "serpes"
+   ],
+   "ref": []
+  },
+  "serpes": {
+   "nome": "Penhascos das Serpes",
+   "grade": [
+    24,
+    5
+   ],
+   "nivel": [
+    70,
+    72
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "lagofundo",
+    "aurora"
    ],
    "ref": []
   }

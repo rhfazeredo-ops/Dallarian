@@ -10,3 +10,5 @@ def capa(dg,ch,cxy,mobs,L=552):
 import sys
 if 'frota' in sys.argv: capa('dg_frota',('ch_morwenna_h',2,0),(1350,470),[('afogado',7,1,-170,20),('arpoeiro',7,7,190,10),('lamento',0,1,-250,-70),('afogado',2,7,270,-60)]).save('/tmp/v.png')
 if 'urso' in sys.argv: capa('dg_urso',('ch_ulfgrim_h',3,0),(1350,500),[('skarnf',7,1,-175,30),('ursop',7,7,180,30),('skarnx',7,1,-120,-70),('skarnf',2,7,130,-80)]).save('/tmp/v.png')
+
+if 'oficina' in sys.argv: capa('dg_oficina',('ch_remendo_h',3,0),(1350,420),[('pernalta',7,1,-180,30),('caoret',7,7,185,40),('aprendiz',7,1,-130,-80),('aprendiz',2,7,140,-70)]).save('/tmp/v.png')
