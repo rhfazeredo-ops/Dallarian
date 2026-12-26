@@ -1004,3 +1004,11 @@
 - **Mapa alto saindo preto embaixo no Blender ortográfico:** a câmera está perto demais e o chão fica atrás dela. Afastar a câmera não muda o tamanho em projeção ortográfica.
 - **Chefe em fases:** cada fase como um monstro próprio com vida cheia; ao cair do herói, recomeçar na fase atual, não do zero. Durante conversa no meio da luta, congelar os monstros e zerar o piscar de dano.
 - **Símbolos:** nada de cruz vermelha em fundo branco (emblema protegido); usar sol, coração ou outro símbolo.
+
+## Skin nova por receita, a partir de uma roupa pronta
+Em vez de modelar do zero ou editar o texto do modelo, embrulhar as funções que criam peças (`P`, `c_`): cada peça recebe um número e passa por três regras da receita (some, repinta, fica). Depois entram as peças novas e a paleta. Um "dump" com número, osso, cor e posição de cada peça da base mostra o que tirar. Assim 18 skins saíram numa sessão, com as animações de sempre.
+- A troca de paleta tem de ser a última antes de criar os materiais, senão as trocas da base passam por cima.
+- Pano pendurado (tiras, abas, caudas) = malha refeita a cada quadro presa num ponto do osso, com balanço proporcional à corrida.
+- Prova em 8 poses lado a lado (frente, diagonal, costas, corrida, golpe) antes da fila longa.
+## Artes de tamanhos diferentes na mesma vitrine
+Igualar pela **área pintada** (raiz quadrada dos pixels opacos), não pela altura ou largura da imagem: chifre, cauda e asa enganam a medida. A maior largura e a maior altura da lista definem a escala única.

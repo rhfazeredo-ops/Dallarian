@@ -29,13 +29,13 @@ def caco(im,c):   # pedaço quebrado da figura, com borda clara e faísca
     for x,y in((80,18),(16,78)): d.rectangle([x-1,y-5,x+1,y+5],fill=(255,250,220,255)); d.rectangle([x-5,y-1,x+5,y+1],fill=(255,250,220,255))
     f.putalpha(255); return moldura(f)
 W=Image.new('RGBA',(96*16,96)); k=0
-for b in('varano','galhado'):
+for b in():   # montarias: hoje os ícones delas vêm de icones_montaria.py
     for c in var(b):
         c=c or {}; im=troca(b,c); d_=1 if b=='varano' else 2; a=im.crop((6*200,d_*200,1400,d_*200+200)); a=a.crop(a.getbbox())
         if b=='varano': a=a.crop((a.width-86,0,a.width,a.height))   # cabeça, leque e sela
         z=min(80/a.width,80/a.height,1); a=a.resize((round(a.width*z),round(a.height*z)),0 if z==1 else Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,((96-a.width)//2,(96-a.height)//2)); cor=c.get('brilho') or c.get('pelo') or CO[b]['pelo']; cor=[int(v*.55+90*.45) for v in cor] if b=='varano' else cor
         full=fundo(cor); full.alpha_composite(T); W.paste(caco(T,cor),(k*96,0)); W.paste(moldura(full),(k*96+96,0)); k+=2
-W.save(J+'frag_m.png'); S=Image.new('RGBA',(96*32,96))
-for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)),('druida_lua',(200,170,60)),('druida_bosque',(70,170,90)),('gelo_lua',(150,130,230)),('gelo_neve',(90,130,210)),('gelo_cristal',(70,180,230)),('feral_lobo',(130,120,200)),('feral_urso',(190,120,60)),('arqueiro_fenix',(220,80,50)),('arqueiro_branco',(210,170,80)),('paladino_tita',(230,170,40)),('arcano_sangue',(200,60,70)),('orc_carmesim',(200,60,50)),('paladina_fenix',(230,170,40)))):
+S=Image.new('RGBA',(96*66,96))
+for i,(n,c) in enumerate((('orc_ossos',(200,120,70)),('bruxo_negro',(150,90,210)),('xama_rino',(110,170,190)),('druida_lua',(200,170,60)),('druida_bosque',(70,170,90)),('gelo_lua',(150,130,230)),('gelo_neve',(90,130,210)),('gelo_cristal',(70,180,230)),('feral_lobo',(130,120,200)),('feral_urso',(190,120,60)),('arqueiro_fenix',(220,80,50)),('arqueiro_branco',(210,170,80)),('paladino_tita',(230,170,40)),('arcano_sangue',(200,60,70)),('orc_carmesim',(200,60,50)),('paladina_fenix',(230,170,40)),('paladino_rei',(240, 180, 50)),('paladino_barbaro',(200, 170, 120)),('xama_lobo',(120, 160, 100)),('orc_lava',(230, 100, 40)),('paladina_aurora',(230, 60, 120)),('paladina_eclipse',(150, 80, 220)),('arcano_eclipse',(100, 70, 200)),('arcano_dragao',(220, 160, 50)),('sacerdotisa_rubi',(200, 50, 60)),('sacerdotisa_cristal',(240, 110, 200)),('sacerdotisa_peregrina',(230, 190, 90)),('maga_rubra',(220, 60, 40)),('maga_vinho',(150, 70, 200)),('gelo_coruja',(110, 120, 230)),('feral_pantera',(60, 180, 190)),('feral_gelo',(80, 180, 240)),('bruxo_lobo',(200, 180, 150)))):
     a=Image.open(J+'ui/'+n+'_busto.png').convert('RGBA').resize((92,92),Image.LANCZOS); T=Image.new('RGBA',(96,96)); T.alpha_composite(a,(2,4)); f=fundo(c); f.alpha_composite(T); S.paste(caco(T,c),(i*192,0)); S.paste(moldura(f),(i*192+96,0))
-S.save(J+'frag_s.png'); V=Image.new('RGB',(1536,200),(60,50,70)); V.paste(W,(0,0),W); V.paste(S,(0,100),S); V.save('/tmp/x.png')
+S.save(J+'frag_s.png'); V=Image.new('RGB',(96*17,200),(60,50,70)); V.paste(S.crop((96*32,0,96*49,96)),(0,0)); V.paste(S.crop((96*49,0,96*66,96)),(0,100)); V.save('/tmp/x.png')

@@ -29,6 +29,7 @@ elif HR.startswith('thr'):   # Thrakar: 0-4 golpe sedento (corte de volta) · 5-
         if t=='v':
             p,dr,e,ln,dz,sw=[((.3,.34,1.0),(.3,.3,.85),(-.3,.36,1.0),24,-.2,.05),((.4,.2,1.4),(.2,.1,.97),(-.4,.26,1.2),0,-.08,.02),((.6,.1,1.6),(.42,-.02,.9),(-.62,.16,1.2),-14,.0,.3),((.62,.09,1.64),(.4,-.04,.9),(-.64,.14,1.18),-20,.01,.4),((.61,.1,1.62),(.42,-.02,.9),(-.63,.15,1.19),-17,.0,.34)][i]; corpo(ln,0,dz,0,abre=.2,av=.12); uma(p,dr,e)
         if HR in('thrf','thre') and t=='m' and i in(1,2): sw=.42   # capa longe das pernas dobradas
+        if HRN=='thrl': G.scale=((.72 if t=='v' else .84),)*3
         if HR in('thro','thrc','thrf','thrv','thre'): G.scale=((.76 if HR=='thro' else .7) if t=='v' else .82,)*3
         acessorios(sw,i*1.3)
 elif HR.startswith('ela'):   # Elarion: 0-4 rede mágica (arremessa) · 5-10 chuva de flechas (atira para o céu) · 11-15 olhar de falcão · 16-18 salto élfico (cambalhota) · 19-23 fênix
