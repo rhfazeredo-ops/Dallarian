@@ -358,3 +358,4 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Missões mg_81 a mg_88 e mg_s55 a mg_s58 em `morgelia6.py`; `rqs` = lista de missões exigidas juntas. Monstros em `mobs_gelo6.txt`; testes em `ferramentas/testa_raid.py golpes|luta|historia|covil`.
 - Conquista `raid` olha só o Covil (skins Carmesim); `raid_gelo` olha a Cidadela (tela de início gélida).
 - Câmera sobe um pouco em luta com chefe de masmorra (`camB` no motor.js). Câmera 3D do gerador fica a 70 de distância (a 30, mapa alto saía com a parte de baixo preta).
+- Capas de Morgélia no menu (`img/dg`) já são as artes do dono (26/dez/2026); os cartões alinham a imagem por cima para não cortar a cabeça do chefe. Não rodar `capa_dg.py` nelas.
