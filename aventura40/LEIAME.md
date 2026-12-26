@@ -284,7 +284,7 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Monstros em `ferramentas/mobs_gelo2.txt`: cervov, fiandeira, driade, ajoelhado, costurado, corvorei, skarnf, skarnx, ursop; `canta` e `ceifa` são chefes de missão. Prontos e ainda sem uso: ch_hroth, ch_elyra, ch_remendo, ch_vyrmira.
 - Tundra: depois de `gera.py tundra`, rodar `congelados.py` (família congelada da `mg_12`).
 - Morto virado para a esquerda ou direita usa o quadro da diagonal (parecia em pé); vale para todos os chefes. `rt` no monstro = ritmo da corrida.
-- Ícones: por enquanto reaproveitam a folha `gelo_ic`; o dono vai gerar os próprios.
+- Ícones 64+: 2ª folha do dono, `icones_gelo.py folha.png gelo2_ic` -> `img/gelo2_ic.png` (células 0-15 em uso; 16-25 guardadas para o conjunto da Oficina do Costureiro, 26-29 para o Lago Sem Fundo).
 
 ## Sons de combate (25/dez/2026) — `sons.py`, `sons.js`
 

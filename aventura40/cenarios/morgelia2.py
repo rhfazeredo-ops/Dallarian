@@ -41,7 +41,7 @@ mob('dgb_urso','Jarl Ulfgrim','ch_ulfgrim',21,2.1,92,210,36,ch=1,lo=[['mg_agulha
 junk('mg_caco','Caco que Canta','dr_cristal',600,'Encostado no ouvido, repete a última coisa que alguém disse perto dele.'); junk('mg_seda','Seda de Gelo','dr_cristal',620); junk('mg_pena','Pena Preta Fria','dr_presa_lobo',600); junk('mg_agulha','Agulha do Costureiro','dr_presa_lobo',680,'Ainda tem linha. A linha ainda se mexe.')
 # ---- artefatos 64 e 66
 TEMA.update({64:['do Vidro Frio','da Floresta Muda','da Seda de Gelo','do Cervo Partido','da Dríade','do Eco','da Nota Longa','da Raiz Parada'],66:['do Campo Branco','da Colheita Parada','do Corvo do Rei','da Mesa Posta','do Último Pão','do Sorriso Frio','da Foice Fria','da Janela Acesa']})
-EPI.update({64:[('Lanterna da Que Canta','lanterna'),('Coroa de Galhos de Vidro','coroapresa'),('Estrela Dentro do Vidro','estrela')],66:[('Crânio do Corvo do Rei','cranio'),('Foice do Primeiro Ajoelhado','machado'),('Totem do Pão Dividido','totem')]})
+EPI.update({64:[('Lanterna da Que Canta','lantflor'),('Coroa de Galhos de Vidro','coroavidro'),('Estrela Dentro do Vidro','estrelavidro')],66:[('Crânio do Corvo do Rei','corvo'),('Foice do Primeiro Ajoelhado','foice'),('Pão Dividido','pao')]})
 for rq in(64,66):
     L=[f for f in FAM if f!='totem']; R.shuffle(L); L+=R.sample(L[:8],2); tms=TEMA[rq]*2; R.shuffle(tms); k=0
     for q,n in(('u',8),('r',7),('e',3)):
@@ -51,7 +51,7 @@ for rq in(64,66):
             else: fam=L[k]; nome=f'{FAM[fam]} {tms[k]}'; k+=1
             B['it'][f'mg_{rq}{q}{i}']=dict(n=nome,ic='gl_'+fam,ty='art',q=q,il={64:88,66:92}[rq]+{'u':0,'r':5,'e':11}[q],rq=rq,hp=round(hp*g),dm=round(dm*g),mp=round(mp*g),se=round(SEM[q]*1.1),pr=round(PRM[q]*1.1))
 def cju(st,h):
-    n=[('Capuz de Urso Pálido','coroapresa'),('Machado do Banquete','machado'),('Medalhão dos Skarn','medalhao'),('Presa do Canil','presa'),('Anel do Jarl','anel')] if not h else [('Cabeça do Urso Pálido','cranio'),('Machados Gêmeos de Ulfgrim','machado'),('Coração do Salão','coracao'),('Garra que Não Solta','garra'),('Juramento de Ulfgrim','alianca')]
+    n=[('Capuz de Urso Pálido','capuzurso'),('Machado do Banquete','machadogelo'),('Medalhão dos Skarn','medurso'),('Presa do Canil','presaurso'),('Anel do Jarl','anelruna')] if not h else [('Crânio do Urso Pálido','cranurso'),('Machados Gêmeos de Ulfgrim','machados'),('Coração do Salão','coracaobrasa'),('Garra que Não Solta','garraurso'),('Juramento de Ulfgrim','alianca_s')]
     v=[(520,24,0),(0,64,0),(290,0,340),(340,34,0),(0,30,310)]; m=(1.5 if h else 1)*1.2
     for i,((a,ic),(hp,dm,mp)) in enumerate(zip(n,v)): B['it'][f'dga_urso_{"h_" if h else ""}{i}']=dict(n=a,ic='gl_'+ic,ty='art',q='l' if h else 'e',il=108 if h else 100,rq=65,hp=round(hp*m),dm=round(dm*m),mp=round(mp*m),se=18000 if h else 6000,st=st,pr=720000 if h else 240000)
     B['conj'][st]=dict(n=('Conjunto Lendário' if h else 'Conjunto')+': Salão do Urso Pálido',b={'2':dict(hp=round(520*m)),'3':dict(dmg=round(60*m)),'5':dict(hp=round(1250*m),dmg=round(124*m),mp=round(330*m))})

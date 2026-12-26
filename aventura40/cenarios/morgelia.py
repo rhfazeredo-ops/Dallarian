@@ -70,6 +70,8 @@ def base(rq): return 1+(rq-60)*.045
 # ícones do dono (img/gelo_ic.png, 30 células, feitos por icones_gelo.py)
 GI='anel amuleto broche coroa garra idolo orbe pena runa sinete talisma tomo totem calice chapeu sabre medalhao ancora anelcorda tricornio sabre_l coracao ancora_l alianca presa cranio lanterna coroapresa machado estrela'.split()
 B['ic']={k:v for k,v in B['ic'].items() if not k.startswith('gl_')}; B['ic'].update({'gl_'+k:['gelo_ic',i,30] for i,k in enumerate(GI)})
+GI2='capuzurso machadogelo medurso presaurso anelruna cranurso machados coracaobrasa garraurso alianca_s lantflor coroavidro estrelavidro corvo foice pao mascouro agulha veneno tesoura carretel coracosturado mascpraga serra seringa luvagarra concha anelolho espadalua perola'.split()   # 2ª folha do dono (gelo2_ic)
+B['ic'].update({'gl_'+k:['gelo2_ic',i,30] for i,k in enumerate(GI2)})
 EPI={60:[('Lanterna do Último Vigia','lanterna'),('Machado de Osso e Gelo','machado'),('Estrela da Aurora Perdida','estrela')],62:[('Coroa de Presas','coroapresa'),('Crânio do Lobo Sem Sono','cranio'),('Totem da Manada Antiga','totem')]}
 for rq in(60,62):
     L=[f for f in FAM if f!='totem']; R.shuffle(L); L+=R.sample(L[:8],2); tms=TEMA[rq]*2; R.shuffle(tms); k=0   # cada família aparece uma vez por faixa de nível (só duas repetem)
