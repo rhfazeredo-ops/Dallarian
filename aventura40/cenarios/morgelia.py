@@ -2,7 +2,7 @@
 Regra do dono: os artefatos mg_* e dga_frota* só caem em Morgélia (monstros, chefes, dungeons, raid); nunca são vendidos."""
 import json,random,re
 F='/home/claude/mundo40/base.js'; s=open(F).read(); B=json.loads(s[len('const B='):-1])
-MEU=lambda k:bool(re.match(r'(mg_|dga_frota|dg_frota|dgb_frota|mgn_|rib_mg|frota|dga_urso|dg_urso|dgb_urso|urso|dga_oficina|dg_oficina|dgb_oficina|oficina)',k))
+MEU=lambda k:bool(re.match(r'(mg_|dga_frota|dg_frota|dgb_frota|mgn_|rib_mg|frota|dga_urso|dg_urso|dgb_urso|urso|dga_oficina|dg_oficina|dgb_oficina|oficina|dga_ninho|dg_ninho|dgb_ninho|ninho|dga_cripta|dg_cripta|dgb_cripta|cripta)',k))
 for t in('it','npc','loj','mob','dg','conj','voo'): B[t]={k:v for k,v in B[t].items() if not MEU(k)}
 B['miss']=[q for q in B['miss'] if not MEU(q['id'])]; B['mapa']={k:v for k,v in B['mapa'].items() if not v.get('mg')}
 CO=dict(pele=(236,196,164),ruivo=(196,84,48),loiro=(236,200,110),preto=(44,36,48),grisalho=(176,176,186),castanho=(110,72,48))
@@ -145,7 +145,7 @@ mi('mg_s8','mgn_ingrun','mgn_ingrun','As Pedras Paradas','As pedras em pé marca
  IN([[.125,.335,'A primeira pedra mostra um rei com uma coroa de lua inteira.'],[.153,.37,'A segunda mostra a coroa partida em duas.'],[.204,.37,'A terceira mostra um homem ajoelhado, sozinho, sem coroa nenhuma. Parece triste.']],'Pedras lidas','Ler','tundra'),62)
 mi('mg_s9','mgn_kari','mgn_kari','A Prova da Batedora','A Sigga disse que só vira batedora quem buscar musgo-de-lobo no meio da tundra, sozinha. Mas ela não disse nada sobre pedir ajuda. Traga 6 punhados?','Se ela perguntar, fui eu. Se ela não acreditar, foi você, mas eu supervisionei.',dict(k='collect',n=6,r='Musgo-de-lobo',m='tundra'),62)
 mi('mg_s10','mgn_kari','mgn_sigga','Três Fogueiras','Eu acendi as três fogueiras de sinal de novo! Só que agora tem cavaleiros subindo a colina. Muitos. Segure eles enquanto o fogo pega!','As três acesas. A Halla deve estar vendo lá da vila. A Kari é uma batedora, sim. Só não conte que eu disse.',dict(k='wave',n=1,p=[.46,.465],on=[['mg_lobo',3],['mg_cavaleiro',2],['mg_lamento',3]],fim='As três fogueiras sobem altas. Longe, no sul, a Última Chama responde.',r='Resista às ondas',m='tundra'),63,'mg_s9',g=[['pocao5',3],['mana5',3]])
-POS=json.load(open('/home/claude/mundo40/morgelia_pos.json')); exec(open('/home/claude/mundo40/morgelia2.py').read()); exec(open('/home/claude/mundo40/morgelia3.py').read())
+POS=json.load(open('/home/claude/mundo40/morgelia_pos.json')); exec(open('/home/claude/mundo40/morgelia2.py').read()); exec(open('/home/claude/mundo40/morgelia3.py').read()); exec(open('/home/claude/mundo40/morgelia4.py').read())
 B['miss']+=M
 for q in B['miss']:   # última fala de Nyxaros e o gancho para o norte
     if q['id']=='hs_36': q['f']='Ela caiu. Nyxaros, o Eclipse Alado, caiu. Eu ouvi o grito dela daqui de fora, e depois uma voz calma, quase aliviada: "Enfim... silêncio. Agora é a vocês que ele vai escutar." Ele quem? ... Deixe para amanhã. Mil anos de medo acabaram hoje. Aldren te deve tudo.'

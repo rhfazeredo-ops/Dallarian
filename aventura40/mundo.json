@@ -1011,7 +1011,8 @@
    "seguro": false,
    "vizinhos": [
     "geada",
-    "serpes"
+    "serpes",
+    "velmor"
    ],
    "ref": []
   },
@@ -1046,6 +1047,39 @@
    "vizinhos": [
     "lagofundo",
     "aurora"
+   ],
+   "ref": []
+  },
+  "velmor": {
+   "nome": "Ruínas da Velha Velmor",
+   "grade": [
+    21,
+    5
+   ],
+   "nivel": [
+    74,
+    76
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "aurora",
+    "joelhos"
+   ],
+   "ref": []
+  },
+  "joelhos": {
+   "nome": "Estrada dos Joelhos Dobrados",
+   "grade": [
+    20,
+    5
+   ],
+   "nivel": [
+    76,
+    78
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "velmor"
    ],
    "ref": []
   }

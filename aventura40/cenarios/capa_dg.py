@@ -12,3 +12,6 @@ if 'frota' in sys.argv: capa('dg_frota',('ch_morwenna_h',2,0),(1350,470),[('afog
 if 'urso' in sys.argv: capa('dg_urso',('ch_ulfgrim_h',3,0),(1350,500),[('skarnf',7,1,-175,30),('ursop',7,7,180,30),('skarnx',7,1,-120,-70),('skarnf',2,7,130,-80)]).save('/tmp/v.png')
 
 if 'oficina' in sys.argv: capa('dg_oficina',('ch_remendo_h',3,0),(1350,420),[('pernalta',7,1,-180,30),('caoret',7,7,185,40),('aprendiz',7,1,-130,-80),('aprendiz',2,7,140,-70)]).save('/tmp/v.png')
+
+if 'ninho' in sys.argv: capa('dg_ninho',('ch_vyrmira_h',3,0),(1350,470),[('verme',7,1,-190,50),('ovado',7,7,190,60),('ovado',7,7,150,90),('couraca',7,1,-200,-60)],620).save('/tmp/v.png')
+if 'cripta' in sys.argv: capa('dg_cripta',('ch_isaldra_h',2,0),(1350,470),[('valete',7,1,-170,40),('bobo',7,7,170,45),('estatuav',0,1,-120,-70),('estatuav',0,7,125,-70)]).save('/tmp/v.png')

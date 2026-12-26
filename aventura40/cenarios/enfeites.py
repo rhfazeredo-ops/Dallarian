@@ -31,3 +31,12 @@ def poe(m,L,trilha=None):
 random.seed(4)
 poe('lagofundo',[(caixote(),PO['l2'],-8,-26),(bota(),PO['m2'],14,-6)],[(.18,.47),(.19,.55),PO['m1'],(.19,.72),(.205,.79),(.29,.79),PO['m2'],(.42,.78),(.455,.735),(.458,.7)])
 poe('serpes',[(flor((92,140,240),(176,206,255)),PO['f1'],0,-10),(flor((240,240,252),(255,255,255)),PO['f2'],0,-10),(flor((150,120,236),(206,186,255),3),PO['f3'],0,-10)])
+def cavalinho():
+    a=Image.new('RGBA',(26,26)); g=ImageDraw.Draw(a); M,L,D=(150,98,62),(190,134,86),(96,60,44); g.arc([1,12,24,25],20,160,fill=D,width=3)
+    for x in(6,17): g.rectangle([x,14,x+3,21],fill=D,outline=E)
+    g.rectangle([4,9,20,15],fill=M,outline=E); g.line([(5,10),(19,10)],fill=L); g.polygon([(16,10),(17,2),(22,2),(25,6),(22,8),(20,8),(20,12)],fill=M,outline=E); g.point((21,4),fill=E); g.line([(16,2),(15,9)],fill=(226,216,190),width=2); g.rectangle([9,8,14,10],fill=(178,58,66)); g.line([(4,9),(1,14)],fill=(226,216,190),width=2); return a
+def laco():
+    a=Image.new('RGBA',(26,18)); g=ImageDraw.Draw(a); A,B=(62,104,206),(140,178,250); [g.polygon(p,fill=A,outline=E) for p in([(12,6),(2,1),(1,11)],[(13,6),(23,1),(24,11)],[(11,8),(6,17),(10,16),(13,9)],[(14,8),(19,17),(15,16),(12,9)])]; g.line([(4,4),(9,6)],fill=B); g.line([(21,4),(16,6)],fill=B); g.rectangle([10,4,15,9],fill=B,outline=E); return a.resize((39,27),0)
+def caderno():
+    a=Image.new('RGBA',(26,18)); g=ImageDraw.Draw(a); g.polygon([(1,5),(13,3),(24,5),(24,16),(13,14),(1,16)],fill=(110,52,60),outline=E); g.polygon([(3,4),(12,2),(12,12),(3,14)],fill=(240,232,208)); g.polygon([(14,2),(22,4),(22,14),(14,12)],fill=(226,216,188)); [g.line([(5,y),(10,y-1)],fill=(120,104,110)) for y in(6,8,10)]; [g.line([(16,y-1),(20,y)],fill=(120,104,110)) for y in(6,8)]; g.line([(13,2),(13,13)],fill=E); return a
+poe('velmor',[(cavalinho(),PO['b1'],16,-4),(laco(),PO['b2'],22,-2),(caderno(),PO['b3'],14,-4)])

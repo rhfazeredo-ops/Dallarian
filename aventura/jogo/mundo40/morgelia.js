@@ -1,5 +1,6 @@
 // Morgélia, o continente gelado: magias dos monstros e chefes de lá e a viagem de navio. Mapas, gente, missões e artefatos vêm de morgelia.py (dentro de base.js).
 TE.geada=['#16365c','#3c86c8','#a4e2ff','#ffffff','36,96,236'];TE.mar=['#0e2c4a','#1e6a94','#8ad4ec','#f0ffff','20,120,200'];TE.bala=['#2a2430','#6a5a60','#ff9a3c','#ffe8a0','255,150,70'];
+TE.auror=['#241c6c','#22a4a0','#8af4cc','#f4fff6','110,240,200'];TE.rosa=['#1c2c6a','#5a7ce8','#cfe0ff','#ffffff','130,160,255'];
 const some_=(m,o)=>ar(Object.assign({m,x:m.x,y:m.y,te:'geada'},o));
 Object.assign(MAG,{
 // Capitã Morwenna: salva de canhões, arpão que puxa, maré de gelo e abordagem
@@ -63,6 +64,46 @@ mg_filhote:[{n:'Bicada',d:.6,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha'
 mg_aprendiz:[{n:'Dose Dupla',d:.9,i(m){some_(m,{x:P.x,y:P.y,r:46,te:'veneno',k:1,cai:1,d:.95,fica:3})},h(m){leque(m,2,.3,170,'veneno',{k:.8})}}],
 mg_caoret:[{n:'Bote Costurado',d:.7,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:200,w:18,te:'sangue',k:1.35,d:.7,pos:.3})}}],
 mg_pernalta:[{n:'Serrote',d:.9,i(m){const a=ruma(m);for(let i=0;i<3;i++)some_(m,{f:'linha',a:a+(i-1)*.5,r:190,w:17,te:'aco',corte:1,k:1.25,pos:.35,d:.9+i*.28})}}],
+// ---- parte 4: Vyrmira, Rainha Isaldra, Vale da Aurora Morta e Velha Velmor
+// Vyrmira: sopro que varre, costelas que brotam em fileira, rasante com as asas, ventania e a ninhada
+dgb_ninho:[{n:'Sopro da Matriarca',d:1.15,rep:.3,i(m){const a=ruma(m),s=Math.random()<.5?1:-1,n=m.hp<m.mhp*.5?8:6;m.H.n=n-1;for(let i=0;i<n;i++)some_(m,{f:'cone',a:a+s*(i-(n-1)/2)*.36,r:320,w:.2,k:1.35,sopro:1,pos:.5,len:1.4,d:1.15+i*.3})}},
+ {n:'Costelas da Terra',d:1.05,i(m){const a=ruma(m),L=m.hp<m.mhp*.5?3:2;for(let j=0;j<L;j++)for(let i=0;i<6;i++)for(const s of[-1,1]){const c=anda_(m.x,m.y,a+(j-(L-1)/2)*.62,70+i*46),p=anda_(c[0],c[1],a+(j-(L-1)/2)*.62+Math.PI/2,s*24);some_(m,{x:p[0],y:p[1],r:25,te:'osso',k:1.2,pos:.9,d:1+i*.15+j*.1})}}},
+ {n:'Rasante da Mãe',d:1.1,inv:1,nh:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:350,w:42,k:1.7,pos:.4,racha:1,d:1.1});for(const s of[-1,1])some_(m,{f:'cone',a:a+s*1.5,r:210,w:.6,k:1.15,d:1.65,pos:.6,sopro:1})}},
+ {n:'Ventania',d:1.2,i(m){some_(m,{f:'anel',r:270,r0:92,te:'aco',k:1.1,d:1.2,pos:.6})},h(m){const n=14,v=Math.floor(rnd(0,n)),s=rnd(0,TAU);for(let i=0;i<n;i++)if(i!==v&&i!==(v+1)%n)tiro({x:m.x,y:m.y-14,a:s+i*TAU/n,v:120,te:'geada',caco:1,m_:m,k:.9,m:3.4})}},
+ {n:'Filhas, Acordem',d:1.1,so:.75,i(){},h(m){invoca(m,4,'geada')}}],
+// Rainha Isaldra: a valsa, a meia-noite em doze badaladas, rosas de gelo, o véu e a corte
+dgb_cripta:[{n:'Valsa dos Mortos',d:.95,i(m){const s=rnd(0,TAU),n=m.hp<m.mhp*.5?12:9,X=P.x,Y=P.y;for(let i=0;i<n;i++){const p=anda_(X,Y,s+i*.72,34+(i%3)*42);some_(m,{x:p[0],y:p[1],r:45,te:'rosa',k:1.15,gira:1,d:.9+i*.17,pos:.6})}}},
+ {n:'Meia-Noite',d:1.1,rep:.17,i(m){const s=-Math.PI/2,v=Math.random()<.5?1:-1;m.H.n=11;for(let i=0;i<12;i++)some_(m,{f:'linha',a:s+v*i*TAU/12,r:310,w:17,te:i?'geada':'sol',k:1.3,feixe:1,pos:.4,d:1.1+i*.17})}},
+ {n:'Rosas de Gelo',d:1,i(m){for(let i=0;i<7;i++){const p=i?perto_p(55,200):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:42,te:'rosa',k:1.1,pos:.9,d:1+i*.12,fica:4})}},h(m){leque(m,m.hp<m.mhp*.5?7:5,.26,150,'rosa',{caco:1,k:.85})}},
+ {n:'O Véu',d:1.35,i(m){const a=ruma(m);some_(m,{r:96,te:'rosa',k:1.4,d:1.35,puxa:70,gira:1});for(const s of[0,Math.PI])some_(m,{f:'cone',a:a+Math.PI/2+s,r:250,w:.7,te:'prisma',k:1.2,pre:.6,d:1.95,pos:.7})}},
+ {n:'Sirvam os Convidados',d:1.1,so:.7,i(){},h(m){invoca(m,3,'rosa')}}],
+// Lumis, a aurora faminta (chefe do mundo): cortinas de luz, braços que puxam, pulso e chuva de cor
+mg_lumis:[{n:'Cortina de Luz',d:1.15,i(m){const a=ruma(m),b=a+Math.PI/2,v=Math.floor(rnd(0,5));for(let i=0;i<5;i++){const p=anda_(P.x,P.y,b,(i-2)*82),q=anda_(p[0],p[1],a+Math.PI,190);some_(m,{x:q[0],y:q[1],f:'linha',a,r:390,w:25,te:'auror',feixe:1,k:1.3,pos:.5,d:1.15+((i+v)%5)*.3})}}},
+ {n:'Braços do Céu',d:1.5,i(m){const s=ruma(m);some_(m,{r:120,te:'auror',k:1.7,puxa:95,gira:1,d:1.9});for(let i=0;i<8;i++)some_(m,{f:'linha',a:s+i*TAU/8,r:300,w:15,te:'prisma',k:1.1,pos:.5,d:1.2+(i%2)*.4})}},
+ {n:'Pulso',d:1.1,i(m){for(let i=0;i<4;i++)some_(m,{f:'anel',r:100+i*78,r0:i?36+i*78:0,te:i%2?'prisma':'auror',k:1.2,d:1.1+i*.45})},h(m){roda(m,12,95,'auror',{alma:1,m:4.4,seg:.6})}},
+ {n:'Céu em Pedaços',d:1,i(m){for(let i=0;i<12;i++){const p=i%3?perto_p(40,250):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:46,te:i%2?'auror':'prisma',cai:1,d:1+i*.14,fica:i%4?0:3})}}}],
+// O Sineiro Cego: badaladas, procissão de almas e a luz que cega
+mg_sineiro:[{n:'Três Badaladas',d:1.1,i(m){for(let i=0;i<3;i++){some_(m,{f:'anel',r:110+i*85,r0:i?40+i*85:0,te:'sol',k:1.2,d:1.1+i*.6})}}},
+ {n:'Procissão',d:1,i(){},h(m){const a=ruma(m);for(let i=0;i<7;i++){const p=anda_(m.x,m.y,a+Math.PI/2,(i-3)*42);tiro({x:p[0],y:p[1]-10,a,v:86,te:'sombra',alma:1,m:4.4,m_:m,k:.9})}}},
+ {n:'Tão Claro',d:1.2,i(m){const a=ruma(m);some_(m,{f:'cone',a,r:260,w:.5,te:'sol',k:1.5,feixe:1,pos:.6,d:1.2,len:1.8});some_(m,{f:'cone',a:a+Math.PI,r:260,w:.5,te:'sol',k:1.5,feixe:1,pos:.6,d:1.8,len:1.8})}},
+ {n:'Venham Comigo',d:1.6,i(m){some_(m,{r:106,te:'sombra',k:1.6,puxa:88,gira:1,d:1.6})}}],
+// O Dono do Telhado: queda, telhas, garras e lascas de asa
+mg_gargulao:[{n:'Queda do Telhado',d:1.15,salta:1,i(m){m.H.ax=P.x;m.H.ay=P.y;some_(m,{x:P.x,y:P.y,r:92,te:'pedra',k:1.7,racha:1,d:1.15});some_(m,{x:P.x,y:P.y,f:'anel',r:180,r0:100,te:'pedra',k:1.15,racha:1,d:1.7})}},
+ {n:'Chuva de Telhas',d:1,i(m){for(let i=0;i<10;i++){const p=i%3?perto_p(40,210):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:38,te:'pedra',cai:1,racha:1,d:.95+i*.14})}}},
+ {n:'Garras Cruzadas',d:.85,rep:.4,i(m){const a=ruma(m),n=m.hp<m.mhp*.5?4:3;m.H.n=n-1;for(let i=0;i<n;i++)some_(m,{f:'cone',a:a+(i%2?.4:-.4),r:190,w:.6,te:'aco',corte:1,k:1.25,pos:.3,d:.85+i*.4})}},
+ {n:'Asas de Mármore',d:.95,i(){},h(m){leque(m,9,.17,185,'aco',{caco:1,k:.85})}}],
+mg_medusa:[{n:'Choque de Cor',d:.95,i(m){some_(m,{r:78,te:'auror',k:1.2,d:.95});some_(m,{f:'anel',r:130,r0:84,te:'prisma',k:1,d:1.4})}}],
+mg_peregrino:[{n:'Lanterna Fria',d:.9,i(m){const a=ruma(m);for(let i=0;i<3;i++){const p=anda_(m.x,m.y,a,62+i*52);some_(m,{x:p[0],y:p[1],r:36,te:'sombra',col:1,k:1.15,d:.9+i*.2})}}}],
+mg_golemau:[{n:'Pedra em Pé',d:1.1,i(m){const a=ruma(m);for(let i=0;i<5;i++){const p=anda_(m.x,m.y,a,64+i*44);some_(m,{x:p[0],y:p[1],r:30,te:'auror',k:1.4,racha:1,pos:.9,d:1.05+i*.13})}}}],
+mg_guardavel:[{n:'Estocada de Alabarda',d:.85,i(m){some_(m,{f:'linha',a:ruma(m),r:215,w:15,te:'aco',corte:1,k:1.45,pos:.35,d:.85})}},{n:'Meia-Lua',d:.95,i(m){some_(m,{f:'cone',a:ruma(m),r:150,w:1.05,te:'aco',corte:1,k:1.25,pos:.35,d:.95})}}],
+mg_cortesa:[{n:'Leque de Geada',d:.85,i(){},h(m){leque(m,5,.24,150,'rosa',{caco:1,k:.8})}}],
+mg_gargula:[{n:'Pouso Pesado',d:1,salta:1,i(m){m.H.ax=P.x;m.H.ay=P.y;some_(m,{x:P.x,y:P.y,r:66,te:'pedra',k:1.45,racha:1,d:1})}}],
+mg_ovado:[{n:'Cabeçada de Casca',d:.6,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:140,w:14,te:'aco',k:1.15,d:.6,pos:.3})}}],
+mg_verme:[{n:'Abraço de Ossos',d:1,i(m){some_(m,{x:P.x,y:P.y,f:'anel',r:80,r0:44,te:'osso',k:1.2,pos:.9,d:.95});some_(m,{x:P.x,y:P.y,r:42,te:'osso',k:1.3,pos:.9,d:1.5})}}],
+mg_couraca:[{n:'Investida Blindada',d:1.05,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:230,w:27,k:1.6,d:1.05,pos:.35,racha:1})}},{n:'Placas Soltas',d:1,i(){},h(m){roda(m,8,150,'geada',{caco:1,k:.8})}}],
+mg_valete:[{n:'O Prato Principal',d:.9,i(m){some_(m,{x:P.x,y:P.y,r:48,te:'rosa',k:1.2,cai:1,fogo:1,d:.95,fica:2.6})}},{n:'Castiçal',d:.8,i(m){some_(m,{f:'cone',a:ruma(m),r:128,w:.6,te:'rosa',fogo:1,k:1.3,d:.8})}}],
+mg_bobo:[{n:'Cambalhota',d:.7,inv:1,i(m){const a=m.H.a=ruma(m)+rnd(-.12,.12);some_(m,{f:'linha',a,r:200,w:16,te:'lamina',corte:1,k:1.25,d:.7,pos:.3})}},{n:'Malabares',d:.85,i(){},h(m){leque(m,3,.42,170,'lamina',{caco:1,k:.8})}}],
+mg_estatuav:[{n:'Espada de Mármore',d:1.15,i(m){const a=ruma(m);some_(m,{f:'linha',a,r:200,w:24,te:'pedra',racha:1,k:1.7,d:1.15,pos:.6});some_(m,{f:'cone',a,r:120,w:1,te:'pedra',racha:1,k:1.1,d:1.6})}}],
 // monstros comuns: um golpe próprio cada
 mg_afogado:[{n:'Água nos Pulmões',d:.9,i(m){some_(m,{f:'cone',a:ruma(m),r:118,w:.55,te:'mar',k:1.2,len:1.4,col:1})}}],
 mg_contramestre:[{n:'Chicote de Corrente',d:.95,i(m){some_(m,{r:92,te:'aco',k:1.3,corte:1,pos:.35});some_(m,{r:124,te:'aco',k:1,corte:1,pos:.35,d:1.5})}}],
@@ -92,3 +133,6 @@ let NAV=0;async function embarca(){if(NAV)return;const volta=noNorte(),pa=volta?
   q.setTransform(1,0,0,1,0,0);q.textAlign='center';q.font='700 '+Math.round(H*.062)+'px '+fonte;q.lineJoin='round';q.lineWidth=H*.012;q.strokeStyle='#120c1c';q.fillStyle='#ffecaa';const s=volta?'De volta a Aldren':u<.45?'O Quebra-Gelo segue para o norte...':'Morgélia';q.strokeText(s,W/2,H*.13);q.fillText(s,W/2,H*.13);
   if(u>=1||fim&&t>.5)ok();else requestAnimationFrame(passo_)};passo_()});clearInterval(som_);
  const d=D[pa],alvo=volta?'mgn_yrsa':'mgn_yrsa2';await vai(pa,{});const n=NP.find(n=>n.k===alvo);if(n){[P.x,P.y]=perto(n.x-46,n.y+20);cx=P.x-VW/2;cy=P.y-VH/2}c.style.transition='opacity .6s';c.style.opacity=0;setTimeout(()=>c.remove(),650);NAV=0;salva()}
+
+// a mesma pessoa em dois mapas (Seraphine, Eydis, Alwin): quem estiver presente responde pelas missões da outra
+{const MESMA=[['mgn_seraphine3','mgn_seraphine4','mgn_seraphine5','mgn_seraphine6'],['mgn_eydis','mgn_eydis2'],['mgn_alwin','mgn_alwin2']],quem=(k,G)=>presente(k)?k:G.find(presente)||k;for(const q of MISS)for(const c of['de','para']){const k=q[c],G=MESMA.find(g=>g.includes(k));if(G)Object.defineProperty(q,c,{get:()=>quem(k,G),enumerable:true})}}

@@ -991,3 +991,6 @@
 - Medir em número, não no olho: posição x do quadril, do topo da cabeça e dos pés em cada quadro. O balanço costuma vir do tronco inclinado que gira no eixo vertical: a inclinação vira deslocamento lateral.
 - Corrigir na pose (quadril no meio, topo da cabeça em cima do quadril, cabeça de pé, pés perto da linha do meio), nunca deslocando o desenho pronto. Em personagem cabeçudo, olhar o TOPO da cabeça e não a junta do pescoço.
 - Sons: dá para criar golpes, impactos e magias por síntese em camadas (corpo + estalo + brilho) sem baixar nada; 3 variações por golpe e tom levemente sorteado tiram a cara de repetido.
+
+- **Peça na fila errada some calada:** em gerador que junta volumes (`eli`/`cap`) e depois funde numa malha, tudo que é volume tem que entrar ANTES da fusão. O mordomo saiu sem cabeça e ninguém viu na folha pequena: ampliar 3x e olhar de costas antes de dar por pronto.
+- **Ícone com roxo/rosa em fundo magenta:** recortar só por cor fura o desenho. Só é fundo a mancha ligada que tenha magenta puro (verde quase zero).

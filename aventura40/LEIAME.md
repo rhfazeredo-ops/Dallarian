@@ -291,7 +291,15 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Depois de `gera.py lagofundo` ou `gera.py serpes`, rodar `enfeites.py` (flores, caixote, bota e marcas de trenó que as missões citam).
 - Monstros em `ferramentas/mobs_gelo3.txt`: lanterneiro, lanternao (chefe), carangelo, mergulha, serpeo, filhote, domador, mestre (chefe), aprendiz, caoret, pernalta.
 - `testa_historia_morgelia.py`: confere se quem dá e quem recebe cada missão está presente naquele momento da história.
-- Prontos e ainda sem uso: ch_hroth, ch_elyra, ch_vyrmira.
+
+### Parte 4 (26/dez/2026): Vale da Aurora Morta (72-74), Ruínas da Velha Velmor (74-76), Ninho das Serpes de Osso (71-74), Cripta da Rainha (74-77)
+- `cenarios/morgelia4.py`: capítulos 8 e 9 (`mg_45` a `mg_60`, com `dg_ninho` depois da 52 e `dg_cripta` depois da 59), secundárias `mg_s31` a `mg_s41`, artefatos 72 e 74, conjuntos `dga_ninho` e `dga_cripta`, prêmios `mg_apito` e `mg_chave`, 2º chefe do mundo: Lumis (`mg_lumis`, lendário `mg_lant_lumis`).
+- História: os véus mostram o rei perdendo os filhos (Elin e Tor) na neve; a rainha Isaldra entrega metade da aliança e o segredo: ele só cai quando lembrar os dois nomes (usar na fase 3 da raid). Alwin conta que um cavaleiro sem nome fechou a estrada: é o Aldric (próxima parte, Portão dos Juramentos).
+- Mesma pessoa em dois mapas (Seraphine, Eydis, Alwin): lista `MESMA` no fim de `morgelia.js`; quem estiver presente entrega e recebe as missões da outra.
+- `gera.py`: água `aurora`, chão calçado da `velmor`, marcos novos observ, relogio, veu, casav, palacio, fonte, jardim, mesav. Depois de `gera.py velmor` rodar `enfeites.py` (cavalinho, laço, caderno). Material escuro sumindo (porta virando azul) = pôr a cor na lista `viv`.
+- `masmorra.py`: ninho e cripta; enfeites ovo_s, cranio_s, costelao, sarcofago, espelho, estatua_r (peça `marmore`, senão o jogo troca pela estátua de guarda), lustre, trono_d.
+- Monstros em `ferramentas/mobs_gelo4.txt`. Ícones: 3ª folha do dono, `gelo3_ic` (todos em uso).
+- Prontos e ainda sem uso: ch_hroth, ch_elyra, ch_aldric, ch_ysmere, ch_malvek, ch_vharen, ch_vharen2.
 
 ## Sons de combate (25/dez/2026) — `sons.py`, `sons.js`
 
