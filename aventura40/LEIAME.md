@@ -314,3 +314,11 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - `firma()` agora prende o quadril no meio, corta o pulo pela metade, põe o topo da cabeça em cima do quadril (4 voltas de ajuste), deixa a cabeça de pé e aproxima os pés da linha do meio. Medido: topo da cabeça com 0,000 de desvio nos 8 quadros. Vale para todos os heróis, porque todos chamam `firma()`.
 - Refazer só a corrida: `HEROI=x DIRS=0,1,2,3,4,5,6,7 QF=c python3 folha.py` e `QF=i python3 hab.py` (sem `DIRS` a folha sai em branco). Depois `junta.py` leva para `mundo40` só as células mudadas (as folhas de lá têm cores trocadas por `luz_skin.py`) e rodar `luz_skin.py` de novo.
 - Sobrou (fiscal, 25/dez): a cabeça desce 4 a 8 px em q5 e q9 na frente. Se o dono achar que "cabeceia", em `firma()` usar a inclinação média do tronco com ~30% da variação e refazer (testar em thrv e elac).
+
+- Ícones da parte 5 já recortados: `gelo4_ic` (30, ordem do prompt da parte 5), ainda sem uso.
+
+## Tela de início e provador de skins (26/dez/2026)
+- Início (`aventura/jogo/front.js`, `TELAS`): três imagens do dono. `titulo_aldren` desde o começo; `titulo_dragao` ao vencer a raid do dragão (conquista `raid`); `titulo_gelido` ao vencer a raid de Morgélia (conquista `raid_gelo`, CRIAR junto com a raid; e aí a conquista `raid` precisa olhar só a raid do dragão). Em Opções dá para trocar entre as ganhas (o "Testar tudo" libera a escolha). Nome em cima à esquerda, botões em fila embaixo. O dono NÃO quer heróis na frente da imagem. Botões: `cenarios/botoes_inicio.py`.
+- Regra do dono: a história de cada continente leva até a raid, e o chefe final da história é o da raid.
+- Skins (`menu.js`, função `provador`): skin em tamanho de tela no palco do salão, colorida mesmo bloqueada, rostos à esquerda, plaquinha curta à direita (o bonequinho "no jogo" foi tirado: o dono não gostou). Arrastar troca; tocar no herói esconde a interface. O dono reclamou de excesso de informação: não voltar a encher de texto.
+- `paladino_corpo.png` refeito em 960 px a partir da arte original. Ainda em 640 px (sem original aqui): arcano, arqueiro, druida, maga, paladina, xama, orc_ferro, orc_ouro, sacerdotisa_carmesim, sacerdotisa_sol.

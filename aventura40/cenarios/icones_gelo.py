@@ -17,7 +17,7 @@ for i,(s,t) in enumerate(zip(O,T)):
     cy,cx=(s[0].start+s[0].stop)/2,(s[1].start+s[1].stop)/2; dono.setdefault((min(4,int(cy/(H/5))),min(5,int(cx/(W/6)))),[]).append(i+1)
 assert len(dono)==30
 for k in range(30):
-    L=dono[(k//6,k%6)]; m=np.isin(l,L); ys,xs=np.where(m); a=o.copy(); a[~m,3]=0; c=Image.fromarray(a[ys.min():ys.max()+1,xs.min():xs.max()+1].astype('uint8'),'RGBA'); print(k,c.size,end=' '); assert max(c.size)<=S-10,c.size
+    L=dono[(k//6,k%6)]; m=np.isin(l,L); ys,xs=np.where(m); a=o.copy(); a[~m,3]=0; c=Image.fromarray(a[ys.min():ys.max()+1,xs.min():xs.max()+1].astype('uint8'),'RGBA'); print(k,c.size,end=' '); f_=min(1,222/max(c.size)) if SAI=='gelo4_ic' else 1; c=c if f_==1 else c.resize((round(c.width*f_),round(c.height*f_)),Image.LANCZOS); assert max(c.size)<=S-10,c.size
     if SAI=='gelo3_ic' and k in(12,25): c=c.resize((round(c.width*.93),round(c.height*.93)),Image.LANCZOS)
     if k==23 and not N2:   # aliança: limpa a mancha roxa no vão do anel
         z=np.array(c); w=z.astype(int); yy,xx=np.mgrid[:z.shape[0],:z.shape[1]]; X=xx+(S-c.width)//2; Y=yy+(S-c.height)//2; vao=(X>66)&(X<166)&(Y>90)&(Y<122)&(Y<147-.18*X-(X>112)*1); z[vao&(w[...,1]<115)&(w[...,2]>w[...,0]-4)&~((w[...,0]>70)&(w[...,1]>50)&(w[...,2]<w[...,0]))]=0; c=Image.fromarray(z)

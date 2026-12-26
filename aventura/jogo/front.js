@@ -95,15 +95,23 @@
   function janela(h, r) { const d = document.createElement('div'); d.className = 'fd'; d.innerHTML = `<div class="pn">${h}</div>`; T.appendChild(d); d.onclick = e => { const b = e.target.closest('[data-r]'); if (b || e.target === d) { d.remove(); b && r && r(b.dataset.r); } }; return d; }
 
   // =====================  INÍCIO
+  // Imagens do dono. Começa em Aldren; vencer a raid do dragão troca para a do dragão, vencer a raid de Morgélia (conquista raid_gelo, na última parte) troca para a gélida. Em Opções dá para voltar a uma já ganha.
+  // [arquivo, nome, largura, altura, lado que não pode ser cortado (0 esquerda, 1 direita), conquista]
+  const TELAS = [['titulo_aldren', 'Aldren', 1915, 821, 0, ''], ['titulo_dragao', 'Portão do Dragão', 1915, 821, .8, 'raid'], ['titulo_gelido', 'Cidadela Gélida', 1836, 857, .8, 'raid_gelo']];
+  const ganhas = t => { const V = meus().map(save); return TELAS.map((_, i) => i).filter(i => !TELAS[i][5] || V.some(v => t && v.teste || (v.conq || {})[TELAS[i][5]])); };   // t: conta também o "Testar tudo", só para poder escolher em Opções
+  // sem escolha feita, vale a última ganha de verdade; ao ganhar uma nova, ela aparece mesmo que o jogador tenha escolhido outra antes
+  const tela = () => { const G = ganhas(), e = ler('pa_tela', null); return e && e[1] === G.length && ganhas(1).includes(e[0]) ? e[0] : G[G.length - 1]; };
   function inicio() {
-    T.innerHTML = `<img class="fundo px" src="${U}titulo.jpg" alt=""><div class="veu ti"></div><img class="logo px" src="${E}logo.png" alt="Pequena Aventura">
-      <div class="menu"><button class="bt ouro gr" id="go">Iniciar jogo</button><button class="bt" id="cf">Configurações</button></div><div class="ver">versão de teste</div>`;
-    poe = () => { const k = Math.max(VW / 1828, VH / 860), w = 1828 * k, h = 860 * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(VW - w) * .3}px;top:${(VH - h) * .8}px`; $('.logo').style.width = Math.min(350, VW * .5) + 'px'; }; poe(); fagulhas('campo');
-    $('#go').onclick = () => meus().length ? lista() : cria(); $('#cf').onclick = opcoes;
+    const L = meus(), u = ler('pa40_ultimo', null), c = L.includes(u) ? u : L[0], v = c && save(c), [arq, , tw, th, ld] = TELAS[tela()];
+    T.innerHTML = `<img class="fundo px" src="${U}${arq}.jpg" alt=""><div class="veu ti"></div><img class="logo px" src="${E}logo.png" alt="Pequena Aventura">
+      <div class="menu">${c ? `<button class="bi ouro" id="jg"><img class="bu" src="${U}${arte(c, v)}_busto.png" alt=""><span><b>Continuar</b><small>${HER[c].n}, nível ${v.lv}</small></span></button><button class="bi" id="go"><img class="px" src="${E}i_grupo.png" alt=""><b>Heróis</b></button>` : `<button class="bi ouro so" id="go"><b>Começar aventura</b></button>`}<button class="bi" id="cf"><img class="px" src="${E}i_engr.png" alt=""><b>Opções</b></button></div>`;
+    poe = () => { const k = Math.max(VW / tw, VH / th), w = tw * k, h = th * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(VW - w) * ld}px;top:${(VH - h) * .6}px`; $('.logo').style.width = Math.min(205, VW * .3) + 'px'; }; poe(); fagulhas('campo');
+    if (c) $('#jg').onclick = () => { sel = c; joga(c); }; $('#go').onclick = () => L.length ? lista() : cria(); $('#cf').onclick = opcoes;
   }
   function opcoes() {
-    const a = som(), d = janela(`<h2>Configurações</h2><button class="bt" id="o0">Música: ${a[0] ? 'ligada' : 'desligada'}</button><button class="bt" id="o1">Efeitos: ${a[1] ? 'ligados' : 'desligados'}</button><button class="bt" id="o2">Tela cheia</button><button class="bt ouro" data-r="f">Pronto</button>`);
+    const a = som(), d = janela(`<h2>Configurações</h2><button class="bt" id="o0">Música: ${a[0] ? 'ligada' : 'desligada'}</button><button class="bt" id="o1">Efeitos: ${a[1] ? 'ligados' : 'desligados'}</button><button class="bt" id="o2">Tela cheia</button>${ganhas(1).length > 1 ? `<button class="bt" id="o3">Imagem: ${TELAS[tela()][1]}</button>` : ''}<button class="bt ouro" data-r="f">Pronto</button><small class="vs">versão de teste</small>`);
     [0, 1].forEach(i => d.querySelector('#o' + i).onclick = () => { a[i] = a[i] ? 0 : 1; por('pa_audio', JSON.stringify(a)); musica(true); d.remove(); opcoes(); });
+    const o3 = d.querySelector('#o3'); if (o3) o3.onclick = () => { const G = ganhas(1), n = G[(G.indexOf(tela()) + 1) % G.length]; por('pa_tela', JSON.stringify([n, ganhas().length])); inicio(); opcoes(); };
     d.querySelector('#o2').onclick = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} };
   }
 
