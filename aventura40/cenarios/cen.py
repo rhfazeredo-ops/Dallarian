@@ -97,7 +97,7 @@ def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
         h,w=pe[i].shape[:2]
         if x+w>2000: x=0; yy+=lh; lh=0
         W.paste(Image.fromarray(pe[i]),(x,yy)); inf[i]=[x,yy]+inf[i]; x+=w; lh=max(lh,h)
-    W.crop((0,0,2000,yy+lh)).save(f'{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=.17
+    W.crop((0,0,2000,yy+lh)).save(f'{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=float(os.environ.get('RAIO','.17'))
     XX=((np.arange(gw)+.5)*g-IW/2)/PP; YY=CY-((np.arange(gh)+.5)*g-IH/2)/PP/SE; ma=np.array([[bool(anda(X,Y)) for X in XX] for Y in YY]); GX,GY=np.meshgrid(XX,YY)
     for k in COL: ma&=~((np.hypot(GX-k[1],GY-k[2])<=k[3]+r) if k[0]=='c' else ((k[1]-r<GX)&(GX<k[3]+r)&(k[2]-r<GY)&(GY<k[4]+r)))
     ma=ma.astype(np.uint8)

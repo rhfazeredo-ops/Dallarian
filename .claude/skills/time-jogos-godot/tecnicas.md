@@ -994,3 +994,9 @@
 
 - **Peça na fila errada some calada:** em gerador que junta volumes (`eli`/`cap`) e depois funde numa malha, tudo que é volume tem que entrar ANTES da fusão. O mordomo saiu sem cabeça e ninguém viu na folha pequena: ampliar 3x e olhar de costas antes de dar por pronto.
 - **Ícone com roxo/rosa em fundo magenta:** recortar só por cor fura o desenho. Só é fundo a mancha ligada que tenha magenta puro (verde quase zero).
+
+## Pintar faixa em bicho modelado (cinta de sela, coleira)
+- Capa ou cinta feita por caixa em volta do corpo precisa de **piso na altura da barriga**. Sem isso ela pinta as patas que passam por baixo na corrida, e a tira pisca. Só aparece nos quadros em que as patas se juntam: conferir os 8 quadros de lado, não só o parado.
+- Antes de renderizar uma família inteira (60 folhas = 1 h), renderizar **uma folha completa por espécie** e passar o fiscal de animação nela.
+## Artes de personagem do mesmo tamanho na tela
+- Nunca ajustar pela imagem inteira: chifre, chapéu, cajado e fogo encolhem o corpo. Guardar por arte onde fica o topo da cabeça e o centro do corpo, e escalar da cabeça ao pé.
