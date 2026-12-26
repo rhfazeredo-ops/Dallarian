@@ -337,3 +337,13 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Ribeira nova** (2160x1458): `TAM=2160x1458 CENTRO=.75 RAIO=.27 python3 ribeira.py`. Moita e flor não têm colisão. Não rodar `remenda.py`/`tira_arvore.py` de ribeira em cima dela.
 - **Colisão:** `contorna()` (motor.js) escorrega nas quinas em vez de travar. Mapa com a colisão pintada: `ferramentas/mapa_colisao.py <mapa> <saida.png>`.
 - **Comprar ou ganhar montaria:** recado no meio da tela com o nome na cor da raridade, não passa pela bolsa.
+
+### Parte 5 (26/dez/2026): Estrada dos Joelhos Dobrados (76-78), Trono Branco (78-80), Portão dos Juramentos (77-80)
+- `cenarios/morgelia5.py`: capítulos 10 e 11 (`mg_61` a `mg_80`, com `dg_portao` depois da 69), secundárias `mg_s42` a `mg_s54`, artefatos 76 e 78, conjuntos `dga_portao`, prêmios `mg_cachecol`, `mg_solcristal`, `mg_cavalinho`, 3º chefe do mundo: Hrimna (`mg_avalanche`, lendário `mg_lua_hrimna`).
+- História: as juras foram assinadas pelo rei à revelia; o Aldric nunca disse sim. Vencido no portão, ele lembra pelo cachecol da Clara e volta (meio gelo, coração bate uma vez por minuto). A coroa ficou pronta com 17 espadas e um buraco. A Ilse guarda a cantiga de ninar do rei (usar na raid). O cavalinho do Tor e o laço da Elin foram deixados no trono. A porta da Cidadela abre na raid.
+- `ap1:1` no NPC: ele já aparece quando a missão do `ap` está pronta para entregar (Aldric na saída da dungeon).
+- `gera.py`: marcos novos muralhaj, romaria, laje18, correntao, carrocao, cidadela, tronao, molde, espadao, coro, bandeiras; `FIXO` põe marco em lugar certo; `romeiro()` ladeia a estrada; `crescente()` desenha lua limpa. Mapas novos com 96 cores (`n=96`): com 56, pedra e madeira puxam para ferrugem.
+- `masmorra.py`: portao; enfeites elmos, juras, grade, balista, brasao.
+- Monstros em `ferramentas/mobs_gelo5.txt`: penitente, cavalosem, joelhado, corista, titan, espadas, muralha, besteira, mastim; chefes de missão cobrador e fundidor; avalanche.
+- Teste: `ferramentas/testa_parte5.py historia|golpes|chefes`.
+- **Guardados para a raid:** ícones `gl_` capareal, cetrogelo, coroalaminas, foicereal, mascorista, olhoelyra, agulhamalvek, marteloforja, meiaalianca, lacoazul; modelos ch_hroth, ch_elyra, ch_ysmere, ch_malvek e **ch_vharen3** (`ferramentas/vharen3.txt`), feito pela arte do dono de 26/dez: rei guerreiro de armadura, coroa de espadas, espadão com a aurora. É ele o chefe final. `ch_vharen` e `ch_vharen2` (o velho de manto) ficam só para a fase do homem.

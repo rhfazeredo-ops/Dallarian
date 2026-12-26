@@ -6,7 +6,7 @@ class M:   # Morgélia: nomes e níveis (as terras ainda fechadas aparecem apaga
     nome=dict(ultima_chama='Última Chama',costa_ossos='Costa dos Ossos Brancos',tundra='Tundra do Longo Uivo',vidrofrio='Floresta de Vidro Frio',geada='Campos da Geada',skarn='Lar dos Skarn',lagofundo='Lago Sem Fundo',serpes='Penhascos das Serpes',aurora='Vale da Aurora Morta',velmor='Ruínas da Velha Velmor',joelhos='Estrada dos Joelhos Dobrados',tronob='Trono Branco')
     NV=dict(costa_ossos=(60,62),tundra=(62,64),vidrofrio=(64,66),geada=(66,68),lagofundo=(68,70),serpes=(70,72),aurora=(72,74),velmor=(74,76),joelhos=(76,78),tronob=(78,80)); CID=None; INI={}
     E=[('ultima_chama','costa_ossos'),('costa_ossos','tundra'),('tundra','vidrofrio'),('vidrofrio','geada'),('geada','skarn'),('skarn','lagofundo'),('lagofundo','serpes'),('geada','aurora'),('serpes','aurora'),('aurora','velmor'),('velmor','joelhos'),('joelhos','tronob')]
-    ABERTO={'ultima_chama','costa_ossos','tundra','vidrofrio','geada','skarn','lagofundo','serpes','aurora','velmor'}
+    ABERTO={'ultima_chama','costa_ossos','tundra','vidrofrio','geada','skarn','lagofundo','serpes','aurora','velmor','joelhos','tronob'}
 W,H=1000,790; S=2
 P=dict(ultima_chama=(300,640),costa_ossos=(445,655),tundra=(440,545),vidrofrio=(575,560),geada=(560,440),skarn=(700,470),lagofundo=(800,390),serpes=(820,260),aurora=(660,310),velmor=(505,290),joelhos=(375,225),tronob=(480,110))
 P={k:(x+16,y+36) for k,(x,y) in P.items()}
@@ -85,6 +85,6 @@ for k,(x,y) in P.items():
     Y=y*S+(14 if k not in M.NV else -10*(len(L)-1)-6); X=x*S
     for l in L: tx(X,Y,l,F(16),(255,206,110) if k=='ultima_chama' else (255,255,255) if ab_ else (176,186,206)); Y+=19
     if k in M.NV: a,b=M.NV[k]; tx(X,Y+3,f'{a}–{b}',F(20),(150,226,255) if ab_ else (150,160,184))
-tx(300,150,'Morgélia',F(56),(214,236,255)); tx(300,204,'o continente gelado',F(24),(230,236,244)); tx(300,240,'níveis 60 a 80',F(24),(150,226,255)); tx(300,290,'nomes apagados: terras ainda sob a geada',F(16),(176,186,206))
+tx(300,150,'Morgélia',F(56),(214,236,255)); tx(300,204,'o continente gelado',F(24),(230,236,244)); tx(300,240,'níveis 60 a 80',F(24),(150,226,255)); pass
 print({k:[x*S,y*S] for k,(x,y) in P.items()})
 im.save('/home/claude/mundo40/continente_gelo.png'); print('OK',im.size)

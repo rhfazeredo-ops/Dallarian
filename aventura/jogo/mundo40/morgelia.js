@@ -104,6 +104,38 @@ mg_couraca:[{n:'Investida Blindada',d:1.05,inv:1,i(m){const a=m.H.a=ruma(m);some
 mg_valete:[{n:'O Prato Principal',d:.9,i(m){some_(m,{x:P.x,y:P.y,r:48,te:'rosa',k:1.2,cai:1,fogo:1,d:.95,fica:2.6})}},{n:'Castiçal',d:.8,i(m){some_(m,{f:'cone',a:ruma(m),r:128,w:.6,te:'rosa',fogo:1,k:1.3,d:.8})}}],
 mg_bobo:[{n:'Cambalhota',d:.7,inv:1,i(m){const a=m.H.a=ruma(m)+rnd(-.12,.12);some_(m,{f:'linha',a,r:200,w:16,te:'lamina',corte:1,k:1.25,d:.7,pos:.3})}},{n:'Malabares',d:.85,i(){},h(m){leque(m,3,.42,170,'lamina',{caco:1,k:.8})}}],
 mg_estatuav:[{n:'Espada de Mármore',d:1.15,i(m){const a=ruma(m);some_(m,{f:'linha',a,r:200,w:24,te:'pedra',racha:1,k:1.7,d:1.15,pos:.6});some_(m,{f:'cone',a,r:120,w:1,te:'pedra',racha:1,k:1.1,d:1.6})}}],
+// ---- parte 5: o Cavaleiro sem Nome, Estrada dos Joelhos Dobrados e Trono Branco
+// O Cavaleiro sem Nome (Aldric): investida de escudo, a porta que empurra, as doze espadas guardadas, corte triplo e a guarnição
+dgb_portao:[{n:'Investida de Escudo',d:1,inv:1,nh:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:330,w:38,te:'aco',k:1.65,pos:.4,racha:1,d:1});some_(m,{f:'cone',a,r:210,w:1.1,te:'geada',k:1.2,d:1.6,pos:.6})}},
+ {n:'Segurem a Porta',d:1.2,i(m){const a=ruma(m),b=a+Math.PI/2,v=Math.random()<.5?-1:1,L=m.hp<m.mhp*.5?3:2;for(let j=0;j<L;j++){const s=j%2?-v:v;for(let i=0;i<7;i++){const u=(i-3)*56;if(Math.sign(u)===s&&Math.abs(u)<120)continue;const p=anda_(m.x,m.y,b,u);some_(m,{x:p[0],y:p[1],f:'linha',a,r:330,w:25,te:'aco',k:1.35,racha:1,pos:.5,d:1.15+j*.62})}}}},
+ {n:'Doze Espadas',d:1.05,rep:.16,i(m){const s=rnd(0,TAU),X=P.x,Y=P.y;m.H.n=11;for(let i=0;i<12;i++){const a=s+i*TAU/12,p=anda_(X,Y,a,i%2?150:86);some_(m,{x:p[0],y:p[1],f:'linha',a:a+Math.PI,r:i%2?190:130,w:13,te:'geada',corte:1,k:1.15,pos:.6,d:1.05+i*.16})}}},
+ {n:'Ordem de Batalha',d:.85,rep:.42,i(m){const a=ruma(m),n=m.hp<m.mhp*.5?5:3;m.H.n=n-1;for(let i=0;i<n;i++)i===n-1?some_(m,{f:'anel',r:190,r0:70,te:'geada',k:1.4,racha:1,d:.95+i*.42}):some_(m,{f:'cone',a:a+(i%2?.5:-.5),r:195,w:.62,te:'aco',corte:1,k:1.25,pos:.3,d:.85+i*.42})}},
+ {n:'Guarnição, em Forma!',d:1.1,so:.7,i(){},h(m){invoca(m,3,'geada')}}],
+// O Cobrador de Juras: linhas de tinta, a pena que risca, contrato que prende e lacres que estouram
+mg_cobrador:[{n:'Risque na Linha',d:1,i(m){const a=ruma(m),b=a+Math.PI/2;for(let i=-3;i<4;i++){const p=anda_(P.x,P.y,b,i*46),q=anda_(p[0],p[1],a+Math.PI,170);some_(m,{x:q[0],y:q[1],f:'linha',a,r:340,w:14,te:'sombra',corte:1,k:1.1,pos:.4,d:1+(i+3)*.17})}}},
+ {n:'Assine Aqui',d:1.1,i(m){some_(m,{x:P.x,y:P.y,r:56,te:'sol',k:.8,pre:.9,d:1.05});some_(m,{x:P.x,y:P.y,f:'anel',r:128,r0:62,te:'sombra',k:1.3,d:1.6})}},
+ {n:'Pena Longa',d:.9,rep:.45,i(m){const a=ruma(m),n=m.hp<m.mhp*.5?4:3;m.H.n=n-1;for(let i=0;i<n;i++)some_(m,{f:'cone',a:a+(i%2?.6:-.6),r:205,w:.8,te:'aco',corte:1,k:1.3,pos:.3,d:.9+i*.45})}},
+ {n:'Lacre Vencido',d:1,i(m){for(let i=0;i<9;i++){const p=i%3?perto_p(40,200):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:42,te:'sangue',k:1.15,d:1+i*.15,cai:1})}},h(m){roda(m,8,130,'sombra',{alma:1,m:4})}}],
+// O Fundidor da Coroa: marteladas em onda, prata derramada, fagulhas e a coroa que aperta
+mg_fundidor:[{n:'Martelo da Lua',d:1.1,i(m){const a=ruma(m),p=anda_(m.x,m.y,a,86);some_(m,{x:p[0],y:p[1],r:78,te:'pedra',k:1.7,racha:1,d:1.1});for(let i=1;i<3;i++)some_(m,{x:p[0],y:p[1],f:'anel',r:78+i*72,r0:14+i*72,te:'auror',k:1.15,racha:1,d:1.1+i*.45})}},
+ {n:'Prata Derramada',d:1,i(m){const a=ruma(m);for(let j=-1;j<2;j++)for(let i=0;i<5;i++){const p=anda_(m.x,m.y,a+j*.5+Math.sin(i)*.08,64+i*48);some_(m,{x:p[0],y:p[1],r:33,te:'rosa',k:1,fogo:1,d:1+i*.13+Math.abs(j)*.2,fica:3.4})}}},
+ {n:'Fagulhas',d:.9,i(){},h(m){leque(m,m.hp<m.mhp*.5?11:7,.2,170,'auror',{caco:1,k:.85});setTimeout(()=>{if(MB.includes(m)&&m.hp>0)leque(m,6,.24,130,'rosa',{caco:1,k:.8})},520)}},
+ {n:'A Coroa Aperta',d:1.5,i(m){for(let i=0;i<4;i++)some_(m,{x:P.x,y:P.y,f:'anel',r:250-i*56,r0:194-i*56,te:'auror',k:1.2,d:1.1+i*.42})}}],
+// Hrimna, a Primeira Avalanche (chefe do mundo): onda de neve, punhos, bolas de neve e o vilarejo que chama
+mg_avalanche:[{n:'Desmoronar',d:1.25,i(m){const a=ruma(m),b=a+Math.PI/2,v=Math.floor(rnd(0,6));for(let i=0;i<7;i++)if(i!==v&&i!==v+1){const p=anda_(m.x,m.y,b,(i-3)*70);some_(m,{x:p[0],y:p[1],f:'linha',a,r:400,w:34,te:'geada',k:1.5,racha:1,pos:.5,d:1.25+(i%3)*.22})}}},
+ {n:'Dois Punhos',d:1.15,i(m){some_(m,{x:P.x,y:P.y,r:92,te:'pedra',k:1.8,racha:1,d:1.15});some_(m,{x:P.x,y:P.y,f:'anel',r:186,r0:98,te:'geada',k:1.3,racha:1,d:1.7});some_(m,{x:P.x,y:P.y,f:'anel',r:285,r0:192,te:'geada',k:1.1,racha:1,d:2.25})}},
+ {n:'Bola de Neve',d:1,i(){},h(m){const f_=()=>{if(!MB.includes(m)||m.hp<=0)return;const a=ruma(m);for(const s of[-.32,0,.32])tiro({x:m.x,y:m.y-30,a:a+s,v:150,te:'geada',r:17,m:3.6,m_:m,k:1.2,len:1})};f_();setTimeout(f_,700);if(m.hp<m.mhp*.5)setTimeout(f_,1400)}},
+ {n:'Granizo',d:1,i(m){for(let i=0;i<14;i++){const p=i%3?perto_p(40,270):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:46,te:'geada',cai:1,racha:1,k:1.15,d:1+i*.13})}}},
+ {n:'As Janelas Acesas',d:1.6,i(m){some_(m,{r:125,te:'sol',k:1.8,puxa:92,gira:1,d:1.7})}}],
+mg_penitente:[{n:'Lápide',d:1,i(m){const a=ruma(m),p=anda_(m.x,m.y,a,52);some_(m,{x:p[0],y:p[1],r:62,te:'pedra',k:1.5,racha:1,d:1});some_(m,{f:'linha',a,r:190,w:13,te:'pedra',k:1,racha:1,d:1.4,pos:.6})}}],
+mg_cavalosem:[{n:'Carga sem Cavaleiro',d:.8,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:285,w:20,te:'geada',k:1.5,d:.8,pos:.35})}},{n:'Coice',d:.75,i(m){some_(m,{f:'cone',a:ruma(m),r:122,w:.6,te:'aco',k:1.35,racha:1,d:.75})}}],
+mg_joelhado:[{n:'Maça de Gelo',d:1.05,i(m){const a=ruma(m);some_(m,{f:'cone',a,r:140,w:.85,te:'geada',k:1.5,racha:1,d:1.05});some_(m,{f:'anel',r:170,r0:112,te:'geada',k:1,d:1.5})}},{n:'De Joelhos',d:1.1,i(m){some_(m,{x:P.x,y:P.y,r:58,te:'geada',k:1.1,pre:.7,d:1.1,puxa:40})}}],
+mg_corista:[{n:'Acorde Mudo',d:.95,i(){},h(m){roda(m,7,105,'prisma',{seg:.9,m:4,alma:1,k:.75})}},{n:'Nota Aguda',d:.9,i(m){some_(m,{f:'linha',a:ruma(m),r:270,w:12,te:'prisma',feixe:1,k:1.25,d:.9,pos:.4})}}],
+mg_espadas:[{n:'Rajada de Lâminas',d:.75,i(m){const a=ruma(m);for(let i=0;i<3;i++)some_(m,{f:'linha',a:a+(i-1)*.26,r:210,w:11,te:'lamina',corte:1,k:1.2,pos:.35,d:.75+i*.15})}},{n:'Ciranda',d:.9,i(m){some_(m,{f:'anel',r:128,r0:50,te:'lamina',corte:1,k:1.25,gira:1,d:.9})}}],
+mg_titan:[{n:'Pancada Branca',d:1.15,i(m){some_(m,{r:108,te:'geada',k:1.6,racha:1,d:1.15});some_(m,{f:'anel',r:180,r0:116,te:'pedra',k:1.05,racha:1,d:1.7})}},{n:'Atirar Entulho',d:1,i(){},h(m){leque(m,3,.3,155,'pedra',{caco:1,k:1,m:3})}}],
+mg_muralha:[{n:'Empurrão de Portão',d:.9,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:165,w:32,te:'aco',k:1.35,racha:1,d:.9,pos:.4})}},{n:'Estocada por Cima',d:.8,i(m){some_(m,{f:'linha',a:ruma(m),r:180,w:12,te:'lamina',corte:1,k:1.45,d:.8,pos:.35})}}],
+mg_besteira:[{n:'Dardo Perfurante',d:.95,i(m){some_(m,{f:'linha',a:ruma(m),r:330,w:10,te:'geada',k:1.5,feixe:1,d:.95,pos:.4})}},{n:'Chuva de Dardos',d:1,i(m){for(let i=0;i<4;i++){const p=i?perto_p(24,80):[P.x,P.y];some_(m,{x:p[0],y:p[1],r:30,te:'geada',cai:1,d:.95+i*.14})}}}],
+mg_mastim:[{n:'Mordida de Ferro',d:.65,inv:1,i(m){const a=m.H.a=ruma(m);some_(m,{f:'linha',a,r:200,w:17,te:'sangue',k:1.4,d:.65,pos:.3})}}],
 // monstros comuns: um golpe próprio cada
 mg_afogado:[{n:'Água nos Pulmões',d:.9,i(m){some_(m,{f:'cone',a:ruma(m),r:118,w:.55,te:'mar',k:1.2,len:1.4,col:1})}}],
 mg_contramestre:[{n:'Chicote de Corrente',d:.95,i(m){some_(m,{r:92,te:'aco',k:1.3,corte:1,pos:.35});some_(m,{r:124,te:'aco',k:1,corte:1,pos:.35,d:1.5})}}],
@@ -135,4 +167,4 @@ let NAV=0;async function embarca(){if(NAV)return;const volta=noNorte(),pa=volta?
  const d=D[pa],alvo=volta?'mgn_yrsa':'mgn_yrsa2';await vai(pa,{});const n=NP.find(n=>n.k===alvo);if(n){[P.x,P.y]=perto(n.x-46,n.y+20);cx=P.x-VW/2;cy=P.y-VH/2}c.style.transition='opacity .6s';c.style.opacity=0;setTimeout(()=>c.remove(),650);NAV=0;salva()}
 
 // a mesma pessoa em dois mapas (Seraphine, Eydis, Alwin): quem estiver presente responde pelas missões da outra
-{const MESMA=[['mgn_seraphine3','mgn_seraphine4','mgn_seraphine5','mgn_seraphine6'],['mgn_eydis','mgn_eydis2'],['mgn_alwin','mgn_alwin2']],quem=(k,G)=>presente(k)?k:G.find(presente)||k;for(const q of MISS)for(const c of['de','para']){const k=q[c],G=MESMA.find(g=>g.includes(k));if(G)Object.defineProperty(q,c,{get:()=>quem(k,G),enumerable:true})}}
+{const MESMA=[['mgn_seraphine3','mgn_seraphine4','mgn_seraphine5','mgn_seraphine6','mgn_seraphine7','mgn_seraphine8'],['mgn_eydis','mgn_eydis2','mgn_eydis3'],['mgn_alwin','mgn_alwin2','mgn_alwin3'],['mgn_aldric5','mgn_aldric6'],['mgn_sigrun3','mgn_sigrun4']],quem=(k,G)=>presente(k)?k:G.find(presente)||k;for(const q of MISS)for(const c of['de','para']){const k=q[c],G=MESMA.find(g=>g.includes(k));if(G)Object.defineProperty(q,c,{get:()=>quem(k,G),enumerable:true})}}

@@ -1079,7 +1079,24 @@
    ],
    "seguro": false,
    "vizinhos": [
-    "velmor"
+    "velmor",
+    "tronob"
+   ],
+   "ref": []
+  },
+  "tronob": {
+   "nome": "Trono Branco",
+   "grade": [
+    20,
+    4
+   ],
+   "nivel": [
+    78,
+    80
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "joelhos"
    ],
    "ref": []
   }
