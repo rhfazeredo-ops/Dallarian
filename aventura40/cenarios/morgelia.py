@@ -2,7 +2,7 @@
 Regra do dono: os artefatos mg_* e dga_frota* só caem em Morgélia (monstros, chefes, dungeons, raid); nunca são vendidos."""
 import json,random,re
 F='/home/claude/mundo40/base.js'; s=open(F).read(); B=json.loads(s[len('const B='):-1])
-MEU=lambda k:bool(re.match(r'(mg_|dga_frota|dg_frota|dgb_frota|mgn_|rib_mg|frota)',k))
+MEU=lambda k:bool(re.match(r'(mg_|dga_frota|dg_frota|dgb_frota|mgn_|rib_mg|frota|dga_urso|dg_urso|dgb_urso|urso)',k))
 for t in('it','npc','loj','mob','dg','conj','voo'): B[t]={k:v for k,v in B[t].items() if not MEU(k)}
 B['miss']=[q for q in B['miss'] if not MEU(q['id'])]; B['mapa']={k:v for k,v in B['mapa'].items() if not v.get('mg')}
 CO=dict(pele=(236,196,164),ruivo=(196,84,48),loiro=(236,200,110),preto=(44,36,48),grisalho=(176,176,186),castanho=(110,72,48))
@@ -40,7 +40,7 @@ mapa('ultima_chama','Última Chama',None,[632,1352],[('mgn_halla',None),('mgn_al
  portas=dict(taverna0=['i_taverna',['mgn_oddvar']],loja0=['i_loja',['mgn_torvin']],casa0=['i_casa',['mgn_brynja']],casa1=['i_casa',[]],casa2=['i_casa',[]],casa3=['i_casa',[]]))
 B['mapa']['ultima_chama']['npcs'].pop()
 mapa('costa_ossos','Costa dos Ossos Brancos',[60,62],[922,1382],[('mgn_freya',(.5,.71)),('mgn_nils',(.61,.57)),('mgn_ingvar_',None)],[['mg_afogado',44,9],['mg_arpoeiro',26,6],['mg_morsa',26,5]],['tundra','ultima_chama']); B['mapa']['costa_ossos']['npcs'].pop()
-mapa('tundra','Tundra do Longo Uivo',[62,64],[912,1162],[('mgn_sigga',(.8,.55)),('mgn_ulf',(.74,.62)),('mgn_ingrun',(.56,.77)),('mgn_kari',(.44,.3))],[['mg_lobo',44,10],['mg_lamento',24,6],['mg_mamute',16,3],['mg_cavaleiro',22,5],['mg_urgoth',1,0,[.25,.44]]],['costa_ossos'])
+mapa('tundra','Tundra do Longo Uivo',[62,64],[912,1162],[('mgn_sigga',(.62,.47)),('mgn_ulf',(.77,.4)),('mgn_ingrun',(.2,.39)),('mgn_kari',(.44,.47))],[['mg_lobo',44,10],['mg_lamento',24,6],['mg_mamute',16,3],['mg_cavaleiro',22,5],['mg_urgoth',1,0,[.24,.71]]],['costa_ossos'])
 B['mapa']['porto']['npcs']=[n for n in B['mapa']['porto']['npcs'] if not MEU(n[0])]+[['mgn_yrsa',.46,.715,1]]
 B['mapa']['cidade']['npcs']=[n for n in B['mapa']['cidade']['npcs'] if not MEU(n[0])]+[['mgn_seraphine2',.72,.3]]
 B['mapa']['dg_frota']=dict(n='Frota Congelada',nv=[60,63],dg=1,npcs=[],sp=[['mg_afogado',24,4],['mg_arpoeiro',22,4],['mg_contramestre',14,2],['mg_lamento',12,2],['dgb_frota',1,0]],viz=[],mg=1)
@@ -51,10 +51,10 @@ mob('mg_afogado','Marujo Afogado','afogado',1.2,1.15,88,160,14,lo=[['mg_moeda',.
 mob('mg_arpoeiro','Arpoeiro da Frota','arpoeiro',1.1,1.2,78,200,15,ti='orbe',lo=[['mg_moeda',.35]])
 mob('mg_contramestre','Contramestre Morto','afogado',2.3,1.45,84,180,18,c=dict(lenco=[40,44,60],camisa=[120,60,66],listra=[70,34,44],calca=[44,44,58]),lo=[['mg_moeda',.6]])
 mob('mg_morsa','Morsa de Presa Longa','morsa',1.75,1.25,62,130,26,lo=[['mg_presa',.5]])
-mob('mg_lobo','Lobo Sem Sono','lobop',1.15,1.25,118,190,20,lo=[['mg_pele',.5]])
+mob('mg_lobo','Lobo Sem Sono','lobop',1.15,1.25,118,190,20,rt=0.62,lo=[['mg_pele',.5]])
 mob('mg_lamento','Lamento','lamento',1.05,1.25,84,180,15,ti='orbe',lo=[['mg_no',.4]])
 mob('mg_cavaleiro','Cavaleiro da Geada','cavgeada',1.8,1.4,80,170,18,lo=[['mg_no',.5]])
-mob('mg_mamute','Mamute Lanudo','mamute',3.2,1.5,66,120,42,lo=[['mg_presa',.8],['mg_pele',.6]])
+mob('mg_mamute','Mamute Lanudo','mamute',3.2,1.5,66,120,42,rt=0.7,lo=[['mg_presa',.8],['mg_pele',.6]])
 mob('mg_arauto','Arauto da Geada','cavgeada',7,1.6,88,200,24,c=dict(ferro=[40,44,64],ferro2=[150,160,190],capa=[120,36,52],capa2=[84,26,40]),ch=1,lo=[['mg_no',1]])
 mob('mg_urgoth','Urgoth, a Manada Morta','ch_urgoth',60,2.0,74,190,70,ch=3,lo=[['mg_presa',1]],ep=['mg_presa_urgoth'])
 mob('dgb_frota','Capitã Morwenna','ch_morwenna',19,2,84,200,34,ch=1,lo=[['mg_moeda',1]])
@@ -121,13 +121,13 @@ mi('mg_08',SE,SE,'O Frio que Levanta','Preciso ver com os meus olhos como ele fa
 mi('mg_09',HA,'mgn_sigga','A Batedora','A Sigga subiu para a Tundra do Longo Uivo, ao norte da costa, e não mandou sinal. Ela sempre manda sinal. Encontre a menina.','Eu mandei sinal, sim! Três fogueiras! Alguém apagou as três. E não foi vento, porque vento não deixa pegada de bota de ferro.',T('Sigga Pé-Leve','tundra'),61,'mg_08',1)
 mi('mg_10','mgn_sigga','mgn_sigga','O Longo Uivo','Os lobos daqui não dormem mais. Também não comem. Só correm atrás de quem ainda está quente. Derrube 10 e a gente consegue passar.','Ouviu? Silêncio. Fazia um ano que eu não ouvia silêncio. Pena que não vai durar.',K('mg_lobo',10,'Lobo Sem Sono','tundra'),62,'mg_09',1)
 mi('mg_11','mgn_sigga','mgn_sigga','O Escudeiro','Achei um dos seus, um garoto de Aldren que veio no navio do comandante. Está escondido entre os túmulos e não consegue andar sozinho. Traga ele até aqui, e fique de olho nos cavaleiros.','O garoto está vivo. Mas olhe a mão dele. Está ficando azul, e ele diz que não dói. Isso é a pior parte: não dói.',
- dict(k='escort',n=1,q='mgn_caido',de=[.33,.65],pa=[.78,.58],em=[['mg_cavaleiro',2],['mg_lobo',3]],r='Leve Alwin em segurança',m='tundra'),62,'mg_10',1)
+ dict(k='escort',n=1,q='mgn_caido',de=[.37,.59],pa=[.6,.49],em=[['mg_cavaleiro',2],['mg_lobo',3]],r='Leve Alwin em segurança',m='tundra'),62,'mg_10',1)
 mi('mg_12','mgn_sigga','mgn_sigga','A Geada Eterna','Tem gente parada no caminho das pedras. Gente viva. Eu chamei e eles sorriram. Vá olhar, eu não tenho coragem.','Então é isso que ele oferece. Sem dor, sem fome, sem saudade. E eles aceitaram sorrindo. Eu preferia que fossem monstros.',
- IN([[.5,.55,[['','Uma família de mãos dadas, coberta de geada fina. Os olhos se mexem.'],['','Venha. Aqui não dói mais nada.'],['H','... Eles estão conscientes.']]],[.14,.28,[['','Um velho sentado ao lado da ossada de um mamute. Sorri. Uma lágrima congelou no meio do rosto.']]],[.4,.29,[['','No alto da torre, uma batedora ainda segura a tocha apagada. No gelo, ela escreveu com a unha: NÃO DIGA SIM.']]]],'Pessoas congeladas','Olhar de perto','tundra'),63,'mg_11',1,
+ IN([[.29,.465,[['','Uma família de mãos dadas, coberta de geada fina. Os olhos se mexem.'],['','Venha. Aqui não dói mais nada.'],['H','... Eles estão conscientes.']]],[.655,.31,[['','Um velho parado ao lado da ossada de um mamute. Sorri. Uma lágrima congelou no meio do rosto.']]],[.135,.545,[['','No alto da torre, uma batedora ainda segura a tocha apagada. No gelo, ela escreveu com a unha: NÃO DIGA SIM.']]]],'Pessoas congeladas','Olhar de perto','tundra'),63,'mg_11',1,
  cf=[['mgn_sigga','A da torre era a minha professora.'],['H','Ela avisou. "Não diga sim."'],['mgn_sigga','Então ninguém diz. Nem que ele prometa a mãe da gente de volta. Combinado?'],['H','Combinado.']])
 mi('mg_13',SE,SE,'Nós de Geada','Os lamentos e os cavaleiros carregam nós de geada no peito, onde ficava o coração. Traga 8. Se eu entender o nó, talvez consiga salvar o Alwin.','Eu soltei um. O Alwin gritou de dor, e foi o som mais bonito que ouvi este mês. Ele voltou. Dá para trazer alguém de volta, se for rápido.',L_('mg_lamento',8,'Nó de Geada','tundra',.75),63,'mg_12',1)
 mi('mg_14',AL,AL,'O Arauto','Um cavaleiro subiu a colina das pedras em pé e está chamando por você, pelo nome. Eu vou junto. Seja o que for que ele oferecer, a resposta é não.','Você ouviu a voz mudar no fim? Não era o cavaleiro que estava falando. Ele sabe quem você é, sabe quem eu sou. E sabe da Clara. A Halla diz que existe um povo a leste que não se ajoelha: os gigantes de Skarn. É para lá que a gente vai.',
- K('mg_arauto',1,'Arauto da Geada','tundra'),64,'mg_13',1,sp=[['mg_arauto',1,[.61,.68]],['mg_cavaleiro',2,[.61,.68]]],
+ K('mg_arauto',1,'Arauto da Geada','tundra'),64,'mg_13',1,sp=[['mg_arauto',1,[.27,.36]],['mg_cavaleiro',2,[.27,.36]]],
  ci=[['mg_v','Matador do Eclipse. Você libertou a minha dragoa. Eu devia agradecer: ela dava trabalho.'],['H','Vharen.'],['mg_v','Você carrega tanta gente morta nas costas. Eu posso devolver todas. Basta uma palavra.'],[AL,'A palavra é "não". Quer que eu soletre?']],
  cf=[['mg_v','Comandante Valmont. A sua menina tosse à noite. Você sabia?'],[AL,'Não fale da minha filha.'],['mg_v','No meu reino, nenhuma criança tosse. Pense nisso. Eu tenho muito tempo.'],['H','Aldric. Olhe para mim. Ele mente.'],[AL,'Eu sei. É que ele mente tão bem...']])
 # dungeon e secundárias
@@ -140,9 +140,10 @@ mi('mg_s5','mgn_eirik','mgn_eirik','Ferro do Fundo','Agora faltam pregos. Os mar
 mi('mg_s6','mgn_ulf','mgn_ulf','Manada Assustada','Os mamutes estão fugindo de alguma coisa e pisando em tudo. Eu amo esses bichos, mas alguém vai morrer. Afaste 4 dos mais bravos.','Doeu em mim também. Eles não fogem dos lobos. Fogem de um dos seus.',K('mg_mamute',4,'Mamute Lanudo','tundra'),62)
 mi('mg_s7','mgn_ulf','mgn_ulf','A Manada Morta','Urgoth era o maior de todos. Meu avô montava nele. Agora ele anda com as costelas de fora e chama os vivos para seguir atrás. Derrube Urgoth. Leve amigos ou leve coragem.','Ouvi o chão tremer daqui. Meu avô ia chorar. Eu também vou, assim que você virar as costas.',K('mg_urgoth',1,'Urgoth, a Manada Morta','tundra'),63,'mg_s6',g=[['pocao5',5]])
 mi('mg_s8','mgn_ingrun','mgn_ingrun','As Pedras Paradas','As pedras em pé marcavam o nascer do sol. Há dois anos a sombra delas não sai do lugar. Leia o que está gravado em cada uma.','"Quando a aurora faltar, procure a outra metade." Metade de quê, viajante? Você sabe de alguma coisa e está fazendo cara de quem sabe.',
- IN([[.57,.73,'A primeira pedra mostra um rei com uma coroa de lua inteira.'],[.61,.78,'A segunda mostra a coroa partida em duas.'],[.67,.72,'A terceira mostra um homem ajoelhado, sozinho, sem coroa nenhuma. Parece triste.']],'Pedras lidas','Ler','tundra'),62)
+ IN([[.125,.335,'A primeira pedra mostra um rei com uma coroa de lua inteira.'],[.153,.37,'A segunda mostra a coroa partida em duas.'],[.204,.37,'A terceira mostra um homem ajoelhado, sozinho, sem coroa nenhuma. Parece triste.']],'Pedras lidas','Ler','tundra'),62)
 mi('mg_s9','mgn_kari','mgn_kari','A Prova da Batedora','A Sigga disse que só vira batedora quem buscar musgo-de-lobo no meio da tundra, sozinha. Mas ela não disse nada sobre pedir ajuda. Traga 6 punhados?','Se ela perguntar, fui eu. Se ela não acreditar, foi você, mas eu supervisionei.',dict(k='collect',n=6,r='Musgo-de-lobo',m='tundra'),62)
-mi('mg_s10','mgn_kari','mgn_sigga','Três Fogueiras','Eu acendi as três fogueiras de sinal de novo! Só que agora tem cavaleiros subindo a colina. Muitos. Segure eles enquanto o fogo pega!','As três acesas. A Halla deve estar vendo lá da vila. A Kari é uma batedora, sim. Só não conte que eu disse.',dict(k='wave',n=1,p=[.42,.34],on=[['mg_lobo',3],['mg_cavaleiro',2],['mg_lamento',3]],fim='As três fogueiras sobem altas. Longe, no sul, a Última Chama responde.',r='Resista às ondas',m='tundra'),63,'mg_s9',g=[['pocao5',3],['mana5',3]])
+mi('mg_s10','mgn_kari','mgn_sigga','Três Fogueiras','Eu acendi as três fogueiras de sinal de novo! Só que agora tem cavaleiros subindo a colina. Muitos. Segure eles enquanto o fogo pega!','As três acesas. A Halla deve estar vendo lá da vila. A Kari é uma batedora, sim. Só não conte que eu disse.',dict(k='wave',n=1,p=[.46,.465],on=[['mg_lobo',3],['mg_cavaleiro',2],['mg_lamento',3]],fim='As três fogueiras sobem altas. Longe, no sul, a Última Chama responde.',r='Resista às ondas',m='tundra'),63,'mg_s9',g=[['pocao5',3],['mana5',3]])
+POS=json.load(open('/home/claude/mundo40/morgelia_pos.json')); exec(open('/home/claude/mundo40/morgelia2.py').read())
 B['miss']+=M
 for q in B['miss']:   # última fala de Nyxaros e o gancho para o norte
     if q['id']=='hs_36': q['f']='Ela caiu. Nyxaros, o Eclipse Alado, caiu. Eu ouvi o grito dela daqui de fora, e depois uma voz calma, quase aliviada: "Enfim... silêncio. Agora é a vocês que ele vai escutar." Ele quem? ... Deixe para amanhã. Mil anos de medo acabaram hoje. Aldren te deve tudo.'

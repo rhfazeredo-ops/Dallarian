@@ -59,9 +59,9 @@ rdb_nyxaros:[{n:'Eclipse',d:2.3,i(m){m.H.luz=[];for(let i=0;i<3;i++){const p=per
 function chLanca(m){const L=MAG[m.k].filter(s=>!s.so||m.hp<m.mhp*s.so),s=L[(m.ns=(m.ns===undefined?0:m.ns+1))%L.length];m.st='zona';m.t=0;m.H={s,d:s.d*(m.dif?.9:1),ox:m.x,oy:m.y};m.pz=(m.hp<m.mhp*.4?3.4:5)+s.d;m.d=dirDe(P.x-m.x,P.y-m.y);s.i(m);sfx('ronco',{x:m.x,y:m.y,q:m.B.ch?.85:1.25,v:m.B.ch?.75:.4})}
 function chMagia(m,dt){const H=m.H,D_=H.d;m.an=0;m.zs=null;if(H.s.salta&&m.t<D_){const f=lim((m.t/D_-.35)/.65,0,1);if(!H.pu&&f>0){H.pu=1;H.ox=m.x;H.oy=m.y}m.sal=Math.sin(f*Math.PI)*90;const x=H.ox+(H.ax-H.ox)*f,y=H.oy+(H.ay-H.oy)*f;if(f>0){m.x=x;m.y=y}}
  if(H.s.inv&&m.t>D_&&m.t<D_+.3){const p=anda_(m.x,m.y,H.a,820*dt);if(livre(...p)){m.x=p[0];m.y=p[1]}for(let i=0;i<3;i++)pt(m.x,m.y,4,'#c8b8a0',60)}
- if(!H.ok&&m.t>=D_){H.ok=1;m.sal=0;if(H.s.salta){const p=perto(m.x,m.y);m.x=p[0];m.y=p[1]}H.s.h&&H.s.h(m);tr=Math.max(tr,5);sfx('pancada',{x:m.x,y:m.y,v:m.B.ch?.9:.5,q:m.B.ch?1:1.25})}
- if(m.t>D_+.45){m.st='caca';m.H=null;m.sal=0;m.cd=Math.max(m.cd,.5)}}
-const chQ=m=>{const H=m.H,f=m.t/H.d;return f<1?Math.min(3,Math.floor(f*4)):m.t<H.d+.16?4:5};
+ if(!H.ok&&m.t>=D_){H.ok=1;m.sal=0;if(H.s.salta){const p=perto(m.x,m.y);m.x=p[0];m.y=p[1]}if(H.s.rep)H.fimR=D_+H.s.rep*(H.n||1);H.s.h&&H.s.h(m);tr=Math.max(tr,5);sfx('pancada',{x:m.x,y:m.y,v:m.B.ch?.9:.5,q:m.B.ch?1:1.25})}
+ if(m.t>(H.fimR||D_)+.45){m.st='caca';m.H=null;m.sal=0;m.cd=Math.max(m.cd,.5)}}
+const chQ=m=>{const H=m.H,f=m.t/H.d;if(f>=1&&H.s.rep&&m.t<H.fimR)return 3+Math.floor((m.t-H.d)/H.s.rep)%2;return f<1?Math.min(3,Math.floor(f*4)):m.t<H.d+.16?4:5};
 function chLimpa(){ARE=[];PRO=[];CHT=0;P.len=P.pre=P.chc=0}
 function pocaTe(x,y,te,m,r=30){ar({m,x,y,r,d:0,k:0,te,pos:.3,fica:3})}
 function chUpd(dt){P.len=Math.max(0,(P.len||0)-dt);P.pre=Math.max(0,(P.pre||0)-dt);P.chc=Math.max(0,(P.chc||0)-dt);CHT=Math.max(0,CHT-dt);

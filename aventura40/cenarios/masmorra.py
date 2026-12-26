@@ -1,6 +1,6 @@
 """Interior das masmorras: python3 masmorra.py dg_<id> [t]. Cada masmorra tem a sua planta (PL); a última sala é sempre a do chefe. Paredes altas atrás e baixas na frente."""
 import os,sys,json as _j
-ID=sys.argv[1]; os.environ['TAM']=dict(minas='2700x1400',tecela='1944x1944',templo='1944x2160',abadia='1728x2592',forja='2700x1512',inverno='2160x2160',tumba='2160x2160',coral='2700x1512',colmeia='2160x1944',santuario='2160x2160',necropole='2592x1728',cidadela='2160x2376',covil='3024x2376',bastilha='2700x2376',observatorio='2700x2430',palacio='2700x2430',arena='2808x2430',frota='2700x2430')[ID[3:]]; os.environ['LEVE']='1'
+ID=sys.argv[1]; os.environ['TAM']=dict(minas='2700x1400',tecela='1944x1944',templo='1944x2160',abadia='1728x2592',forja='2700x1512',inverno='2160x2160',tumba='2160x2160',coral='2700x1512',colmeia='2160x1944',santuario='2160x2160',necropole='2592x1728',cidadela='2160x2376',covil='3024x2376',bastilha='2700x2376',observatorio='2700x2430',palacio='2700x2430',arena='2808x2430',frota='2700x2430',urso='2700x2430')[ID[3:]]; os.environ['LEVE']='1'
 from kit import *
 random.seed(sum(map(ord,ID))*13); K=ID[3:]; MU=_j.load(open('/home/claude/dallarian/aventura40/mundo.json'))
 # piso 4 tons, junta, parede, topo, poça, enfeites
@@ -16,6 +16,7 @@ TM=dict(
  palacio=dict(p=[(206,176,140),(222,196,156),(236,214,176),(246,230,200)],j=(172,128,88),w=(214,170,118),t=(168,92,66),ag=[(60,150,176),(96,190,206),(190,240,236)],e=['sol','sol','coluna','flamula','vaso','estante','tocha'],fl=[(188,40,48),(248,196,84)]),
  arena=dict(p=[(136,92,66),(154,106,74),(172,122,84),(190,138,96)],j=(98,62,50),w=(116,70,54),t=(70,42,42),ag=[(255,206,84),(255,146,44),(236,84,34)],liso=1,e=['estaca','estaca','flamula','ossos','armas','rocha','tocha'],fl=[(150,38,36),(236,216,170)]),
  frota=dict(p=[(150,182,212),(176,204,230),(202,224,242),(228,242,252)],j=(116,148,190),w=(132,172,214),t=(92,130,182),ag=[(24,58,98),(38,80,122),(140,196,228)],liso=1,e=['barril_','canhao','caixa','ossos','cristal','bau','canhao','tocha']),
+ urso=dict(p=[(98,104,124),(116,122,142),(136,142,162),(160,166,184)],j=(68,72,94),w=(112,96,92),t=(66,56,64),e=['barril_','flamula','armas','ossos','mesa','caixa','pele_','tocha'],fl=[(52,96,156),(238,240,246)]),
  covil=dict(p=[(96,52,60),(114,62,68),(134,76,76),(154,92,86)],j=(66,34,46),w=(104,52,60),t=(56,28,42),ag=[(255,206,84),(255,146,44),(236,84,34)],liso=1,e=['ovo','ossos','rocha','tocha']))[K]
 # ---- plantas: formas ('r' reta, 'e' redonda, 'c' caverna, 'o' octógono, 'h' hexágono, 'l' corredor por pontos, 'x' buraco reto, 'y' buraco redondo)
 def oval(a,b,w,h,n=28,i0=0,i1=1): return [(a+w*math.sin(i0*6.2832+(i1-i0)*6.2832*k/n),b-h*math.cos(i0*6.2832+(i1-i0)*6.2832*k/n)) for k in range(n+1)]
@@ -57,8 +58,10 @@ if K=='arena':   # orcs: portões, jaulas, forja de guerra e a grande arena redo
     SALAS=[(0,-30,5.6,3.8),(-13.5,-21,7,5.6),(13.5,-21,7,5.6),(-19,-3,5.4,8),(19,-3,5.4,8),(0,-9,7,6.6),(0,20.5,17.5,12.4)]; SALAS=SALAS[:5]+[SALAS[5]]+[SALAS[6]]; F=[('c',*q) for q in SALAS[:-1]]+[('e',*SALAS[-1]),('l',[(0,-37),(0,-28)],2.4),('l',[(0,-29),(-13,-21),(-19,-4)],2.1),('l',[(0,-29),(13,-21),(19,-4)],2.1),('l',[(-13,-20),(0,-10),(13,-20)],1.9),('l',[(-19,-3),(19,-3)],1.9),('l',[(0,-9),(0,14)],2.5),('l',[(-19,0),(-13,14)],2),('l',[(19,0),(13,14)],2)]; POC=[(-22,-5,1.6,3),(22,-5,1.6,3),(-16,-23,2.2,1.6),(16,-23,2.2,1.6)]
 if K=='frota':   # Morgélia: três navios presos no gelo, ligados por trilhas, e o convés da nau capitânia
     SALAS=[(0,-30,5.4,3.8),(-12.4,-18.5,9.6,5.6),(12.4,-9.5,9.6,5.6),(-12,1.2,10,5.8),(15,6,6,5.4),(0,22,18.5,9.8)]; F=[('c',*SALAS[0]),('n',*SALAS[1]),('n',*SALAS[2],-1),('n',*SALAS[3]),('c',*SALAS[4]),('n',*SALAS[5]),('l',[(0,-37),(0,-29)],2.3),('l',[(0,-30),(-6,-25),(-12,-19)],1.9),('l',[(-11,-18),(2,-16),(12,-10)],1.9),('l',[(12,-9),(2,-4),(-11,1)],1.9),('l',[(12,-9),(16,-2),(15,6)],1.8),('l',[(-11,2),(-7,9),(-3,16)],2.0),('l',[(15,6),(12,12),(7,18)],2.0)]
+if K=='urso':   # Morgélia: salão dos gigantes, com canil de ursos, fosso de luta e a mesa do banquete no fundo
+    SALAS=[(0,-30,5.4,3.6),(-14.5,-19.5,8.4,5.4),(14.5,-19,8,6.4),(-18.8,-1.5,4.8,7.4),(18.8,-1.5,4.8,7.4),(0,-4,8.2,7.2),(0,21.5,17.6,10)]; F=[('r',*SALAS[0]),('r',*SALAS[1]),('c',*SALAS[2]),('r',*SALAS[3]),('o',*SALAS[4]),('e',*SALAS[5]),('r',0,21.5,15.6,10),('e',*SALAS[6]),('l',[(0,-37),(0,-28)],2.4),('l',[(-14,-20),(14,-20)],2.2),('l',[(0,-29),(0,-19)],2.2),('l',[(-18.4,-19),(-18.4,-3)],1.9),('l',[(18.4,-19),(18.4,-3)],1.9),('l',[(-18,-2),(18,-2)],2.0),('l',[(0,-6),(0,14)],2.6),('l',[(-18.6,2),(-13,15)],1.9),('l',[(18.6,2),(13,15)],1.9)]; CAR=[(0,8,28)]
 NAUS=[(*SALAS[1],1),(*SALAS[2],-1),(*SALAS[3],1),(*SALAS[5],1)] if K=='frota' else []
-NC=len(SALAS)-1; RACA=K in('bastilha','observatorio','palacio','arena')
+NC=len(SALAS)-1; RACA=K in('bastilha','observatorio','palacio','arena','urso')
 def dep(q,x,y):
     k=q[0]
     if k=='l':
@@ -183,6 +186,13 @@ def enf(k,x,y):
         s=Peca().cil(x,y,0,.42,.26,PED2,.36,12).cil(x,y,.26,.18,.8,OURO_,.14,10).cil(x,y,1.0,.05,.2,OURO_,.05,8); s.pedra(x,y,1.62,(.34,.09,.34),OURO_,.0); [s.linha([(x+math.sin(a)*.36,y,1.62+math.cos(a)*.36),(x+math.sin(a)*.62,y,1.62+math.cos(a)*.62)],.05,OURO_,5) for a in[k*.785 for k in range(8)]]; s.pedra(x,y-.07,1.62,(.18,.06,.18),FOGO,.0); s.fecha('sol',y-.3,['c',x,y,.4]); BR.append((x,y,1.5,'l'))
     if k=='estaca':   # estacas com caveira
         s=Peca(); [s.linha([(x+a,y+b,0),(x+a*1.5,y+b-.12,h)],.07,MAE,6) for a,b,h in((-.32,.05,1.25),(.0,-.05,1.7),(.34,.08,1.15))]; s.pedra(x,y-.18,1.78,(.17,.18,.18),LON_[2],.03); [s.pedra(x+q*.07,y-.34,1.8,(.045,.03,.05),ESC_,.0) for q in(-1,1)]; [s.linha([(x+q*.1,y-.2,1.86),(x+q*.32,y-.2,1.98),(x+q*.34,y-.2,2.18)],.045,LON_[2],5) for q in(-1,1)]; s.fecha('estaca',y-.2,['c',x,y,.35])
+    if k=='pele_': Peca().pedra(x,y,.03,(.75,.5,.05),LON_[2],.12,3).pedra(x,y-.5,.06,(.2,.17,.1),LON_[2],.04,2).pedra(x-.6,y+.3,.03,(.3,.16,.05),LON_[2],.08,2).pedra(x+.6,y+.3,.03,(.3,.16,.05),LON_[2],.08,2).pedra(x-.55,y-.3,.03,(.28,.15,.05),LON_[2],.08,2).pedra(x+.55,y-.3,.03,(.28,.15,.05),LON_[2],.08,2).fecha('pele')
+    if k=='mesao':   # mesa comprida do banquete com canecas, pratos e velas
+        s=Peca().cx(x,y,.6,1.5,3.8,.12,MAD); [s.cx(x+a*.55,y+b*1.5,.28,.16,.16,.56,MAE) for a in(-1,1) for b in(-1,0,1)]; [s.cx(x+a*1.12,y,.32,.36,3.6,.1,MAD).cx(x+a*1.12,y-1.4,.15,.3,.16,.3,MAE).cx(x+a*1.12,y+1.4,.15,.3,.16,.3,MAE) for a in(-1,1)]; [s.cil(x+a*.45,y+b,.66,.1,.22,MAE if (b*10)%3 else OURO_,.1,8) for a in(-1,1) for b in(-1.4,-.5,.5,1.3)]; [s.cil(x,y+b,.66,.3,.05,PED2,.3,12).pedra(x,y+b,.78,(.2,.17,.12),MAE,.03,2) for b in(-1,.9)]; s.cil(x,y,.66,.05,.3,PAR,.05,7).cil(x,y,.96,.04,.1,FOGO,0,6); s.fecha('mesao',y-1.95,['r',x-1.3,y-1.95,x+1.3,y+1.95]); BR.append((x,y,1.0,'l'))
+    if k=='urso_e':   # urso de pedra sentado
+        s=Peca().cx(x,y,.22,1.7,1.4,.44,PED2).pedra(x,y,1.25,(.62,.55,.85),PED,.04,3).pedra(x,y-.1,2.35,(.44,.42,.4),PED,.04,3).pedra(x,y-.52,2.26,(.2,.24,.17),PED,.03,2); [s.pedra(x+l*.3,y+.02,2.72,(.13,.1,.14),PED,.02,1).linha([(x+l*.45,y-.15,1.65),(x+l*.55,y-.55,1.15),(x+l*.28,y-.72,.75)],.17,PED,7).pedra(x+l*.34,y-.55,.52,(.24,.3,.16),PED,.03,2).pedra(x+l*.15,y-.5,2.42,(.05,.05,.05),CRIS[1],0,1) for l in(-1,1)]; s.fecha('urso',y-.75,['r',x-.85,y-.72,x+.85,y+.7])
+    if k=='lareira': s=Peca().cx(x,y,.2,2.6,1.1,.4,PED).cx(x,y,.38,2.2,.7,.1,MAE); [s.linha([(x+a-.3,y-.15,.45),(x+a+.3,y+.15,.55)],.1,MAE,6) for a in(-.6,0,.6)]; [s.cil(x+a,y,.45,.22,.7+.2*(j%2),FOGO,0,7) for j,a in enumerate((-.7,-.25,.25,.7))]; s.fecha('lareira',y-.55,['r',x-1.3,y-.55,x+1.3,y+.55]); BR.append((x,y,.9,'b'))
+    if k=='jaula': s=Peca().cx(x,y,.08,2.4,1.8,.16,MAE).cx(x,y,2.0,2.4,1.8,.14,MAE); [s.cil(x+a,y+b,.1,.05,1.9,FER,.05,6) for a in(-1.1,-.66,-.22,.22,.66,1.1) for b in(-.8,.8)]; [s.cil(x+a,y+b,.1,.05,1.9,FER,.05,6) for a in(-1.1,1.1) for b in(-.3,.3)]; s.fecha('jaula',y-.85,['r',x-1.2,y-.88,x+1.2,y+.88])
     if k=='neve': s=Peca(); s.pedra(x,y,.05,(.7,.5,.16),PAR,.1); s.fecha('neve')
 OC=[]; bx,by,bw,bh=SALAS[NC]; ALTY=by+bh*(.7 if not any(q[0]=='r' and q[1:5]==tuple(SALAS[NC]) for q in AD) else .6)
 if RACA and K!='arena': OC+=[(bx+a,ALTY+b) for a in(-1.6,0,1.6) for b in(-1,.6)]
@@ -216,6 +226,7 @@ if K=='bastilha': [poe('flamula',l*(bw-1.2),y,1) for l in(-1,1) for y in(17.5,22
 if K=='observatorio': [poe('lua',bx+l*(3.6),by+m*5.4,1) for l in(-1,1) for m in(-1,1)]; [poe('lua',l*3.2,-17.5,1) for l in(-1,1)]
 if K=='palacio': [poe('sol',bx+l*5.2,by+m*5,1) for l in(-1,1) for m in(-1,1)]; [poe('coluna',l*4.4,-18+m*2.6,1) for l in(-1,1) for m in(-1,1)]; [poe('flamula',l*3.4,y,1) for l in(-1,1) for y in(16.2,29)]
 if K=='frota': [poe('mastro',a+q*w*.42,b+.6,1) for a,b,w,h,_ in NAUS[:3] for q in(-1,1)]; [poe('mastro',bx+q*11.5,by+1.5,1) for q in(-1,1)]; poe('leme',bx,by+bh*.66,1); [den(a+q*w*.62,b+m*h*.58,-1.5) and poe('canhao',a+q*w*.62,b+m*h*.58,1) for a,b,w,h,_ in NAUS for q in(-1,1) for m in(-1,1)]
+if K=='urso': [poe('urso_e',l*4.4,29.2,1) for l in(-1,1)]; [poe('mesao',l*11.4,y,1) for l in(-1,1) for y in(17.6,24.4)]; [poe('lareira',l*6.6,29.6,1) for l in(-1,1)]; [poe('flamula',l*x,30.2,1) for l in(-1,1) for x in(2.2,9.6)]; [poe('jaula',x,y,1) for x,y in((10.6,-15.4),(17.2,-14.8),(19.6,-20.6))]; [poe('mesao',-11,-19.6,1),poe('mesao',-17.4,-19.6,1)]; [poe('lareira',-14.2,-15.6,1)]; [poe('urso_e',l*3.6,-28.4,1) for l in(-1,1)]
 if K=='arena': [poe('estaca' if k%2 else 'tocha',bx+math.cos(a)*(bw-1.5),by+math.sin(a)*(bh-1.4),1) for k,a in enumerate(j*math.tau/18+.17 for j in range(18))]; costelas(-13.5,-22,1.1); costelas(12.6,-20.4,.9)
 for n,(a,b,w,h) in enumerate(SALAS):
     for _ in range(3 if n==0 else 5 if n<NC else 10):

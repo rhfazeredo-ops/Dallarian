@@ -6,7 +6,7 @@ class M:   # Morgélia: nomes e níveis (as terras ainda fechadas aparecem apaga
     nome=dict(ultima_chama='Última Chama',costa_ossos='Costa dos Ossos Brancos',tundra='Tundra do Longo Uivo',vidrofrio='Floresta de Vidro Frio',geada='Campos da Geada',skarn='Lar dos Skarn',lagofundo='Lago Sem Fundo',serpes='Penhascos das Serpes',aurora='Vale da Aurora Morta',velmor='Ruínas da Velha Velmor',joelhos='Estrada dos Joelhos Dobrados',tronob='Trono Branco')
     NV=dict(costa_ossos=(60,62),tundra=(62,64),vidrofrio=(64,66),geada=(66,68),lagofundo=(68,70),serpes=(70,72),aurora=(72,74),velmor=(74,76),joelhos=(76,78),tronob=(78,80)); CID=None; INI={}
     E=[('ultima_chama','costa_ossos'),('costa_ossos','tundra'),('tundra','vidrofrio'),('vidrofrio','geada'),('geada','skarn'),('skarn','lagofundo'),('lagofundo','serpes'),('geada','aurora'),('serpes','aurora'),('aurora','velmor'),('velmor','joelhos'),('joelhos','tronob')]
-    ABERTO={'ultima_chama','costa_ossos','tundra'}
+    ABERTO={'ultima_chama','costa_ossos','tundra','vidrofrio','geada','skarn'}
 W,H=1000,790; S=2
 P=dict(ultima_chama=(300,640),costa_ossos=(445,655),tundra=(440,545),vidrofrio=(575,560),geada=(560,440),skarn=(700,470),lagofundo=(800,390),serpes=(820,260),aurora=(660,310),velmor=(505,290),joelhos=(375,225),tronob=(480,110))
 P={k:(x+16,y+36) for k,(x,y) in P.items()}

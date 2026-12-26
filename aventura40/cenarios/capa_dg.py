@@ -7,4 +7,6 @@ def capa(dg,ch,cxy,mobs,L=552):
     x,y=cxy; V+=[sp(n,q,d,x+a,y+b,1) for n,q,d,a,b in mobs]+[sp(*ch,x,y,1)]
     for _,i,a,b in sorted(V,key=lambda v:v[0]): F.paste(i,(a,b),i)
     h=int(L*465/828); I=F.crop((x-L//2,y-int(h*.76),x-L//2+L,y-int(h*.76)+h)).resize((828,465),0); m=Image.new('L',I.size,0); ImageDraw.Draw(m).ellipse((-90,-70,918,535),fill=255); I=Image.composite(I,I.point(lambda v:int(v*.35)),m.filter(ImageFilter.GaussianBlur(70))); I.save(f'/home/claude/dallarian/aventura/jogo/img/dg/{dg}.jpg',quality=88); return I
-capa('dg_frota',('ch_morwenna_h',2,0),(1350,470),[('afogado',7,1,-170,20),('arpoeiro',7,7,190,10),('lamento',0,1,-250,-70),('afogado',2,7,270,-60)]).save('/tmp/v.png')
+import sys
+if 'frota' in sys.argv: capa('dg_frota',('ch_morwenna_h',2,0),(1350,470),[('afogado',7,1,-170,20),('arpoeiro',7,7,190,10),('lamento',0,1,-250,-70),('afogado',2,7,270,-60)]).save('/tmp/v.png')
+if 'urso' in sys.argv: capa('dg_urso',('ch_ulfgrim_h',3,0),(1350,500),[('skarnf',7,1,-175,30),('ursop',7,7,180,30),('skarnx',7,1,-120,-70),('skarnf',2,7,130,-80)]).save('/tmp/v.png')

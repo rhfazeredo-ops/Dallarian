@@ -944,7 +944,89 @@
    ],
    "seguro": false,
    "vizinhos": [
-    "costa_ossos"
+    "costa_ossos",
+    "vidrofrio"
+   ],
+   "ref": []
+  },
+  "vidrofrio": {
+   "nome": "Floresta de Vidro Frio",
+   "grade": [
+    22,
+    7
+   ],
+   "nivel": [
+    64,
+    66
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "tundra",
+    "geada"
+   ],
+   "ref": []
+  },
+  "geada": {
+   "nome": "Campos da Geada",
+   "grade": [
+    22,
+    6
+   ],
+   "nivel": [
+    66,
+    68
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "vidrofrio",
+    "skarn",
+    "aurora"
+   ],
+   "ref": []
+  },
+  "skarn": {
+   "nome": "Lar dos Skarn",
+   "grade": [
+    23,
+    6
+   ],
+   "nivel": null,
+   "seguro": true,
+   "vizinhos": [
+    "geada",
+    "lagofundo"
+   ],
+   "ref": []
+  },
+  "aurora": {
+   "nome": "Vale da Aurora Morta",
+   "grade": [
+    22,
+    5
+   ],
+   "nivel": [
+    72,
+    74
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "geada"
+   ],
+   "ref": []
+  },
+  "lagofundo": {
+   "nome": "Lago Sem Fundo",
+   "grade": [
+    24,
+    6
+   ],
+   "nivel": [
+    68,
+    70
+   ],
+   "seguro": false,
+   "vizinhos": [
+    "skarn"
    ],
    "ref": []
   }

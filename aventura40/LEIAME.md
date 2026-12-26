@@ -274,7 +274,17 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Templo novo:** `templos.py norte` renderiza só ele e junta em `templos.png` (todos de uma vez estouram a memória).
 - **Teste de ponta a ponta:** `ferramentas/testa_morgelia.py [missoes]`.
 - **Ícones 60+:** `cenarios/icones_gelo.py folha.png` recorta a folha do dono em `img/gelo_ic.png` (30 células de 240, tamanho original).
-- **Faltam:** 8 mapas, Lar dos Skarn, 5 dungeons, raid Cidadela Sem Aurora, capítulos 3 a 9.
+- **Faltam:** 6 mapas (Lago Sem Fundo em diante), 4 dungeons, raid Cidadela Sem Aurora, capítulos 6 em diante.
+
+### Parte 2 (25/dez/2026): Floresta de Vidro Frio (64-66), Campos da Geada (66-68), Lar dos Skarn, Salão do Urso Pálido (65-68)
+- `cenarios/morgelia2.py` (executado por `morgelia.py`): capítulos 3 a 5 (`mg_15` a `mg_29`, com `dg_urso` no caminho da história), 10 secundárias (`mg_s11` a `mg_s20`), artefatos 64 e 66 e os conjuntos `dga_urso`. Lugares de gente e pontos de missão ficam em `morgelia_pos.json` (frações do mapa). Refez um mapa? Olhar com `ve_mapa.py <mapa>` (grade de 10%) e acertar esse arquivo.
+- Ligações: tundra → vidrofrio → geada → skarn. As saídas para `aurora` e `lagofundo` já existem no desenho e ficam fechadas pela nevasca enquanto o mapa não estiver em `B.mapa` (`motor.js`); abrem sozinhas quando ele entrar.
+- Gente que aparece ou vai embora com a história: `ap` e `ate` no NPC (id da missão), função `presente` em `sistemas.js`.
+- Povo `skarn` (gigantes): corpos `skarn` e `skarna` (`chefes.py <nome> npc`, 12 colunas), falas e nomes próprios.
+- Monstros em `ferramentas/mobs_gelo2.txt`: cervov, fiandeira, driade, ajoelhado, costurado, corvorei, skarnf, skarnx, ursop; `canta` e `ceifa` são chefes de missão. Prontos e ainda sem uso: ch_hroth, ch_elyra, ch_remendo, ch_vyrmira.
+- Tundra: depois de `gera.py tundra`, rodar `congelados.py` (família congelada da `mg_12`).
+- Morto virado para a esquerda ou direita usa o quadro da diagonal (parecia em pé); vale para todos os chefes. `rt` no monstro = ritmo da corrida.
+- Ícones: por enquanto reaproveitam a folha `gelo_ic`; o dono vai gerar os próprios.
 
 ## Sons de combate (25/dez/2026) — `sons.py`, `sons.js`
 

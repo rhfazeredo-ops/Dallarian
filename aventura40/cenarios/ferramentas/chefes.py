@@ -4,8 +4,11 @@ Base orgânica do montaria.py (volumes fundidos). Gente: hum(); bichos: função
 import sys
 NOME=sys.argv[1]; T='t' in sys.argv[2:]; _a=sys.argv; sys.argv=['montaria.py','cavalo']+(['t'] if T else [])
 _s=open('montaria.py').read(); _i=_s.index("# ---- volumes fundidos"); _j=_s.index("def cavalo("); _h=_s[:_i]
+Z2={}; GELO2_=open('mobs_gelo2.txt').read().split('#---MODELOS')
 PXS=dict(tirano=384,nyxaros=416,aracna=304,mare=348,vharen2=384,hroth=352,remendo=352,vyrmira=448,afogado=152,arpoeiro=144,lamento=152,cavgeada=160,morsa=144,lobop=168,mamute=288,urgoth=464)
-exec(_h.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85,vyrmira=1.3,vharen2=1.4,afogado=.55,arpoeiro=.6,lamento=.6,cavgeada=.65,morsa=.45,lobop=.45,mamute=.8,urgoth=2.2).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
+class _CB(dict): pass
+CB=_CB(); exec(GELO2_[0]); CB2_=dict(CB)
+exec(_h.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85,vyrmira=1.3,vharen2=1.4,afogado=.55,arpoeiro=.6,lamento=.6,cavgeada=.65,morsa=.45,lobop=.45,mamute=.8,urgoth=2.2,**Z2).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
 NS=1
 CB=dict(
  grosk=dict(pele=(178,64,52),claro=(226,166,124),couro=(116,74,48),pano=(178,150,112),metal=(150,150,164),ferro=(74,68,80),ouro=(240,190,76),vela=(246,236,210),fogo=(255,206,84),olho=(255,226,70),dente=(250,240,216),chifre=(222,206,178)),
@@ -28,7 +31,7 @@ CB=dict(
  regente=dict(pele=(250,206,166),cab=(238,196,96),cab2=(196,146,60),ouro=(240,184,64),ouro2=(200,132,48),pano=(188,34,46),pano2=(126,22,40),branco=(246,232,208),couro=(120,64,48),olho=(120,255,110),fogo=(255,190,60),fogo2=(255,244,190)),
  quebracla=dict(pele=(204,52,44),pele2=(150,30,36),cab=(40,32,40),osso=(236,222,186),osso2=(196,172,132),ferro=(82,78,92),ferro2=(142,140,156),couro=(110,68,48),couro2=(78,48,40),pelo=(150,112,84),ver=(140,26,36),tinta=(250,236,214),olho=(255,214,70),dente=(250,240,216),lamina=(186,190,206)),
  ignarok=dict(pele=(62,92,160),claro=(222,196,158),ferro=(62,58,72),ferro2=(196,120,246),ouro=(206,166,110),pano=(118,44,160),olho=(255,220,90),dente=(250,240,220),chifre=(218,196,166),lava=(224,160,255),lava2=(250,226,255),couro=(96,72,68)))
-exec(open('chefes_gelo.txt').read().split('#---MODELOS')[0]); exec(open('mobs_gelo.txt').read().split('#---MODELOS')[0])
+exec(open('chefes_gelo.txt').read().split('#---MODELOS')[0]); exec(open('mobs_gelo.txt').read().split('#---MODELOS')[0]); CB.update(CB2_)
 CR=CB[NOME]; M.clear(); [M.setdefault(n,mat('b'+n,c)) for n,c in CR.items()]; CORES=list(CR.values()); BR=tuple(i for i,k in enumerate(CR) if (k in('boca','preto') and NOME=='nyxaros') or k in('olho','fogo','fogo2','lava','lava2','raio','luz','gema','brilho','veneno','ciano'))
 L3=lambda a,b,u:Vector(a).lerp(Vector(b),u)
 def chama(p,h,r,m,m2,f,n=5):   # labareda que se mexe
@@ -75,6 +78,7 @@ ESC=dict(anda=P_(hr=(-.5,-.12,.78),hl=(.34,-.42,1.02),wd=(-.15,-.8,.3),wl=(0,-1,
 PUN=dict(anda=P_(hr=(-.44,-.14,.8),hl=(.44,-.14,.8)),bate=[(0,P_(hr=(-.42,.05,1.2),hl=(.36,-.35,1.1),tw=.2,le=-.06)),(.34,P_(hr=(-.44,.2,1.36),hl=(.32,-.42,1.16),tw=.4,le=-.12)),(.67,P_(hr=(-.1,-.72,1.2),hl=(.42,.0,1.0),tw=-.35,le=.22)),(1,P_(hr=(-.12,-.62,1.12),hl=(.42,-.05,.95),tw=-.25,le=.18))],mag=CAJ['mag'])
 def pose(J,f,mo):
     if mo=='corre': p=mist(J['anda'],J['anda'],0); b=.05*S(f*TAU); p['hr']=(p['hr'][0],p['hr'][1]+b,p['hr'][2]+.02*Co(f*TAU*2)); p['hl']=(p['hl'][0],p['hl'][1]-(b if J is not DUAS else -b),p['hl'][2]+.02*Co(f*TAU*2)); p['tw']+=.1*S(f*TAU); p['dz']=.03*abs(S(f*TAU)); p['le']=.1; return p
+    if mo=='pose': p=mist(J['anda'],J['anda'],0); w=.012*S(f*TAU); p.update(hr=(-.5,-.06,.74+w),hl=(.5,-.06,.74+w)); return p
     if mo=='bate': return trilha(J['bate'],f)
     if mo=='mag': return trilha(J['mag'],f)
     p=mist(J['anda'],J['anda'],0); p.update(hr=(-.6,-.12,1.0),hl=(.6,-.1,1.0),wd=(-.12,-.15,-1),wl=(.12,-.6,-1)); return p
@@ -383,9 +387,9 @@ def dragao(f,mo,nyx=0):
 def tirano(f,mo): dragao(f,mo,0)
 def nyxaros(f,mo): dragao(f,mo,1)
 exec(open('chefes_gelo.txt').read().split('#---MODELOS')[1])   # chefes de Morgélia
-exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1])
+exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1]); exec(GELO2_[1])
 ESCA=dict(perjuro=1.42,eclipsada=1.38,regente=1.38,quebracla=1.44,grosk=1.42,aracna=1.35,najtess=1.32,morvane=1.38,ignaroth=1.42,inverno=1.4,sahrek=1.36,mare=1.3,esporo=1.3,guardia=1.36,vorgath=1.4,tirano=1.42,nyxaros=1.55,maelor=1.28,syrith=1.32,ignarok=1.4)
-ESCA.update(GELO); BICHO=NOME in('aracna','mare','tirano','nyxaros','vyrmira','morsa','lobop','mamute','urgoth')
+ESCA.update(GELO); BICHO=NOME in('aracna','mare','tirano','nyxaros','vyrmira','morsa','lobop','mamute','urgoth')+BICHO2
 if __name__=='__main__':
     R.scale=(ESCA[NOME],)*3; FN=globals()[NOME]
     FR=[((i+.25)/6,'corre') for i in range(6)]+[(i/3,'bate') for i in range(4)]+[(0.,'cai')]+[(i/5,'mag') for i in range(6)]
@@ -394,11 +398,13 @@ if __name__=='__main__':
     if 'cai' in _a[2:]: FU=[FR[10]]
     if 'h3' in _a[2:]: FU=FR[11:]
     if 'mob' in _a[2:]: FR=FR[:11]; FU=FR
+    NPC_='npc' in _a[2:]
+    if NPC_: FR=[(i/4,'pose') for i in range(4)]+[(i/8,'corre') for i in range(8)]; FU=FR if not T else [FR[0],FR[5],FR[7]]
     cels={}
     for q in FU:
         [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); PR.clear(); MORTO=q[1]=='cai'; FN(q[0],'corre' if q[1]=='cai' and BICHO else 'para' if q[1]=='cai' else q[1]); solta()
         if q[1]=='cai':   # tombado
-            mx=Matrix.Translation((0,0,.32))@Matrix.Rotation(math.radians(165),4,'Y')@Matrix.Translation((0,0,-.55)) if NOME in('aracna','mare') else Matrix.Translation((0,0,.3))@Matrix.Rotation(math.radians(-88),4,'Y')@Matrix.Translation((0,0,-.4)) if NOME in('morsa','lobop','mamute','urgoth') else Matrix.Translation((.3 if NOME=='guardia' else .45,0,.2))@Matrix.Rotation(math.radians(-82),4,'Y') if not BICHO else Matrix()
+            mx=Matrix.Translation((0,0,.32))@Matrix.Rotation(math.radians(165),4,'Y')@Matrix.Translation((0,0,-.55)) if NOME in('aracna','mare','fiandeira') else Matrix.Translation((0,0,.3))@Matrix.Rotation(math.radians(-88),4,'Y')@Matrix.Translation((0,0,-.4)) if NOME in('morsa','lobop','mamute','urgoth','cervov','ursop') else Matrix.Translation((.3 if NOME=='guardia' else .45,0,.2))@Matrix.Rotation(math.radians(-82),4,'Y') if not BICHO else Matrix()
             if NOME=='guardia': mx=Matrix.Translation((.25,0,.2))@Matrix.Scale(.88,4)@Matrix.Rotation(math.radians(-82),4,'Y')
             bpy.context.view_layer.update(); m0=[(o,o.matrix_local.copy()) for o in VIV]; [setattr(o,'matrix_local',mx@m) for o,m in m0]
         bpy.context.view_layer.update(); em=[(o,x,x.matrix_local.copy()) for o,x in ECL]
@@ -413,11 +419,12 @@ if __name__=='__main__':
         W_=Image.new('RGBA',(PX*len(FU),PX*len(DS)),(96,100,112,255)); [W_.alpha_composite(Image.fromarray(cels[d,q]),(i*PX,j*PX)) for i,q in enumerate(FU) for j,d in enumerate(DS)]; W_.save(f'/tmp/ch_{NOME}.png')
     else:
         import fcntl
+        if not BICHO or NOME=='cervov': [cels.__setitem__((d,k),cels[o,k]) for k in FR if k[1]=='cai' for d,o in((6,7),(2,3))]   # morto de lado parecia em pé: usa a diagonal
         def folha(fs,n): I_=Image.new('RGBA',(PX*len(fs),PX*8)); [I_.paste(Image.fromarray(cels[d,q]),(i*PX,d*PX)) for i,q in enumerate(fs) for d in range(8)]; I_.save(n)
-        MB_='mob' in _a[2:]; PF='' if MB_ else 'ch_'; folha(FR[:11],f'{PF}{NOME}.png'); MB_ or folha(FR[11:],f'ch_{NOME}_h.png'); pe=round(PX/2+Z0*PP*Co(math.radians(40)))
+        MB_='mob' in _a[2:] or NPC_; PF='' if MB_ else 'ch_'; folha(FR if NPC_ else FR[:11],f'{PF}{NOME}.png'); MB_ or folha(FR[11:],f'ch_{NOME}_h.png'); pe=round(PX/2+Z0*PP*Co(math.radians(40)))
         with open('/tmp/cores.lock','w') as lk:
             fcntl.flock(lk,2); J=json.load(open('cores.json'))
-            for n,q in(((NOME,11),) if MB_ else ((f'ch_{NOME}',11),(f'ch_{NOME}_h',6))): J[n]={k:list(v) for k,v in CR.items()}; J['_cel'][n]=[PX,q,pe]
+            for n,q in(((NOME,12 if NPC_ else 11),) if MB_ else ((f'ch_{NOME}',11),(f'ch_{NOME}_h',6))): J[n]={k:list(v) for k,v in CR.items()}; J['_cel'][n]=[PX,q,pe]
             json.dump(J,open('cores.json','w'))
         corta={d for d in range(8) for q in FR if (cels[d,q][[0,-1]][...,3].any() or cels[d,q][:,[0,-1]][...,3].any())}; print('cortado nas direções',sorted(corta)) if corta else 0
     print('OK',NOME,flush=True)
