@@ -4,10 +4,10 @@ Base orgânica do montaria.py (volumes fundidos). Gente: hum(); bichos: função
 import sys
 NOME=sys.argv[1]; T='t' in sys.argv[2:]; _a=sys.argv; sys.argv=['montaria.py','cavalo']+(['t'] if T else [])
 _s=open('montaria.py').read(); _i=_s.index("# ---- volumes fundidos"); _j=_s.index("def cavalo("); _h=_s[:_i]
-Z2={}; GELO2_=open('mobs_gelo2.txt').read().split('#---MODELOS'); GELO3_=open('mobs_gelo3.txt').read().split('#---MODELOS'); GELO4_=open('mobs_gelo4.txt').read().split('#---MODELOS'); GELO5_=open('mobs_gelo5.txt').read().split('#---MODELOS'); VH3_=open('vharen3.txt').read().split('#---MODELOS')
+Z2={}; GELO2_=open('mobs_gelo2.txt').read().split('#---MODELOS'); GELO3_=open('mobs_gelo3.txt').read().split('#---MODELOS'); GELO4_=open('mobs_gelo4.txt').read().split('#---MODELOS'); GELO5_=open('mobs_gelo5.txt').read().split('#---MODELOS'); VH3_=open('vharen3.txt').read().split('#---MODELOS'); GELO6_=open('mobs_gelo6.txt').read().split('#---MODELOS')
 PXS=dict(tirano=384,nyxaros=416,aracna=304,mare=348,vharen2=384,hroth=352,remendo=352,vyrmira=448,afogado=152,arpoeiro=144,lamento=152,cavgeada=160,morsa=144,lobop=168,mamute=288,urgoth=464)
 class _CB(dict): pass
-CB=_CB(); exec(GELO2_[0]); exec(GELO3_[0]); exec(GELO4_[0]); exec(GELO5_[0]); exec(VH3_[0]); CB2_=dict(CB)
+CB=_CB(); exec(GELO2_[0]); exec(GELO3_[0]); exec(GELO4_[0]); exec(GELO5_[0]); exec(VH3_[0]); exec(GELO6_[0]); CB2_=dict(CB)
 exec(_h.replace("PX=240 if VOO else 200 if BA in('varano','galhado') else 150","PX=%d"%PXS.get(NOME,320)).replace("Z0=.6 if VOO else .6 if BA=='galhado' else .5","Z0=%s"%dict(tirano=1.0,nyxaros=1.0,aracna=.7,mare=.85,vyrmira=1.3,vharen2=1.4,afogado=.55,arpoeiro=.6,lamento=.6,cavgeada=.65,morsa=.45,lobop=.45,mamute=.8,urgoth=2.2,**Z2).get(NOME,1.25)).replace("SS=3 if VOO else 4","SS=3")+_s[_i:_j]); sys.argv=_a
 NS=1
 CB=dict(
@@ -390,11 +390,11 @@ def dragao(f,mo,nyx=0):
 def tirano(f,mo): dragao(f,mo,0)
 def nyxaros(f,mo): dragao(f,mo,1)
 exec(open('chefes_gelo.txt').read().split('#---MODELOS')[1])   # chefes de Morgélia
-exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1]); exec(GELO2_[1]); exec(GELO3_[1]); exec(GELO4_[1]); exec(GELO5_[1]); exec(VH3_[1])
+exec(open('mobs_gelo.txt').read().split('#---MODELOS')[1]); exec(GELO2_[1]); exec(GELO3_[1]); exec(GELO4_[1]); exec(GELO5_[1]); exec(VH3_[1]); exec(GELO6_[1])
 ESCA=dict(perjuro=1.42,eclipsada=1.38,regente=1.38,quebracla=1.44,grosk=1.42,aracna=1.35,najtess=1.32,morvane=1.38,ignaroth=1.42,inverno=1.4,sahrek=1.36,mare=1.3,esporo=1.3,guardia=1.36,vorgath=1.4,tirano=1.42,nyxaros=1.55,maelor=1.28,syrith=1.32,ignarok=1.4)
 ESCA.update(GELO); BICHO=NOME in('aracna','mare','tirano','nyxaros','vyrmira','morsa','lobop','mamute','urgoth')+BICHO2
 if __name__=='__main__':
-    R.scale=(ESCA[NOME],)*3; FN=globals()[NOME]
+    R.scale=(.8 if NOME=='elyra' and 'npc' in _a[2:] else ESCA[NOME],)*3; FN=globals()[NOME]
     FR=[((i+.25)/6,'corre') for i in range(6)]+[(i/3,'bate') for i in range(4)]+[(0.,'cai')]+[(i/5,'mag') for i in range(6)]
     FU=[FR[1],FR[7],FR[8],FR[10],FR[12],FR[13],FR[14],FR[15]] if T else FR; DS=(0,1,2,4) if T else range(8)
     if 'p' in _a[2:]: FU=[FR[1],FR[7],FR[8],FR[14]]; DS=(0,1)

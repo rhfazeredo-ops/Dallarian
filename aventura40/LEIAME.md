@@ -349,3 +349,12 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - **Guardados para a raid:** ícones `gl_` capareal, cetrogelo, coroalaminas, foicereal, mascorista, olhoelyra, agulhamalvek, marteloforja, meiaalianca, lacoazul; modelos ch_hroth, ch_elyra, ch_ysmere, ch_malvek e **ch_vharen3** (`ferramentas/vharen3.txt`), feito pela arte do dono de 26/dez: rei guerreiro de armadura, coroa de espadas, espadão com a aurora. É ele o chefe final. `ch_vharen` e `ch_vharen2` (o velho de manto) ficam só para a fase do homem.
 
 - **PRÓXIMO (pedido do dono, 26/dez):** as duas raids finais têm de ser **grandes**: aumentar o Covil do dragão (`dg_covil`: mais alas, caminho e lacaios antes da Nyxaros) e fazer a Cidadela Sem Aurora já grande (uma ala por lacaio, Vharen no topo). Vharen = `ch_vharen3`, arte SEM laço na espada; falta refazer com célula 544 (a 448 corta a espada erguida), lua do peito mais visível e mais pele na frente dos ombros.
+
+## Raids grandes: Cidadela Sem Aurora e Covil ampliado (26/dez/2026)
+- **`raid.js`** cuida das raids: andares, alas, chefes que ficam mortos na mesma entrada (`S.dgr.mt`, vale 3 h), porta que só abre com os lacaios caídos e as três fases do Vharen.
+- Dados em `B.mapa[m]`: `sl` (uma linha por sala: `a` ala, `m` monstros, `n` quantos, `ch` chefe), `alas` (nomes), `sobe` (porta para o próximo andar), `raiz` (andar de cima aponta para a raid dona; `dgR(id)`), `sono` (guardiões que mantêm o dragão dormindo e protegido).
+- Cidadela: `dg_semaurora` (3456x2916, 13 salas, alas Ysmere, Malvek, Hroth e Elyra) e `dg_topo` (2376x2916). Entrada pela porta preta do Trono Branco (`portas` no `tronob.json`; se refizer o mapa com gera.py, pôr de novo `[1134,528,"dg"]`).
+- Vharen: fase 1 `dgb_vharen` (ch_vharen3), fase 2 `dgb_coroa` (ch_coroa_), fase 3 `dgb_homem` (ch_homem). Na fase 3 a vida trava em 75, 50 e 25% até usar as três lembranças. Quem cai recomeça na fase em que estava. Elyra libertada cura uma vez por fase.
+- Missões mg_81 a mg_88 e mg_s55 a mg_s58 em `morgelia6.py`; `rqs` = lista de missões exigidas juntas. Monstros em `mobs_gelo6.txt`; testes em `ferramentas/testa_raid.py golpes|luta|historia|covil`.
+- Conquista `raid` olha só o Covil (skins Carmesim); `raid_gelo` olha a Cidadela (tela de início gélida).
+- Câmera sobe um pouco em luta com chefe de masmorra (`camB` no motor.js). Câmera 3D do gerador fica a 70 de distância (a 30, mapa alto saía com a parte de baixo preta).

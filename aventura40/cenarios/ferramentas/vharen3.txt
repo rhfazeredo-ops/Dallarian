@@ -22,8 +22,8 @@ def vharen3(f,mo):
         poli(V,[(4*j+b,4*j+(b+1)%4,4*j+4+(b+1)%4,4*j+4+b) for j in range(2) for b in range(4)],'prata' if k%2==0 else 'prata2',92+k%2); C(o+d*.035-T_*.052,o+d*.035+T_*.052,.014,.014,'prata',5)
     # peitoral com a lua partida
     E(q.g(0,-.04,1.28),(.33,.25,.24),'ferro'); E(q.g(0,-.03,1.03),(.27,.215,.14),'ferro2'); fio([q.g(-.27,-.17,1.44),q.g(-.12,-.255,1.47),q.g(.12,-.255,1.47),q.g(.27,-.17,1.44)],.018,'prata',5); fio([q.g(-.24,-.2,1.13),q.g(0,-.3,1.02),q.g(.24,-.2,1.13)],.02,'prata',5)
-    L_=q.g(0,-.325,1.31); X=q.dv((1,0,0)); U=q.dv((0,0,1)); N_=-q.dv((0,1,0)); m_=9; V=[]
-    for k in range(m_+1): a=-2.35+k*4.0/m_+math.pi*.0; e=S(k/m_*math.pi); co,si=Co(a-1.35),S(a-1.35); V+=[L_+X*co*.15+U*si*.15+N_*.012,L_+X*co*(.15-.08*e)+U*si*(.15-.08*e)+N_*.026]
+    L_=q.g(0,-.322,1.34); X=q.dv((1,0,0)); U=q.dv((0,0,1)); N_=-q.dv((0,1,0)); m_=9; V=[]
+    for k in range(m_+1): a=-2.35+k*4.0/m_+math.pi*.0; e=S(k/m_*math.pi); co,si=Co(a-1.35),S(a-1.35); V+=[L_+X*co*.17+U*si*.17+N_*.015,L_+X*co*(.17-.1*e)+U*si*(.17-.1*e)+N_*.032]
     poli(V,[(2*k,2*k+2,2*k+3,2*k+1) for k in range(m_)],'prata',95); [fio([q.g(x0,-.285,z0),q.g(x1,-.29,z1),q.g(x2,-.26,z2)],.0115,mt,4) for x0,z0,x1,z1,x2,z2,mt in((.1,1.36,.18,1.33,.25,1.38,'fogo2'),(-.1,1.22,-.17,1.16,-.24,1.2,'fogo'),(.08,1.2,.15,1.12,.13,1.05,'fogo'),(-.12,1.4,-.2,1.36,-.26,1.4,'fogo2'),(-.03,1.17,-.06,1.1,-.02,1.05,'fogo2'))]
     # ombreiras em três placas, com cristais
     for i,s in enumerate((-1,1)):
@@ -33,7 +33,7 @@ def vharen3(f,mo):
         a_,b_=q.h[i],q.el[i]; C(a_.lerp(b_,.1),a_.lerp(b_,.8),.098,.14,'ferro2',9); [C(a_.lerp(b_,u),a_.lerp(b_,u+.05),r_,r_,'prata',9) for u,r_ in((.08,.108),(.78,.15))]; lasca(b_,b_+V3(s*.14,.12,.06),.07,'ferro2',5); E(a_,(.092,.092,.085),'ferro')
     # gola de pele branca, farta atrás
     for r_ in range(3):
-        n=15; [pena(q.g(S(a)*(.15+.05*r_),.05+Co(a)*(.13+.05*r_),1.52-.055*r_),V3(S(a),Co(a)*.9+(.25 if Co(a)>0 else 0),-.4-.35*r_-(.4 if Co(a)>.3 else 0)),(.24 if Co(a)<.2 else .36),.085,V3(S(a)*.5,Co(a)*.5,1),'pelo' if (k+r_)%2 else 'pelo2',30+(k+r_)%2,.3) for k,a in enumerate(j*TAU/n+r_*.2 for j in range(n)) if not(abs(a-math.pi)<.36+.1*r_)]
+        n=15; [pena(q.g(S(a)*(.15+.05*r_),.05+Co(a)*(.13+.05*r_),1.52-.055*r_),V3(S(a),Co(a)*.9+(.25 if Co(a)>0 else 0),-.4-.35*r_-(.4 if Co(a)>.3 else 0)),(.24 if Co(a)<.2 else .36),.085,V3(S(a)*.5,Co(a)*.5,1),'pelo' if (k+r_)%2 else 'pelo2',30+(k+r_)%2,.3) for k,a in enumerate(j*TAU/n+r_*.2 for j in range(n)) if not(abs(a-math.pi)<.3+.06*r_)]
     # cintura, saiote de placas e a faixa estrelada
     cinto(q,'ferro','prata',1.32,.87); tassets(q,('ferro2','capa2'),10,.44,.16,.86,(.29,.24)); [fio([q.g(S(a)*.31,Co(a)*.25,.62),q.g(S(a+.22)*.33,Co(a+.22)*.27,.47),q.g(S(a+.44)*.31,Co(a+.44)*.25,.62)],.013,'prata',4) for a in[k*TAU/10-.22 for k in range(10) if k not in(4,5,6)]]
     P=[q.g(0,-.3,.88),V3(0,-.39,.62)+q.qd,V3(.02*S(f*TAU),-.42,.34)+q.qd,V3(.04*S(f*TAU-.6),-.42,.13)+q.qd]; faixa_(P,.1,'capa',(0,-1,0),71); [faixa_([p+V3(s*.092,-.006,0) for p in P],.014,'ouro',(0,-1,0),73) for s in(-1,1)]; [estrela(P[0].lerp(P[2],u)+V3(0,-.045,0),V3(0,-1,.15),r_,'ouro') for u,r_ in((.3,.035),(.62,.05),(.95,.035))]

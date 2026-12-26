@@ -10,7 +10,7 @@ def zera():
     return sc
 def camera(sc,larg,alvo,px,ss=4,elev=ELEV):
     c=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); c.data.type='ORTHO'; c.data.sensor_fit='HORIZONTAL'; c.data.ortho_scale=larg; c.data.clip_end=200; sc.collection.objects.link(c); e=math.radians(elev)
-    c.location=Vector(alvo)+Vector((0,-math.cos(e),math.sin(e)))*30; c.rotation_euler=(math.radians(90-elev),0,0); sc.camera=c; sc.render.resolution_x=sc.render.resolution_y=px*ss; return c
+    c.location=Vector(alvo)+Vector((0,-math.cos(e),math.sin(e)))*70; c.rotation_euler=(math.radians(90-elev),0,0); sc.camera=c; sc.render.resolution_x=sc.render.resolution_y=px*ss; return c
 def mat(nome,cor,emit=0,metal=0):
     m=bpy.data.materials.new(nome); m.use_nodes=True; b=[n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED'][0]; L=[(v/255)**2.2 for v in cor]; b.inputs['Base Color'].default_value=(*L,1); b.inputs['Roughness'].default_value=.75
     if emit: b.inputs['Emission Color'].default_value=(*L,1); b.inputs['Emission Strength'].default_value=emit

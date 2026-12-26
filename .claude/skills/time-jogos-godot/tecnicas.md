@@ -1000,3 +1000,7 @@
 - Antes de renderizar uma família inteira (60 folhas = 1 h), renderizar **uma folha completa por espécie** e passar o fiscal de animação nela.
 ## Artes de personagem do mesmo tamanho na tela
 - Nunca ajustar pela imagem inteira: chifre, chapéu, cajado e fogo encolhem o corpo. Guardar por arte onde fica o topo da cabeça e o centro do corpo, e escalar da cabeça ao pé.
+
+- **Mapa alto saindo preto embaixo no Blender ortográfico:** a câmera está perto demais e o chão fica atrás dela. Afastar a câmera não muda o tamanho em projeção ortográfica.
+- **Chefe em fases:** cada fase como um monstro próprio com vida cheia; ao cair do herói, recomeçar na fase atual, não do zero. Durante conversa no meio da luta, congelar os monstros e zerar o piscar de dano.
+- **Símbolos:** nada de cruz vermelha em fundo branco (emblema protegido); usar sol, coração ou outro símbolo.
