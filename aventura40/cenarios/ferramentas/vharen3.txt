@@ -1,6 +1,6 @@
 # Vharen, o Rei Sem Aurora, pela arte do dono (26/dez/2026): rei guerreiro de armadura, coroa de espadas, capa estrelada e espadão com a aurora presa
 CB['vharen3']=dict(ferro=(46,44,68),ferro2=(72,70,106),prata=(198,200,218),prata2=(138,140,166),capa=(56,56,140),capa2=(36,34,98),ouro=(240,188,96),pelo=(230,222,230),pelo2=(182,172,192),gelo=(140,190,242),claro=(222,240,255),fogo=(64,224,126),fogo2=(186,88,238),olho=(80,196,255),lamina=(84,104,176),lam2=(120,146,214),couro=(40,36,56),preto_=(20,18,32))
-PXS.update(vharen3=448); Z2.update(vharen3=1.45)
+PXS.update(vharen3=544); Z2.update(vharen3=1.45)
 #---MODELOS
 GELO.update(vharen3=1.95)
 DZ=.2 if NOME=='vharen3' else DZ
