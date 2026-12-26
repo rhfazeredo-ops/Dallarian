@@ -1,7 +1,7 @@
 import os
 """Animações das habilidades do paladino: python3 hab.py [t] -> paladino_hab.png (160 px, pé em 80,109, 12 colunas, 2 linhas por direção = 24 quadros)
 0-4 escudo (crava o martelo) · 5-10 martelo sagrado (chama do céu) · 11-15 luz curadora (mão para o alto) · 16-18 investida · 19-23 avatar (flutua de braços abertos)"""
-import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HR,HR); KAZ=HR.startswith(('kaz','fen'))
+import sys; T_='t' in sys.argv; sys.argv=['x']; exec(open('heroi.py').read()); NOME={'pal':'paladino'}.get(HRN,HRN); KAZ=HR.startswith(('kaz','fen'))
 PX=160; camera(sc,PX/PP,(0,0,1.25),PX,ss=4,elev=40); idm=mat_id()
 for o in G.children: o.visible_shadow=False   # o martelo não escurece o rosto
 LUN=HR.startswith(('lun','syl'))
@@ -150,7 +150,7 @@ for n,f in enumerate(F):
   for g_ in GR_:
     if not g_: continue
     DIR=g_[0]; q(*f)
-    for d in g_: k=list(DS).index(d); rol=globals().get('ROLA',0); z_=math.pi+math.radians(45*d); R0.rotation_euler=(rol,0,z_); piv=Vector((0,0,.95*K)); R0.location=(R0.location if not rol else Matrix.Rotation(z_,3,'Z')@(piv-Matrix.Rotation(rol,3,'X')@piv)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HR}.png')),(n%12*PX,(k*2+n//12)*PX))
-if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/hab_{HR}_t.png')
+    for d in g_: k=list(DS).index(d); rol=globals().get('ROLA',0); z_=math.pi+math.radians(45*d); R0.rotation_euler=(rol,0,z_); piv=Vector((0,0,.95*K)); R0.location=(R0.location if not rol else Matrix.Rotation(z_,3,'Z')@(piv-Matrix.Rotation(rol,3,'X')@piv)); up(); W.paste(Image.fromarray(leve(sc,PX,CORES,BRI,idm=idm,tmp=f'/tmp/hb_{HRN}.png')),(n%12*PX,(k*2+n//12)*PX))
+if T_: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/hab_{HRN}_t.png')
 else: W.save(NOME+'_hab.png')
 print('OK')

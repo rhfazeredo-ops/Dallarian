@@ -359,3 +359,6 @@ História aprovada em `docs/CAMPANHA_GELIDA.md`. **Parte 1 no jogo:** navio (Cap
 - Conquista `raid` olha só o Covil (skins Carmesim); `raid_gelo` olha a Cidadela (tela de início gélida).
 - Câmera sobe um pouco em luta com chefe de masmorra (`camB` no motor.js). Câmera 3D do gerador fica a 70 de distância (a 30, mapa alto saía com a parte de baixo preta).
 - Capas de Morgélia no menu (`img/dg`) já são as artes do dono (26/dez/2026); os cartões alinham a imagem por cima para não cortar a cabeça do chefe. Não rodar `capa_dg.py` nelas.
+
+## Montarias da Coleção do mesmo tamanho (26/dez/2026)
+Pedido do dono: todas as montarias menores e padronizadas na aba Montarias. `alinha_montarias.py` mede a área pintada de cada `mt_*.webp` e escreve `mtal.js` (`MTAL[k]=[largura, altura]` em unidades de corpo; `MTAL_M` = maior largura e altura). O palco e os botões usam a mesma escala para todas (`mede` e `mini` no `menu.js`). **Montaria nova: rodar `alinha_montarias.py` de novo.**

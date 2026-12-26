@@ -1,7 +1,7 @@
 """Monta um herói 3D (variável HEROI: pal = paladino dourado, pal0 = paladino inicial, kaz0 = Kazhra inicial, kaz = Kazhra elevada, lun0/lun = Lunara, thr0/thr = Thrakar, ela0/ela = Elarion).
 Usado por folha.py, sela.py e hab.py com exec(). O paladino dourado é o pala41.py puro; os outros trocam as peças do corpo."""
 import os,re
-HR=os.environ.get('HEROI','pal'); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
+HRN=os.environ.get('HEROI','pal'); BASE18=dict(vaez='vaer',vaed='vaer',fene='fenw',fenp='fen0',fenx='fen0',aui='aus',auk='aus',aub='aus',ignr='igna',ignv='ignc',palr='pal2',palv='pal0',lyas='lya',lyax='lyae',kazl='kaz',brul='bru0',thrl='thr0',sylo='syl0'); HR=BASE18.get(HRN,HRN); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
 def _troca(s,a,b): assert s.count(a)==1,(a[:60],s.count(a)); return s.replace(a,b)
 def _bloco(s,a,b,novo): i,j=s.index(a),s.index(b); return s[:i]+novo+s[j:]
 _C0=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0)
@@ -300,4 +300,5 @@ def base(nome,f):
             for b,k_ in(('thigh',.35),('calf',.75)): m=pb[b+l].matrix_basis; q_=m.to_quaternion().slerp(__import__("mathutils").Quaternion((1,0,0,0)),k_); pb[b+l].matrix_basis=Matrix.Translation(m.translation)@q_.to_matrix().to_4x4()
         up()
 """
+if HRN!=HR or os.environ.get('PECAS'): exec(open('skins18.py').read())
 exec(_S,globals())
