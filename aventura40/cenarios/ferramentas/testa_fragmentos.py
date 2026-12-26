@@ -1,25 +1,25 @@
-# fragmentos: sorteio, um por entrada, contador, combinar skin e montaria, coleção. python3 fr.py [classe]
-import subprocess,time,sys
+import subprocess,time
 from playwright.sync_api import sync_playwright
 from PIL import Image
-CL=sys.argv[1] if len(sys.argv)>1 else 'xama'; K='pa40_save'+('' if CL=='paladino' else '_'+CL)
-sv=subprocess.Popen(['python3','-m','http.server','8796','-d','/home/claude/dallarian/aventura/jogo'],stdout=-3,stderr=-3); time.sleep(1); er=[]; A=[]
+sv=subprocess.Popen(['python3','-m','http.server','8829','-d','/tmp/tm'],stdout=-3,stderr=-3); time.sleep(1); er=[]; O=[]
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':844,'height':390},device_scale_factor=2,has_touch=True,is_mobile=True); pg=c.new_page(); pg.on('pageerror',lambda e:er.append(str(e)[:300])); pg.on('response',lambda r:r.status>399 and er.append(r.url)); pg.on('console',lambda m:m.type=='error' and er.append(m.text[:300])); W=lambda t:pg.wait_for_timeout(t)
-    def s(): f_=f'/tmp/fr_{len(A)}.png'; pg.screenshot(path=f_); A.append(f_)
-    pg.goto('http://localhost:8796/index.html'); pg.evaluate(f"localStorage.{K}=JSON.stringify({{lv:28,mapa:'campos'}});localStorage.pa40_ultimo='\"{CL}\"'"); pg.reload(); pg.tap('#go'); W(500); s(); pg.tap('#jg'); W(8000); f=pg.frames[-1]; J=lambda x:f.evaluate(x)
-    print('chance',J("(()=>{const o={};for(const d of ['dg_minas','dg_arena','dg_observatorio','dg_covil']){let n=0;const v={};const R=recado,S0=salva;for(let i=0;i<4000;i++){S.inv=[];S.dgr={d,t:Date.now(),h:0};sorteiaFrag(d);sorteiaFrag(d);if(S.inv.length>1)v.DOIS=1;for(const[k]of S.inv){n++;v[k]=(v[k]||0)+1}}o[d]=[n/4000,v]}S.inv=[];S.dgr=null;return JSON.stringify(o)})()"))
-    J("document.querySelectorAll('#recado').forEach(e=>e.remove());pausa=false"); 
-    kf=J("Object.keys(B.it).find(k=>B.it[k].ty==='frag'&&B.it[k].fs)||null"); print('frag de skin',kf)
-    J("ganhaFrag('fr_redea_cervo_lua',14);ganhaFrag('fr_redea_varano_rubro',3)"); W(500); s()
-    if kf: J(f"ganhaFrag('{kf}',9)")
-    J("abreBolsa()"); W(500); f.locator('.gr .sl u',has_text='14/15').first.click(); W(300); s()
-    J("fechaJan();ganhaFrag('fr_redea_cervo_lua')"); 
-    if kf: J(f"ganhaFrag('{kf}')")
-    W(300); s(); J("abreBolsa()"); W(300); f.locator('.sl.pronto').first.click(); W(300); s(); f.locator('button',has_text='Combinar').click(); W(500); s(); print('montaria',J("[S.mts.join(),S.inv.map(i=>i.join('x')).join()]"))
-    if kf: f.locator('.sl.pronto').first.click(); W(200); f.locator('button',has_text='Combinar').click(); W(600); s(); print('skin',J("[JSON.stringify(S.skf),HEROI.sp.map((_,i)=>podeSkin(i))]"))
-    J("fechaJan();abreColecao(0)"); W(900); s(); J("fechaJan();abreColecao(1)"); W(3500); f.locator('.mo').nth(17).scroll_into_view_if_needed(); f.locator('.mo').nth(19).tap(); W(300); s(); f.locator('.mo').nth(24).scroll_into_view_if_needed(); f.locator('.mo').nth(24).tap(); W(300); s()
-    print('erros',er); b.close()
+    b=p.chromium.launch()
+    for cl,w,a,sv_ in(('arqueiro',915,412,"inv:[['fr_arqueiro_branco',10],['fr_arqueiro_fenix',6],['pocao',3]]"),('orc',740,360,"fr:{orc_carmesim:9,orc_ossos:3}"),('paladino',844,390,"fr:{paladino_tita:12}")):
+      K='pa40_save'+('' if cl=='paladino' else '_'+cl)
+      c=b.new_context(viewport={'width':w,'height':a},device_scale_factor=2,has_touch=True,is_mobile=True); pg=c.new_page(); pg.on('pageerror',lambda e:er.append(str(e)[:300])); pg.on('console',lambda m:m.type=='error' and er.append(m.text[:200])); W=pg.wait_for_timeout
+      pg.goto('http://localhost:8829/index.html'); pg.evaluate(f"localStorage.{K}=JSON.stringify({{lv:30,mapa:'campos',q:{{}},{sv_}}});localStorage.pa40_ultimo='\"{cl}\"'"); pg.reload(); W(700); pg.tap('#jg'); W(6500); f=pg.frames[-1]
+      print(cl,f.evaluate("JSON.stringify([S.fr,S.skf,S.inv])"))
+      if cl=='orc': f.evaluate("ganhaFrag('fr_orc_carmesim');0"); W(400); pg.screenshot(path=f'/tmp/s{len(O)}.png'); O.append(f'/tmp/s{len(O)}.png'); W(5000)
+      f.evaluate("abreColecao(0);0"); W(1500); pg.screenshot(path=f'/tmp/s{len(O)}.png'); O.append(f'/tmp/s{len(O)}.png')
+      k={'arqueiro':'arqueiro_fenix','orc':'orc_carmesim','paladino':'paladino_tita'}[cl]
+      f.locator(f'.pt_ .pb:has(img[src*="{k}_"])').tap(); W(900); pg.screenshot(path=f'/tmp/s{len(O)}.png'); O.append(f'/tmp/s{len(O)}.png')
+      if cl=='orc': f.locator('.pn_ button').tap(); W(700); pg.screenshot(path=f'/tmp/s{len(O)}.png'); O.append(f'/tmp/s{len(O)}.png'); print(f.evaluate("JSON.stringify([S.fr,S.skf])"),f.locator('.pn_').inner_text()); f.locator('.pn_ button').tap(); W(1500); print(f.evaluate("HEROI.art[roupa()]"))
+      if cl=='arqueiro': f.evaluate("abreColecao(0);fechaJan();abreBolsa();0"); W(500); pg.screenshot(path=f'/tmp/s{len(O)}.png'); O.append(f'/tmp/s{len(O)}.png')
+      print(f.evaluate("(()=>{const v={};for(let i=0;i<6000;i++){S.dgr={d:'dg_arena',t:Date.now(),h:0};S.fr={};sorteiaFrag('dg_arena');sorteiaFrag('dg_arena');const k=Object.keys(S.fr);if(k.length>1)v.DOIS=1;k.forEach(x=>v[x]=(v[x]||0)+1)}return JSON.stringify(v)})()"))
+      c.close()
+    print(er); b.close()
 finally: sv.kill()
-w=Image.new('RGB',(1688,390*((len(A)+1)//2))); [w.paste(Image.open(x).convert('RGB').resize((844,390),Image.LANCZOS),(i%2*844,i//2*390)) for i,x in enumerate(A)]; w.save('/tmp/FR.png')
+o=Image.new('RGB',(1860,430*((len(O)+1)//2)))
+for i,f in enumerate(O): a=Image.open(f).convert('RGB'); a.thumbnail((920,425),Image.LANCZOS); o.paste(a,(i%2*930,i//2*430))
+o.save('/tmp/w.png')
