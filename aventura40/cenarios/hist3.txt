@@ -1,0 +1,294 @@
+@campos capita_iria
+K|Treino de Verdade|Meus recrutas treinam com espantalhos. Espantalho não morde. Limpe o caminho para eu poder levar os meninos lá fora: 6 lobos.|Eles viram tudo da cerca. Dois já querem ser você. Um quer ser padeiro.|lobo|6
+G|Botas Trocadas|Alguém amarrou os cadarços de toda a tropa e jogou as botas pelo campo. Recolha 6 antes da revista.|Seis botas, todas do pé esquerdo. Isto foi planejado.|6|Bota Esquerda
+I|As Pegadas do Pé Direito|Quem ficou com as botas direitas deixou rastro. Siga.|Então é o recruta Nilo. Ele não queria marchar no dia do aniversário da mãe.|Seguir|Pegadas|.3,.35,Pegadas só de pé direito. Alguém pulou até aqui.;;.6,.3,Uma torta pela metade, com vela apagada.;;.7,.65,Um bilhete: "volto antes do jantar, capitã. Desculpa."
+L|Couro para Remendo|Vou dar folga ao Nilo, mas as botas voltaram roídas. Traga couro de javali para o remendo.|Bom couro. E que ninguém saiba que eu mesma costurei.|javali|5|Couro de Javali
+E|A Primeira Marcha|A tropa vai sair amanhã, de botas certas. Só falta tirar da estrada o javali que comeu a bandeira.|A bandeira tem um buraco no meio. Ficou melhor. Agora dá para ver o céu por ela.|Come-Bandeira|javali|.6,.4
+@riacho pedro
+I|O Mapa do Tio Marrow|Meu tio jurava que achou uma porta debaixo destas ruínas. Todos riram. Olhe três pedras para mim, sem rir.|Você não riu. Já é mais que a família inteira.|Examinar|Pedras|.35,.3,Uma seta riscada, apontando para o rio.;;.6,.45,Outra seta, apontando para a primeira seta.;;.45,.7,"Pedro, se você está lendo, pare de cavar aí."
+G|Páginas Molhadas|O diário dele caiu no riacho e as folhas pararam na margem. Junte 5.|"Dia 40: não existe porta nenhuma. Mas o Pedro sorriu quando eu contei." Ah, tio.|5|Página Molhada
+K|Teia na Memória|As aranhas fecharam o lugar onde a gente acampava. Quero sentar lá de novo.|Aqui ele me ensinou a mentir bem. E a pescar mal.|aranha|7
+L|O Chapéu do Tio|Um lobo leva na boca um pedaço de pano xadrez. Conheço aquele xadrez.|É o chapéu dele, em quatro pedaços. Minha avó costura qualquer coisa.|lobo|5|Pedaço de Xadrez
+E|A Última Mentira|A história mais famosa dele era sobre um lobo de três luas de altura. Eu ri na cara dele. Então... tem uma coisa enorme uivando ali.|Era verdade. ERA VERDADE! Tio, me desculpa por tudo, menos pela porta.|Três-Luas|lobo|.55,.35
+@trigais ana
+G|Laços de Fita|Eu amarro uma fita em cada espiga boa, para a colheita. O vento levou todas. Ache 6 para mim?|Vermelha, azul, vermelha... esta aqui não é minha. É de cetim. Quem usa cetim no trigal?|6|Fita Solta
+I|Cetim no Trigal|Uma fita de cetim não chega sozinha. Veja se alguém andou se escondendo por aqui.|Uma noiva! Fugida! Rolf, larga o balde, isso é melhor que feira!|Procurar|Rastros|.3,.55,Um sapato branco, enlameado.;;.55,.3,Grãos de arroz, como os de casamento.;;.7,.6,Um véu preso no espinheiro.
+K|Caminho da Noiva|Ela está no velho altar, com medo dos bichos. Abra caminho, com jeito.|Ela me contou tudo. Não fugiu do noivo. Fugiu do discurso do sogro.|lagarto|7
+L|Buquê de Verdade|O buquê murchou e os javalis comeram o resto. Eles deixam raízes de lírio presas nas presas. Traga 5.|Eu planto hoje, floresce no domingo. O noivo também gosta de lírio, eu perguntei.|javali|5|Raiz de Lírio
+E|Quem Tem Algo Contra|Tudo pronto, padre pronto, sogro proibido de falar. Falta calar um convidado que ronca alto demais.|Casaram! O discurso do sogro foi de uma palavra só: "enfim". Chorei.|Convidado Indesejado|javali|.6,.5
+@lago bartolo
+I|O Barco Que Volta|Solto o barco no meio do lago, e de manhã ele está amarrado na margem. Com nó melhor que o meu. Veja se tem alguém nas margens.|Escamas, sal e uma flauta. Ou é uma sereia, ou é o meu primo.|Olhar|Margens|.3,.5,Um nó de marinheiro perfeito, feito em capim.;;.55,.3,Pegadas molhadas que terminam na água.;;.7,.6,Uma flauta de osso de peixe.
+K|Pinças no Casco|Antes de investigar, preciso do casco inteiro. Os caranguejos estão fazendo dele um queijo.|Contei onze furos. Dois eram meus.|caranguejo|7
+G|Conversa de Garrafa|Vou mandar um recado na garrafa. Junte 5 que a correnteza trouxe.|Uma delas já veio com bilhete! "Seu nó é horrível. Assinado: a do lago."|5|Garrafa Vazia
+L|Presente Educado|Não se responde a uma dama de mãos vazias. Os lodosos engolem pérolas do fundo. Traga 5.|Deixei no barco à noite. De manhã, o barco tinha um remo novo.|lodoso|5|Pérola Barrenta
+E|O Que Assusta a do Lago|Ela escreveu de novo: "tem um grande que não me deixa subir". Eu não sei lutar. Você sabe.|Ela acenou! Eu acenei de volta e caí do barco. Ela riu. Que risada, meu amigo.|Lodo-Velho|lodoso|.5,.35
+@outono nyriel
+G|Cartas para o Inverno|Cada folha que cai leva um recado para o inverno. Algumas caíram do lado errado. Junte 6.|"Venha devagar", diz esta. As árvores são educadas.|6|Folha Escrita
+K|Espinhos no Correio|Os espinheiros estão segurando as cartas. Não por mal. Eles não recebem nenhuma.|Vou escrever uma para eles. "Queridos espinhos, parem."|planta_outono|7
+I|Remetente Desconhecido|Uma das folhas não é de árvore. É de alguém. Procure de onde veio.|É letra de criança orc. "Inverno, não leve o meu avô." Oh.|Seguir|Folhas|.35,.3,Uma folha com tinta de amora.;;.6,.55,Mais tinta, e marcas de dedos pequenos.;;.4,.7,Um tinteiro de casca de noz, ainda úmido.
+L|Âmbar Morno|Âmbar guarda calor. Os escaravelhos carregam o melhor. Vou fazer um casaco que nem o inverno atravessa.|Costurei cada pedra virada para o coração.|escaravelho_ambar|5|Âmbar Morno
+E|A Resposta do Inverno|O inverno respondeu. Mandou dizer que espera, mas o Espinheiro-Mor não entrega a carta.|"Dou mais dez primaveras a ele", diz a carta. O inverno tem um coração, afinal. Frio, mas tem.|Espinheiro-Mor|planta_outono|.6,.4
+@bosque_dourado aelis
+I|A Harpa Desafinada|Minha harpa perdeu três notas. Não quebrou: elas fugiram. Escute o bosque.|O "lá" estava numa colmeia! Isso explica o zumbido.|Escutar|Notas|.3,.4,Um "ré" comprido, preso num galho.;;.55,.3,Um "lá" dentro de uma colmeia.;;.7,.65,Um "si" tímido, embaixo de uma pedra.
+K|Barulho de Faísca|As faíscas estalam fora do ritmo e assustam as notas. Silêncio, por favor.|Ouviu? Nada. É a minha parte favorita da música.|elemental|7
+G|Cordas de Sol|Corda de harpa élfica se faz com fio de sol, que fica preso no orvalho da manhã. Junte 5.|Cuidado, a ponta queima um pouco. A arte também.|5|Fio de Sol
+L|Resina de Enguia|As enguias guardam uma resina que deixa a corda viva. Peço desculpas a elas em todos os concertos.|Dedico a primeira canção às enguias. A segunda também.|enguia|5|Resina Arcana
+E|Plateia Difícil|Vou tocar ao entardecer. Uma enguia velha odeia música e já atacou dois maestros.|No meio da luta eu continuei tocando. Ficou épico. Posso usar no próximo concerto?|A Crítica|enguia|.55,.4
+@clareira_lua sacerdotisa_ilun
+G|Água de Lua Cheia|A lua derrama um pouco quando está cheia demais. Junte 5 poças antes que o sol beba.|Prateada e fria. Perfeita para lavar um sonho ruim.|5|Gota de Lua
+I|O Sonho Que Não Era Meu|Sonhei com uma porta aberta nestas pedras. Não é um sonho meu. Descubra de quem.|Três donos diferentes, o mesmo sonho. Isto é um chamado, não um sonho.|Tocar|Pedras|.35,.3,A pedra está morna, como se alguém tivesse dormido aqui.;;.6,.35,Você escuta uma canção de ninar ao contrário.;;.5,.7,A pedra bate, devagar, como um coração.
+K|Lobos que Uivam Dormindo|Os lobos também sonham com a porta, e acordam bravos. Acalme 6 da única forma que eles entendem.|Agora dormem de verdade. A lua fecha os olhos deles.|lobo|6
+L|Poeira de Mana|As faíscas carregam pedaços da canção. Traga 5 e eu a canto do lado certo.|Para a frente, ela é linda. É uma mãe, chamando a filha para jantar.|elemental|5|Verso Brilhante
+E|A Porta se Fecha|Cantei e a porta apareceu. Alguma coisa quer passar antes da filha. Não deixe.|A menina atravessou e nem olhou para trás. Chegou a tempo do jantar. Trezentos anos atrasada, mas chegou.|Faísca Faminta|elemental|.5,.4
+@vagalumes druida_sael
+K|Teia no Escuro|As aranhas aprenderam a caçar vagalumes. Uma teia acesa é bonita, e é um cemitério. Derrube 7.|Ouça. Eles voltaram a piscar juntos.|aranha|7
+G|Lamparinas Vivas|Os filhotes caem e não sabem voltar. Com a mão em concha, junte 6 e traga.|Um deles gostou do seu cabelo. Deixe, faz bem para os dois.|6|Vagalume Perdido
+I|A Luz que Pisca Errado|Um vagalume pisca fora do ritmo dos outros. Não é defeito, é recado. Leia comigo.|Curto, curto, longo. "Socorro", na língua dos faróis. Eles estão imitando alguém!|Observar|Luzes|.3,.35,Curto, curto, longo.;;.6,.4,Curto, curto, longo. De novo.;;.7,.7,Um lampião quebrado de viajante.
+L|Mel de Cristal|O viajante está preso e fraco. Os cogumelos de cristal guardam um mel que levanta até morto. Quase.|Ele bebeu e pediu mais. Está ótimo e é abusado.|cogumelo_cristal|5|Mel de Cristal
+E|O Viajante na Teia|Ele se soltou, mas deixou a bagagem na teia da mais velha. Diz que ali tem uma carta de amor.|A carta era para mim. Quarenta anos de atraso. Bem... os vagalumes sabiam.|Fiandeira das Luzes|aranha|.6,.55
+@cemiterio padre_osric
+I|Três Nomes Apagados|A maré apagou três lápides. Ninguém devia perder o nome duas vezes. Passe a mão e leia.|Amaro, Dita e Joaquim. Escrevi. Agora são gente de novo.|Ler|Lápides|.3,.4,"Amaro, que nunca chegou atrasado".;;.55,.3,"Dita, amava tempestade".;;.7,.6,"Joaquim, devia três moedas ao padre".
+K|A Maré Trouxe Visita|Os afogados sobem para ouvir a missa e assustam as viúvas. Mande 7 de volta com respeito.|Rezei em voz alta, com a janela aberta. Assim eles escutam de lá.|esqueleto_afogado|7
+G|Velas da Meia-Noite|As velas rolaram com o vento. Junte 6, por favor. No escuro eu tropeço em conhecidos.|Seis chamas. Uma acendeu sozinha. Boa noite, Dita.|6|Vela Benta
+L|As Três Moedas|Joaquim deixou as moedas com um lamento do cais. Não quero o dinheiro. Quero que ele descanse sem dever.|Coloquei as moedas no lugar dele. Escutei um suspiro. Podia ser o vento.|espectro_afogado|5|Moeda Molhada
+E|O Que Amava Tempestade|Um lamento enorme chama a tempestade toda noite e afoga as covas novas. Alguém precisa dizer basta.|A chuva parou. E no túmulo da Dita nasceu uma flor azul. Ela aprovou.|Lamento da Tormenta|espectro_afogado|.6,.35
+@salteadores lia_ruiva
+I|Honra Entre Ladrões|Eu fui do bando, já aviso. Saí quando roubaram um orfanato. Ache os três baús que eu escondi deles.|Você trouxe os três. E não abriu. Eu teria aberto.|Cavar|Baús|.3,.35,Um baú com brinquedos de madeira.;;.6,.3,Um baú com sapatinhos.;;.7,.65,Um baú com pão duro como pedra.
+K|Velhos Colegas|Eles descobriram que fui eu. Vêm para cobrar. Conversa não adianta, já tentei com a minha faca.|Aquele de barba me devia dinheiro. Paciência.|salteador|7
+L|Contratos de Sangue|Cada assassina leva no cinto o nome da próxima vítima. Quero saber quantas vezes está o meu.|Cinco contratos, cinco vezes "Lia". Fico até lisonjeada. O preço subiu.|salteadora|5|Contrato Lacrado
+G|Pão para o Orfanato|Os brinquedos já foram. Agora falta comida. Colha frutas da mata, longe das armadilhas. Eu sei onde estão, fui eu que fiz.|Pisou em alguma? Não? Então preciso melhorar.|6|Fruta Doce
+E|O Dono da Minha Dívida|O chefe da turma vem em pessoa. Era ele quem me ensinava a abrir fechaduras. Eu não consigo. Você consegue.|Ele me criou. Mal, mas criou. Deixa eu ficar aqui um minuto.|Mão-de-Ferrolho|brutamontes|.5,.4
+@floresta jonas
+G|Assobios de Bambu|Minha irmã só acha o caminho de casa pelo assobio. Junte 5 bambus finos, que eu faço um bem alto.|Fiuuuu! Doeu no ouvido? Então está bom.|5|Bambu Fino
+I|Resposta na Mata|Assobiei, e alguém respondeu. Três vezes, em três lugares. Vá olhar, eu fico assobiando.|Um papagaio! Um papagaio que aprendeu com ela. Então ela passou por ali!|Escutar|Assobios|.35,.3,Um assobio vindo do alto.;;.6,.35,Penas verdes e casca de semente.;;.5,.7,Uma fita de cabelo no ninho do papagaio.
+K|Aranhas no Atalho|A trilha do papagaio passa pelas teias. Tenho nove anos e muito medo. Dezessete... quer dizer, dezessete aranhas eu vi. Tire 7.|Restam dez. Mas elas viram você e foram embora.|aranha|7
+L|Sementes para o Papagaio|Ele só fala se comer. Os javalis engolem as sementes que ele gosta. Que nojo, mas é por ela.|Ele disse "gruta do carvalho"! E também um palavrão. Isso foi o Hugo que ensinou.|javali|5|Semente de Girassol
+E|A Gruta do Carvalho|Ela está lá em cima da pedra, e embaixo tem um javali que não sai. Rápido!|Ela disse que não estava com medo, só esperando. Eu disse a mesma coisa. Mentimos os dois.|Rolha-de-Gruta|javali|.6,.45
+@savana zuri
+K|Risada de Hiena|Uma hiena roubou a minha piada. Eu contei, ela riu, e agora ninguém ri de mim. Dê uma lição em 7.|Pronto. Quer ouvir? O que a zebra disse para a outra? "Estou numa fase preto e branco."|hiena|7
+G|Tambores Calados|A festa do sol precisa de tambor. Junte 6 cabaças secas.|Toc, toc. Som de barriga cheia. Ótimo.|6|Cabaça Seca
+I|O Ritmo Antigo|A minha avó gravou o ritmo da festa em três pedras. Ela dizia que a savana dança quando ouve.|Bum, bum, tá. Bum, bum, tá. Meu pé já sabe!|Copiar|Ritmos|.3,.3,Bum, bum, tá.;;.6,.5,Bum, bum, tá, e uma pausa.;;.4,.7,Uma dançarina desenhada, com os braços no céu.
+L|Pele de Tambor|Lagarto-vela troca de pele nesta época. Traga 5, das que cantam quando a gente estica.|Escute essa! Dá para ouvir da aldeia ao rio.|lagarto|5|Pele Cantante
+E|Quem Não Dança|Uma hiena velha ataca toda festa. Dizem que já teve filhotes que dançavam. Não sei, só sei que ela vem.|Tocamos uma baixinho, só para ela. A savana dançou, sim. Eu vi o capim.|Ri-Por-Último|hiena|.55,.45
+@desfiladeiro samir
+I|Eco Mentiroso|Gritei "tem alguém aí?" e o eco respondeu "não". Isso não é eco. Verifique.|Uma concha de falar! Contrabandistas usam para avisar que vem guarda.|Investigar|Ecos|.3,.35,Você ouve a própria voz, com sotaque.;;.6,.3,Uma concha enorme, encaixada na rocha.;;.7,.65,Marcas de rodas que somem na parede.
+K|Ferrões na Trilha|Se tem carroça escondida, tem passagem. E se tem passagem, está cheia de escorpião.|Sua bota tem um ferrão preso. Não, na outra. Pronto.|escorpiao|7
+L|Selo do Contrabando|Os lagartos comeram os lacres das caixas. Traga alguns para eu ler o carimbo.|É o carimbo do meu irmão. Eu ensinei ele a contar, e ele foi contar caixa roubada.|lagarto|5|Lacre Mastigado
+G|O Que Ele Levava|Não quero prender ninguém ainda. Primeiro junte o que caiu das caixas.|Remédio. Tudo remédio, para a costa. Sem imposto, sem licença... e sem vergonha nenhuma, ainda bem.|5|Frasco de Remédio
+E|Passagem Livre|Vou deixar passar mais uma carga, e você não ouviu isso. Só que o bicho maior fechou o túnel.|O eco agora responde "obrigado". Teimoso igual ao pai.|Rainha do Desfiladeiro|escorpiao|.5,.35
+@costa marujo_ivo
+G|Garrafas do Naufrágio|O Boa Esperança afundou faz vinte anos, e o mar só devolve agora. Junte 6 garrafas.|São do capitão. Ele escrevia para a esposa todo dia, e jogava no mar por preguiça de porto.|6|Garrafa Antiga
+I|A Última Rota|As cartas falam de três sinais na praia. Achando os três, achamos o navio.|Então ele não errou a rota. Ele desviou para salvar outro barco.|Achar|Sinais|.3,.6,Uma âncora enterrada até a argola.;;.55,.5,Um pedaço de vela com um remendo de coração.;;.75,.65,Um mastro com cortes de machado. Cortaram para virar jangada.
+K|Pinças na Âncora|Vou puxar a âncora para fazer um memorial. Tire os caranguejos, ou perco outro dedo.|Nove dedos, oito histórias. Uma eu inventei.|caranguejo|7
+L|O Relógio do Capitão|Lodoso engole tudo que brilha. O relógio dele se espalhou em pecinhas.|Montei. Parou às três e dez. E, veja só, voltou a andar.|lodoso_mar|5|Engrenagem Salgada
+E|O Que Afundou o Boa Esperança|Não foi a tempestade. Foi isso aí, do tamanho de uma casa. Pela esposa dele, que ainda mora no porto.|Entreguei as cartas a ela. Leu a primeira em voz alta e guardou as outras. "Uma por dia", disse.|Casco-de-Naufrágio|caranguejo|.6,.55
+@pantano mae_jurema
+G|Sopa de Sete Coisas|A sopa que cura febre leva sete coisas. Eu tenho duas e uma opinião. Traga 5 raízes doces.|Cheire. Se arrepiou, é a certa.|5|Raiz Doce
+K|Lodo na Panela|Um lodoso entrou na panela e não quis sair. Os amigos vieram buscar. Expulse os amigos.|O da panela ficou. Dá um gosto... diferente.|lodoso|7
+I|Quem Está com Febre|O doente não disse o nome, só deixou sinal de fumaça. Ache onde ele está deitado.|Escamas no travesseiro? Então é o Velho do Brejo! Achei que era lenda. Achei que era chato, também.|Procurar|Fumaças|.35,.35,Uma fogueira de turfa, quase apagada.;;.6,.3,Uma cama de junco, ainda quente.;;.45,.7,Escamas verdes num travesseiro bordado.
+L|Gosma Boa|Para bicho de escama a sopa leva gosma. Da boa, não da fedida. Bom, das duas.|Mexa para a direita. Se mexer para a esquerda, vira cola. Já aconteceu.|lodoso|6|Gosma Boa
+E|Colherada Difícil|Ele tomou! Mas a febre saiu do corpo dele e virou um bicho. Febre de pântano é assim, tem perna.|Ele mandou um recado: "faltou sal". Está curado.|Febre-com-Pernas|lodoso|.55,.5
+@pradaria sv_thalas
+I|Corrida de Fantasmas|Dizem que um cavalo de luz corre aqui quando ninguém olha. Eu olho para tudo. Veja as marcas.|As marcas queimam o capim, mas não o matam. Não é fogo. É pressa.|Examinar|Marcas|.3,.4,Um casco gravado em capim dourado.;;.55,.6,Outro, a doze passos do primeiro. Doze!;;.7,.35,Um fio de crina que esquenta a mão.
+G|Aveia Encantada|Nenhum cavalo recusa aveia da colina, nem os mortos. Junte 6 punhados.|Eu provei. É seca. Cavalo é um animal simples e feliz.|6|Aveia da Colina
+K|Sem Lobos na Pista|Ele não vem enquanto os lobos rondarem. Limpe a pista.|Sete. Eu apostei em seis. Pago a mim mesmo depois.|lobo|7
+L|Escama de Freio|Para um cavalo de luz, freio de escama. Couro comum vira cinza. Os lagartos têm as melhores.|Leve como nada. É mais um convite do que um freio.|lagarto|5|Escama Clara
+E|O Rival|Lá vem ele! E atrás dele, o lobo que corre junto há cem anos e nunca o alcança. Hoje ele quer morder o público.|O cavalo parou e baixou a cabeça para o lobo caído. Entendi. Não era caça. Era amizade.|Corre-Vento|lobo|.5,.4
+@cervos iris
+G|Galhada de Gala|Todo ano os cervos trocam a galhada, e eu faço coroas para a festa. Junte 5 caídas. Caídas!|Esta tem um ninho dentro. A festa vai ter um convidado a mais.|5|Galhada Caída
+K|Sapateiros de Oito Pernas|As aranhas amarraram as patas de um filhote. Que brincadeira de mau gosto. Sete delas, por favor.|Ele já anda. Torto, mas com muita confiança.|aranha|7
+I|O Cervo Branco|Tem um cervo que só os tristes veem. Eu não o vejo faz tempo. Graças ao Orlando. Veja se ele deixou rastro.|Então você viu. Quer conversar? Não? O chá fica no fogo, se mudar de ideia.|Procurar|Rastros|.35,.35,Pelo branco num galho alto.;;.65,.4,Uma flor nascida dentro de uma pegada.;;.5,.7,Por um instante, dois olhos claros. Depois, só a mata.
+L|Trufas da Festa|Os javalis desenterram as trufas e não dividem. Traga 5.|Orlando vai fingir que não gosta e comer quatro.|javali|5|Trufa Cheirosa
+E|O Convidado que Ninguém Chamou|Mesa posta, coroas prontas, e um javali do tamanho da mesa a caminho dela.|A mesa sobreviveu. O bolo, não. O Orlando fez um discurso, eu chorei. O cervo branco não apareceu. Foi uma ótima festa.|Fura-Festa|javali|.6,.45
+@bosque helena_caca
+I|A Flecha Emprestada|Emprestei uma flecha ao meu irmão, e ele a perdeu no bosque. Ela tem o meu nome. Olhe as árvores.|Todas erraram o mesmo alvo. Ele estava atirando em sombra. Que susto ele levou?|Olhar|Árvores|.35,.35,Uma flecha comum, no alto do tronco.;;.6,.4,Três flechas juntas. Mão tremendo.;;.5,.7,Uma flecha com penas vermelhas: "Helena".
+K|Sombra com Dentes|Lobo Sombrio não deixa pegada. Meu irmão atirou bem, então. Acabe com 7.|Restou algum? Então que ele conte aos outros.|lobo_sombrio|7
+G|Penas Vermelhas|Vou refazer a aljava dele. Junte 6 penas do pássaro-brasa.|Ainda mornas. Ele vai fingir que não gostou do vermelho.|6|Pena de Brasa
+L|Corda de Seda|Corda de arco boa é de seda sombria. Quem fia não vai dar de presente.|Escute: tlim. Uma corda que canta não treme.|aranha_sombria|5|Seda Sombria
+E|O Susto|Voltamos juntos ao lugar. Ele me mostrou a sombra. Não era lobo pequeno, não.|Ele acertou a última flecha! Bem, você já tinha vencido. Mas não conte para ele.|Sombra-Que-Fica|lobo_sombrio|.55,.35
+@praia nico
+G|Castelo de Areia|Vou fazer o maior castelo do MUNDO. Preciso de 6 conchas grandes para as torres.|Essa aqui faz barulho de mar! Será que o mar tem barulho de concha?|6|Concha Grande
+K|Invasores|Os caranguejos invadiram o meu reino! Eu decreto guerra! Você é o general.|General, você ganhou uma medalha. É de alga. Não molha.|caranguejo|7
+I|A Princesa do Castelo|Todo castelo tem princesa. A Vó disse que a minha mora no mar. Procura recado dela?|"Nico, guarde um lugar na torre para mim." A Vó escreve igualzinho a ela, sabia?|Procurar|Recados|.3,.55,Uma estrela-do-mar em cima de um papel.;;.55,.5,Um desenho de duas pessoas num castelo.;;.75,.6,Um bilhete com cheiro de lavanda.
+L|Tesouro Real|Rei tem que ter tesouro. Os lodosos têm coisa brilhante na barriga. Eca. Traz?|São moedas de verdade! Vou comprar um sapato para a Vó. O dela tem buraco.|lodoso_mar|5|Moeda do Mar
+E|O Dragão do Castelo|Falta o dragão. Ali tem um, olha! Tá, é um caranguejo. Mas é MUITO grande.|O castelo caiu na luta. Tudo bem. A Vó disse que o bom é fazer de novo.|Dragão de Pinça|caranguejo|.5,.55
+@charco madame_lune
+I|Cartas na Mesa|As minhas cartas voaram para o charco e continuam prevendo o futuro sozinhas. Leia três e me conte.|A Torre, o Sapo e... essa carta não existe no meu baralho.|Virar|Cartas|.35,.35,"A Torre": algo alto vai cair. Você olha para cima.;;.6,.4,"O Sapo": paciência e moscas.;;.5,.7,Uma carta em branco, com o seu rosto.
+K|Aranhas que Sabem Demais|Elas tecem o futuro errado, só para me contrariar. Desfaça 7.|Uma escreveu "chuva" na teia. Está chovendo. Coincidência irritante.|aranha_sombria|7
+G|Tinta de Sapo|Vou pintar a carta que falta. Junte 6 cogumelos-tinta. Não lamba.|Você lambeu? Seus olhos estão roxos. Passa em uma semana.|6|Cogumelo-Tinta
+L|Bolha de Verdade|O lodoso guarda bolhas de quem falou a verdade perto dele. Raras por aqui. Traga 5.|Uma diz: "tenho medo de ficar sozinha". Essa é minha. Me devolva.|lodoso|5|Bolha Falante
+E|A Carta Viva|Terminei a carta. Ela levantou da mesa e saiu andando com oito pernas. Resolva, por gentileza.|O nome da carta é "O Amigo". Eu sabia que você vinha. Mas foi bom esperar.|O Arcano Torto|aranha_sombria|.55,.45
+@mata teodoro
+G|Livros Plantados|Meu avô enterrava livros para ver se nasciam histórias. Desenterre 5, com carinho.|"Como falar com corujas", volume dois. Onde está o um?|5|Livro Enterrado
+I|O Volume Um|Ele deixou pistas em árvores, claro que deixou. Nunca fez nada simples na vida.|A coruja está com o livro! O tempo todo ela quis devolver!|Procurar|Pistas|.3,.35,"Quem lê de noite?", entalhado no tronco.;;.6,.3,Bolinhas de papel mastigado no chão.;;.5,.7,Uma coruja com óculos. Não. Só parece.
+K|Silêncio na Biblioteca|Os lobos uivam e a coruja não consegue ler. É uma biblioteca, senhores!|Obrigado. Shhh. Obrigado.|lobo_sombrio|7
+L|Capa Nova|Livro velho pede capa. A seda daqui dura cem anos. As donas dela, menos.|Ficou lindo. Escrevi o seu nome na ficha: empréstimo até o ano que vem.|aranha_sombria|5|Seda de Capa
+E|Multa por Atraso|Um lobo comeu o último capítulo e agora recita de cor. Eu preciso saber o final!|"E viveram em silêncio para sempre." É isso? Vô! É ISSO?|O Devorador de Finais|lobo_sombrio|.6,.4
+@ruinas selene_arq
+I|Escavação Oito|Sete escavações, sete colheres quebradas. Esta é a oitava, estou otimista. Limpe três placas.|Não é templo, é uma cozinha! Achei a cozinha dos antigos!|Limpar|Placas|.35,.3,"Ferva até o sol se pôr".;;.6,.4,"Não alimente o golem".;;.45,.7,"Quem deixou o golem comer?"
+G|Panela dos Antigos|Uma panela de barro em 6 pedaços. Se montar, faço a sopa de dois mil anos.|Falta uma lasca. Vai pingar. História também pinga.|6|Caco Antigo
+K|Alimentaram o Golem|Pois é. Alguém deixou. Agora eles têm fome de gente que estuda. Pare 7.|O último tinha uma colher na mão. Vou chorar um pouco e catalogar.|golem|7
+L|Tempero Proibido|A receita pede "ardor de escorpião". Traga 5. Com sorte é figura de linguagem.|Não era figura de linguagem. Minha boca dormiu.|escorpiao_rubro|5|Ardor Rubro
+E|O Cozinheiro|O cheiro acordou o cozinheiro. Ele é de pedra e está ofendido com o meu sal.|Antes de desmontar, ele provou a sopa. E fez que sim com a cabeça. É o maior dia da minha carreira.|Mestre-Cuca de Pedra|golem|.55,.4
+@geleira sir_alaric
+K|Juramento Congelado|Jurei guardar esta passagem até o degelo. Não reparei que era uma geleira. Ajude um velho tolo: 7 lobos.|Trinta invernos. O juramento está em dia.|lobo_gelo|7
+G|Lenha de Cavaleiro|Um cavaleiro não pede fogo. Mas se alguém deixasse 6 gravetos perto de mim, eu não reclamaria.|Que coincidência feliz. Fogo.|6|Graveto Seco
+I|A Quem Jurei|O gelo levou da memória o nome de quem eu guardava. Há três escudos na neve. Leia.|Princesa Aveline... Ela passou por aqui e disse "espere por mim". Eu esperei.|Ler|Escudos|.35,.35,"Alaric, o Fiel", gasto pelo vento.;;.6,.3,Um escudo pequeno, de criança.;;.5,.7,"Casei, tive seis netos, fui feliz. Pode descansar. Aveline."
+L|Coração de Gelo|Seis netos! Preciso mandar um presente. O coração do golem não derrete nunca. Traga 4.|Quatro serve. Os outros dois ganham histórias.|golem_gelo|4|Coração de Gelo
+E|O Último Turno|Antes de descansar, tem um que eu prometi vencer e nunca consegui. Ele também esperou por mim.|Está feito. Vou descer a montanha amanhã. Será que ainda usam cavaleiros lá embaixo?|Muralha Branca|golem_gelo|.55,.4
+@caldeira aprendiz_lea
+G|Minério Teimoso|O mestre disse: "forje algo que ninguém pediu". Vou precisar de 6 pedras-brasa. E de sorte.|Ainda quentes! Uma derreteu o meu balde. Agora tenho metal de balde.|6|Pedra-Brasa
+I|Três Fracassos|Minhas espadas ruins ficaram pelo caminho. O mestre mandou buscar e dizer o que aprendi com cada uma.|"Pressa, medo e orgulho." Ele nem me perguntou qual era qual. Já sabia.|Recolher|Espadas|.3,.4,Uma espada torta. Pressa.;;.6,.35,Uma espada fina demais. Medo.;;.5,.7,Uma espada enorme que ninguém levanta. Orgulho.
+K|Fole Entupido|As salamandras dormem no fole. É quentinho, eu entendo. Mas não.|Uma eu deixei ficar. Ela se chama Faísca, e me ajuda a acender.|salamandra|7
+L|Núcleo de Magma|Agora o segredo: núcleo de golem, batido antes de esfriar. Traga 5 e corra!|Bate, bate, vira! Bate, bate... Está cantando! Ouviu?|golem_magma|5|Núcleo Quente
+E|A Prova|Forjei um sino. Ninguém pediu um sino. E o som acordou um golem que odeia sinos.|O mestre pendurou o meu sino na porta da forja. Não disse nada. Ele só tocou, uma vez, e sorriu.|Odeia-Sinos|golem_magma|.55,.45
+@picos guia_erik
+I|A Corda Cortada|A corda do meu parceiro arrebentou há dois anos. Eu sempre achei que foi meu nó. Veja os três ganchos.|Corte de dente de lobo... Não foi o nó. Dois anos, e não foi o nó.|Examinar|Ganchos|.35,.35,O gancho está firme. O nó também.;;.6,.3,A corda foi mastigada, não rompeu.;;.5,.7,Tufos de pelo branco no gelo.
+K|Dentes na Corda|Então foram eles. Que nenhuma corda mais arrebente nesta parede.|Respirei fundo hoje. Fazia tempo.|lobo_gelo|7
+G|Subir de Novo|Para subir preciso de 6 ganchos. Os antigos caíram na neve com ele.|Este tem as iniciais dele. Vai no primeiro ponto da subida.|6|Gancho de Escalada
+L|Luvas de Pedra|A pele do golem não escorrega. Dá uma luva que segura até arrependimento.|Servem em mim. Servem em qualquer um que tenha ficado para trás.|golem_gelo|5|Pele de Golem
+E|O Cume|Cheguei lá em cima e deixei o gancho dele. Na volta, o líder da matilha estava no meio do caminho.|Ele teria gostado de você. Diria que você faz barulho demais. Mas teria gostado.|Rompe-Corda|lobo_gelo|.6,.35
+@cume abade_kai
+I|O Voto de Silêncio|Um monge fez voto de silêncio e perdeu três bilhetes importantes. Eu falo por ele. Ele aponta.|"O chá está pronto", "atrás de você" e "não era importante". Entendo.|Achar|Bilhetes|.35,.35,"O chá está pronto."; assinado com um bule.;;.6,.35,"Atrás de você."; não tem nada atrás de você.;;.5,.65,"Não era importante."
+K|Meditação com Golem|Peço que os monges meditem como pedras. Os golens levaram a sério e sentaram em cima deles.|Um dos monges diz que atingiu a paz. Outro diz que atingiu o pulmão.|golem|7
+G|Sinos de Vento|O vento é o nosso professor, e perdemos os sinos por onde ele fala. Junte 5.|Ouça. Hoje ele está falando do almoço.|5|Sino de Vento
+L|Chá Que Morde|O chá do décimo ano leva uma gota de rubro. Quem não faz careta, passa de ano.|Você fez careta. Eu também fiz. Trinta vezes.|escorpiao_rubro|5|Gota Rubra
+E|A Pedra Orgulhosa|Um golem ouviu dizer que é o melhor aluno. Agora desafia os mestres. Ensine humildade.|O monge do voto falou! Disse: "belo golpe". Agora ele recomeça do zero, coitado.|O Primeiro da Turma|golem|.5,.45
+@passo_brasas xama_kurz
+G|Ossos de Prever|Os ossos caíram do meu saco e continuam prevendo coisas no chão. Junte 5 antes que alguém pise no futuro.|Este diz "dor nas costas". Esse é meu, sem dúvida.|5|Osso Riscado
+I|Três Fogos|Todo orc tem três fogos: o da mãe, o da luta e o seu. Acenda os três e veja qual responde.|O terceiro demorou, eu sei. O terceiro sempre demora.|Acender|Fogos|.35,.35,O fogo da mãe. Acende na hora e cheira a comida.;;.6,.3,O fogo da luta. Alto, barulhento, gasta rápido.;;.5,.7,O seu fogo. Pequeno. Não apaga nem com o vento.
+K|Salamandra não é Travesseiro|Os jovens dormem encostados nelas por causa do frio e acordam sem sobrancelha. Afaste 7.|Sobrancelha cresce. Vergonha, também.|salamandra|7
+L|Pintura de Guerra|Cinza de golem faz a melhor pintura vermelha. Traga 5 punhados.|Fique parado. Pronto. Agora até eu tenho um pouco de medo de você.|golem_magma|5|Cinza Rubra
+E|O Fogo que Come Fogos|Um golem engoliu a fogueira dos ancestrais. Lá dentro estão as vozes de todos os meus avós. Traga de volta.|Estão todos falando ao mesmo tempo. Reclamando do serviço. Senti falta disso.|Engole-Avós|golem_magma|.55,.4
+@cinzas brina
+I|Jardim de Cinza|Todos riem do meu jardim. Cinza é a melhor terra que existe, só falta tempo. Veja se brotou alguma coisa.|Brotou! Eu sabia, eu SABIA! Dorn, você me deve dez moedas!|Olhar|Canteiros|.35,.35,Cinza, cinza e uma minhoca otimista.;;.6,.4,Cinza. Mas está morna.;;.5,.7,Um broto verde, do tamanho de uma unha.
+G|Água é Ouro|A chuva aqui é de fagulha. Junte 5 frascos do orvalho que se forma nas pedras.|Três gotas por planta. Uma para mim. Estou brincando. Meia.|5|Frasco de Orvalho
+K|Pisaram no Canteiro|Golem não olha onde pisa. Faça-os olhar.|Fiz uma placa: "não pise". Golem lê? Bom, agora não precisa.|golem_magma|7
+L|Adubo de Salamandra|Você não vai gostar deste pedido. Então não pergunte. Traga 5.|Eu disse para não perguntar.|salamandra|5|Adubo Quente
+E|A Primeira Flor|Abriu! Uma flor vermelha no meio de tudo que queimou. E uma salamandra gigante achou bonita também. Para comer.|Dorn veio ver. Ficou um tempão calado, depois pagou as dez moedas. E pediu uma muda.|Come-Flor|salamandra|.5,.4
+@orla_esmeralda ranger_kai
+G|Penas de Aviso|Cada pássaro daqui larga uma cor quando se assusta. Junte 6 e eu te digo o que vem vindo.|Verde, verde, preta. Hum. Preta não é boa.|6|Pena de Aviso
+K|Bocas no Caminho|A trilha dos filhotes passa no meio das Bocas-de-Cipó. Elas parecem flor até sorrirem.|Você tem baba no ombro. É normal.|planta|7
+I|O Ninho Vazio|Uma pantera abandonou os filhotes. Panteras não fazem isso. Procure por quê.|Armadilha de ferro... Ela não abandonou ninguém. Foi levada.|Investigar|Sinais|.35,.35,Um ninho de folhas, ainda com cheiro de leite.;;.6,.4,Uma armadilha de ferro aberta à força.;;.5,.7,Três riscos de garra apontando para o norte.
+L|Leite de Cipó|Enquanto procuro a mãe, alguém tem que alimentar três bolas de pelo com dentes.|Eles já me chamam de mãe. Quer dizer, me mordem com carinho.|planta|5|Leite de Cipó
+E|O Macho Sem Dono|Achei a mãe, solta e bem. Mas um macho velho quer o território e os filhotes. Isso, não.|Ela me olhou, pegou os três pela nuca e foi. No dia seguinte tinha um coelho na minha porta. De nada.|Rasga-Lua|pantera|.6,.45
+@selva anciao_tuk
+I|A História em Três Partes|Eu contava uma história e esqueci o meio. Está pintada em três rochas, vá e me diga.|"E então o menino pediu desculpas à onça." Claro! Como pude esquecer!|Ler|Rochas|.35,.35,Um menino joga uma pedra numa onça.;;.6,.4,O menino leva comida para a onça ferida.;;.5,.7,A onça velha e o menino, também velho.
+K|A Onça Não Está|Mas estas aqui não conhecem a história. Mande 7 embora.|Se elas soubessem ouvir, eu contava. Se eu soubesse correr, também.|pantera|7
+G|Tinta de Urucum|Vou pintar mais uma parte. Junte 6 frutos de urucum. A roupa vai manchar, não tem jeito.|Vermelho bom. Vermelho de coisa viva.|6|Fruto de Urucum
+L|Pincel de Cipó|O pincel é de cílio de Boca-de-Cipó. Arranque enquanto ela pisca.|Macio! Minha esposa pintava com um desses. Pintava melhor.|planta|5|Cílio de Cipó
+E|A Parte Nova|Vou pintar você. Mas antes a história pede um perigo, e ele vem ali, todo pontual.|Pronto. Olhe a rocha: o menino, a onça e uma pessoa com arma na mão. Agora você não é mais esquecido.|Onça-da-História|pantera|.5,.4
+@vidro eremita_omar
+G|Lágrimas de Vidro|Quando cai raio na areia, nasce uma lágrima. Junte 6. São a coisa mais triste e mais bonita que vendo.|Esta tem uma bolha dentro. É o ar daquele dia.|6|Lágrima de Vidro
+I|O Homem no Espelho|Fugi para o deserto para não ver gente. O deserto virou espelho. Veja os três maiores e me diga quem está lá.|Meu filho. Você descreveu o meu filho. Ele tem a minha cara e a minha teimosia.|Olhar|Espelhos|.35,.35,Um velho de barba, de costas.;;.6,.4,O mesmo homem, jovem, segurando uma criança.;;.5,.7,Um rapaz, parado, olhando para cá. Do outro lado.
+K|Quebra-Espelho|Os escaravelhos roem os espelhos por baixo. Se quebrarem, não vejo mais ele.|Você poupou os espelhos. Eu é que nunca limpei.|escaravelho_vidro|7
+L|Areia que Lembra|O elemental é feito de areia que lembra caminhos. Traga 5 e eu descubro o dele.|A areia andou sozinha até a minha porta. Ele está vindo. Para CÁ!|elemental_areia|5|Areia Viva
+E|Uma Tempestade no Caminho|Ele está a um dia daqui, e tem uma tempestade viva no meio. Vá, por favor. Eu arrumo a casa.|Ele entrou e perguntou "tem chá?". Doze anos, e ele pergunta se tem chá. Tinha. Eu fiz todo dia.|Areia Sem Fim|elemental_areia|.55,.4
+@recife capita_lua
+K|Convés Ocupado|Voltei do almoço e o meu convés tinha caranguejos. De chapéu. Um deles estava dando ordens.|O de chapéu lutou bem. Fiquei com o chapéu.|caranguejo_coral|7
+G|Sardinha Não se Pesca Só|Minha tripulação faz greve por comida. Junte 6 cestos que a maré espalhou.|Motim cancelado! Foi por pouco. Eu ia ter que remar.|6|Cesto de Peixe
+I|O Mapa de Tatuagem|O cozinheiro tatuou o mapa do tesouro, um terço em cada irmão. Todos caíram no recife, bêbados. Copie os pedaços.|Junta tudo e dá... uma receita de bolo. Eu devia ter olhado antes de zarpar.|Copiar|Tatuagens|.35,.4,Um braço com uma linha pontilhada e "farinha".;;.6,.35,Uma barriga com um X e "três ovos".;;.5,.7,Uma careca com "forno quente, vinte minutos".
+L|Ovos de Serpente|Três ovos, diz o mapa. No recife só tem de um tipo. Traga 3, e não olhe para a mãe.|Ela olhou para você, não olhou? Zarpamos já.|serpente|3|Ovo Listrado
+E|A Mãe|Ela seguiu você. É claro que ela seguiu você!|Sobrou um ovo, e ele abriu. Agora temos uma serpente de estimação e um bolo. Melhor tesouro da minha vida.|Mãe-Maré|serpente|.55,.45
+@mangue dgn_caerith
+I|Lanternas do Mangue|Alguém acende lanternas para guiar viajantes até o fundo da lama. Apague três e me conte de que são feitas.|Vidro élfico. Do meu povo. Isto não é brincadeira de espectro.|Apagar|Lanternas|.35,.35,Uma chama azul, sem pavio.;;.6,.4,No vidro, uma folha gravada.;;.5,.7,"Para que ninguém se perca", em élfico antigo.
+K|Eles Seguem a Luz|Os espectros não armaram nada. Seguem as lanternas, como todos. Dê descanso a 7.|Um agradeceu. Fazia tempo que ninguém falava comigo em élfico.|espectro|7
+G|Óleo Antigo|As lanternas não eram armadilha, eram farol. O pântano é que mudou de lugar. Junte 5 frascos para reacender no caminho certo.|O cheiro é o da casa da minha mãe. Não esperava por isso.|5|Óleo Élfico
+L|Vidro Roubado|As panteras arrancaram as lentes, porque brilham. Traga 5.|Limpas e inteiras. Panteras têm bom gosto.|pantera_sombria|5|Lente Élfica
+E|O Faroleiro|Quem acendia as lanternas ainda está lá, e não reconhece mais ninguém. Eu falo primeiro. Se eu falhar, é com você.|Eu falhei. Você não. Antes de sumir, ele perguntou se todos chegaram. Eu disse que sim.|Faroleiro Perdido|espectro|.55,.5
+@fungos alquimista_rui
+G|Receita de Memória|Bebi a minha poção da memória e esqueci a receita. Ironia tem gosto de cogumelo. Junte 6 azuis.|Azuis! Ou eram verdes? Vamos com azuis.|6|Cogumelo Azul
+K|Cogumelo que Anda|Os ingredientes estão fugindo. Eu persigo desde manhã. Acho que é manhã.|Você pegou sete. Eu peguei um resfriado.|cogumelo|7
+I|Bilhetes para Mim|Deixei bilhetes para mim mesmo. Só não lembro onde. Nem para quê.|"Não beba." "Você bebeu." "Peça ajuda a quem ler isto." Oi! Sou o Rui!|Achar|Bilhetes|.35,.35,"Rui, não beba a azul."; sublinhado.;;.6,.4,"Rui, você bebeu a azul."; com um borrão.;;.5,.7,"Quem ler isto: a cura é verde. Obrigado. Rui."
+L|Verde, Bem Verde|A cura é verde! O escaravelho tem a carapaça certa. Traga 5 antes que eu esqueça de novo.|Moído, coado e... Lembrei de tudo! Inclusive de coisas que eu preferia esquecer.|escaravelho|5|Carapaça Verde
+E|O Cogumelo Que Bebeu|Uma última coisa que lembrei: derramei metade da poção num cogumelo. Ele se lembra de tudo. E guarda rancor.|Ele disse o meu nome inteiro antes de cair. Agora anoto tudo em dobro. Agora anoto tudo em dobro.|Rancoroso|cogumelo|.55,.45
+@cristal ferreiro_brokk
+G|Lascas que Cantam|Cristal bom canta quando cai. Cristal ruim só quebra. Junte 6 que cantem.|Dó, ré, mi... falta o fá. Sempre falta o fá.|6|Lasca Cantante
+K|Elementais Desafinados|Eles vibram no tom errado e racham a minha bigorna. Cale 7.|Silêncio. A bigorna até suspirou.|elemental_cristal|7
+I|O Martelo do Pai|Meu pai escondeu o martelo dele e disse: "ache quando estiver pronto". Tenho sessenta anos. Acho que estou.|Estava debaixo da minha cama? Os três sinais apontam para a MINHA cama?|Decifrar|Runas|.35,.35,"Longe não é."; runa anã.;;.6,.4,"Olhe onde você descansa.";;.5,.7,"Abaixo do travesseiro, cabeça-dura."
+L|Cabo Novo|O martelo está perfeito, o cabo é que virou pó. Talo de cogumelo de cristal não quebra nunca.|Encaixou. O peso dele na mão... É como apertar a mão do velho.|cogumelo_cristal|5|Talo de Cristal
+E|A Nota que Faltava|O fá! Está dentro de um elemental enorme, eu escuto daqui. Traga essa nota para mim.|Dó, ré, mi, fá. Era o assobio dele, no fim do dia. Agora me deixe trabalhar, que entrou poeira no olho.|Fá-Sustenido|elemental_cristal|.55,.4
+@abismo arquimago_ozren
+I|O Fundo Olhou de Volta|Eu escrevia "o abismo não tem olhos" quando ele piscou. Preciso corrigir o livro. Conte os olhos.|Três, e todos curiosos. Risquei a frase. Escrevi: "o abismo é tímido".|Contar|Olhos|.35,.35,Um olho enorme se fecha quando você chega.;;.6,.4,Dois olhos. Não, um. Ele se escondeu.;;.5,.7,Este olha para você e, devagar, acena.
+K|Fragmentos de Mau Humor|Os fragmentos são os pesadelos dele. Ele me contou. Bem, ele piscou, e eu interpretei.|Ele está dormindo melhor. Você sentiu o chão ronronar?|fragmento_abismo|7
+G|Brinquedos do Nada|Coisa tímida gosta de presente. Junte 6 coisas perdidas que caíram aqui.|Uma boneca, um dado, uma chave... Ele pegou o dado. Tirou seis!|6|Coisa Perdida
+L|Escama de Conversa|Com escama de draco abissal, dá para escrever no escuro. Assim ele me responde.|Ele escreveu: "OI". Trinta anos de estudo, e é a melhor frase que já li.|draco_abissal|5|Escama Escura
+E|O Pesadelo Maior|Ele escreveu outra vez: "tem um que não acorda". É o pior pesadelo dele. Ajude o meu amigo.|"OBRIGADO", bem grande. E embaixo, menor: "volta?". Volto, sim. Toda terça.|Pesadelo do Abismo|fragmento_abismo|.5,.45
+@ossos coveiro_bas
+G|Dentes de Ouro|Não me olhe assim. Os dentes caem, eu devolvo ao dono. Junte 5 e veja se tem nome.|Este é do Lúcio. Este é do outro Lúcio. Discussão antiga.|5|Dente de Ouro
+I|Epitáfios Errados|O gravador bebia. Três lápides têm a frase errada. Leia para eu corrigir.|"Aqui jaz a sogra, enfim." Isso não é erro. Isso é opinião.|Ler|Epitáfios|.35,.35,"Morreu como viveu: atrasado".;;.6,.4,"Aqui jaz a sogra, enfim".;;.5,.7,"Vendo mula"; e um endereço.
+K|Hora de Deitar|Enterrei todos eles uma vez. Enterro de novo, sem reclamar. Mas alguém tem que derrubar.|Boa noite, boa noite, boa noite. Você, não, Lúcio. Você eu ainda vou ouvir.|esqueleto|7
+L|A Mula do Gravador|O draco comeu a mula que estava à venda. Ache o arreio, pela viúva dele.|Tem um bilhete na fivela: "a mula sabe onde". Onde o quê?|draco_osso|5|Pedaço de Arreio
+E|A Mula Sabe|A mula cavou uma cova antes de morrer. Lá dentro, o ouro do gravador. E em cima do ouro, um guerreiro muito acordado.|Dividi entre a viúva e a sogra. Sim, a sogra está viva. Era opinião, eu disse.|O Terceiro Lúcio|esqueleto|.55,.4
+@partidas capitao_rhaz
+I|Um Navio no Céu|Meu navio subiu quando a terra se partiu. Quero saber se ainda posso alcançar. Olhe das três beiradas.|Então a bandeira ainda está lá. E a âncora desce até AQUI?|Observar|Beiradas|.35,.35,Um casco flutua entre as nuvens.;;.6,.4,Uma bandeira rasgada, mas de pé.;;.5,.7,Uma corrente de âncora some no alto.
+K|Marujos do Vazio|Os elementais sobem pela corrente. Clandestinos! No MEU navio!|Sete ao mar. Ao céu. Você entendeu.|elemental_vazio|7
+G|Tábuas que Flutuam|Vou construir um bote que suba. Junte 6 tábuas que não caem quando você solta.|Quase perdi uma! Subiu e bateu num pássaro.|6|Tábua Leve
+L|Vozes da Tripulação|Os sussurros guardam as vozes dos meus. Traga 5. Preciso saber se me perdoaram.|"O capitão ficou no leme até o fim." É a voz da imediata. Ela nunca me elogiou em vida.|espectro_vazio|5|Voz Guardada
+E|Subir a Âncora|O bote está pronto. Mas tem algo grande agarrado na corrente, puxando o navio para baixo.|Soltou! Olhe como ele sobe... Não vou junto. O lugar dele é lá, o meu é contar.|Peso do Céu|elemental_vazio|.55,.4
+@trono ozren_tr
+G|Páginas ao Vento|A tempestade levou o último capítulo do meu livro. Sobre finais, veja que graça. Junte 6.|"Todo final é uma porta mal fechada." Bonito. Fui eu que escrevi?|6|Página ao Vento
+I|O Raio Que Escreve|Os raios daqui queimam letras no chão. Copie três, e eu traduzo.|"Quem", "vem" e "agora". A tempestade está perguntando por você.|Copiar|Marcas|.35,.35,Uma letra queimada: "QUEM".;;.6,.4,Outra, ainda soltando fumaça: "VEM".;;.5,.7,A última, enorme: "AGORA".
+K|Resposta Educada|Responda na língua dela: 7 elementais. É grosseiro, mas ela entende.|Trovejou duas vezes. Acho que foi uma risada.|tempestade|7
+L|Tinta de Trovão|Vou escrever a resposta com sangue de draco. Não faça essa cara, é azul e brilha.|"Meu nome é..." Como se escreve o seu nome? Com raio ou sem raio?|draco_tempestade|5|Sangue de Trovão
+E|A Última Pergunta|Ela leu e mandou um draco buscar a pessoa. Mostre quem você é. Eu anoto.|Último capítulo, terminado: "e a tempestade aprendeu um nome". Obrigado pelo final.|Mensageiro da Tormenta|draco_tempestade|.55,.4
+@costa_ossos mgn_nils
+G|Anzóis de Osso|Pesco no gelo faz quarenta anos. Hoje o peixe levou a minha caixa. Junte 5 anzóis, e não ria.|Você riu. Eu vi o canto da boca.|5|Anzol de Osso
+K|Presa Longa, Paciência Curta|As morsas sentaram no meu buraco. Todas. No meu buraco.|O buraco está maior agora. Obrigado às morsas, eu acho.|mg_morsa|7
+I|O Que Morde Lá Embaixo|Três linhas partidas, três buracos. Veja o que ficou em cada um.|Uma bota, um lampião e um dedal. Isto não é peixe. É uma casa.|Olhar|Buracos|.35,.45,Uma bota de marujo, amarrada com laço.;;.6,.4,Um lampião aceso. Debaixo d'água.;;.5,.65,Um dedal de prata com a letra M.
+L|M de Marit|Minha irmã Marit costurava as velas da frota. Os afogados ainda usam os botões dela.|Cinco botões, todos com quatro furos e um nó em cruz. É dela. É o ponto dela.|mg_afogado|5|Botão em Cruz
+E|O Arpão de Marit|Um arpoeiro leva a agulha grande dela nas costas, como troféu. Eu fico na linha. Você vai.|Joguei a agulha no buraco. A linha puxou duas vezes. Era o nosso sinal: "estou bem".|Agulheiro|mg_arpoeiro|.55,.5
+@tundra mgn_kari
+K|Uivos ao Contrário|Os lobos daqui uivam para dentro. Dói de ouvir. Faça 7 pararem.|Hoje a noite só faz barulho de noite.|mg_lobo|7
+G|Bonecos de Neve|Minha filha fazia um boneco para cada pessoa que partiu. O vento levou os narizes. Junte 6 pedrinhas pretas.|Este é o avô. Este é o cachorro. O cachorro ficou parecido.|6|Pedrinha Preta
+I|O Boneco a Mais|Contei os bonecos. Tem três que não fomos nós que fizemos.|Um rei, um menino e uma mulher de coroa. Quem brincou aqui, no meio da noite?|Examinar|Bonecos|.35,.35,Um boneco com coroa de galhos.;;.6,.4,Um boneco pequeno, de mãos dadas com o ar.;;.5,.7,Um boneco virado para o norte, chorando gelo.
+L|Lã para Todos|Vou pôr cachecol nos três também. Ninguém escolhe de quem sente falta. Traga lã de mamute.|Ficou bonito no rei. Não conte a ninguém que eu disse.|mg_mamute|5|Lã de Mamute
+E|Quem Vem Ver|Um cavaleiro da geada para toda noite na frente dos bonecos. Hoje ele puxou a espada.|Antes de cair, ele arrumou o cachecol do menino. Eu vi. Não sei mais quem são os maus.|Guarda dos Bonecos|mg_cavaleiro|.55,.4
+@vidrofrio mgn_tove
+G|Folhas de Vidro|As folhas caem e tilintam. Eu faço sinos com elas. Junte 6 sem quebrar.|Uma trincou. Essa eu ponho no meio, soa mais humana.|6|Folha de Vidro
+I|A Árvore que Lembra|Encoste a orelha em três troncos. A floresta congelou no meio de uma conversa.|Estavam combinando a primavera! Coitadas. Alguém interrompeu.|Escutar|Troncos|.35,.35,"...e eu fico com os passarinhos..."; diz a madeira.;;.6,.4,"...você sempre floresce primeiro..."; responde outra.;;.5,.7,"...silêncio, ele está vindo."
+K|Fio no Vidro|As fiandeiras amarram os galhos. Presas assim, as árvores não terminam a conversa.|Ouviu esse estalo? Foi uma risada, de árvore.|mg_fiandeira|7
+L|Seiva Acordada|O cervo de vidro bebe a última seiva quente. Traga 5 gotas, que eu devolvo à raiz.|Um broto! É de vidro. Mas é um broto.|mg_cervo|5|Gota de Seiva
+E|A Que Ficou Brava|Uma dríade não quer primavera nenhuma. Perdeu a dela e não aceita a das outras.|Plantei o que restou dela junto do broto. Que floresça primeiro, desta vez.|Inverno-de-Vidro|mg_driade|.55,.4
+@geada mgn_linnea
+I|Correio Interrompido|Eu era a carteira daqui. Três cartas eu não entreguei, e o rei chegou antes. Ache as caixas.|Duas de amor e uma conta de ferreiro. A conta está vencida há vinte anos.|Abrir|Caixas|.35,.35,"Volte logo, a sopa esfria."; a sopa congelou.;;.6,.4,"Aceito."; só isso, com um anel desenhado.;;.5,.7,"Senhor, seguem sete ferraduras. Aguardo."
+K|Corvos no Correio|Os corvos do rei leem tudo antes de mim. Isso é crime postal. Sete deles.|Um deles tinha óculos. Mentira. Mas combinaria.|mg_corvo|7
+G|Selos Azuis|Carta sem selo eu não entrego, nem no fim do mundo. Junte 5 selos na neve.|Lamber selo no frio foi um erro. "Efpere um pouco."|5|Selo Azul
+L|A Que Aceitou|O noivo ainda está aqui, de joelhos. Ele não ouve, mas guarda metades do anel. Os ajoelhados pegaram.|Cinco pedaços, um anel. Vou entregar.|mg_ajoelhado|5|Pedaço de Anel
+E|Entrega em Mãos|Fui entregar e um costurado enorme rasgou a carta. MINHA carta. Pela primeira vez, eu peço violência.|Li em voz alta, de memória: "Aceito". O ajoelhado chorou. Uma lágrima quente, nesta neve.|Rasga-Cartas|mg_costurado|.55,.4
+@lagofundo mgn_ysolde
+G|Rede Furada|O lago devolve o que não quer. Junte 6 coisas da margem, antes que ele mude de ideia.|Uma harpa sem cordas, uma chave, um sapatinho... Um palácio inteiro, aos pedaços.|6|Coisa do Fundo
+I|Janelas Acesas|Quando o gelo está limpo, dá para ver janelas lá embaixo. Acesas. Diga se eu enlouqueci.|Então você também viu. Bem-vindo à minha loucura. Traga um banquinho.|Olhar|Gelos|.35,.35,Uma janela. Alguém fecha a cortina.;;.6,.4,Uma mesa posta para doze.;;.5,.7,Uma menina, do outro lado, encosta a mão na sua.
+K|Pinças no Gelo|Os caranguejos riscam o gelo e apagam a vista. Tire 7.|Limpo. Olhe, ela está ali de novo!|mg_carangelo|7
+L|Luz Emprestada|Os lanterneiros roubam a luz das janelas. Uma por uma, elas apagam. Traga 5 de volta.|Mergulhei as luzes no buraco. Doze janelas. Acenderam todas.|mg_lanterneiro|5|Luz de Janela
+E|Quem Fica do Lado de Fora|Um mergulhador bate no gelo por baixo, tentando quebrar. Se quebrar, o palácio afoga de vez.|A menina escreveu no gelo, ao contrário, para eu ler: "Obrigada, vovó". Eu tive uma neta, sabia?|Bate-Gelo|mg_mergulha|.5,.45
+@serpes mgn_eydis
+K|Fome de Ninho|Os ninhegos caem e mordem tudo. Não é maldade, é almoço. Mas o almoço sou eu.|Fiquei com um. Está na minha bota. Não conte.|mg_filhote|7
+G|Peixe Seco|O da bota come mais que um soldado. Junte 6 peixes secos nos mastros quebrados.|Ele comeu cinco e a bota.|6|Peixe Seco
+I|Assobio de Domador|Os domadores controlam as serpes com três notas. Escute de longe e me ensine.|Fiii, fuu, fiii. Ele levantou a cabeça! Ele OBEDECE!|Escutar|Notas|.35,.35,Fiii; aguda, como vento na fresta.;;.6,.4,Fuu; grave, quase um ronco.;;.5,.7,Fiii; de novo, e uma serpe se deita.
+L|Apito Verdadeiro|Assobiar no frio racha o lábio. Traga os apitos dos domadores, e eu quebro todos menos um.|Quebrei todos. Todos mesmo. Ele vem sem apito.|mg_domador|5|Apito de Osso
+E|A Mãe Verdadeira|A mãe dele veio. Está morta há anos e ainda voa por ordem do rei. Liberte-a. Ele vai entender um dia.|Ele dormiu em cima dela até o fogo apagar. Depois voltou para a minha bota. A outra.|Mãe-de-Osso|mg_serpe|.55,.4
+@aurora mgn_isidor
+I|O Pintor Cego|Eu pintava auroras. Uma delas levou os meus olhos, e deixou as cores. Descreva três luzes para mim.|Verde como promessa, roxo como segredo, e a terceira... não tem nome. Pinto essa.|Descrever|Luzes|.35,.35,Verde, larga, quase parada.;;.6,.4,Roxa, some quando você olha direto.;;.5,.7,Uma cor que você nunca viu. Faz falta assim que apaga.
+G|Pigmento de Céu|Quando a aurora toca a neve, deixa pó. Junte 6 punhados, de cores diferentes.|Este é o azul da porta da minha casa. Pelo cheiro, eu sei.|6|Pó de Aurora
+K|Farrapos|Pedaços de aurora morta grudam nas pessoas e apagam as cores delas. Você ainda tem as suas. Proteja.|Suas mãos estão quentes. Vermelho. Ótimo, ainda está aí.|mg_medusa|7
+L|Vendas de Peregrino|Os peregrinos usam vendas tecidas de luz. Se eu usar uma, talvez veja por dentro.|Vejo... Não é a aurora. É o rosto da minha mulher. Isso serve. Serve muito.|mg_peregrino|5|Venda de Luz
+E|A Pedra na Frente do Quadro|O quadro está pronto, na maior parede do vale. Uma pedra se levantou e está parada na frente. Crítico eu não aceito.|Dizem que ficou lindo. Pintei um guerreiro no canto. Vermelho.|Moldura Viva|mg_golemau|.5,.4
+@velmor mgn_maren
+G|Louça de Festa|Fui copeira do palácio. O último baile acabou no meio, e a louça ficou. Junte 6 taças.|Lavadas. Vinte anos atrasada, mas lavadas.|6|Taça de Velmor
+I|O Livro de Convites|Quero saber quem faltou ao baile. Quem faltou, viveu. Procure as folhas nos salões.|Meu nome está aqui. "Maren, copeira: convidada da rainha." Eu era convidada? Eu servi a noite toda.|Ler|Folhas|.35,.35,Vinte nomes riscados.;;.6,.4,"Faltaram: o padeiro, a parteira e o jardineiro.";;.5,.7,"Maren, copeira: convidada da rainha."
+K|Portaria|Os guardas continuam barrando gente. Ninguém mais tem convite, e eles não sabem.|Um deles me deixou passar. Fez até continência.|mg_guardavel|7
+L|Um Vestido|Se eu era convidada, vou vestida. As damas não precisam mais das rendas.|Está torto e é lindo. A rainha riria. Ela ria bonito.|mg_cortesa|5|Renda Antiga
+E|A Última Dança|A orquestra é o vento e o salão é meu. Só que uma gárgula caiu do telhado, no meio da pista.|Dancei. Sozinha, um pouco. Depois não parecia. Você viu mais alguém? Eu vi.|Pé-de-Valsa|mg_gargula|.55,.45
+@joelhos mgn_ansel
+K|Penitência Demais|Os penitentes carregam lápides com o próprio nome. Eu perdoo de graça. Diga isso a 7.|Coloquei as lápides de pé e sem nome. Podem ser de qualquer um. Ou de ninguém.|mg_penitente|7
+G|Contas do Terço|Meu terço arrebentou na subida. São 6 contas. Eu rezo de cabeça, mas pulo as difíceis.|Seis. Faltava justo a da paciência. Achou rápido? Eu, não.|6|Conta de Madeira
+I|Por Que Ajoelham|Há três marcos na estrada, e cada um diz uma razão. Leia, sem julgar.|Medo, promessa e amor. Então o rei tem de tudo entre os seus. Isso torna mais triste.|Ler|Marcos|.35,.35,"Ajoelhei por medo.";;.6,.4,"Ajoelhei porque prometi ao pai dele.";;.5,.7,"Ajoelhei porque o amava como a um filho."
+L|Sela Vazia|Os cavalos procuram os donos. Nas selas há retratos. Vou rezar por cada rosto.|Cinco rostos. Um deles ainda está vivo, eu conheço! Preciso escrever uma carta.|mg_cavalosem|5|Retrato de Sela
+E|O Outro Joelho|Um cavaleiro ficou com um joelho só no chão, metade fiel, metade não. Faz vinte anos que ele não decide. Ajude.|Ele se levantou. Os dois pés no chão, um instante. Foi o suficiente.|O Indeciso|mg_joelhado|.55,.4
+@tronob mgn_ilse
+G|Flores no Trono|No aniversário dele, a rainha punha flores brancas no trono. Eu era a florista. Junte 6 flores de gelo.|Não têm cheiro. Mas a cor está certa.|6|Flor de Gelo
+K|Coro Sem Voz|A corista abre a boca e não sai nada, e isso machuca mais que grito. Silencie 7. Você entendeu.|Cantei por elas. Desafinei em respeito.|mg_corista|7
+I|O Quarto do Menino|Antes de ser rei, ele teve um quarto aqui. Procure o que restou. Eu não tenho coragem.|Uma espada de pau, um dente de leite e um desenho. Ele desenhou a mãe com flores.|Procurar|Restos|.35,.35,Uma espada de madeira com um laço.;;.6,.4,Um dente de leite numa caixinha.;;.5,.7,Um desenho: uma mulher, flores brancas, um menino.
+L|Prata que Lembra|As espadas de prata foram fundidas dos castiçais da festa. Traga 5 lascas. Farei um vaso.|Um vaso. Era para isso que a prata servia, antes.|mg_espadas|5|Lasca de Prata
+E|O Presente|Vou deixar as flores no degrau do trono. O titã guarda a porta. Só preciso de um minuto.|Deixei. Escutei um passo atrás de mim, e depois... ele não fez nada. Ficou olhando para as flores. Um minuto inteiro.|Porteiro de Neve|mg_titan|.5,.4

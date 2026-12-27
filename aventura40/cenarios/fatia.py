@@ -13,7 +13,8 @@ def fatia(n,O,J):
     for p in P:
         sx,sy,x,y,w,h=map(int,p[:6]); a=R[sy:sy+h,sx:sx+w]; m=a[...,3]>127; f=F[y:y+h,x:x+w]
         if f.shape[:2]!=m.shape: return None
-        erro+=int((np.abs(a[...,:3].astype(int)-f).max(-1)[m]>0).sum()); tot+=int(m.sum()); ms.append(m)
+        e=int((np.abs(a[...,:3].astype(int)-f).max(-1)[m]>0).sum()); ms.append(m)
+        if e<m.sum()*.6 or j.get('off') is None: erro+=e; tot+=int(m.sum())   # prédio que o jogo tira (templo novo no lugar): o chão já foi remendado, o recorte não importa
     if erro>tot*.0005: return None
     # arruma as máscaras em folhas de 2000x2000, sem cortar nenhuma no meio
     od=sorted(range(len(P)),key=lambda i:-ms[i].shape[0]); x=y=lh=pg=0; fo=[]
