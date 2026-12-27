@@ -1,6 +1,7 @@
 """Interior das masmorras: python3 masmorra.py dg_<id> [t]. Cada masmorra tem a sua planta (PL); a última sala é sempre a do chefe. Paredes altas atrás e baixas na frente."""
 import os,sys,json as _j
 ID=sys.argv[1]; os.environ['TAM']=dict(minas='2700x1400',tecela='1944x1944',templo='1944x2160',abadia='1728x2592',forja='2700x1512',inverno='2160x2160',tumba='2160x2160',coral='2700x1512',colmeia='2160x1944',santuario='2160x2160',necropole='2592x1728',cidadela='2160x2376',covil='3456x2916',bastilha='2700x2376',observatorio='2700x2430',palacio='2700x2430',arena='2808x2430',frota='2700x2430',urso='2700x2430',oficina='2700x2430',ninho='2700x2430',cripta='2700x2430',portao='2700x2430',semaurora='3456x2916',topo='2376x2916')[ID[3:]]; os.environ['LEVE']='1'
+E=1 if ID in('dg_covil','dg_semaurora','dg_topo') else float(os.environ.get('ESC','1')); os.environ['TAM']='x'.join(str(int(int(v)*E)//2*2) for v in os.environ['TAM'].split('x')); E>1 and os.environ.setdefault('SS_','1')   # ESC=2: masmorra com o dobro de cada lado
 from kit import *
 import modelos4 as M4,cen,random as R_
 from modelos4 import tom,quieto
@@ -86,6 +87,10 @@ if K=='semaurora':   # raid de Morgélia, 1º andar: vestíbulo, salão, quatro 
 if K=='topo':   # raid de Morgélia, 2º andar: ponte quebrada, patamares da guarda e o círculo do trono, a céu aberto
     SALAS=[(0,-35.5,5.4,4.2),(-9.5,-22.5,6.0,5.2),(8.6,-10.5,6.4,5.4),(0,16.5,18.4,17.6)]
     F=[('r',*SALAS[0]),('o',*SALAS[1]),('o',*SALAS[2]),('e',*SALAS[3]),('l',[(0,-44),(0,-34)],2.4),('l',[(0,-34),(-3,-28),(-9,-23)],2.2),('l',[(-9,-21),(0,-16),(8,-11)],2.2),('l',[(8,-9),(3,-3),(0,6)],2.4)]; CAR=[(0,24.4,33)]
+PLA=SALAS
+if E>1:   # do desenho da planta para o mundo: tudo longe o dobro, corredor só um pouco mais largo
+    SALAS=[tuple(v*E for v in q) for q in SALAS]; F=[(q[0],[(a*E,b*E) for a,b in q[1]],q[2]*(1+(E-1)*.55)) if q[0]=='l' else (q[0],*[v*E for v in q[1:5]],*q[5:]) for q in F]
+    POC=[tuple(v*E for v in q) for q in POC]; FAI=[(a*E,w*(1+(E-1)*.5),px*E) for a,w,px in FAI]; CAR=[tuple(v*E for v in q) for q in CAR]; TRI=[(a*E,b*E) for a,b in TRI] if TRI else None
 NAUS=[(*SALAS[1],1),(*SALAS[2],-1),(*SALAS[3],1),(*SALAS[5],1)] if K=='frota' else []
 NC=len(SALAS)-1; RACA=K in('bastilha','observatorio','palacio','arena','urso','oficina','cripta','portao','semaurora','topo')
 def dep(q,x,y):
@@ -256,7 +261,7 @@ for yy,w,px in FAI:   # pontes de ferro sobre a lava
     for l in(-1,1): Peca().cx(px+l*2.5,yy,.45,.2,w*2+1.4,.9,FER).fecha('ponte',yy-w,['r',px+l*2.5-.12,yy-w-.6,px+l*2.5+.12,yy+w+.6])
 LON_=[mat('band',(150,44,52)),mat('teia',(226,226,236)),mat('ovo',(222,214,196))]
 OURO_=mat('ouroR',(238,184,76)); LUZL=mat('luaR',(206,224,255)); ESC_=mat('escR',(34,28,42)); LIV=[mat('liv%d'%i,c) for i,c in enumerate(((170,60,56),(70,96,160),(92,140,96),(214,170,90)))]
-PEDN=mat('nevD',(238,246,255)); GLO=mat('geloD',(150,212,248)); VELR=mat('velR',(150,160,186)); bx_=lambda x,y:min(SALAS,key=lambda q:math.hypot((q[0]-x)/q[2],(q[1]-y)/q[3]))[0]
+PEDN=mat('nevD',(238,246,255)); GLO=mat('geloD',(150,212,248)); VELR=mat('velR',(150,160,186)); SALW=SALAS; bx_=lambda x,y:min(SALW,key=lambda q:math.hypot((q[0]-x)/q[2],(q[1]-y)/q[3]))[0]
 import modelos4 as M4,cen
 def tocha(x,y): braseiro(x,y)
 def enf(k,x,y):
@@ -390,20 +395,30 @@ def enf2(k,x,y):   # desenho novo dos enfeites mais pobres
 _enf=enf; enf_=M4.troca(_enf,enf2); enf=lambda k,x,y:(enf_ if k in('trilho','escora','flamula','estatua','estatua_r','mesa','banco','vaso','bigorna','corrente') else _enf)(k,x,y)
 if TRI:
     with quieto(3): M4.trilhos(TRI)
-red=lambda n:.62 if not any(q[0]=='r' and q[1:5]==tuple(SALAS[n]) for q in AD) else None
-folga=lambda x,y,k:not RACA or all(den(x+a,y+b,-.25) for a in(-.75,0,.75) for b in(-1.25 if k!='tocha' else -1.0,0)) and ag(x,y+1.4)<-.15 and ag(x,y+.7)<-.3 and ag(x+.8,y+1.4)<-.15
+denW=den; enfW=enf; OCW=OC
+red=lambda n:.62 if not any(q[0]=='r' and q[1:5]==tuple(SALW[n]) for q in AD) else None
+folga=lambda x,y,k:not RACA or all(denW(x+a,y+b,-.25) for a in(-.75,0,.75) for b in(-1.25 if k!='tocha' else -1.0,0)) and ag(x,y+1.4)<-.15 and ag(x,y+.7)<-.3 and ag(x+.8,y+1.4)<-.15
 def poe(k,x,y,f=2.0):
     lim=.7 if f==1 else 1.35
     if RACA:
         f=max(1.8,f*1.2)
         if k=='tocha':   # chega para dentro até a parede da frente não cobrir
-            n_=min(SALAS,key=lambda q:math.hypot((q[0]-x)/q[2],(q[1]-y)/q[3])); t_=0
+            n_=min(SALW,key=lambda q:math.hypot((q[0]-x)/q[2],(q[1]-y)/q[3])); t_=0
             while t_<12 and not folga(x,y,k): x+=(n_[0]-x)*.07; y+=(n_[1]-y)*.07; t_+=1
         if not folga(x,y,k): return
-        if K=='arena' and abs(x)<2.6 and y<bh+by-4: return   # passagem do meio livre
-    if den(x,y,-(.7 if k=='tocha' else lim)) and ag(x,y)<-.5 and all(math.hypot(x-u,y-v)>f for u,v in OC): OC.append((x,y)); enf(k,x,y); return 1
+        if K=='arena' and abs(x)<2.6 and y<SALW[NC][1]+SALW[NC][3]-4: return   # passagem do meio livre
+    if denW(x,y,-(.7 if k=='tocha' else lim)) and ag(x,y)<-.5 and all(math.hypot(x-u,y-v)>f for u,v in OCW): OCW.append((x,y)); enfW(k,x,y); return 1
 for n,(a,b,w,h) in enumerate(SALAS):
     for l in(-1,1): z=red(n); poe('tocha',a+l*(w*z if z else w-.9),b+(h*z if z else h-.9))
+if E>1:
+    for n,(a,b,w,h) in enumerate(SALAS):   # mais tochas nas salas grandes
+        z=red(n) or 0
+        for u,v in((-.38,1),(.38,1),(-1,0),(1,0)): q=.93 if z else 1; poe('tocha',a+u*(w*q-.9),b+v*(h*q-.9))
+    # daqui até o recheio os números são os da planta: poe/enf/den multiplicam por E
+    SALAS=PLA; NAUS_W=NAUS; NAUS=[(*[v/E for v in q[:4]],q[4]) for q in NAUS]; bx,by,bw,bh=PLA[NC][:4]; poeW=poe; poe=lambda k,x,y,f=2.0:poeW(k,x*E,y*E,f); enf=lambda k,x,y:enfW(k,x*E,y*E); den=lambda x,y,f=0:denW(x*E,y*E,f)
+    class _OC:
+        def extend(s,L): OCW.extend([(a*E+(0),b*E) for a,b in L])
+    OC=_OC()
 if K=='abadia':
     for y in range(-26,12,5): [poe('coluna',l*5.3,y,1) for l in(-1,1)]
     for y in(-22.5,-19,-15.5,-12,-8.5): [poe('banco',l*3.2,y,1) for l in(-1,1)]
@@ -445,9 +460,19 @@ if K=='topo':
     P1=lambda k,L: [poe(k,x,y,1) for x,y in L]
     enf('tronoG',0,29.4); OC.extend([(a,29.4+b) for a in(-3,-1.5,0,1.5,3) for b in(-1,1)]); P1('espadao',[(math.sin(a)*16.4,16.2+math.cos(a)*15.4) for a in[(k+.5)*math.tau/17 for k in range(17)] if not(math.cos(a)<-.93 or math.cos(a)>.9)]); P1('fogoA',[(l*5.2,28.6) for l in(-1,1)]+[(l*3.6,2.2) for l in(-1,1)]+[(l*3.4,-33) for l in(-1,1)]+[(-13.2,-20.4),(-6,-25.4),(12.4,-13.4),(5.6,-7.4)]); P1('ajoelha',[(-12.6,-24.4),(-11,-25.4),(-13.4,-22.6),(12.4,-8.4),(11,-7.2)]); P1('estatua_r',[(-9.5,-18.8),(9.6,-14)])
 if K=='urso': [poe('urso_e',l*4.4,29.2,1) for l in(-1,1)]; [poe('mesao',l*11.4,y,1) for l in(-1,1) for y in(17.6,24.4)]; [poe('lareira',l*6.6,29.6,1) for l in(-1,1)]; [poe('flamula',l*x,30.2,1) for l in(-1,1) for x in(2.2,9.6)]; [poe('jaula',x,y,1) for x,y in((10.6,-15.4),(17.2,-14.8),(19.6,-20.6))]; [poe('mesao',-11,-19.6,1),poe('mesao',-17.4,-19.6,1)]; [poe('lareira',-14.2,-15.6,1)]; [poe('urso_e',l*3.6,-28.4,1) for l in(-1,1)]
-if K=='arena': [poe('estaca' if k%2 else 'tocha',bx+math.cos(a)*(bw-1.5),by+math.sin(a)*(bh-1.4),1) for k,a in enumerate(j*math.tau/18+.17 for j in range(18))]; costelas(-13.5,-22,1.1); costelas(12.6,-20.4,.9)
+if K=='arena': [poe('estaca' if k%2 else 'tocha',bx+math.cos(a)*(bw-1.5),by+math.sin(a)*(bh-1.4),1) for k,a in enumerate(j*math.tau/18+.17 for j in range(18))]; costelas(-13.5*E,-22*E,1.1); costelas(12.6*E,-20.4*E,.9)
+if E>1:
+    SALAS=SALW; NAUS=NAUS_W; bx,by,bw,bh=SALW[NC][:4]; poe=poeW; enf=enfW; den=denW; OC=OCW
+    for n,(a,b,w,h) in enumerate(SALAS):   # ilhas no meio da sala: dão cobertura e tiram o vazio
+        L_=[e for e in TM['e'] if e not in('tocha','trilho','banco')]
+        for _ in range(int(w*h/(34 if n<NC else 60))):
+            for _t in range(50):
+                x,y=a+rs(-w+2,w-2),b+rs(-h+2,h-2)
+                if borda(x,y)>2.6 and not noc(x,y,1.2) and math.hypot(x-a,y-b)>(3 if n<NC else 8) and not any(abs(x-c[0])<2.4 and c[1]<y<c[2] for c in CAR) and poe(random.choice(L_),x,y,4.2):
+                    for q in range(random.randint(0,2)): poe(random.choice(L_),x+rs(-2,2),y+rs(-1.4,1.4),1)
+                    break
 for n,(a,b,w,h) in enumerate(SALAS if K not in ALAS_ else []):
-    for _ in range(3 if n==0 else 5 if n<NC else 10):
+    for _ in range(int((3 if n==0 else 5 if n<NC else 10)*(1+(E-1)*2))):
         for _t in range(60):
             x,y=a+rs(-w+.8,w-.8),b+rs(-h+.8,h-.9)
             if borda(x,y)<2.1 and not noc(x,y,.9) and not any(abs(x-c[0])<2 and c[1]<y<c[2] for c in CAR) and poe(random.choice([e for e in TM['e'] if e!='tocha']),x,y,2.7): break

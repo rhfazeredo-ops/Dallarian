@@ -3,8 +3,8 @@ import json,re
 F='base.js'; B=json.loads(open(F).read()[len('const B='):].rstrip().rstrip(';')); H=lambda k:k.startswith('hx_'); ERR=[]
 B['miss']=[q for q in B['miss'] if not H(q['id'])]; B['mob']={k:v for k,v in B['mob'].items() if not H(k)}; N=0
 POC=[(9,'pocao','pao'),(19,'pocao2','queijo'),(34,'pocao3','peixe'),(59,'pocao4','torta'),(99,'pocao5','banquete')]
-for f in('hist1.txt','hist2.txt','hist3.txt'):
-    X='' if f<'hist3' else 'b_'   # segunda historinha do mesmo mapa
+for f in('hist1.txt','hist2.txt','hist3.txt','hist4.txt'):
+    X={'3':'b_','4':'c_'}.get(f[4],'')   # segunda historinha do mesmo mapa
     m=k=None; i=0; ant=None
     for ln in open(f).read().split('\n'):
         if not ln.strip(): continue
@@ -31,6 +31,12 @@ for f in('hist1.txt','hist2.txt','hist3.txt'):
             a=[c for c in POC if lv<=c[0]][0]; q['g']=[[a[1],4],[a[2],4]]; q['fim']=1
         q['o']=o; q['hx']=i; B['miss'].append(q); ant=q['id']; N+=1
     
+import collections; CT=collections.Counter(q['id'].rsplit('_',1)[0] for q in B['miss'] if H(q['id']))
+for q in B['miss']:
+    if H(q['id']):
+        n=CT[q['id'].rsplit('_',1)[0]]
+        if n>1: q['hn']=n
+        else: q.pop('hx',None)
 assert not ERR,ERR
 assert all(x in B['it'] for a in POC for x in a[1:])
 open(F,'w').write('const B='+json.dumps(B,ensure_ascii=False,separators=(',',':'))+';'); print(N,'missões de historinha; total',len(B['miss']))

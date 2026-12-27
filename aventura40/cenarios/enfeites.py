@@ -14,7 +14,9 @@ def caixote():
     [g.line([(1,y),(64,y)],fill=(80,52,44)) for y in(23,28)]; [g.rectangle([x,18,x+4,32],fill=(140,96,66),outline=(80,52,44)) for x in(6,56)]; g.rectangle([29,20,40,27],fill=(226,216,190),outline=(120,100,80)); g.line([(31,23),(38,23)],fill=(120,60,60)); return a
 def bota():
     a=Image.new('RGBA',(24,22)); g=ImageDraw.Draw(a); g.polygon([(6,1),(14,1),(14,12),(21,14),(22,19),(5,20)],fill=(104,66,50),outline=E); g.rectangle([5,18,22,20],fill=(52,38,42)); g.rectangle([6,1,14,4],fill=(150,50,54),outline=E); g.line([(8,6),(8,14)],fill=(142,96,70)); return a
+import sys; SO_=sys.argv[1] if len(sys.argv)>1 else None
 def poe(m,L,trilha=None):
+    if SO_ and m!=SO_: return
     j=json.load(open(m+'.json')); 
     if j.get('enf'): print(m,'já está'); return
     F=Image.open(m+'_frente.png').convert('RGBA'); N=Image.new('RGBA',(F.width,F.height+36)); N.paste(F,(0,0)); X=0
