@@ -265,7 +265,7 @@ CSTR=cen._mat0('cstr',(120,96,70))
 def casa(x,y,w,d,h=2.0,porta=0,tel=None,cham=1,rot='casa'):
     sv=servico(rot); hum=tel is None or tel is AZ or tel is VERM; vr=len(NCASA)%6; not sv and hum and NCASA.append(1); par0=None
     if sv in SV_TEL:
-        tel=TELS[SV_TEL[sv]] if hum else [cen._mat0(t.name+sv,tuple(int(a*.55+b*.45) for a,b in zip(CSM[t.name][1],CSM[u.name][1]))) for t,u in zip(tel,TELS[SV_TEL[sv]])]; par0=SV_PAR[sv] if hum else None
+        tel=TELS[SV_TEL[sv]] if hum else [cen._mat0(t.name+sv,tuple(int(a*.55+b*.45) for a,b in zip(CSM[t.name][1],CSM[u.name][1]))) if t.name in CSM and u.name in CSM else t for t,u in zip(tel,TELS[SV_TEL[sv]])]; par0=SV_PAR[sv] if hum else None
     elif hum and SERV: tel=[AZ,VERM,TELS['palha'],TELS['marrom'],AZ,VERM][vr]; par0=[None,'pedra','tabua','azulado','tijolo',None][vr]
     tel=tel or AZ; par=PAREDES[par0] if par0 else nat.PAR; s=Peca(); a=.72; z0=h+.3; yf=y-d/2; X=x+porta; pd=PED2; est=int(abs(x*7+y*13))%3
     s.cx(x,y,.17,w+.22,d+.22,.34,pd).cx(x,y,.3+h/2,w,d,h,par)

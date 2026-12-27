@@ -107,6 +107,12 @@ button{font:inherit;color:#fff4d6;border:2px solid #120c1c;border-radius:10px;ba
 .pc_{position:absolute;z-index:2;bottom:8px;transform:translateX(-50%);display:flex;gap:9px}.jan .pc_ button.pb{flex:0 0 50px;width:50px;height:50px}.pc_ .cdo{width:13px}.pal.so .pc_{opacity:0;pointer-events:none}.pc_{transition:opacity .2s}.jan .pn_ p.at{color:#9ce07c;font-weight:800}
 @media(max-width:800px){.jan.pal .abs button{flex-basis:84px;font-size:13.5px;border-width:6px}.col .abs{gap:5px}.pn_{width:204px}}
 .pal.so .pt_,.pal.so .pn_,.pal.so .jh{opacity:0;pointer-events:none}.pal .pt_,.pal .pn_,.pal .jh{transition:opacity .2s}
+/* tela mais limpa: tudo um pouco menor, joystick fixo e o botão de correr ao lado dele */
+#hud{transform:scale(.84);transform-origin:0 0}#tp{gap:11px;transform:scale(.86);transform-origin:100% 0}
+#ac{transform:scale(.88);transform-origin:100% 100%;bottom:12px}
+#joy{left:max(14px,env(safe-area-inset-left));bottom:14px;width:104px;height:104px}#joy i{left:30px;top:30px;width:44px;height:44px}
+#cr{left:calc(max(14px,env(safe-area-inset-left)) + 120px);bottom:14px;width:40px;height:40px}
+#ms{top:78px;font-size:11.5px;width:180px}#ms div{pointer-events:auto;position:relative;max-width:180px;margin-bottom:6px;touch-action:none}#ms div::after{content:'';position:absolute;inset:-4px -14px -4px -8px}#ms .fc{box-shadow:inset 3px 0 0 #ffd23a}#ms div:active{background:#3a2c4ae0}
 </style></head><body><div id="app"><canvas id="c"></canvas>
 <div id="hud"><div id="cara"></div><span id="nv">1</span><div id="bar" class="mold"><div class="b"><i id="bv"></i><em id="tv"></em></div><div class="b m"><i id="bm2"></i></div><div class="b st"><i id="be"></i></div></div><div id="bfs"></div></div>
 <div id="alvo" class="mold" hidden><span id="all"></span><b id="aln"></b><div class="b"><i id="alb"></i></div></div>
