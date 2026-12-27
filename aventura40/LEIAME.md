@@ -413,3 +413,10 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - `pistas_arte.py` gera `pistas.png` + `pistas_i.json` (49 objetos). Objeto novo: bloco `novo('nome')…fim(s,'nome')` + regra em `PISTR`.
 - `ambulante.js`: Zé Mochila atravessa a estrada (`M.rua`) de ponta a ponta; 13% de chance por minuto, 10 min de descanso. Loja montada em `estoque()` pelo nível do herói. Testar com `poeAmb()`.
 - Monstro nunca nasce a menos de 340 de quem dá/recebe missão da história (`PRQ` em `povoa`) nem a menos de 400 da entrada ou estátua das dungeons (`afasta`).
+
+## Recheio de dungeons e interiores (27/dez)
+- `decor.js`: `DECT` diz, por dungeon, o que vai no meio (`q`), na parede do fundo (`w`), os desenhos de piso (`p`, `c`), manchas (`m`) e tapetes (`t`). É sorteado com semente fixa: sempre igual. Só põe onde sobra passagem; testar com o script de alcance (casas alcançáveis antes e depois) sempre que mudar.
+- Artes: `decor_arte.py` (52 conjuntos), `moveis_arte.py` (móveis), `pisos_arte.py` (entalhes, rachaduras, tapetes, em pixel puro com transparência, servem em qualquer cor de piso).
+- Interiores: `dentro.py` desenha só a sala (parede, piso, lareira, balcão); os móveis vêm de `MOVT` em `decor.js`, em unidades a partir do meio (`o` no json). Casa tem 5 jeitos, escolhidos pela porta: família, tecelã, estudioso, cozinheira, caçador.
+- `remendo.py`: apaga sombra órfã ou resto de objeto do chão com um trecho parecido do próprio mapa. Depois de mexer em `big/`, a peça da `_frente` tem de ter as mesmas cores do `_fundo`, senão `fatia.py` recusa.
+- Chefe de mapa a mais de 520 de NPC da história; monstro de dungeon a mais de 400 de qualquer entrada ou saída (vale para a escada da Cidadela).
