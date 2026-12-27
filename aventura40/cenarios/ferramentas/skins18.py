@@ -1,6 +1,6 @@
 # 18 skins de dez/2026: cada uma parte da roupa mais parecida (BASE18 no heroi.py): some com peças (tira), repinta (pinta), troca cores (cores/mais) e soma peças (add/fim). Receitas em skins18_pecas.py
 import re
-exec(open('skins18_pecas.py').read()); R18=SK18.get(HRN,{})
+exec(open('skins18_pecas.py').read()); exec(open('skins15_pecas.py').read()); R18=SK18.get(HRN,{})
 TIRA18=R18.get('tira',lambda n,b,m,w:False); PINTA18=R18.get('pinta',lambda n,b,m,w:None); PC18=R18.get('cab',lambda n,m,z:m)
 assert _S.count("\nM={k:mat(k,c)")==1; _S=_S.replace("\nM={k:mat(k,c)","\nC.update(dict(%s))\nM={k:mat(k,c)"%R18.get('cores',''),1)
 _S=_S.replace("def es(l,e","""_P0=P; PEC=[]

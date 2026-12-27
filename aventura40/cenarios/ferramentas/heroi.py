@@ -1,7 +1,7 @@
 """Monta um herói 3D (variável HEROI: pal = paladino dourado, pal0 = paladino inicial, kaz0 = Kazhra inicial, kaz = Kazhra elevada, lun0/lun = Lunara, thr0/thr = Thrakar, ela0/ela = Elarion).
 Usado por folha.py, sela.py e hab.py com exec(). O paladino dourado é o pala41.py puro; os outros trocam as peças do corpo."""
 import os,re
-HRN=os.environ.get('HEROI','pal'); BASE18=dict(vaez='vaer',vaed='vaer',fene='fenw',fenp='fen0',fenx='fen0',aui='aus',auk='aus',aub='aus',ignr='igna',ignv='ignc',palr='pal2',palv='pal0',lyas='lya',lyax='lyae',kazl='kaz',brul='bru0',thrl='thr0',sylo='syl0',fenls='fenl',fenlp='fenl',fenlx='fenl'); HR=BASE18.get(HRN,HRN); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
+HRN=os.environ.get('HEROI','pal'); BASE18=dict(vaez='vaer',vaed='vaer',fene='fenw',fenp='fen0',fenx='fen0',aui='aus',auk='aus',aub='aus',ignr='igna',ignv='ignc',palr='pal2',palv='pal0',lyas='lya',lyax='lyae',kazl='kaz',brul='bru0',thrl='thr0',sylo='syl0',fenls='fenl',fenlp='fenl',fenlx='fenl',palh='pal2',ignh='igna',auh='aur',bruh='bru',thrh='thrf',kazh='kazc',lyah='lya',vaeh='vaer',elah='ela',fenh='fen0',lunh='lun',sylh='syl0',palx='pal3',lyaz='lya',aum='aus',fenlh='fenl'); HR=BASE18.get(HRN,HRN); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
 def _troca(s,a,b): assert s.count(a)==1,(a[:60],s.count(a)); return s.replace(a,b)
 def _bloco(s,a,b,novo): i,j=s.index(a),s.index(b); return s[:i]+novo+s[j:]
 _C0=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0)

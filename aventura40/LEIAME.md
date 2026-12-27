@@ -370,6 +370,13 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - Feras: `tigre|urso_estr|pant|gelo` em `formas.py` e lobisomens `fenls`, `fenlp`, `fenlx`, sempre roxos e sem roupa.
 - **Como fazer a próxima skin:** uma linha em `BASE18` (`heroi.py`: folha nova → folha parecida) e uma receita em `skins18_pecas.py`: `cores` (troca a paleta), `tira` (some com peças), `pinta` (repinta), `cab` (peças da cabeça), `add` (peças novas; ajudantes `PQ`, `CV`, `HD`, `HC`, `Q`, `QC`, `pe`, `gola`, `faixa`, `estr`) e `fim` (depois de montar: `some`, `rabo_alto`, cores da saia). Ver as peças da base: `PECAS=1 HEROI=vaer python3 dump.py`. Prova rápida: `bash prova.sh a b c` → `/tmp/prova.png`. Corte na borda: `corte18.py`. Fila: `fila18.sh`.
 
+## 15 skins novas (27/dez/2026)
+Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de verde); receitas em `skins15_pecas.py` (mesmo formato das 18, com peças prontas: `leao_`, `lobo_`, `asa_`, `cruz_`, `crista_`, `saiote_`, `troca_`).
+- **Dos 10 capítulos da história** (`historia`, uma por herói, conjunto por raça): leão `palh` `ignh` `auh` · alcateia `bruh` `thrh` `kazh` · fênix `lyah` `vaeh` `elah` · lua antiga `fenh` `lunh` `sylh`.
+- **Fragmentos:** `palx` Cruzado da Noite e `lyaz` Cruzada da Noite (épicas), `aum` Santa do Sol Partido (lendária). `frag_s.png` agora tem 72 células.
+- Feras da Presa da Lua Antiga: `tigre|urso_luar` e `fenlh`, roxas com juba prateada e olhos turquesa.
+- Cajado que encosta na borda da célula: `GS=.92 HEROI=x DIRS=3 QF=s python3 folha.py` refaz só aqueles quadros com a arma menor (o `auh` inteiro foi feito com `GS=.92`).
+
 ## Cenários v2 (26/dez/2026): todos os assets do mapa refeitos
 - **O que mudou:** árvores com folhas em escama, telhados de telhinhas, pedra com tijolo/rejunte/rachadura, madeira com veio, chão com capim desenhado no pixel, sombra nos encontros (oclusão), paredes das dungeons com friso, pilastra, nicho, corrente e pano, interiores com cortina, quadro, colcha e tapete. Vale para todos os mapas, cidades, interiores, dungeons e raids, templos, estátuas, bancas e estábulos.
 - **Arquivos:** `cen.py` (materiais por tipo em `matr`, quina chanfrada, `pintar` com 7 degraus de luz, `carimba`, `oclusao`), `modelos2.py` (natureza e casa), `modelos3.py` (objetos e prédios dos povos), `modelos4.py` (ganchos automáticos, fonte, estátua, torre, ponte…). Entram sozinhos por `from kit import *`.
