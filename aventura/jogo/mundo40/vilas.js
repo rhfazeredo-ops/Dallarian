@@ -33,7 +33,9 @@ const pecaV=(o,x,y,by,n,f)=>[o[0],0,x-o[3],y-o[4],o[1],o[2],by,n,f];
 const ESTP={anjo:23,anjo_lua:23,anjo_sol:23,anjo_orc:23,forja:19,guarda:17,chacal:16,guarda_gelo:16};
 // postes e enfeites que ficavam na frente das peças novas (o chão deles é remendado por remenda.py): [peça, x do meio, y da base]
 const TIRA={skarn:[['poste',919,770]],ultima_chama:[['poste',919,770]],lunaria:[['poste',1168,705],['poste',886,936]],folhaurea:[['poste',1168,705],['poste',886,936]],amanhecer:[['poste',1168,705]],sahrim:[['poste',886,936]],rakkgor:[['cacto',1294,617],['totem',778,919],['braseiro',886,936]]};
-function vilasNovas(n,np,us){if(!M.v0){M.v0=1;const T=TEMPLO[n],dentro=(p,x,y)=>x>p[2]&&x<p[2]+p[4]&&y>p[3]&&y<p[3]+p[5];let sai=new Set();
+// mapa com campo novo em volta (anel.py): os lugares fixos andam junto com o miolo
+const DESL={};function desloca(n){const o=M.off;if(!o||DESL[n])return;DESL[n]=1;const[a,b]=o;for(const t of TIRA[n]||[]){t[1]+=a;t[2]+=b}if(TEMPLO[n]&&TEMPLO[n][0]){TEMPLO[n][4]+=a;TEMPLO[n][5]+=b}if(BARRACA[n]){BARRACA[n][1]+=a;BARRACA[n][2]+=b}if(ANJOF[n]){ANJOF[n][0]+=a;ANJOF[n][1]+=b}if(typeof ESTAB!=='undefined'){for(const t of ESTAB[n]||[]){t[0]+=a;t[1]+=b}for(const t of ESTAR[n]||[]){t[0]+=a;t[1]+=b}}}
+function vilasNovas(n,np,us){desloca(n);if(!M.v0){M.v0=1;const T=TEMPLO[n],dentro=(p,x,y)=>x>p[2]&&x<p[2]+p[4]&&y>p[3]&&y<p[3]+p[5];let sai=new Set();
   // estátuas trocadas no lugar das antigas
   M.pecas=M.pecas.map(p=>{if(p[7]==='anjo'){const o=ESTTS[anjoDe(n)];return pecaV(o,Math.round(p[2]+p[4]/2),p[3]+p[5]-(ESTP[anjoDe(n)]||0),p[6],'anjo','estatuas')}if(p[7]==='estatua'){const k=GUARDA[n]||'guarda',o=ESTTS[k];return pecaV(o,Math.round(p[2]+p[4]/2),p[3]+p[5]-(ESTP[k]||0),p[6],'estatua','estatuas')}return p});
   M.pecas=M.pecas.map(p=>{if(p[7]!=='fonte')return p;const c=n==='cidade',o=ESTTS[c?'rei':'moca'];return pecaV(o,Math.round(p[2]+p[4]/2),p[3]+p[5]-(c?87:40),p[6],'fonte','estatuas')});

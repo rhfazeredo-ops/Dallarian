@@ -1,0 +1,11 @@
+// Desenho do mapa: chão inteiro ou em ladrilhos (M.tl) e peças recortadas do próprio chão por máscara (M.mk, folhas _m0, _m1...). Ver fatia.py.
+const arqMapa=(n,D_)=>{const L=[];if(D_.tl)for(let b=0;b<D_.tl[1];b++)for(let a=0;a<D_.tl[0];a++)L.push(n+'_f'+b+a);else L.push(n+'_fundo');if(D_.mk)D_.mk.forEach((_,k)=>L.push(n+'_m'+k));else L.push(n+'_frente');return L};
+let PCS=new Map(),PCM='',PCA=0;   // peças já recortadas (as mais usadas ficam no fim)
+async function carregaMapa(n){const L=arqMapa(n,D[n]);await Promise.all(L.map(img));if(PCM!==n){PCM=n;PCS=new Map();PCA=0}return L}
+// chão: retângulo (x,y,w,h) do mapa desenhado em (dx,dy) com escala e
+function desFundo(h,x,y,w,hh,dx,dy,e=1){const T=M.tl;if(!T){const x0=Math.max(0,x),y0=Math.max(0,y),x1=Math.min(M.w,x+w),y1=Math.min(M.h,y+hh);if(x1>x0&&y1>y0)h.drawImage(I[id+'_fundo'],x0,y0,x1-x0,y1-y0,dx+(x0-x)*e,dy+(y0-y)*e,(x1-x0)*e,(y1-y0)*e);return}
+ const[c,l,tw,th]=T;for(let b=Math.max(0,Math.floor(y/th));b<=Math.min(l-1,Math.floor((y+hh-1)/th));b++)for(let a=Math.max(0,Math.floor(x/tw));a<=Math.min(c-1,Math.floor((x+w-1)/tw));a++){const X=a*tw,Y=b*th,x0=Math.max(x,X),y0=Math.max(y,Y),x1=Math.min(x+w,X+tw,M.w),y1=Math.min(y+hh,Y+th,M.h);if(x1>x0&&y1>y0)h.drawImage(I[id+'_f'+b+a],x0-X,y0-Y,x1-x0,y1-y0,dx+(x0-x)*e,dy+(y0-y)*e,(x1-x0)*e,(y1-y0)*e)}}
+function pecaCv(p){const k=p[2]+','+p[3]+','+p[0]+','+p[1];let c=PCS.get(k);if(c){PCS.delete(k);PCS.set(k,c);return c}c=document.createElement('canvas');c.width=p[4];c.height=p[5];const h=c.getContext('2d'),q=Math.floor(p[1]/2000);desFundo(h,p[2],p[3],p[4],p[5],0,0);h.globalCompositeOperation='destination-in';h.drawImage(I[id+'_m'+q],p[0],p[1]-q*2000,p[4],p[5],0,0,p[4],p[5]);PCS.set(k,c);PCA+=p[4]*p[5];while(PCA>9e6&&PCS.size>40){const[a,b]=PCS.entries().next().value;PCS.delete(a);PCA-=b.width*b.height}return c}
+function desPeca(h,p,x,y,e=1){if(p[8]||!M.mk)h.drawImage(I[p[8]||id+'_frente'],p[0],p[1],p[4],p[5],x,y,p[4]*e,p[5]*e);else if(e===1)h.drawImage(pecaCv(p),x,y);else h.drawImage(pecaCv(p),0,0,p[4],p[5],x,y,p[4]*e,p[5]*e)}
+// fração (0 a 1) do mapa em pixels; no mapa que ganhou campo em volta, vale para o miolo
+const noMapa=(x,y)=>M.mio?[M.off[0]+x*M.mio[0],M.off[1]+y*M.mio[1]]:[x*M.w,y*M.h];

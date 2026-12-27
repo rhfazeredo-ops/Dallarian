@@ -1020,3 +1020,6 @@ Igualar pela **área pintada** (raiz quadrada dos pixels opacos), não pela altu
 
 ## Brilho para todos os efeitos de um jogo em canvas (sem borrar a arte)
 Desenhar os efeitos numa camada transparente do tamanho do mundo (1 pixel = 1 pixel de arte), colar com `imageSmoothing` desligado e somar em `lighter` duas cópias pequenas da mesma camada (1/3 e 1/12) suavizadas. O desenho fica nítido e só a luz se espalha. Luz do chão entra ANTES das pessoas, senão lava o rosto do herói; luz do ar entra depois do escuro da dungeon. Medir o tempo do quadro e desligar sozinho no celular fraco. Efeito some por pontilhado (Bayer 4x4), nunca por transparência borrada.
+
+## Mapa pintado gigante em jogo de celular
+Cortar o chão em ladrilhos de ~1100 px e guardar das peças que tapam o herói só uma **máscara de 1 bit** (a cor já está no chão): o mapa 4x maior pesou menos que o antigo. Render grande demais para a memória: fotografar em 2 ou 3 faixas e fechar a paleta uma vez só para todas, senão aparece emenda. Para aumentar um mapa feito à mão sem refazer, gerar um anel novo em volta e guardar o deslocamento no json; todo ponto fixo do código (lojas, estátua, save) soma esse deslocamento.

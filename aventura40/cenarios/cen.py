@@ -6,7 +6,9 @@ from pix import *
 from mathutils import noise
 from scipy import ndimage as N
 # ESCALA REAL (regra do dono): 1 unidade = 1,7 m = 54 px. Pessoa 1,8 m = 1,05 u; porta 1,4 u; casa 4,4 x 3 u; poste 1,8 u; rua de vila 3 u; avenida 6 u.
-PP=54; IW,IH=map(int,os.environ.get('TAM','1512x1026').split('x')); SE,CO=math.sin(math.radians(40)),math.cos(math.radians(40)); CY=float(os.environ.get('CENTRO','.75')); sc=zera(); rs=random.uniform; TESTE='t' in sys.argv; SS=2 if TESTE or os.environ.get('LEVE') else 4 if IW<1700 else 3; LX,LY=IW/PP/2,IH/PP/2/.6428
+PP=54; IW,IH=map(int,os.environ.get('TAM','1512x1026').split('x')); SE,CO=math.sin(math.radians(40)),math.cos(math.radians(40)); CY=float(os.environ.get('CENTRO','.75')); W0,H0,CY0,ANT=IW,IH,CY,0; ANEL=os.environ.get('ANEL'); LX,LY=IW/PP/2,IH/PP/2/.6428
+if ANEL: ANT=H0 if ANEL=='sul' else H0//2; IW,IH=W0*2,H0*2; CY+=(ANT-H0/2)/PP/SE; os.environ.setdefault('SS_','1')   # mapa pronto com campo novo em volta (anel.py)
+sc=zera(); rs=random.uniform; TESTE='t' in sys.argv; SS=int(os.environ['SS_']) if os.environ.get('SS_') else 2 if TESTE or os.environ.get('LEVE') else 4 if IW<1700 else 3
 sol=bpy.data.objects['sol']; sol.data.energy=3.4; sol.data.color=(1,.86,.62); sol.rotation_euler=(math.radians(40),math.radians(-42),0)
 camera(sc,IW/PP,(0,CY,0),IW,elev=40); sc.render.resolution_x=IW*SS; sc.render.resolution_y=IH*SS
 lin=lambda c:tuple((v/255)**2.2 for v in c)
@@ -174,7 +176,8 @@ def _solo(cs):   # que tipo de chão natural é este: pelo tom das cores
     return 3
 def chao(f,solo=None):
     G_=sys._getframe(1).f_globals; NT=G_.get('C_') if isinstance(G_.get('C_'),list) else G_.get('G') if isinstance(G_.get('G'),list) else None; TE=G_.get('E_') if isinstance(G_.get('E_'),list) else G_.get('T') if isinstance(G_.get('T'),list) else []; dg='masmorra' in sys.argv[0]
-    w=2*LX+3; h=2*LY+5; nx=int(w*13); ny=int(h*12)   # f(x,y,r)->(cor,z)
+    if ANEL: import anel; f=anel.chao_f(f,G_)
+    w=2*(IW/PP/2 if ANEL else LX)+3; h=2*(IH/PP/2/.6428 if ANEL else LY)+5; gd=.78 if w*h>7000 else 1; nx=int(w*13*gd); ny=int(h*12*gd)   # f(x,y,r)->(cor,z)
     v=[];c=[]; KL={}; cl=[]
     if NT and not isinstance(NT[0],(tuple,list)): NT=None
     if NT and (solo or _solo(NT))==1: CAPIM[:]=[tuple(k) for k in NT]
@@ -238,19 +241,32 @@ def carimba(t,K_,z,rg):   # textura do chão feita em pixel, por tipo de solo
             q=S[NM[k]]; q=q[int(rg.integers(0,len(q)))]; h,w=q.shape; m=K_[y:y+h,x:x+w]==k; q=q*(2 if k in(1,4) and rg.random()<.38 else 1)
             if m.all(): D[y:y+h,x:x+w]=np.where(q!=0,q,D[y:y+h,x:x+w])
     return D
-PALF=None
-def em_ladrilhos(nm,vivas,n):   # mapa grande: fotografa e pinta em pedaços do tamanho de um mapa comum, com a mesma paleta
-    global IW,IH,PALF
-    W,H=IW,IH; NX,NY=-(-W//2300),-(-H//1700); MG=32; cam=sc.camera; r=sc.render; L0=cam.location.copy(); O0=cam.data.ortho_scale; eu=cam.matrix_world.to_3x3() if 0 else cam.rotation_euler.to_matrix(); R_,U_=eu@Vector((1,0,0)),eu@Vector((0,1,0)); T_=f'/tmp/{nm}.png'; id0=idm(); r.use_persistent_data=True
-    r.resolution_x,r.resolution_y=W//2,H//2; vl=bpy.context.view_layer; import pix as _p; vl.material_override=None; _p.albedo(True); sc.cycles.pixel_filter_type='BLACKMAN_HARRIS'; sc.cycles.samples=1; sc.cycles.filter_width=.01; a=np.array(foto(sc,T_))[...,:3]; _p.albedo(False)
-    k=min(max(n+80,216),254-len(vivas)); PL=Image.fromarray(a).quantize(k,method=Image.Quantize.MEDIANCUT,kmeans=3); PALF=np.array(PL.getpalette()[:k*3]).reshape(-1,3); del a; out=np.zeros((H,W,3),np.uint8); tw,th=-(-W//NX),-(-H//NY)
+PALF=None; SAI=os.environ.get('SAIDA','')
+POSF=None
+def em_ladrilhos(nm,vivas,n):   # mapa grande: fotografa inteiro e pinta em pedaços do tamanho de um mapa comum, com a mesma paleta
+    global IW,IH,PALF,POSF
+    W,H=IW,IH; NX,NY=-(-W//2300),-(-H//1700); MG=32; r=sc.render; T_=f'/tmp/{nm}.png'; A=LZ=I=P=ch=K_=None
+    cam=sc.camera; L0=cam.location.copy(); O0=cam.data.ortho_scale; U_=cam.rotation_euler.to_matrix()@Vector((0,1,0)); id0=idm(); CXS=[]; NF=2 if H<4000 else 3   # em faixas: só entra na memória o que aparece (com folga para a sombra)
+    for o in sc.objects:
+        if o.type!='MESH' or o.name=='chao' or not len(o.data.vertices): continue
+        v=np.empty(len(o.data.vertices)*3,np.float32); o.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); M4=np.array(o.matrix_world); v=v@M4[:3,:3].T+M4[:3,3]; Y=H/2-((v[:,1]-CY)*SE+v[:,2]*CO)*PP; CXS.append((o,float(Y.min()),float(Y.max())))
+    for q in range(NF):
+        a0,b0=H*q//NF,H*(q+1)//NF; IH=b0-a0
+        for o,a,b in CXS: o.hide_render=bool(b<a0-460 or a>b0+560)
+        cam.location=L0-U_*(((a0+b0)/2-H/2)/PP); r.resolution_x,r.resolution_y=W*SS,IH*SS; a_,l_,i_=fotos(sc,W,SS,id0,T_); p_=posicao(f'/tmp/pos_{nm}.exr')
+        if A is None: A,LZ,I=[np.zeros((H*SS,W*SS,3),np.uint8) for _ in range(3)]; P=np.zeros((H,W,3),np.float32); ch=np.zeros((H,W),bool); K_=np.zeros((H,W),np.int8)
+        for D_,s_ in((A,a_),(LZ,l_),(I,i_)): D_[a0*SS:b0*SS]=s_[...,:3]
+        P[a0:b0],ch[a0:b0],K_[a0:b0]=p_; del a_,l_,i_,p_; print('faixa',q,flush=True)
+    for o,*_ in CXS: o.hide_render=False
+    IH=H; cam.location=L0
+    k=min(max(n+80,216),254-len(vivas)); PALF=np.array(Image.fromarray(A[::3,::3,:3].copy()).quantize(k,method=Image.Quantize.MEDIANCUT,kmeans=3).getpalette()[:k*3]).reshape(-1,3); out=np.zeros((H,W,3),np.uint8); tw,th=-(-W//NX),-(-H//NY)
     for j in range(NY):
         for i in range(NX):
-            x0,y0,x1,y1=max(0,i*tw-MG),max(0,j*th-MG),min(W,(i+1)*tw+MG),min(H,(j+1)*th+MG); IW,IH=x1-x0,y1-y0; cam.data.ortho_scale=IW/PP; cam.location=L0+R_*(((x0+x1)/2-W/2)/PP)-U_*(((y0+y1)/2-H/2)/PP); r.resolution_x,r.resolution_y=IW*SS,IH*SS
-            A,LZ,I=fotos(sc,IW,SS,id0,T_); q=pintar(A,LZ,I,vivas,n); del A,LZ,I; a0,b0,a1,b1=i*tw,j*th,min(W,(i+1)*tw),min(H,(j+1)*th); out[b0:b1,a0:a1]=q[b0-y0:b1-y0,a0-x0:a1-x0]; print('ladrilho',i,j,flush=True)
-    IW,IH=W,H; PALF=None; cam.data.ortho_scale=O0; cam.location=L0; return np.array(Image.fromarray(out).quantize(255,method=Image.Quantize.MEDIANCUT,kmeans=1,dither=0).convert('RGB'))
+            x0,y0,x1,y1=max(0,i*tw-MG),max(0,j*th-MG),min(W,(i+1)*tw+MG),min(H,(j+1)*th+MG); IW,IH=x1-x0,y1-y0; z=(slice(y0,y1),slice(x0,x1)); z2=(slice(y0*SS,y1*SS),slice(x0*SS,x1*SS)); POSF=(P[z].copy(),ch[z].copy(),K_[z].copy())
+            q=pintar(A[z2].copy(),LZ[z2].copy(),I[z2].copy(),vivas,n); a0,b0,a1,b1=i*tw,j*th,min(W,(i+1)*tw),min(H,(j+1)*th); out[b0:b1,a0:a1]=q[b0-y0:b1-y0,a0-x0:a1-x0]; print('ladrilho',i,j,flush=True)
+    IW,IH=W,H; PALF=POSF=None; return np.array(Image.fromarray(out).quantize(255,method=Image.Quantize.MEDIANCUT,kmeans=1,dither=0).convert('RGB'))
 def pintar(A,LZ,I,vivas,n):
-    P,ch,K_=posicao('/tmp/pos_%d.exr'%_os.getpid()); a=A[...,:3]; n=min(max(n+80,216),254-len(vivas)); pal=PALF if PALF is not None else np.array(Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=3).getpalette()[:n*3]).reshape(-1,3); pal=np.concatenate([pal,np.array(vivas)]).astype(np.uint8); Q=Image.new('P',(1,1)); Q.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.minimum(np.array(Image.fromarray(a).quantize(palette=Q,dither=0)),len(pal)-1); B=blocos(ix,IW,SS)[...,0]
+    P,ch,K_=POSF or posicao('/tmp/pos_%d.exr'%_os.getpid()); a=A[...,:3]; n=min(max(n+80,216),254-len(vivas)); pal=PALF if PALF is not None else np.array(Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=3).getpalette()[:n*3]).reshape(-1,3); pal=np.concatenate([pal,np.array(vivas)]).astype(np.uint8); Q=Image.new('P',(1,1)); Q.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.minimum(np.array(Image.fromarray(a).quantize(palette=Q,dither=0)),len(pal)-1); B=blocos(ix,IW,SS)[...,0]
     id_=np.zeros(B.shape[:2],np.int16); me=np.full(B.shape[:2],-1,np.float32)   # um por vez: gasta pouca memória
     for k in range(len(pal)): c=(B==k).sum(-1).astype(np.float32); c=np.where(ch,N.uniform_filter(c,3)+c*.8,c); m=c>me; id_[m]=k; me[m]=c[m]
     del B,ix,me; rg=np.random.default_rng(7); lu=LZ[...,1].reshape(IH,SS,IW,SS).mean((1,3),dtype=np.float32)/255; lu=np.where(ch,N.gaussian_filter(N.median_filter(lu,3),.6),lu); fr_=N.uniform_filter(np.abs(lu-N.median_filter(lu,3)),7)>.010; lu=np.where(fr_,N.gaussian_filter(N.median_filter(lu,7),1.6),lu); oc,nn=oclusao(P); e=lu*(1-.62*oc) if ch.any() else np.minimum(1,lu*1.22+.05)*(1-.42*oc)
@@ -279,9 +295,10 @@ PY_=lambda y:round(IH/2-(y-CY)*PP*SE)
 def pp(L): return [[PX_(q[0]),PY_(q[1]),*q[2:]] for q in L]
 def saida(x0,y0,x1,y1,para,ex=0,ey=0,d=0,msg=''): return dict(r=[PX_(x0),PY_(y1),PX_(x1),PY_(y0)],para=para,x=ex,y=ey,d=d,msg=msg)
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
-    if 'r' in sys.argv: q=np.array(Image.open(f'{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
-    elif IW*IH>9e6: q=em_ladrilhos(nm,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
-    else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
+    if ANEL: import anel,kit,modelos4; K=dict(vars(kit)); K.update(M4=modelos4,mesa0=kit.mesa); anel.enche(K); anda=anel.anda2(anda); extra=anel.muda(extra)
+    if 'r' in sys.argv: q=np.array(Image.open(f'{SAI}{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
+    elif IW*IH>9e6: q=em_ladrilhos(nm,vivas,n); Image.fromarray(q).save(f'{SAI}{nm}_fundo.png')
+    else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{SAI}{nm}_fundo.png')
     print('fundo',nm,flush=True)
     px=lambda x:x*PP+IW/2; py=lambda y:IH/2-(y-CY)*PP*SE
     if TESTE: print('OK teste'); return
@@ -298,9 +315,9 @@ def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
         h,w=pe[i].shape[:2]
         if x+w>2000: x=0; yy+=lh; lh=0
         W.paste(Image.fromarray(pe[i]),(x,yy)); inf[i]=[x,yy]+inf[i]; x+=w; lh=max(lh,h)
-    W.crop((0,0,2000,yy+lh)).save(f'{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=float(os.environ.get('RAIO','.17'))
+    W.crop((0,0,2000,yy+lh)).save(f'{SAI}{nm}_frente.png'); g=8; gw,gh=IW//g,IH//g; ma=np.zeros((gh,gw),np.uint8); r=float(os.environ.get('RAIO','.17'))
     XX=((np.arange(gw)+.5)*g-IW/2)/PP; YY=CY-((np.arange(gh)+.5)*g-IH/2)/PP/SE; ma=np.array([[bool(anda(X,Y)) for X in XX] for Y in YY]); GX,GY=np.meshgrid(XX,YY)
     for k in COL: ma&=~((np.hypot(GX-k[1],GY-k[2])<=k[3]+r) if k[0]=='c' else ((k[1]-r<GX)&(GX<k[3]+r)&(k[2]-r<GY)&(GY<k[4]+r)))
     ma=ma.astype(np.uint8)
     si=(int(px(inicio[0])//g),int(py(inicio[1])//g)); lb,_=N.label(ma); assert lb[si[1],si[0]],'início bloqueado'; ma=(lb==lb[si[1],si[0]]).astype(np.uint8)
-    json.dump(dict(w=IW,h=IH,g=g,gw=gw,mask=''.join(map(str,ma.ravel())),pecas=inf,luz=[[round(px(x)),round(py(y)-z*PP*CO),t] for x,y,z,t in BR],portas=[[round(px(x)),round(py(y)),t] for x,y,t in PORTAS],agua=[[round(px(x)),round(py(y)-z*PP*CO)] for x,y,z in agua],inicio=[round(px(inicio[0])),round(py(inicio[1]))],**extra),open(f'{nm}.json','w')); print('OK',nm,len(inf),yy+lh,'livre',round(ma.mean(),2))
+    json.dump(dict(w=IW,h=IH,g=g,gw=gw,mask=''.join(map(str,ma.ravel())),pecas=inf,luz=[[round(px(x)),round(py(y)-z*PP*CO),t] for x,y,z,t in BR],portas=[[round(px(x)),round(py(y)),t] for x,y,t in PORTAS],agua=[[round(px(x)),round(py(y)-z*PP*CO)] for x,y,z in agua],inicio=[round(px(inicio[0])),round(py(inicio[1]))],**extra),open(f'{SAI}{nm}.json','w')); print('OK',nm,len(inf),yy+lh,'livre',round(ma.mean(),2))

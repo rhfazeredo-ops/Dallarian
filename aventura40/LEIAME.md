@@ -391,3 +391,11 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - **Comidas típicas** (`comidas.py` depois de `historias.py`; `comidas.js`, `comidas2.js`; arte do dono em `img/comidas.png`): `tip_0` a `tip_19`, uma comida e uma bebida por taverna, 30 min de jogo, uma de cada ao mesmo tempo (`S.tip`). O efeito entra nas contas por `cm('dano')` etc.
 - **Outras Pedras de Retorno** (`pedras.js`, ícones `pedra_moldura.py`): 11 no total, só enfeite, aba Pedras na Coleção. Pedra nova = uma entrada em `PEDRAS` com `c` (3 cores), `m.chao/ar/clar` e a origem (`cai`, `seg`, `mis` ou `nseg`), mais uma runa no script de ícones na mesma ordem.
 - **Pistas de segredo** (`psiu.js`): morador perto chama "Ei, psiu!", botão Ouvir, e a pista fica no Diário até o segredo ser achado.
+
+## Mapas 4 vezes maiores (27/dez/2026): dobro de largura e de altura
+- **Receita (`S4=1 python3 gera.py <mapa>`)**: mapas feitos por receita crescem com trilhas sinuosas, clareiras com lugares, laguinhos, bosques e canteiros. Sai em `big/`.
+- **Anel (`ANEL=1 python3 <mapa>.py`, `anel.py`)**: vila e mapa feito à mão ficam iguais no miolo e ganham campo novo em volta (`ANEL=sul` para quem tem mar). O json leva `off` (quanto o miolo andou) e `mio`; `off.js`/`OFFM` corrige lugar guardado no save e `desloca()` (vilas.js) corrige templo, banca, anjo e estábulo. **Ponto fixo novo em mapa com anel precisa somar `M.off`.**
+- **Fila:** `(setsid bash fila5.sh a:<vila> <mapa> ... &)`, UM render por vez (até 6 GB). Marcas `okg_`/`oka_`/`posa_`; falha em `/tmp/run/g_falhas.txt`. Depois das vilas, `python3 fechag.py`.
+- **Leve no celular:** `fatia.py` corta o chão em ladrilhos de 1134x1080 e troca o recorte das peças por uma máscara de 1 bit (a cor sai do próprio chão). `mapa.js` monta tudo. Um mapa grande fica com 4 a 6 MB, menos que o pequeno de antes.
+- **`anjolivre.py`** (roda dentro do `fatia.py`): se uma árvore cobre a estátua onde o herói nasce, muda a estátua para a clareira livre mais perto.
+- Monstros: 2,7 vezes mais em mapa com `M.tl`.

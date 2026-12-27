@@ -31,7 +31,7 @@ def blocos(a,px,k): return a.reshape(a.shape[0]//k,k,a.shape[1]//k,k,-1).transpo
 LIM=(.36,.60,.90)
 def fotos(sc,px,ss,idm,tmp):
     vl=bpy.context.view_layer; sc.cycles.pixel_filter_type='BLACKMAN_HARRIS'; vl.material_override=None; albedo(True); sc.cycles.samples=1; sc.cycles.filter_width=.01; A=np.array(foto(sc,tmp)); albedo(False)
-    sc.cycles.filter_width=1.5; vl.material_override=branco(); sc.cycles.samples=6; rap=ss==2
+    sc.cycles.filter_width=1.5; vl.material_override=branco(); sc.cycles.samples=6; rap=ss<=2
     if rap:   # mapas grandes: só o sol (sem ruído), e o céu entra como uma claridade fixa
         fu=[n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'][0].inputs[1]; ve=fu.default_value; fu.default_value=0; sc.cycles.samples=3; sc.cycles.max_bounces=0
     L=np.array(foto(sc,tmp))
