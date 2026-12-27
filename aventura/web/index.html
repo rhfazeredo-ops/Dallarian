@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pequena Aventura</title>
+<!--instala--><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Aventura"><meta name="theme-color" content="#14101c"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest"><!--/instala-->
+<style>
+@font-face{font-family:Almendra;font-weight:700;src:url(almendra.woff2) format('woff2')}
+html,body{margin:0;min-height:100%;background:#14101c;color:#f2e4c8;font:500 17px/1.4 system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;min-height:100vh;min-height:100dvh;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left))}
+main{margin:auto;width:100%;max-width:420px;text-align:center}
+h1{font:700 36px/1.05 Almendra,Georgia,serif;color:#f4c84a;margin:0 0 6px;text-shadow:0 3px 0 #3a2410}
+#ic{width:104px;height:104px;border-radius:23px;margin-bottom:14px}
+p{margin:0 0 16px}
+ol{list-style:none;margin:0 0 18px;padding:0;text-align:left;counter-reset:n}
+li{counter-increment:n;padding:11px 0 11px 42px;position:relative;border-top:1px solid #3a2f48}li::before{content:counter(n);position:absolute;left:4px;top:9px;font:700 24px/1.2 Almendra,serif;color:#f4c84a}
+li b{color:#fff6dc}li small{display:block;color:#bfb0a4;font-size:14px}li svg{width:19px;height:19px;vertical-align:-3px;margin:0 2px}
+button{font:700 19px/1 Almendra,Georgia,serif;border:2px solid #70481a;border-radius:6px;background:#2a2038;color:#f2e4c8;min-height:48px;padding:0 22px}
+.nota{font-size:14px;color:#bfb0a4;margin:10px 0 0}
+.bar{width:220px;height:8px;border-radius:4px;background:#ffffff18;overflow:hidden;margin:14px auto}.bar i{display:block;height:100%;width:30%;background:#f4c84a;animation:a 1s infinite alternate}@keyframes a{to{margin-left:70%}}
+[hidden]{display:none!important}
+@media (orientation:landscape) and (max-height:480px){#guia{max-width:720px}#guia main{max-width:none}#ic{width:72px;height:72px}main{max-width:620px}}
+</style>
+</head>
+<body><main>
+<section id="guia" hidden><img id="ic" src="icone-180.png" alt=""><h1>Pequena Aventura</h1><p>Instale no iPhone em três toques:</p>
+<ol><li>No Safari, toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" fill="none" stroke="#6cb0ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9H5v12h14V9h-3M12 15V3M8 6.5 12 3l4 3.5"/></svg><small>Não achou? Toque primeiro nos três pontinhos.</small></li>
+<li>Escolha <b>Adicionar à Tela de Início</b><small>Fica mais para baixo na lista, ou em “Ver mais”.</small></li>
+<li>Toque em <b>Adicionar</b> e abra pelo ícone novo<small>Se aparecer “Abrir como app”, deixe ligado.</small></li></ol>
+<button id="ja">Jogar aqui mesmo</button><p class="nota">O progresso feito aqui não passa para o ícone instalado. O melhor é instalar antes de começar.</p></section>
+<section id="carga"><h1>Pequena Aventura</h1><div class="bar"><i></i></div><p id="m" role="status">Procurando atualização…</p><button id="dn" hidden>Tentar de novo</button></section>
+</main>
+<script>
+// Versão de navegador (iPhone, iPad e qualquer celular): só a casca mora aqui; o jogo vem do Supabase e se atualiza sozinho, igual ao APK.
+const BASE='https://vopbcslkjwumphjqmlbl.supabase.co/storage/v1/object/public/aventura/',$=i=>document.getElementById(i),m=$('m'),AQUI=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+const tempo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo')),ms))]);
+const INSTALA=document.head.innerHTML.split('<!--instala-->')[1].split('<!--/instala-->')[0].replace(/href="/g,'href="'+AQUI);   // o Safari lê estas etiquetas na hora de instalar
+function rodar(html,v){html=html.replace(/<head>/i,()=>'<head>'+INSTALA+'<base href="'+BASE+'">').replace(/(<script[^>]+src=")([^"?]+\.js)"/g,'$1$2?v='+v+'"');document.open();document.write(html);document.close()}
+async function ir(){
+ $('guia').hidden=true;$('carga').hidden=false;$('dn').hidden=true;m.textContent='Procurando atualização…';let v=null,tem=null,html=null;try{tem=localStorage.getItem('pa-v');html=localStorage.getItem('pa-html')}catch(e){}
+ try{v=String((await tempo(fetch(BASE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),8000)).n)}catch(e){}
+ try{
+  if(v&&(v!==tem||!html)){m.textContent='Baixando a versão nova…';html=await tempo(fetch(BASE+'index.html?v='+v,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),25000);try{localStorage.setItem('pa-html',html);localStorage.setItem('pa-v',v)}catch(e){}}
+  else v=v||tem; if(!v||!html)throw new Error('nada');
+  const s=navigator.serviceWorker;s&&s.controller&&s.controller.postMessage({versao:v});window.PA_VER=+v;rodar(html,v);
+ }catch(e){m.textContent='Sem internet. Confira a conexão.';$('dn').hidden=false}
+}
+$('ja').onclick=$('dn').onclick=ir;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1),APP=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+const pronto=navigator.serviceWorker?navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.controller||tempo(new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),2500)).catch(()=>{}):Promise.resolve();
+if(IOS&&!APP&&!/[?&]jogar/.test(location.search)){$('carga').hidden=true;$('guia').hidden=false}else pronto.then(ir);
+</script>
+</body>
+</html>

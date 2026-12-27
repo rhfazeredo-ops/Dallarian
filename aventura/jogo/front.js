@@ -53,7 +53,7 @@
   // ---- tela deitada: 320 de altura (ou mais, em tela quadrada)
   let S = 1, VW = 0, VH = 320, poe = null;
   function mede() {
-    const w = innerWidth, h = innerHeight, r = h > w, W = r ? h : w, H = r ? w : h;
+    const w = innerWidth, h = innerHeight, r = h > w, B = window.IOS_BORDA || { l: 0, r: 0 }, W = (r ? h : w) - B.l - B.r, H = r ? w : h; box.style.left = r ? 0 : B.l + 'px'; box.style.top = r ? B.l + 'px' : 0;
     box.style.width = W + 'px'; box.style.height = H + 'px'; box.style.transform = r ? 'rotate(90deg) translateY(-100%)' : 'none';
     S = Math.min(H / 320, W / 560); VW = W / S; VH = H / S; T.style.width = VW + 'px'; T.style.height = VH + 'px'; T.style.transform = `scale(${S})`; poe && poe();
   }

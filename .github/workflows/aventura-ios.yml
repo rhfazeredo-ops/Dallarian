@@ -1,0 +1,69 @@
+name: App de iPhone da Pequena Aventura
+# Monta o app de iPhone num Mac da nuvem. A cada mudança em aventura/ios: abre num iPhone simulado e guarda fotos (app e Safari).
+# Para mandar ao TestFlight: Actions > este workflow > Run workflow > marcar "enviar". Precisa dos 4 segredos (ver aventura/ios/LEIAME.md).
+on:
+  push:
+    branches: [main]
+    paths: ["aventura/ios/**", "aventura/web/**", ".github/workflows/aventura-ios.yml"]
+  workflow_dispatch:
+    inputs:
+      enviar: { description: "Mandar para o TestFlight", type: boolean, default: false }
+permissions:
+  contents: read
+concurrency: { group: aventura-ios, cancel-in-progress: true }
+jobs:
+  testar:
+    if: ${{ !inputs.enviar }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: xcodebuild -version && bash aventura/ios/montar.sh teste
+      - name: Compilar para o simulador
+        run: |
+          cd aventura/ios/ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+      - name: Abrir no iPhone simulado e fotografar
+        run: |
+          mkdir -p fotos
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;D=json.load(sys.stdin)['devices'];L=[(k,x) for k,v in D.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')];L.sort(key=lambda a:(a[0],'Pro' in a[1]['name'] and 'Max' not in a[1]['name']));print(L[-1][1]['udid']);print(L[-1],file=sys.stderr)")
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
+          foto(){ xcrun simctl io $U screenshot "fotos/$1.png"; }
+          xcrun simctl install $U "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch $U com.rhfazeredo.pequenaaventura; sleep 8; foto app-1; sleep 25; foto app-2; sleep 30; foto app-3
+          xcrun simctl terminate $U com.rhfazeredo.pequenaaventura; sleep 2; xcrun simctl launch $U com.rhfazeredo.pequenaaventura; sleep 45; foto app-4-reaberto; xcrun simctl terminate $U com.rhfazeredo.pequenaaventura
+          cp -r aventura/web web-teste; python3 aventura/ios/teste/injeta.py web-teste/index.html; (cd web-teste && python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 2
+          xcrun simctl openurl $U http://localhost:8000/; sleep 20; foto safari-1-guia
+          xcrun simctl openurl $U 'http://localhost:8000/?jogar'; sleep 60; foto safari-2-jogo
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: fotos-iphone, path: fotos }
+  testflight:
+    if: ${{ inputs.enviar }}
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      TIME: ${{ secrets.APPLE_TEAM_ID }}
+      CHAVE: ${{ secrets.ASC_KEY_ID }}
+      EMISSOR: ${{ secrets.ASC_ISSUER_ID }}
+      P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - name: Conferir os segredos
+        run: for v in TIME CHAVE EMISSOR P8; do [ -n "${!v}" ] || { echo "::error::Falta cadastrar os segredos da Apple (ver aventura/ios/LEIAME.md)"; exit 1; }; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash aventura/ios/montar.sh loja
+      - name: Assinar e enviar
+        run: |
+          K="$RUNNER_TEMP/chave.p8"; (umask 077; printf '%s' "$P8" > "$K"); cd aventura/ios/ios/App
+          AUT=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$CHAVE" -authenticationKeyIssuerID "$EMISSOR")
+          printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>%s</string><key>signingStyle</key><string>automatic</string></dict></plist>' "$TIME" > "$RUNNER_TEMP/e.plist"
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TIME" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION=${{ github.run_number }} "${AUT[@]}" archive | tail -30
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/saida" "${AUT[@]}" | tail -30
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/chave.p8"

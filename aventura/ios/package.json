@@ -1,0 +1,6 @@
+{
+  "name": "pequena-aventura-ios",
+  "private": true,
+  "description": "App de iPhone da Pequena Aventura: o mesmo lançador do APK, que baixa o jogo do Supabase e se atualiza sozinho",
+  "dependencies": { "@capacitor/cli": "^7.0.0", "@capacitor/core": "^7.0.0", "@capacitor/ios": "^7.0.0" }
+}

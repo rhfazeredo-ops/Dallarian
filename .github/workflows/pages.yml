@@ -31,6 +31,7 @@ jobs:
           # terreno de longe pronto (alturas e cores do mapa inteiro) vai dentro do jogo: o celular não precisa calcular
           godot --headless --path . res://cenas/mundo.tscn -- --gerar_terreno && ls -la dados/
           mkdir -p ../dist && godot --headless --export-release "Web" ../dist/index.html
+      - run: cp -r aventura/web dist/aventura      # Pequena Aventura no navegador e no iPhone (o jogo em si vem do Supabase)
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       # o GitHub às vezes não acha o pacote recém-enviado: espera e tenta de novo

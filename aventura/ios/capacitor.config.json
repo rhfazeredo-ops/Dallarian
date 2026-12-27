@@ -1,0 +1,6 @@
+{
+  "appId": "com.rhfazeredo.pequenaaventura",
+  "appName": "Pequena Aventura",
+  "webDir": "www",
+  "ios": { "backgroundColor": "#14101c", "contentInset": "never", "scrollEnabled": false }
+}

@@ -4,6 +4,7 @@ Mini World of Warcraft de celular em pixel art, câmera de cima (90°). Herói: 
 
 - **Jogar no Android:** instale o APK de https://github.com/rhfazeredo-ops/Dallarian/releases/download/apk-aventura/aventura.apk
   (uma vez só — depois o jogo se atualiza sozinho pelo Supabase ao abrir).
+- **Jogar no iPhone:** https://rhfazeredo-ops.github.io/Dallarian/aventura/ no Safari > Compartilhar > Adicionar à Tela de Início. App da Apple: `ios/LEIAME.md`.
 - `jogo/` — o jogo (HTML5 canvas): `index.html`, `front.js` (telas de início/heróis), `game.js` (motor), `data*.js` (itens, missões,
   facções, histórias), `img/world/<região>/<x>_<y>.png` (mapas em blocos de 2048 px) e `music/`.
 - `apk/` — lançador Capacitor. Ao abrir confere `versao.json` no bucket público `aventura` do Supabase
