@@ -399,3 +399,11 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - **Leve no celular:** `fatia.py` corta o chão em ladrilhos de 1134x1080 e troca o recorte das peças por uma máscara de 1 bit (a cor sai do próprio chão). `mapa.js` monta tudo. Um mapa grande fica com 4 a 6 MB, menos que o pequeno de antes.
 - **`anjolivre.py`** (roda dentro do `fatia.py`): se uma árvore cobre a estátua onde o herói nasce, muda a estátua para a clareira livre mais perto.
 - Monstros: 2,7 vezes mais em mapa com `M.tl`.
+
+## Tela, dungeons, interiores e tesouros (27/dez/2026, manhã)
+- **Estradas:** `gera.py` com `VIA=1` grava `estr/<mapa>.npy` (distância até a estrada); mapas feitos à mão têm as ruas desenhadas em `ruas.py`. `obst.py` acusa o que está em cima, `desobstrui.py` tira e remenda o chão, `anjolivre.py` muda a estátua e grava `rua` no json; no jogo, `naRua()` impede `vaga()` e os segredos de cair na estrada.
+- **Dungeons (`ESC=2 python3 masmorra.py dg_x`)**: dobro de cada lado; a planta continua nos números antigos e `poe/enf/den` multiplicam por `E`. Monstros em **bandos de 3 a 5** conforme o tamanho da sala (`povoa`). Estátua de ressurreição na primeira sala (`anjoDG`). `saida.js`: botão **Sair** no alto, dourado quando o baú foi aberto, e baús novos (`tesouro.py`: comum, difícil, raid).
+- **Interiores (`dentro.py`)**: ~1,6x maiores; `desl(dx,dy)` muda um grupo de móveis de lugar sem reescrever.
+- **`pista.js`** marca o que é da missão (aro, luz fraca, lupa de perto); **`rola.js`** põe barrinha em texto maior que a caixa; `brSeg` (seg.js) é o brilho dos segredos.
+- **Joystick fixo** no canto (só responde a até 84 px do centro); tocar na missão da tela segue a missão, tocar de novo abre o diário.
+- **Ameaça pela cor do nome** (`corAm`): vermelho +4, laranja +2, amarelo ±2, verde -3 a -5, branco -6 ou menos (não ataca). A sombra do dragão não passa na Cidade Real nem em Morgélia e para depois da raid do Covil.

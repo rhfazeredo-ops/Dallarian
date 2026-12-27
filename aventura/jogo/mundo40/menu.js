@@ -37,10 +37,11 @@ function menuUpd(dt){chefeUpd(dt);dragaoUpd(dt);mmT-=dt;if(mmT<=0){mmT=.08;if(M&
  cqT-=dt;if(cqT<=0){cqT=1.5;vejaConq()}}
 // ---------- a sombra do dragão: passa pelo céu e cobre o chão ----------
 const vinheta=(n,vol,s)=>{if(PAU[0]&&ac&&APP)try{const v=new Audio('../music/'+n+'.mp3'+vq);v.volume=vol;v.play().catch(()=>{});if(mu)mu.volume=.05;clearTimeout(vinheta.t);vinheta.t=setTimeout(()=>{if(mu)mu.volume=.22},s*1000)}catch(e){}};
-let DRG=null,drgT=90+Math.random()*120;const aberto=()=>M&&!M.int&&!M.dg&&!VOO&&!P.fan;
-function soltaDragao(){const a=Math.random()*TAU,L=Math.max(VW,VH)*1.7;img('dragao_sombra').then(()=>{DRG={t:0,d:9.5,x:Math.cos(a),y:Math.sin(a),L,o:rnd(-.25,.25)*VH,s:rnd(2,2.5)};diz('Uma sombra enorme cobre o chão...','#c9b8ff');tr=Math.max(tr,3);vinheta('the_sky_beholds',.4,11)}).catch(()=>{})}
+let DRG=null,drgT=90+Math.random()*120;// não passa por cima da Cidade Real, nem em Morgélia, e para de vez quando o herói vence a raid do dragão
+const aberto=()=>M&&!M.int&&!M.dg&&!VOO&&!P.fan&&id!=='cidade'&&!(B.mapa[id]||{}).mg&&!((S.st||{}).dg||{}).dg_covil;
+function soltaDragao(){const a=Math.random()*TAU,L=Math.max(VW,VH)*1.7+900;img('dragao_sombra').then(()=>{DRG={t:0,d:12,x:Math.cos(a),y:Math.sin(a),L,o:rnd(-.25,.25)*VH,s:rnd(3.3,3.9)};diz('Uma sombra enorme cobre o chão...','#c9b8ff');tr=Math.max(tr,3);vinheta('the_sky_beholds',.4,11)}).catch(()=>{})}
 function dragaoUpd(dt){if(DRG){DRG.t+=dt;if(DRG.t>DRG.d||!aberto())DRG=null;return}if(!aberto())return;drgT-=dt;if(drgT<=0){drgT=300+Math.random()*360;soltaDragao()}}
-function desDragao(){if(!DRG||!I.dragao_sombra)return;const D=DRG,k=D.t/D.d,x=VW/2+D.x*(k-.5)*D.L-D.y*D.o,y=VH/2+D.y*(k-.5)*D.L+D.x*D.o,f=[0,0,1,1,0,2,2,2,0,0,0,0,0,0,0,0][Math.floor(D.t/.16)%16],z=Math.round(D.s*230);g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(D.y,D.x)+Math.PI/2);g.globalAlpha=.44*Math.min(1,D.t/.8,(D.d-D.t)/.8);g.drawImage(I.dragao_sombra,f*256,0,256,256,-z/2,-z*.45,z,z);g.restore();g.globalAlpha=1}
+function desDragao(){if(!DRG||!I.dragao_sombra)return;const D=DRG,k=D.t/D.d,x=VW/2+D.x*(k-.5)*D.L-D.y*D.o,y=VH/2+D.y*(k-.5)*D.L+D.x*D.o,f=[0,0,1,1,0,2,2,2,0,0,0,0,0,0,0,0][Math.floor(D.t/.16)%16],z=Math.round(D.s*230);g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.atan2(D.y,D.x)+Math.PI/2);g.imageSmoothingEnabled=true;g.globalAlpha=.42*Math.min(1,D.t/.8,(D.d-D.t)/.8);g.drawImage(I.dragao_sombra,f*256,0,256,256,-z/2,-z*.45,z,z);g.imageSmoothingEnabled=false;g.restore();g.globalAlpha=1}
 function menuDes(){desDragao();if(S.tit&&!montado&&P.st!=='cai'&&!VOO)txt('‹'+S.tit+'›',P.x-cx,P.y-cy-70,'#ffd98a',9)}
 function pontos_(){const n=sobra(),t=$('tn'),b=S.inv.length,c=$('bgn');t.textContent=n>0?n:'';t.hidden=n<1;c.textContent=b;c.hidden=!b;$('lug').textContent=M?M.nome:'';$('xpt').textContent='Nv '+S.lv+(S.lv<NVMAX?' · '+Math.floor(S.xp/nec()*100)+'%':'')}
 // ---------- janelas do menu ----------
