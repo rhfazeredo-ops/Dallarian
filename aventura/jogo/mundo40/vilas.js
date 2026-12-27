@@ -28,7 +28,7 @@ const BARRACA={ribeira:['hum',1503,689,'Clarissa','Artefatos de Iniciante','Prim
   if(tp==='catedral')N.catedral0=['i_catedral',q];else N.templo0=['i_capela',q];B.mapa[v].portas=N}})();
 // estátuas: qual figura em cada lugar
 const ANJOS={lua:'anjo_lua',sol:'anjo_sol',orc:'anjo_orc'},ANJOM={clareira_lua:'lua',vagalumes:'lua',vigia_lunar:'lua',orla_esmeralda:'lua',cristal:'lua',bosque_dourado:'sol',valsanthar:'sol',salteadores:'sol',oasis:'sol',outono:'orc',passo_brasas:'orc',garganta:'orc',planicie:'orc',caldeira:'orc'};
-const anjoDe=n=>ANJOS[(B.mapa[n]||{}).raca||ANJOM[n]]||'anjo',GUARDA={caldeira:'forja',dg_tumba:'chacal',dg_cidadela:'guarda_gelo',trono:'guarda_gelo'};
+const anjoDe=n=>{const m=B.dg&&B.dg[n]?B.dg[n].m:n;return ANJOS[(B.mapa[m]||{}).raca||ANJOM[m]]||'anjo'},GUARDA={caldeira:'forja',dg_tumba:'chacal',dg_cidadela:'guarda_gelo',trono:'guarda_gelo'};
 const pecaV=(o,x,y,by,n,f)=>[o[0],0,x-o[3],y-o[4],o[1],o[2],by,n,f];
 const ESTP={anjo:23,anjo_lua:23,anjo_sol:23,anjo_orc:23,forja:19,guarda:17,chacal:16,guarda_gelo:16};
 // postes e enfeites que ficavam na frente das peças novas (o chão deles é remendado por remenda.py): [peça, x do meio, y da base]
