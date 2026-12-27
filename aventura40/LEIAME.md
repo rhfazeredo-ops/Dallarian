@@ -444,3 +444,4 @@ Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de 
 - Gerar: `HEROI=paln python3 gera_hd.py folha|hab|sela` (cerca de 35 min) → `paln2*.png` (dobro) e `paln*.png` (tamanho antigo). Teste rápido: `python3 prova_hd.py` e `gera_hd.py hab t`.
 - No jogo as folhas entram como `pal0*.png`; `hd.js` lista quem está no dobro e dobra os recortes, então o resto do código continua em 138/160.
 - Folha em dobro pesa 4x na memória (cerca de 130 MB o herói): só o herói do jogador, nunca monstros e povo.
+- `cores.py` copia `heroi30/pal0*.png` por cima do mundo40 a cada publicação: a folha nova tem de ficar lá (`cp paln2*.png pal0*.png`; a antiga é `pal0_v1*`).
