@@ -20,6 +20,7 @@ for m in [f[:-5] for f in L if f.endswith('.json') and f!='base.json']:
     a=[m+'_fundo.png',m+'_frente.png']; j0=json.load(open(O+m+'.json')) if os.path.exists(O+m+'.json') else {}
     if j0.get('tl'):
         N=[f'{m}_f{b}{c}.png' for b in range(j0['tl'][1]) for c in range(j0['tl'][0])]+[f'{m}_m{k}.png' for k in range(len(j0['mk']))]; L=[f for f in L if f not in a]+N; continue
+    if j0.get('mk'): L=[f for f in L if f not in a]+[m+'_fundo.png']+[f'{m}_m{k}.png' for k in range(len(j0['mk']))]; continue   # já cortado (mapa pequeno, sem ladrilho)
     if not all(x in L for x in a): continue
     ck=J+m+'.json'
     if os.path.exists(ck) and os.path.getmtime(ck)>max(os.path.getmtime(O+x) for x in a+[m+'.json']) and json.load(open(ck)).get('mk'): jc=json.load(open(ck)); N=([f'{m}_f{b}{c}.png' for b in range(jc['tl'][1]) for c in range(jc['tl'][0])] if jc.get('tl') else [m+'_fundo.png'])+[f'{m}_m{k}.png' for k in range(len(jc['mk']))]
@@ -46,6 +47,10 @@ for f in L:
 L+=globals().get('PRONTOS',[])
 for f in os.listdir(J):
     if f not in L: os.remove(J+f); print('saiu',f)
+for f in L:   # toda máscara e todo ladrilho citado nos json tem de estar na lista
+    if f.endswith('.json') and f[:-5] in B['mapa']:
+        jc=json.load(open(J+f)); n=f[:-5]
+        for k in range(len(jc.get('mk') or [])): assert f'{n}_m{k}.png' in L,('FALTA máscara',n,k)
 F_=[f for f in L if not os.path.exists(J+f)]; assert not F_,('FALTA',F_)
 print(len(L),'arquivos',round(t/1e6,1),'MB')
 P

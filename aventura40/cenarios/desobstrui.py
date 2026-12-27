@@ -2,7 +2,7 @@
 import json,sys,os,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 from obst import obst
-PULA={'arco','degraus','estacas','mureta'}
+PULA={'pira','fogueira','poste','arco','degraus','estacas','mureta'}
 def tira(n,extra=()):
     O='big/'; j,L=obst(n,O); H,W=j['h'],j['w']; L=[q for q in L if q[1] not in PULA and q[3][4]>45]+[(i,p[7],0,p[2:7]) for i,p in enumerate(j['pecas']) if len(p)>7 and any(abs(p[2]+p[4]/2-a)<30 and abs(p[6]-b)<30 for a,b in extra)]
     if not L: print(n,'limpo'); return 0
