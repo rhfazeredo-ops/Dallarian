@@ -420,3 +420,4 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - Interiores: `dentro.py` desenha só a sala (parede, piso, lareira, balcão); os móveis vêm de `MOVT` em `decor.js`, em unidades a partir do meio (`o` no json). Casa tem 5 jeitos, escolhidos pela porta: família, tecelã, estudioso, cozinheira, caçador.
 - `remendo.py`: apaga sombra órfã ou resto de objeto do chão com um trecho parecido do próprio mapa. Depois de mexer em `big/`, a peça da `_frente` tem de ter as mesmas cores do `_fundo`, senão `fatia.py` recusa.
 - Chefe de mapa a mais de 520 de NPC da história; monstro de dungeon a mais de 400 de qualquer entrada ou saída (vale para a escada da Cidadela).
+- Quem regravar um mapa com `fatia` à mão tem de rodar `anjolivre.py <mapa>` depois (estátua limpa e estrada).
