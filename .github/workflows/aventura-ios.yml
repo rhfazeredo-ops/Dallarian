@@ -12,15 +12,27 @@ permissions:
   contents: read
 concurrency: { group: aventura-ios, cancel-in-progress: true }
 jobs:
+  safari:      # motor do Safari (WebKit) com medidas de iPhone, na versão que está no ar
+    if: ${{ !inputs.enviar }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright && python3 -m playwright install --with-deps webkit >/dev/null && python3 aventura/ios/teste/webkit.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: fotos-webkit, path: fotos }
   testar:
     if: ${{ !inputs.enviar }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: xcodebuild -version && bash aventura/ios/montar.sh teste
+      - name: Usar o Xcode 26 (exigido pela Apple)
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - run: bash aventura/ios/montar.sh teste
       - name: Compilar para o simulador
         run: |
           cd aventura/ios/ios/App
@@ -43,7 +55,7 @@ jobs:
         with: { name: fotos-iphone, path: fotos }
   testflight:
     if: ${{ inputs.enviar }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       TIME: ${{ secrets.APPLE_TEAM_ID }}
@@ -56,6 +68,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Usar o Xcode 26 (exigido pela Apple)
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - run: bash aventura/ios/montar.sh loja
       - name: Assinar e enviar
         run: |
