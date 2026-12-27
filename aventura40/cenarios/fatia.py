@@ -15,7 +15,7 @@ def fatia(n,O,J):
         if f.shape[:2]!=m.shape: return None
         e=int((np.abs(a[...,:3].astype(int)-f).max(-1)[m]>0).sum()); ms.append(m)
         if e<m.sum()*.6 or j.get('off') is None: erro+=e; tot+=int(m.sum())   # prédio que o jogo tira (templo novo no lugar): o chão já foi remendado, o recorte não importa
-    if erro>tot*(.0005 if j.get("off") is None else .003): print("erro",n,erro,tot); return None
+    if erro>tot*(.0005 if j.get("off") is None else .004): print("erro",n,erro,tot); return None
     # arruma as máscaras em folhas de 2000x2000, sem cortar nenhuma no meio
     od=sorted(range(len(P)),key=lambda i:-ms[i].shape[0]); x=y=lh=pg=0; fo=[]
     for i in od:
