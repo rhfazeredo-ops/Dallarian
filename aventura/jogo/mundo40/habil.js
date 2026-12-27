@@ -19,7 +19,7 @@ const antes=t=>TAL[t.a].L.reduce((z,o)=>z+(o.l<t.l?tl(o.id):0),0),podeT=t=>tl(t.
 const sabe=i=>S.teste||S.lv>=HAB[i].nv,poder=()=>1+.06*tl('luz'),custo=i=>Math.round((60+7*(S.lv-1))*HAB[i].mn*(tl('graca')?.75:1)),recg=i=>i?(HAB[i].cd-(i===5?2*tl('salto'):0))*(1-.08*tl('rapida')):HAB[0].cd;
 const escudoV=()=>vmax()*.35*(1+.15*tl('muralha'))*poder(),curaV=()=>vmax()*.32*(1+.15*tl('transb'))*poder(),forca=i=>i?poder()*(i===1||i===3||i===5?1+.1*tl('pesado'):1)*(i===5?1+.2*tl('salto'):1):1;
 // ---------- efeitos ----------
-let EFX=[],MS=[],RAS=[];const efx=(n,x,y,fps=16,chao=0,z=0)=>EFX.push({n,x,y,t:0,fps,chao,z});
+let EFX=[],MS=[],RAS=[];const efx=(n,x,y,fps=16,chao=0,z=0)=>EFX.push({n,x,y,t:0,fps:fps*(FXV[n]||1),chao,z});
 function quadroFx(n,f,x,y){const o=FXP[n];const F=FORA?I.fx_kz:I.fx_pal;if(F)g.drawImage(F,(f%o[0])*o[1],o[5],o[1],o[2],Math.round(x-cx)-o[3],Math.round(y-cy)-o[4],o[1],o[2])}
 function limpaHab(){EFX=[];MS=[];RAS=[];P.dj=null}
 // ---------- animação: [1ª coluna, tempos, fim, momento do efeito] ----------

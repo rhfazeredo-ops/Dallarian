@@ -115,3 +115,6 @@ def piramide(x,y):
     for k in range(6): s.cx(x,y,.45+k*.8,8-k*1.25,6-k*.95,.82,PED2 if k%2 else MAD)
     for k in range(12): s.cx(x,y-3.1+k*.24,.2+k*.4,1.6,.34,.42,PAR)
     s.cx(x,y+.4,5.4,1.6,1.3,1.2,PED2).cx(x,y-.3,5.35,.8,.1,.9,PRE).cx(x,y+.4,6.1,2,1.6,.24,OURO).fecha('piramide',y-3,['r',x-4,y-3,x+4,y+3])
+from modelos2 import *
+from modelos3 import *
+from modelos4 import *

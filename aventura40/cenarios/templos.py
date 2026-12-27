@@ -1,6 +1,8 @@
 # Templos das vilas (um por povo; onde fica quem vende poção). Gera templos.png + templos_i.json {nome:[x,w,h,ax,ay]}: ax,ay = meio da porta, no chão
 import os,sys; MODO=[a for a in sys.argv[1:] if a in('t','r')]; SO='norte' in sys.argv; os.environ['TAM']='700x760' if SO else '1500x1300'; sys.argv=['templos.py']+MODO
 from kit import *
+import modelos4 as M4
+from modelos4 import tom
 random.seed(11); chao(lambda x,y,r:((90,120,80),0)); COL.clear(); BR.clear(); PORTAS.clear()
 OURO=mat('ouro9',(236,182,76)); OUC=mat('ouroc9',(255,216,118)); ESC=mat('esc9',(34,26,36)); AGUA=mat('agua9',(96,206,226)); LUZ=mat('luz9',(150,230,255)); POC=mat('poc9',(232,60,84)); POA=mat('poa9',(70,130,240)); VDR=mat('vdr9',(214,238,248)); COR_=mat('cort9',(150,104,62))
 MAR=M3('marm',(196,198,212),(216,216,224),(236,234,232),1.4); BRC=M3('brc',(222,220,214),(238,234,226),(250,246,238),1.2); PRT=M3('prt',(136,146,196),(158,168,212),(184,194,230),1.4); MRF=M3('mrf',(226,206,176),(240,226,198),(250,242,222),1.2); ARN=M3('arn',(214,168,110),(230,190,134),(242,210,160),1.2); RCH=M3('rch',(92,60,58),(112,74,66),(134,92,78),1.6); COU=M3('cour9',(104,58,46),(128,74,56),(152,92,66),2)
@@ -10,16 +12,21 @@ def el(s,x,y,z,e,m,n=12):   # elipsoide reto (sem giro sorteado)
 def cupula(s,x,y,z,r,ms,alt=1.0,n=18,gomos=1):   # cúpula em anéis
     k=7
     for i in range(k): a,b=i/k*math.pi/2,(i+1)/k*math.pi/2; s.cil(x,y,z+math.sin(a)*r*alt,r*math.cos(a),(math.sin(b)-math.sin(a))*r*alt,ms[i%len(ms)],r*math.cos(b) if i<k-1 else .02,n)
+    q=max(4,round(r*1.57/.24)); Pf=[(r*1.01*math.cos(i/q*math.pi/2),z+math.sin(i/q*math.pi/2)*r*alt) for i in range(q)]+[(.03,z+r*alt)]
+    with M4.quieto(int(abs(x*9+z*7))): M4.casca(s,x,y,Pf,ms,.25 if r>.8 else .17)
 def bulbo(s,x,y,z,r,ms,n=16):   # cúpula em gota
     P=[(0,.82),(.18,1.0),(.42,1.04),(.7,.9),(.98,.62),(1.24,.34),(1.5,.12),(1.85,.02)]
     for i,((a,p),(b,q)) in enumerate(zip(P,P[1:])): s.cil(x,y,z+a*r,r*p,(b-a)*r,ms[i%len(ms)],r*q,n)
+    f=lambda t:next(p+(q-p)*(t-a)/(b-a) for (a,p),(b,q) in zip(P,P[1:]) if t<=b+1e-6); q_=max(5,round(r*2.2/.24)); Pf=[(r*1.01*f(i/q_*1.5),z+i/q_*1.5*r) for i in range(q_+1)]
+    with M4.quieto(int(abs(x*9+z*7))): M4.casca(s,x,y,Pf,ms,.25 if r>.8 else .16)
 def degraus(s,x,yf,w,n,m,p=.32,h=.14): [s.cx(x,yf-(n-k-.5)*p,h*(k+.5),w+(n-1-k)*.34,p,h*(k+1)-h*k,m).cx(x,yf-(n-k-.5)*p,h*(k+.5)/2,w+(n-1-k)*.34,p,h*(k+.5),m) for k in range(n)]
 def porta(s,x,yf,z,w,h,mold,folha,arco=1,ft=None):   # porta dupla com arco
     s.cx(x,yf,z+h/2,w+.36,.16,h,mold).cx(x,yf-.05,z+h/2,w,.16,h,folha).cx(x,yf-.14,z+h/2,.05,.03,h,ESC); arco and s.cil(x,yf+.08,z+h,w/2+.18,.16,mold,w/2+.18,16,rx=math.pi/2).cil(x,yf+.03,z+h,w/2,.16,ft or VDR,w/2,16,rx=math.pi/2)
     for l in(-1,1): s.pedra(x+l*.12,yf-.16,z+h*.46,(.05,.04,.05),OURO,.02,1); [s.cx(x+l*w*.27,yf-.14,z+h*q,w*.34,.03,.07,OURO) for q in(.2,.8)]
 def frasco(s,x,y,z,e,m,ferro=FER):   # placa: frasco de poção pendurado
     s.linha([(x-.5*e,y,z+.72*e),(x+.32*e,y,z+.72*e)],.045*e,ferro,6).linha([(x,y,z+.72*e),(x,y,z+.42*e)],.03*e,ferro,5); el(s,x,y,z,(.27*e,.17*e,.26*e),m); s.cil(x,y,z+.18*e,.085*e,.16*e,VDR,.085*e,8).cil(x,y,z+.33*e,.1*e,.09*e,COR_,.1*e,8).pedra(x-.09*e,y-.12*e,z+.07*e,(.06*e,.03*e,.07*e),BRC,.02,1); BR.append((x,y,z,'l'))
-def placa(s,x,y,m,pau=MAE): s.cx(x,y,1.1,.12,.12,2.2,pau); frasco(s,x+.42*(1 if x<XC else -1),y-.02,1.2,1.25,m)
+def placa(s,x,y,m,pau=MAE): return   # a plaquinha agora é a mesma em toda vila (placas.png)
+def placa_v(s,x,y,m,pau=MAE): s.cx(x,y,1.1,.12,.12,2.2,pau); frasco(s,x+.42*(1 if x<XC else -1),y-.02,1.2,1.25,m)
 def coluna_(s,x,y,z,h,m,cap,r=.17): s.cx(x,y,z+.07,r*3,r*3,.14,cap).cil(x,y,z+.14,r,h-.3,m,r*.86,10).cx(x,y,z+h-.08,r*2.9,r*2.9,.16,cap)
 def flamula(s,x,y,z,w,h,m,sim=None): s.cx(x,y,z,w+.14,.08,.07,OURO).add([(x-w/2,y-.04,z),(x+w/2,y-.04,z),(x+w/2,y-.04,z-h),(x,y-.04,z-h-.25),(x-w/2,y-.04,z-h)],[(0,4,3,2,1)],m); sim and sim(x,y-.07,z-h*.5)
 def janela(s,x,y,z,w,h,mold,v): s.cx(x,y,z,w+.16,.1,h+.1,mold).cil(x,y+.05,z+h/2,w/2+.08,.1,mold,w/2+.08,10,rx=math.pi/2).cx(x,y-.05,z,w,.08,h,v).cil(x,y-.01,z+h/2,w/2,.08,v,w/2,10,rx=math.pi/2).cx(x,y-.1,z+.05,.04,.03,h+w*.4,mold); BR.append((x,y,z,'l'))
@@ -39,7 +46,10 @@ def humano(X,Y):
     for l in(-1,1):
         for i in range(n):
             q=(i+.5)/n; xx=X+l*(W/2+.25)*(1-q); z=z0-.25*math.tan(a)+q*H+.08
-            for j in range(ny): s.cx(xx,yf-.2+(j+.5)*(D+.4)/ny,z+rs(0,.03),cs/n*1.14,(D+.4)/ny,.1,random.choice(DRD),ry=l*a+l*.06)
+            for j in range(ny): Peca().cx(xx,yf-.2+(j+.5)*(D+.4)/ny,z+rs(0,.03),cs/n*1.14,(D+.4)/ny,.1,random.choice(DRD),ry=l*a+l*.06)
+        nn=M4.V3((l*math.sin(a),0,math.cos(a))); dn=M4.V3((l*math.cos(a),0,-math.sin(a))); tp=M4.V3((X,yf-.2,z0+(W/2)*math.tan(a)+.1)); s.add([tp-nn*.05,tp-nn*.05+dn*cs,tp-nn*.05+dn*cs+M4.V3((0,D+.4,0)),tp-nn*.05+M4.V3((0,D+.4,0))],[(0,1,2,3) if l>0 else (3,2,1,0)],tom(DRD[0],-2))
+        for i in range(11):
+            for j in range(13+i%2): M4.telha(s,tp+dn*cs*i/11+M4.V3((0,(j+.5-(i%2)*.5)*(D+.4)/13,0)),M4.V3((0,1,0)),nn,(D+.4)/13,cs/11*1.25,.05,tom(random.choice(DRD),random.choice((0,0,0,1,-1))))
     s.cx(X,Y,z0+(W/2)*math.tan(a)+.16,.2,D+.5,.18,OURO)
     for l in(-1,1):   # torres
         x=X+l*(W/2+.42); y=yf+.25; s.cx(x,y,.2,1.36,1.36,.4,PED2).cx(x,y,2.1,1.14,1.14,3.8,BRC); [s.cx(x,y,z,1.26,1.26,.14,MAR if z<3.9 else OURO) for z in(1.6,2.9,4.0)]; janela(s,x,y-.58,2.2,.34,.6,MAR,LUZ); s.cx(x,y-.56,3.45,.62,.08,.72,ESC).cil(x,y-.6,3.2,.2,.3,OURO,.1,10); s.cil(x,y,4.05,.94,1.7,DRD[0],0,4,rz=math.pi/4).cil(x,y,4.05,.95,.25,DRD[2],.82,4,rz=math.pi/4); s.pedra(x,y,5.8,(.12,.12,.12),OUC,.02,1); s.cil(x,y,5.85,.04,.5,OURO,.01,6)
@@ -58,7 +68,7 @@ def mares(X,Y):
 def lunar(X,Y):
     global XC; XC=X; s=Peca(); s.cil(X,Y,0,2.6,.2,PED,2.55,24).cil(X,Y,.2,2.3,.2,PRT,2.25,24).cil(X,Y,.4,1.55,2.4,PRT,1.5,20); R=2.0
     for k in range(12): a=-math.pi/2+(k+.5)*math.tau/12; coluna_(s,X+math.cos(a)*R,Y+math.sin(a)*R,.4,2.15,MAR,AZL[1],.13)
-    s.cil(X,Y,2.52,2.2,.2,MAR,2.2,24).cil(X,Y,2.72,2.3,.42,AZL[0],1.75,24).cil(X,Y,3.1,1.5,.55,PRT,1.45,20).cil(X,Y,3.6,1.6,.14,LUZ,1.6,20); cupula(s,X,Y,3.72,1.48,AZL,1.15,20); s.cil(X,Y,5.35,.09,.5,OURO,.04,8); lua_(s,X,Y-.05,6.2,.55,OUC); s.pedra(X,Y,6.35,(.13,.13,.13),LUZ,.02,2)
+    s.cil(X,Y,2.52,2.2,.2,MAR,2.2,24).cil(X,Y,2.72,2.3,.42,AZL[0],1.75,24); M4.casca(s,X,Y,[(2.42,2.7),(2.18,2.86),(1.95,3.01),(1.72,3.16)],AZL); s.cil(X,Y,3.1,1.5,.55,PRT,1.45,20).cil(X,Y,3.6,1.6,.14,LUZ,1.6,20); cupula(s,X,Y,3.72,1.48,AZL,1.15,20); s.cil(X,Y,5.35,.09,.5,OURO,.04,8); lua_(s,X,Y-.05,6.2,.55,OUC); s.pedra(X,Y,6.35,(.13,.13,.13),LUZ,.02,2)
     [s.cx(X+math.cos(a)*1.5,Y+math.sin(a)*1.5,3.36,.24,.08,.36,LUZ,rz=a+math.pi/2) for a in[math.radians(d) for d in(205,235,270,305,335)]]
     for l in(-1,1): x=X+l*2.35; y=Y+.15; s.cil(x,y,.1,.42,3.7,PRT,.32,12).cil(x,y,3.75,.46,.14,LUZ,.46,12).cil(x,y,3.88,.52,1.75,AZL[1],0,12).cil(x,y,3.88,.54,.3,AZL[2],.42,12); s.pedra(x,y,5.68,(.09,.09,.13),LUZ,.02,1); janela(s,x,y-.4,2.4,.22,.6,MAR,LUZ)
     y=Y-1.52; s.cx(X,y,1.35,1.7,.5,1.95,MAR); porta(s,X,y-.24,.4,1.0,1.2,PRT,AZL[2],ft=LUZ); lua_(s,X,y-.36,2.62,.34,OUC); [flamula(s,X+math.cos(a)*2.05,Y+math.sin(a)*2.05-.14,2.4,.36,.8,AZL[1]) for a in(math.radians(228),math.radians(312))]; degraus(s,X,Y-2.05,1.8,3,PED); placa(s,X+1.75,Y-2.75,POA,MAE); fim(s,'lua',X,Y-3.0)
@@ -111,7 +121,10 @@ def norte(X,Y):
         for l in(-1,1):
             for i in range(5):
                 q=(i+.5)/5; s.cx(X+l*(w/2+.42)*(1-q),Y,za-.12+q*H,(w/2+.42)/5/math.cos(math.atan2(H,w/2+.42))*1.15,d+.7,.1,TB[i%3],ry=l*math.atan2(H,w/2+.42))
-            n=8; e=.1; Pn=lambda k,u:(X+l*(w/2+.42)*(1-u),Y-d/2-.38+k*(d+.76)/n,za-.12+u*H+e)
+            rr=w/2+.42; al=math.atan2(H,rr); nn=M4.V3((l*math.sin(al),0,math.cos(al))); dn=M4.V3((l*math.cos(al),0,-math.sin(al))); Lr=math.hypot(rr,H); nf=max(4,round(Lr/.26)); nq=max(5,round((d+.7)/.28)); tp=M4.V3((X,Y-(d+.7)/2,za-.06+H))
+            for i in range(nf):
+                for j in range(nq+i%2): M4.telha(s,tp+dn*Lr*i/nf+M4.V3((0,(j+.5-(i%2)*.5)*(d+.7)/nq,0)),M4.V3((0,1,0)),nn,(d+.7)/nq,Lr/nf*1.25,.045,tom(random.choice(TB),random.choice((0,0,0,1,-1))))
+            n=8; e=.17; Pn=lambda k,u:(X+l*(w/2+.42)*(1-u),Y-d/2-.38+k*(d+.76)/n,za-.12+u*H+e)
             for k in range(n): a_,b_=[.34+.13*math.sin(j*2.1+z*3+l) for j in(k,k+1)]; s.add([Pn(k,1),Pn(k+1,1),Pn(k+1,b_),Pn(k,a_)],[(0,1,2,3) if l<0 else (3,2,1,0)],NV)
         yf_=Y-d/2; s.add([(X-w/2,yf_-.02,za),(X+w/2,yf_-.02,za),(X,yf_-.02,za+H*w/(w+.84))],[(0,1,2)],MA); [s.linha([(X+l*(w/2+.44),yf_-.4,za-.14),(X,yf_-.4,za+H-.06)],.08,MAE,6) for l in(-1,1)]; zt=za+H
         s.linha([(X,yf_-.35,zt),(X,yf_-.7,zt+.3),(X-.0,yf_-.95,zt+.72),(X,yf_-1.25,zt+.7)],.085,OURO,6); [s.cil(X+l*(w/2+.36)*(1-k*.28),yf_-.42,za-.3+k*.28*H-.1,0,.26+(k%2)*.1,LUZ,.05,5) for l in(-1,1) for k in range(3)]; return za+H*.52

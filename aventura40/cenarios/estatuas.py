@@ -23,7 +23,7 @@ def corpo(s,arq,x,y,z,e,pd,gira=0,ouro=1,luz=None,corta=None,fora=()):
     mt=[cor(k) for k in range(len(nm))]; b=len(s.v); W=V*e+np.array([x,y,z]); s.v+=[tuple(map(float,p)) for p in W]; cs={}
     for f,k,o in zip(d['F'],d['K'],d['O']):
         if nm[k] in fora or corta and max(V[f,2])>corta and abs(V[f,0]).max()<.32: continue
-        m=mt[k]; m in s.M or s.M.append(m); s.f.append(tuple(int(b+q) for q in f)); s.m.append(s.M.index(m)); s.i.append(cs.setdefault(int(o),tuple(random.random() for _ in range(3))))
+        m=mt[k]; m in s.M or s.M.append(m); s.f.append(tuple(int(b+q) for q in f)); s.m.append(s.M.index(m)); s.i.append(cs.setdefault(int(o),tuple(random.random() for _ in range(3)))); s.u.append(None)
 def pena(s,p,d,L,w,m,n=(0,-1,0)):   # uma pena: folha com quilha
     p,d=Vector(p),Vector(d).normalized(); n=Vector(n); l=d.cross(n).normalized()*w; q=n*.035; s.add([p-l*.5,p+d*L*.55-l,p+d*L,p+d*L*.55+l,p+l*.5,p+d*L*.3+q*1.6,p+d*L*.75+q],[(0,1,5),(1,6,5),(1,2,6),(2,3,6),(3,5,6),(3,4,5),(4,0,5)],m)
 def asas(s,x,y,z,e,pd,abre=1,ouro=0):   # três fileiras de penas em leque

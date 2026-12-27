@@ -1,0 +1,198 @@
+@salteadores velho_tomas
+G|Dois Anos de Riscos|Eu marcava os dias em lasquinhas de madeira e jogava pela grade. Junte umas. Quero saber quanto tempo perdi.|Setecentos e doze. Achei que eram mais. Achei que eram menos também.|6|Lasca Riscada
+L|A Chave de Todo Mundo|Tem mais gente presa. Cada salteador carrega um pedaço da mesma chave, para nenhum soltar ninguém sozinho.|Encaixou! Bandido desconfia até de bandido.|salteador|5|Pedaço de Chave
+I|As Três Jaulas|São três jaulas, escondidas pelo acampamento. Abra devagar, eles se assustam com porta.|O padeiro, a moça do correio e... um bode. O bode fala mais do que os dois.|Abrir|Jaulas|.3,.35,Um padeiro de Ribeira. Ele pergunta que dia é hoje.;;.6,.3,A moça do correio, ainda agarrada na bolsa de cartas.;;.72,.65,Um bode. Muito indignado.
+K|Caminho Livre|Eles não vão conseguir correr. Faça os salteadores correrem primeiro.|Passaram todos. O bode foi o último, de cabeça erguida.|salteador|8
+E|O Dono da Chave|O carcereiro descobriu. É o mesmo que riu de mim por setecentos e doze dias. Eu quero ouvir ele parar.|...Silêncio. Que coisa bonita. Vou para casa. Ainda sei o caminho.|Molho-de-Ferro, o Carcereiro|brutamontes|.55,.5
+@outono velha_marga
+G|Folha que Cai|Folha daqui não cai. Hoje caiu uma. Traga as que achar no chão, antes que o vento conte para alguém.|Cinco folhas. Cinco nomes. Eu conheço esta letra, é a minha. Eu era menina.|5|Folha Caída
+K|Raiz Torta|As plantas estão andando para o lado errado. Elas andam? Andam. Hoje andam para cá.|Vieram pelas folhas. A árvore quer elas de volta.|planta_outono|6
+I|As Cinco Amigas|Éramos cinco. Cada uma escreveu o nome numa folha e deu para uma árvore guardar. Veja as árvores das outras.|Todas vivas, então. Velhas como eu, espalhadas por aí. A folha só cai quando a gente esquece.|Encostar|Árvores|.3,.4,A árvore cheira a pão. Alguém virou padeira.;;.55,.3,A casca está quente. Alguém ainda está brava.;;.7,.65,Ouve-se um ronco dentro do tronco.
+L|Cola de Âmbar|Vou colar as folhas de volta. Com âmbar, que dura mais do que gente. Os escaravelhos andam cobertos disso.|Bom. Grudou no meu dedo, mas grudou.|escaravelho_ambar|5|Gota de Âmbar
+E|A Última Folha|Falta a minha. Está na boca de uma planta velha que não larga. Teimosa! Quem será que ensinou?|Colei. E escrevi uma carta para as outras quatro. Você entrega se passar por elas? Não tem pressa. Agora não tem.|Boca-Fechada|planta_outono|.55,.5
+@bosque_dourado mestre_ilvar
+G|Lição Um: Paciência|Quer aprender magia? Não? Ótimo, os melhores nunca querem. Traga folhas douradas que caíram viradas para cima.|Cinco viradas para cima. Você olhou mesmo. O meu último aluno pintou.|5|Folha Dourada
+K|Lição Dois: Barulho|As enguias da fonte zumbem numa nota errada e estragam qualquer feitiço. Afine o lugar. Pode ser com força.|Agora sim. Escute: isto é silêncio bem passado.|enguia|6
+I|Lição Três: Olhar|Escondi três moedas pelo bosque há noventa anos, para o aluno que soubesse olhar. Ninguém achou. Vai.|Três! E você deixou uma no lugar para o próximo? Não? Eu também não teria deixado.|Olhar|Moedas|.3,.55,Debaixo de um cogumelo que não faz sombra.;;.55,.3,Dentro de um ninho, chocada com carinho.;;.72,.6,No ar. Só dá para ver de lado.
+L|Lição Quatro: Pedir|Elementais guardam centelhas. O bom mago pede. O apressado... bom, você tem a sua espada. Ou o que for isso aí.|Eles deram? Ou você tirou? Não me conte. Nota sete.|elemental|5|Centelha Mansa
+E|Prova Final|Meu último aluno não desistiu. Ele virou aquilo. Eu nunca tive coragem de dar a nota dele. Vá você.|Ele tinha a folha pintada no bolso, ainda. Noventa anos. Era uma pintura boa, sabia? Eu devia ter dito.|O Aluno Apressado|elemental|.5,.45
+@clareira_lua guarda_veyra
+K|Ronda Dobrada|A outra sentinela ficou doente. Faço a ronda dela e a minha. Se você cuidar dos lobos, eu cuido de ficar acordada.|Bocejei só duas vezes. Obrigada.|lobo|6
+G|Chá de Sentinela|Tem uma flor que abre no escuro e não deixa dormir. Traga algumas. Não cheire muito perto.|Você cheirou. Boa noite sem sono para você também.|5|Flor-Vigia
+I|Passos na Clareira|Na terceira noite acordada, vi alguém andando entre as árvores. Pode ser cansaço. Confira os três lugares.|Então não era sonho. E as pegadas são iguais às minhas.|Conferir|Lugares|.3,.35,Pegadas leves, de bota de sentinela.;;.6,.45,Uma lança encostada. O nome gravado está raspado.;;.72,.7,Um chá pela metade, ainda quente.
+L|O Que a Luz Guarda|Os elementais bebem o luar e, com ele, o que o luar viu. Traga pó deles. Quero saber quem faz ronda no meu lugar.|Minha avó. Ela foi sentinela aqui. Ela morreu numa noite de lua nova, de pé.|elemental|5|Pó de Luar
+E|Troca da Guarda|Ela voltou porque tem um lobo que ela nunca conseguiu vencer. E hoje ele voltou também. Fique do meu lado.|Ela me passou a lança. Sem dizer nada, do jeito certo. Troca da guarda feita.|O Lobo da Lua Velha|lobo|.55,.5
+@vagalumes cacadora_mira
+I|A Coisa das Árvores|Não faz barulho, não deixa pegada e apaga vagalume. Suba os olhos e procure marcas nos galhos.|Fio de seda queimado. Uma aranha que se aquece com vagalume. Isso é novo.|Olhar para cima|Galhos|.3,.3,Um galho coberto de seda, chamuscada nas pontas.;;.55,.55,Asinhas de vagalume, coladas em fila.;;.75,.35,Um casulo vazio, do tamanho de um elfo.
+K|Menos Oito Patas|Vamos reduzir as suspeitas. Uma por uma.|Nenhuma delas brilhava. Continua lá em cima.|aranha|6
+L|Lanterna Falsa|Se ela gosta de luz, vou fazer uma isca. Cogumelo de cristal brilha a noite toda.|Bonito. Quase dá pena de usar.|cogumelo_cristal|5|Luz de Cogumelo
+G|Vagalumes Soltos|Sobraram uns caídos no chão, vivos. Recolha com cuidado. Eles fazem cócegas.|Um pousou no meu nariz. Se você contar, eu nego.|5|Vagalume Caído
+E|A Que Brilha|Ela mordeu a isca. Está acesa por dentro, com todos eles na barriga. Acerte com jeito: eu quero soltar os que ainda estiverem vivos.|Saíram todos de uma vez. Pareceu que o céu tinha descido para espiar. Pronto, falei bonito. Não repita.|Lamparina|aranha|.55,.45
+@vigia_lunar gor_drak
+T|Recado de Fronteira|Drak quer dar presente para o elfo velho. Ele é orgulhoso. Você entrega. Diga que achou no chão.|"Achou no chão." Uma manta gor, bordada com o meu nome. Que chão educado.|anciao_vel
+G|Presente de Volta|Não posso aceitar sem retribuir, seria uma dívida. Junte flor-da-lua. O orc tem dor nas costas, eu percebo quando ele senta.|Diga que caiu de uma árvore. Do mesmo tipo de chão.|5|Flor-da-Lua
+K|Noite de Lobo|Os lobos sombrios cresceram desde que ficamos só dois. Dois velhos e um muro caído. Equilibre a conta.|O orc cantou enquanto você lutava. Mal. Mas cantou.|lobo_sombrio|7
+L|Pedra para o Muro|O muro tem um buraco do lado dele. Cristal de elemental serve de tijolo. Não diga que fui eu que reparei.|O buraco do MEU lado apareceu tapado hoje de manhã. Com pedra gor. Curioso.|elemental_cristal|5|Tijolo de Cristal
+E|A Mesma Fronteira|Uma coisa grande passou pelo muro, bem no meio, onde nenhum dos dois quis admitir que era fraco. Venha!|Nós dois gritamos o mesmo nome. O um do outro. Amanhã ele vem tomar chá. É uma questão de estratégia.|Fura-Muro|lobo_sombrio|.5,.5
+@geleira velha_runa
+G|Fogo que Não Queima|Tem um musgo que fica quente debaixo da neve. Eu ponho nas botas. Traga, que os meus pés têm noventa invernos.|Aaah. Pronto. Agora posso pensar.|5|Musgo Quente
+I|Três Fogueiras de Gelo|Meu povo acendia fogo azul para falar com quem foi embora. Restam três braseiros. Acenda, se eles deixarem.|Acenderam para você? Faz quarenta anos que não acendem para mim.|Acender|Braseiros|.3,.4,O fogo azul sobe e uma voz de criança ri.;;.6,.3,O fogo azul sobe. Alguém tosse, impaciente.;;.7,.65,O fogo azul sobe. Uma voz diz: "a Runa ainda está brava?"
+K|Uivos no Meio da Conversa|Era a minha irmã! Mas os lobos uivam e eu não escuto o resto. Quarenta anos esperando e esses mal-educados...|Shh. Ela está rindo de mim. Ela sempre ria.|lobo_gelo|8
+L|Coração Frio|Para ela falar por mais tempo, o braseiro precisa de coração de golem. O meu ofereci e ela recusou.|Ainda bate. Devagarinho, como quem ronca.|golem_gelo|5|Coração de Golem
+E|A Briga|A gente brigou por causa de um golem que ela fez e eu quebrei. Pois ele se remontou e quer me pegar. Quarenta anos de rancor em pé, olhe só!|Pedi desculpa. Ela disse "eu sei, boba". O fogo apagou sozinho. Está bem. Está tudo bem.|O Rancor da Irmã|golem_gelo|.55,.5
+@caldeira brasil
+G|Sela Chamuscada|Meu grifo espirrou fogo. Grifo não espirra fogo! Junte as brasas que ele soltou, quero ver se tem pimenta.|Não é pimenta. É escama. Meu grifo andou beijando um dragão?|5|Brasa Espirrada
+K|Vizinhança Quente|As salamandras se juntam em volta dele agora. Acham que é parente. Afaste, ele está com vergonha.|Ele espirrou de novo. Minha outra sobrancelha se foi.|salamandra|8
+I|Por Onde Ele Voou|Ele some três horas por noite. Achei três poleiros quentes. Veja o que ele anda fazendo.|Ovinhos? Um ninho? Meu grifo está ajudando alguém a chocar!|Examinar|Poleiros|.3,.35,Penas chamuscadas e um peixe assado, bem servido.;;.6,.3,Um ninho de pedra, forrado com a manta do Bruno.;;.75,.6,Um ovo quente, com pegada de grifo em volta, como um abraço.
+L|Aço de Berço|O ninho está escorregando para a lava. Pele de golem de magma segura calor. Me ajude a fazer um berço.|Ficou feio, mas não derrete. Igual a mim.|golem_magma|5|Placa Morna
+E|Pai de Primeira Viagem|O ovo está rachando e um golem vem vindo atrás do calor. O grifo não vai sair de cima. Ajude o meu garoto!|Nasceu. É um dragonete e acha que é grifo. Tem três pais agora: um com pena, um sem sobrancelha e você.|Acende-Chão|golem_magma|.55,.55
+@picos thorvald
+G|Meias de Grifo|Pata de grifo racha no gelo. Eu tricoto meias para eles. Não ria. Traga lã de cabra presa nos espinhos.|Quatro patas, dezesseis dedos. Vou levar um tempo.|6|Tufo de Lã
+K|Ladrões de Meias|Os lobos de gelo levaram as meias do varal! As de ontem, com listras!|Recuperei três. Um deles estava usando a quarta. Ficou bem nele.|lobo_gelo|8
+I|O Grifo do Vento|Tem um grifo selvagem lá no alto. Deixo comida em três pontos, há dez invernos. Veja se ele comeu.|Ele comeu e deixou presente? Dez anos! Ele nunca tinha deixado nada!|Ver|Pontos|.3,.3,A carne sumiu. No lugar, uma pedra azul.;;.55,.4,Um peixe fresco, posto com cuidado.;;.75,.3,Uma pena branca, espetada na neve. De pé.
+L|Garra de Gelo|Ele está ferido, por isso desceu. A tala tem que ser de gelo que não derrete.|Fria como sogra. Perfeita.|golem_gelo|5|Lasca Eterna
+E|Asas Brancas|Um golem encurralou ele no desfiladeiro. Ele não voa com a asa assim. Vá na frente, eu levo as meias!|Ele me deixou encostar. Dez invernos por um segundo desses... eu esperava mais dez. Calçou as meias.|Pico Andante|golem_gelo|.5,.45
+@cume irmao_ar
+G|Voto de Silêncio|(O monge escreve num papel: "Fiz voto de silêncio até o almoço. Preciso de sinos-do-campo. A flor, não o sino.")|(Ele escreve: "Obrigado! Falta só uma hora!")|5|Sino-do-Campo
+K|Almoço com Pinças|(Ele escreve: "Tem escorpião na cozinha." Sublinhou três vezes.)|(Ele escreve: "O cozinheiro desmaiou. Eu ri em silêncio. Doeu.")|escorpiao_rubro|8
+I|Os Três Gongos|Pronto, posso falar! Puxa, quanta coisa! Bata nos três gongos do cume. Se um não responder, venha correndo contar.|O do meio engoliu o som? Gongo não engole. Alguma coisa atrás dele engole.|Bater|Gongos|.3,.4,O gongo canta. O vale responde.;;.55,.3,Você bate. Não sai som nenhum.;;.75,.55,O gongo canta tão forte que cai neve.
+L|Pedra Oca|Os golens daqui são ocos, e som mora em lugar oco. Traga lascas, quero escutar.|Escute! É a voz do cozinheiro, de ontem! Está guardando tudo o que a gente diz!|golem|6|Lasca Oca
+E|O Golem que Escuta|Ele guardou cem anos de voz do templo e não quer devolver. Bata como se fosse um gongo.|Saiu tudo de uma vez: cantos, risadas, a voz do meu mestre me chamando de tagarela. Hoje à tarde fico quieto. Por gosto.|Engole-Som|golem|.55,.4
+@cinzas durn
+G|Liga Ruim|Minhas mãos tremem. O martelo erra. Junte ferro-de-cinza, vou forjar uma última coisa que preste.|Bom ferro. O defeito, então, sou eu.|6|Ferro-de-Cinza
+L|Fogo Emprestado|A forja apagou no dia em que me expulsaram. Saliva de salamandra acende até arrependimento.|Pegou! Olhe como ela me reconhece.|salamandra|6|Saliva Ardente
+I|As Marcas do Mestre|Eu assinava tudo com um martelinho. Três obras minhas ficaram por aí. Veja se alguém apagou a marca.|Ninguém apagou? Minha neta passa por ali todo dia. Ela podia ter apagado.|Ler|Obras|.3,.35,Uma ponte de ferro. O martelinho está polido.;;.55,.6,Um portão. Alguém amarrou uma fita no martelinho.;;.75,.4,Uma panela enorme. Embaixo do martelinho, escrito: "vovô".
+K|Bigorna Cercada|Vou fazer uma coisa pequena, para ela. Preciso de uma hora sem golem batendo no teto.|Uma hora! Não tenho uma hora de silêncio há vinte anos.|golem_magma|8
+E|Coisa Pequena|O último golem que eu forjei veio buscar o que é dele. Não vou dar. É para a Brina!|É só um martelinho, do tamanho de um dedo, para usar no pescoço. Ela pôs e saiu correndo. Depois voltou.|O Último Pedido|golem_magma|.5,.5
+@passo_brasas sargento_dorn
+K|Papelada|Preencho um relatório para cada golem. Estou no 412. Derrube 8 de uma vez e eu escrevo "vários".|"Vários." Que palavra linda.|golem_magma|8
+G|Tinta de Fuligem|Acabou a tinta. Sem relatório, não tem reforço. Raspe fuligem boa das pedras.|Escrevi "SOCORRO" bem bonito.|5|Fuligem Fina
+I|O Reforço|Disseram que mandaram reforço há duas semanas. Três homens. Procure sinal deles na estrada.|Estão vivos. Perdidos, mas vivos. E chegaram a três placas de distância!|Procurar|Sinais|.3,.45,Uma placa virada ao contrário.;;.55,.35,Outra placa virada. Alguém está fazendo isso de propósito.;;.75,.6,Um acampamento, e um jogo de cartas largado no meio.
+L|Quem Vira Placa|Salamandra não vira placa. Ou vira? Veja se alguma tem tinta nas patas.|Tinta amarela, de placa oficial. Vou precisar de um formulário novo.|salamandra|6|Escama Pintada
+E|Relatório 413|O reforço está cercado pela salamandra que gosta de placa. Uma placa, e duas voltas no rabo. Vamos!|Três homens salvos, placas no lugar e um sargento com gente para jogar cartas. Este relatório eu vou emoldurar.|Contramão|salamandra|.55,.5
+@orla_esmeralda sabia_lunar
+G|Batismo|Descobri cinco flores hoje e nenhuma tem nome. Traga uma de cada, e você escolhe um.|Você quer chamar de quê? ...Está bem. Eu disse que podia escolher.|5|Flor sem Nome
+K|Jardim com Dentes|As plantas bravas estão abafando as pequenas. Pode de leve. Bem, nem tão de leve.|As pequenas já se esticaram. Olhe que gracinhas famintas.|planta|8
+I|Catálogo da Mamãe|Minha mãe catalogou esta orla e deixou três marcos. No último, ela parou de escrever. Eu nunca fui ver por quê.|"A flor mais bonita da orla chama-se Ylvi." ...Foi no dia em que eu nasci.|Ler|Marcos|.3,.35,"Flor 209: cheira a chuva. Fiquei enjoada a manhã toda.";;.6,.55,"Flor 210: ela chuta quando eu canto. A flor, não.";;.75,.35,A última linha está quase apagada.
+L|Adubo de Fera|Quero plantar uma flor em cada marco. Pelo de pantera assusta bicho comedor de broto.|Vou espalhar com luva. E com distância.|pantera|6|Pelo de Pantera
+E|A Número 212|A flor nova que nasceu no último marco cresceu demais. Está comendo os outros marcos! Eu... pode cortar. Eu fecho os olhos.|Sobrou uma semente. No catálogo pus: "Flor 212: puxou a mim. Teimosa."|A Flor 212|planta|.55,.5
+@selva cacadora_nami
+K|Silêncio de Caça|Regra um: não fale. Regra dois: se falar, corra. Vamos treinar com panteras.|Você espirrou na quarta. Mas correu bem.|pantera|8
+G|Tinta de Folha|Cheiro de gente se ouve de longe. Folha amarga cobre. Esfregue atrás da orelha também.|Agora você cheira a salada. Melhor.|5|Folha Amarga
+I|A Fera sem Rastro|Tem uma onça que caço há onze anos. Ela me deixa sinais, de brincadeira. Leia os de hoje.|Ela está mostrando o caminho. Onze anos, e nunca tinha me chamado.|Ler rastro|Sinais|.3,.3,Uma garra riscou uma seta na casca.;;.6,.55,Uma flecha da Nami, antiga, deitada numa pedra.;;.75,.35,Pegadas grandes. Ao lado, pegadas bem pequenas.
+L|Raiz do Sono|Ela tem filhotes, e está pedindo ajuda. A seiva das plantas daqui tira dor. Rápido.|Isso basta para três filhotes.|planta|6|Seiva Calmante
+E|Onze Anos|O macho velho quer os filhotes. Ela está ferida e eu não vou deixar. Hoje a gente caça do mesmo lado.|Ela encostou a cabeça na minha mão. Um segundo. Amanhã a caçada recomeça. É o nosso combinado.|Olho-Partido|pantera|.55,.45
+@vidro guia_safa
+G|Óculos de Sol|O sol daqui cega em três dias. Vidro escuro resolve. Traga pedaços sem ponta, se achar.|Fiquei elegante? Não responda. Eu sei.|5|Vidro Escuro
+I|Miragem com Endereço|Três turistas viram a mesma miragem: uma casa com porta azul. Vá aos três lugares e olhe para o mesmo lado.|Três vezes? Miragem não tem endereço. Essa casa existe.|Olhar|Miragens|.3,.4,Uma casa de porta azul, tremendo no calor.;;.55,.65,A mesma casa. Tem roupa no varal.;;.75,.35,A porta azul abre. Alguém acena.
+K|Carapaça de Espelho|Os escaravelhos refletem tudo e bagunçam o caminho. Quebre uns espelhos. Dá sete anos de azar? Aqui dá sete minutos.|Agora a casa aparece mais para a esquerda. Eu não gosto dela.|escaravelho_vidro|8
+L|Areia que Lembra|Elemental de areia guarda pegada. Traga um punhado dos que passaram perto da casa.|Muita gente entrou. Olhe: nenhuma pegada saiu.|elemental_areia|6|Areia com Pegada
+E|A Porta Azul|É uma boca. A casa é um bicho, e o varal é isca! Os turistas estão lá dentro, reclamando do serviço. Abra essa porta à força.|Saíram todos. Um deles perguntou se dava para ficar mais uma noite. Turista é outra raça.|Casa-de-Areia|elemental_areia|.55,.5
+@recife coral_grifo
+G|Conchas de Pagamento|Grifo de coral não come ração. Come concha azul. E só come se você elogiar. Traga e elogie.|Diga "que bico". Isso. Ele adora.|5|Concha Azul
+K|Mar Agitado|As serpentes estão nervosas e espantam meus passageiros. Acalme algumas. Do seu jeito.|O seu jeito é bem barulhento.|serpente|8
+I|A Canção de Baixo|O grifo para no ar em três pontos e escuta o mar. Encoste o ouvido na água e me diga o que ele ouve.|Um filhote? Lá no fundo, chamando? Mas grifo não nasce no mar... nasce?|Escutar|Pontos|.3,.4,Um assobio fino, muito longe.;;.55,.6,O assobio de novo, com ritmo. Três curtos, um longo.;;.75,.35,O seu próprio grifo responde: três curtos, um longo.
+L|Ferramenta de Coral|A caverna está fechada com coral duro. Pinça de caranguejo corta, se for das grandes.|Esta aqui corta até conversa.|caranguejo_coral|6|Pinça Forte
+E|Três Curtos, Um Longo|O filhote está solto e a serpente mais velha do recife foi atrás. Meu grifo já mergulhou. Ele NEM SABE NADAR!|Agora sabe. O filhote tem guelras e bico, e é a cara dele. Vou precisar de muito mais concha.|Maré Brava|serpente|.6,.5
+@mangue barqueiro_zen
+T|Uma Moeda|Alguém deixou uma moeda no meu barco e não subiu. Passageiro que paga e não viaja me preocupa. Mostre à Mel.|Isso é moeda de enterro. Alguém pagou a passagem de outra pessoa.|bruxa_mel
+L|De Quem É a Passagem|As sombras sabem quem está esperando. Arranque a fumaça do rabo das panteras sombrias, eu leio.|Uma menina paga todo mês a passagem do pai. E o Zen nunca encontrou ele.|pantera_sombria|6|Fumaça Preta
+I|O Passageiro|Ele deve estar parado perto da água, sem saber que pode ir. Procure nos três atracadouros velhos.|Achou! Ele perguntou quanto custa? E ficou com vergonha de não ter moeda. Ah, meu bem...|Procurar|Atracadouros|.3,.45,Só um chapéu, girando na água.;;.55,.6,Uma fila de velas de barro. Doze, uma por mês.;;.75,.4,Um homem transparente. Ele pergunta baixinho quanto custa a passagem.
+K|Rio Cheio|Os espectros viram que um vai embora e querem ir na marra. Meu... o barco do Zen só leva um por vez.|Fila organizada. Quase.|espectro|8
+E|Travessia|Tem um que nunca deixou ninguém sair. É ele que empurra os outros de volta. Hoje o barco passa.|O Zen disse que o homem foi sorrindo, e pediu para devolver a moeda à filha. Com troco.|O Que Não Deixa Ir|espectro|.55,.5
+@fungos fenno
+G|Grifo com Soluço|O grifo comeu um cogumelo e agora soluça cores. É bonito, mas dá enjoo em quem voa. Preciso de hortelã-do-chapéu.|Ele soluçou roxo. Está melhorando.|5|Hortelã-do-Chapéu
+K|Eles Seguem o Soluço|A cada soluço, os cogumelos chegam mais perto. Estão dançando! Pare o baile.|Um deles ficou batendo palma. Sem mãos. Não me pergunte.|cogumelo|8
+I|O Ritmo|O soluço tem ritmo, e a planície responde. Bata o pé em três clareiras e veja se ela responde a você também.|Respondeu "oi"? ...A planície inteira disse OI?|Bater o pé|Clareiras|.3,.35,O chão bate de volta. Tum.;;.6,.3,O chão bate duas vezes. Tum, tum.;;.7,.65,O chão bate no ritmo do seu coração.
+L|Tambor de Casca|Se ela quer conversar, vamos conversar. Casca de escaravelho dá um tambor ótimo.|Afinado em dó. De peito.|escaravelho|6|Casca de Tambor
+E|Fora do Ritmo|A gente tocou, ela tocou, e aí um cogumelo gigante entrou fora do tempo e ficou furioso. Músico é tudo igual!|Ela perguntou se a gente volta quinta-feira. Eu disse que sim. Traga o seu tambor.|Contratempo|cogumelo|.55,.5
+@cristal lirio
+G|Presente de Aniversário|Meu hipogrifo faz cem anos! Quero dar um colar de gotas de cristal. Das redondas, ele tem bom gosto.|Cem gotas seria demais. Seis está ótimo.|6|Gota de Cristal
+L|Fio que Não Quebra|Colar precisa de fio. Raiz de cogumelo de cristal é fina e aguenta até bicada.|Experimentei com os dentes. Perdi.|cogumelo_cristal|6|Fio de Raiz
+I|Lista de Convidados|Ele foi montaria de três heroínas. Deixei convite nas pedras delas. Veja se alguém respondeu.|Flores. Mandaram flores! ...Eu sei que foi a Selun que pôs. Não estrague.|Visitar|Pedras|.3,.4,Uma flor fresca e um bilhete: "ele roncava".;;.55,.3,Uma flor fresca e um bilhete: "guarde bolo".;;.75,.6,Uma flor fresca. "Diga que ainda sonho que estou voando."
+K|Penetras|Os elementais viram a decoração e acharam que é para eles. Sem convite, sem bolo.|Um deles trouxe presente. Esse eu deixei ficar.|elemental_cristal|8
+E|Parabéns|Um elemental engoliu o colar e agora brilha como um bolo aceso. Traga o colar. E apague... o bolo.|Ele usou o colar a noite toda e voou mais alto do que voava aos cinquenta. Chorei no bolo. Ficou salgado.|Cem Velas|elemental_cristal|.5,.5
+@abismo aerin_ab
+G|Uma Coisa Verde|Neste lugar não cresce nada. Mas eu senti uma semente. Uma! Procure o que ainda é verde.|Cinco brotos no fundo do nada. Quem é que te ensinou a teimar assim, pequeno?|5|Broto Teimoso
+K|Sombra Demais|Os fragmentos sugam a luz, e broto precisa de luz. Abra um pedaço de claridade.|Ele cresceu enquanto eu olhava. Eu vi.|fragmento_abismo|8
+I|Quem Plantou?|Broto não anda. Alguém plantou aqui, em três canteiros. Veja se deixou recado.|É a letra da Morwen. Ela vem à noite, plantar no buraco que abriu, e não contou a ninguém.|Ler|Canteiros|.3,.4,Uma plaquinha: "desculpa".;;.55,.3,Outra plaquinha: "desculpa".;;.72,.6,A terceira diz: "por favor, cresça".
+L|Osso Bom|Terra boa se faz com osso. Os dracos daqui têm osso antigo, cheio de sol guardado.|Ainda está quente. Obrigada, grandão.|draco_abissal|6|Osso Ensolarado
+E|Desculpa|Um fragmento enorme quer o canteiro. A Morwen está na frente dele, com um regador. UM REGADOR! Corra!|Ela pediu para eu cuidar. Eu disse que não: que a gente cuida. Ela não sabia o que fazer com as mãos.|A Sombra que Sobrou|fragmento_abismo|.5,.5
+@ossos greta
+G|Dente de Leite|Minha mantícora filhote perdeu um dente, e a tradição manda enterrar com flor do vale. Aqui quase não tem flor. Quase.|Agora nasce um dente novo. Afiado. Que orgulho.|5|Flor do Vale
+K|Barulho de Osso|Esqueleto andando acorda a filhote. Filhote acordada me acorda. Resolva pela raiz.|Zzz... hã? Ah. Obrigada.|esqueleto|8
+I|Rugido Fantasma|De noite, uma mantícora responde ao choro dela. Mas a minha é a única do vale. Escute nos três rochedos.|É a mãe dela. Morreu trazendo ela no colo. E ainda responde quando ela chora.|Escutar|Rochedos|.3,.35,Um rugido baixo, como quem embala.;;.6,.3,Pegadas de osso, em volta de um ninho velho.;;.75,.6,Um osso de asa, dobrado sobre um berço de pedra.
+L|Asa de Volta|O draco velho carrega ossos que não são dele. Se tiver asa de mantícora ali, traga. É da mãe.|Vou pôr junto do resto. Inteira, ela descansa.|draco_osso|6|Osso de Asa
+E|Cantiga|Um draco quer o ninho. Ela se levantou, só osso, e está na frente da filhote. Não deixe a mãe lutar sozinha outra vez.|Ela lambeu a testa da pequena e deitou. Hoje a filhote rugiu pela primeira vez. Igualzinho.|Rói-Ninho|draco_osso|.55,.5
+@partidas vigia_sola
+I|Vigia de Três Noites|A Fenda pisca. Três luzes, sempre nos mesmos lugares. Vá ver enquanto eu fico de olho em você.|Lanternas? Do outro lado também tem alguém vigiando. E ele viu você.|Ver|Luzes|.3,.35,Uma lanterna, igual à da torre, do lado de lá.;;.55,.55,A lanterna pisca duas vezes. Espera.;;.75,.4,Você acena. A luz acena de volta.
+K|Vizinhos Barulhentos|Eu queria responder, mas os elementais do vazio engolem a luz da minha lanterna. Abra a vista.|Pisquei duas vezes. Ele piscou três. O que será três?|elemental_vazio|8
+G|Alfabeto de Luz|Deve ser um código. Tem pedaços de vidro da outra margem caídos por aí. Talvez expliquem.|Dois é "bom dia". Três é "comeu?". Ele se preocupa comigo.|5|Vidro da Outra Margem
+L|Pergunta Difícil|Quero perguntar quem ele é. Preciso de luz mais forte, daquela que os espectros do vazio carregam no peito.|"Sola", ele respondeu. Ele se chama Sola. Ele também se chama Sola.|espectro_vazio|6|Luz do Vazio
+E|O Outro Lado|Uma coisa está subindo pela torre dele. Ele não pisca mais. Eu não alcanço, mas você alcança a ponta da Fenda!|Piscou! Quatro vezes. Quatro eu não sei o que é. Mas pisquei quatro de volta.|Apaga-Lanterna|elemental_vazio|.55,.45
+@trono aurek
+G|Mantícora com Medo|Vou contar um segredo: a minha tem medo de trovão. E a gente mora AQUI. Traga pedra-de-chuva, para pôr no ouvido dela.|Ela está dormindo! No meio do raio! Olhe a baba!|5|Pedra-de-Chuva
+K|Calmaria|As tempestades menores chegam perto demais do ninho. Se você derrubar umas, ela almoça em paz.|Almoçou. Meu braço também quase foi.|tempestade|8
+I|O Trovão Certo|Ela não tem medo de todos. Só de um trovão, que vem de três pontas do pico. Ponha a mão na rocha.|Tem nome, então. Ela não tem medo de trovão. Tem medo de quem faz.|Sentir|Pontas|.3,.35,A rocha treme de um jeito raso. Normal.;;.6,.3,A rocha treme fundo. Parece uma risada.;;.75,.55,Marcas de garra antigas. E uma corrente partida.
+L|A Corrente|Ela já foi de alguém, antes de mim. Os dracos usam pedaço da mesma corrente. Quero ver o brasão.|O domador da tempestade. Ele batia nelas para fazer trovão. ...Me dê a corrente.|draco_tempestade|6|Elo de Corrente
+E|Medo de Trovão|O draco que ele treinou voltou para buscar a minha. Ela está tremendo. E está de pé. As duas coisas ao mesmo tempo.|Ela rugiu mais alto do que o céu. Depois veio deitar no meu colo. Trezentos quilos. Não senti as pernas. Não reclamei.|Chicote|draco_tempestade|.5,.5
+@costa_ossos mgn_freya
+G|Isca de Respeito|Morsa come alga azul. Se você vai caçar nas terras dela, leve presente. É educação.|Ela aceitou. Não olhe nos olhos. Aceitou.|5|Alga Azul
+K|Os Que Voltam da Água|Os afogados saem da água e assustam o bando. Mande de volta 8, com licença.|A velha morsa bufou. Isso é elogio.|mg_afogado|8
+I|A Morsa Branca|Minha avó falava de uma morsa branca que salva náufrago. Tem três rochas onde ela dorme. Veja.|Marcas de corda? Alguém anda amarrando quem salva os outros.|Procurar|Rochas|.3,.45,Pelo branco, comprido, ainda quente.;;.55,.65,Um colete de marujo, estendido para secar.;;.75,.4,Marcas de corda grossa e um arpão quebrado.
+L|Pontas Contadas|Esses arpoeiros mortos continuam no serviço. Traga as pontas. Quero ver quem ainda caça a branca.|Todas novas. Afiadas ontem. Morto não afia por conta própria.|mg_arpoeiro|6|Ponta de Arpão
+E|Quem Salva Quem|Acharam ela. O capitão arpoeiro está com a corda na mão. Oitenta anos que ela salva gente. Hoje a gente paga.|Ela me empurrou para longe da água, com a cabeça. Achou que EU estava me afogando. Minha avó tinha razão.|Capitão Corda-Curta|mg_arpoeiro|.55,.5
+@tundra mgn_ulf
+G|Trança de Mamute|A Bolota, minha mamute, só anda com trança. Não me olhe assim. Traga fibra de capim-gelo.|Ficou linda. Agora ela quer a outra.|6|Capim-Gelo
+K|Longe do Rebanho|Os lobos seguem a trança. Deve ser o balanço. Tire uns do caminho.|A Bolota nem percebeu. Ela não percebe quase nada. É o charme.|mg_lobo|8
+I|Onde Está a Bolota?|Virei as costas para fazer xixi e uma mamute de quatro toneladas SUMIU. Como é que some? Procure!|Fita, trança e pegada. Ela foi atrás da manada morta. A mãe dela está lá.|Procurar|Sinais|.3,.4,Uma pegada do tamanho de uma banheira.;;.55,.3,Um laço de fita, preso num galho.;;.75,.55,Duas trilhas de mamute, lado a lado. Uma delas não derrete a neve.
+L|Presa de Lembrança|Se a mãe está na manada morta, uma presa dela traz a Bolota de volta. Ela segue o cheiro.|É esta. Tem a marquinha dos dentes da Bolota, de quando era filhote.|mg_mamute|4|Presa Antiga
+E|Quatro Toneladas de Teimosia|O chefe da manada não quer soltar a Bolota. E ela não quer soltar a mãe. Alguém tem que ceder, e não vai ser a minha menina.|A mãe empurrou ela para mim, com a testa. Depois foi embora com os outros. A Bolota deixou eu refazer a trança.|Marcha-Lenta|mg_mamute|.55,.5
+@vidrofrio mgn_einar
+G|Nota por Nota|Bati num galho e saiu um "ré". Em outro, um "sol". Sou lenhador, não músico, mas... traga uns galhos caídos.|Ré, sol, lá... conheço isso. De onde eu conheço isso?|5|Galho Afinado
+K|Plateia Difícil|Sempre que eu toco, os cervos chegam. E não é para aplaudir.|Crítica dura.|mg_cervo|7
+I|A Canção do Machado|Minha mulher cantava enquanto eu cortava. Três tocos ainda têm a marca do meu machado. Bata neles.|É a cantiga dela. A floresta guardou inteira. Trinta anos cortando, e ela cantando junto comigo.|Bater|Tocos|.3,.35,Uma nota doce, comprida.;;.6,.3,A mesma cantiga, um pouco adiante.;;.72,.65,A última nota falta. O toco está rachado.
+L|Corda de Fiandeira|Falta a última nota. Uma corda de fiandeira, bem esticada, talvez dê.|Quase. Quase! Está um fio de cabelo abaixo.|mg_fiandeira|5|Fio Esticado
+E|A Última Nota|Uma dríade levou o pedaço de tronco com a última nota. Está usando no cabelo. Peça com jeito. Se não der, peça sem jeito.|...Pronto. Está inteira. Vou tocar só uma vez por dia, para não gastar.|Cabelo-de-Vidro|mg_driade|.55,.45
+@geada mgn_bryn
+K|Ordem do Dia|Ajoelhado não ataca primeiro. Mas quando um levanta, levantam todos. Derrube 8 antes que combinem.|Bom trabalho. Coma alguma coisa. É ordem.|mg_ajoelhado|8
+G|Correio de Aldren|O malote abriu na neve. São cartas de casa, e os meus homens fingem que não estão esperando. Junte.|Tem uma para mim? ...Tem uma para mim.|6|Carta de Casa
+I|Os Três que Não Leram|Três cartas são de gente que não voltou da patrulha. Procure os rapazes. Vivos, de preferência. Eu aceito qualquer coisa.|Dois a caminho. E o Pell... o Pell se ajoelhou. Ele tem dezenove anos.|Procurar|Soldados|.3,.4,Um soldado embaixo de uma carroça. Ele pergunta se acabou.;;.55,.6,Uma soldada com o pé preso no gelo. Ela não larga o escudo.;;.75,.35,Um elmo vazio e marcas de joelhos na neve.
+L|Linha Preta|Costuram neles uma linha preta, atrás do pescoço. Se eu entender o nó, eu desfaço. Traga dos costurados.|É um nó de sapateiro. Eu fui aprendiz de sapateiro. Que bom que ninguém riu, na época.|mg_costurado|6|Linha Preta
+E|Pell|Achei ele. Mas o que costurou está do lado, com a agulha na mão. Segure aquilo. Eu cuido do meu soldado.|Desfiz o nó. Ele perguntou se tinha carta. Li para ele. Era da mãe, falando de um cachorro.|Agulha-Mestra|mg_costurado|.55,.5
+@lagofundo mgn_halldor
+G|Minhocas de Gelo|Quarenta anos com a mesma isca. Hoje eu vou mudar. Tem minhoca de gelo nas rachaduras.|Ela se mexe. Eu também estou nervoso.|5|Minhoca de Gelo
+K|Gente Mexendo na Linha|Os que mergulham puxam a minha linha, de graça. Eu sinto. Dê um recado.|Recado recebido. A água está até constrangida.|mg_mergulha|8
+I|Três Puxões|Puxaram três vezes. Três é o sinal que eu combinei com meu filho, quando ele era pequeno. Olhe nos outros buracos.|Um anzol de brinquedo. Fui eu que entalhei. Ele desceu há quarenta anos, foi buscar um peixe para mim.|Olhar|Buracos|.3,.4,Água preta. Uma bolha sobe.;;.55,.3,Um barquinho de madeira boia, girando.;;.75,.6,Um anzol de brinquedo, preso no gelo por dentro.
+L|Luz para Baixo|Lanterna comum não desce. A dos lanterneiros desce. Traga, eu amarro na linha. Se ele está lá, vai ver.|Está descendo... descendo... continua acesa.|mg_lanterneiro|6|Lanterna Funda
+E|O Fundo Já Tocou a Linha|Fisguei alguma coisa enorme. E atrás dela, na linha, tem uma mão puxando JUNTO comigo. Quebre o gelo!|Não subiu ninguém. Só o peixe, e três puxões na linha. Ele pescou o peixe, no fim. Eu devolvo três puxões, todo dia.|O Peixe do Menino|mg_mergulha|.55,.5
+@serpes mgn_gorm
+G|Pé de Gigante|Escalar é fácil. Difícil é achar bota número noventa. Traga couro de serpe que soltou na pedra.|Agora só preciso de uma vaca inteira de sola.|6|Couro Solto
+K|Pedra Solta|Os filhotes derrubam pedra na minha cabeça e riem. Serpe ri, sim. Espante uns.|O último jogou uma flor. Esse tem futuro.|mg_filhote|8
+I|O Paredão de Baixo|Dizem que gigante não escala. Meu pai escalou, e deixou três marcas. Veja se chegam até o alto.|A terceira está no topo! Ele chegou! Ninguém acreditou nele, nem eu. Eu tinha seis anos e ri junto.|Ler|Marcas|.3,.55,Uma mão enorme, pintada de vermelho.;;.55,.35,A mão de novo, mais acima. Tremida.;;.75,.25,A última mão. Embaixo: "Gorm, olha a vista".
+L|Gancho de Domador|Eu vou subir hoje. Os ganchos dos domadores são bons. Eles não vão emprestar.|Aguentam meu peso? Se não aguentarem, saia de baixo.|mg_domador|6|Gancho de Ferro
+E|Olha a Vista|Tem uma serpe no meio do caminho e ela não gosta de gigante pendurado. Eu não posso soltar as mãos! Uma ajudinha?|Pus a minha mão ao lado da dele. É do mesmo tamanho, sabia? ...Bonita, pai. Bonita vista.|Ventania|mg_serpe|.55,.45
+@aurora mgn_vesna
+G|O Que os Olhos Aguentam|Tudo ainda é claro demais. Existe um musgo cinza que descansa a vista. Eu... ainda confundo cinza com azul.|Este é cinza? Que cor gentil.|5|Musgo Cinza
+K|Os Que Ainda Usam Venda|Os peregrinos querem me vendar de novo. Dizem que é por carinho. Mantenha o carinho longe.|Um deles hesitou. Eu vi. Eu VI.|mg_peregrino|8
+I|Lista de Cores|Fiz uma lista do que eu queria ver primeiro. Três coisas. Você vai na frente e me diz se vale a pena?|Então vou. Se eu chorar, é o vento.|Olhar|Coisas|.3,.4,Um riacho que congelou no meio de um salto.;;.55,.3,A sombra de uma medusa, passando sobre a neve.;;.75,.6,O seu próprio reflexo, no gelo.
+L|Venda Desfeita|Os golens daqui são cobertos de vendas velhas. Quero desfiar algumas. Vou tricotar outra coisa.|Vai ser um cachecol. Colorido. Você me diz os nomes das cores?|mg_golemau|6|Venda Velha
+E|Irmã|A peregrina que me vendou, quando eu era menina, está vindo. É minha irmã mais velha. Não a machuque mais do que precisa.|Ela tirou a venda por um instante. Olhou para mim e disse: "você cresceu". Depois foi embora. Sem a venda.|A Irmã de Olhos Fechados|mg_peregrino|.55,.5
+@velmor mgn_tobias
+G|Devolução|Estou devolvendo tudo o que roubei. Tudo! Só que um saco furou no caminho. Me ajude a juntar?|Nove! Eu só lembrava de oito. Sou melhor ladrão do que pensava.|6|Anel Devolvido
+I|Cada Um no Seu Lugar|Ponha isto nos túmulos certos. Eu fico na porta. Não por medo. Por... organização.|Um deles agradeceu? COM VOZ? Eu fico na porta amanhã também.|Devolver|Túmulos|.3,.4,Você põe o anel. A tampa se ajeita sozinha.;;.55,.3,Você põe a tiara. Alguém suspira de alívio.;;.75,.6,Você põe um garfo. "Era para doce", corrige uma voz.
+K|Reclamações|A corte ficou sabendo e está formando fila para reclamar. Eles reclamam com unhas.|Que gente difícil. E olhe que eu trouxe tudo de volta!|mg_cortesa|8
+L|Uma Peça Só|Falta uma. Um relógio de bolso, e as gárgulas pegaram. Foi a única coisa que eu roubei e gostei.|Ainda anda. Mil anos e ainda anda. ...Não, eu vou devolver. Vou.|mg_gargula|6|Peça de Relógio
+E|O Dono do Relógio|O dono veio buscar pessoalmente. Eu disse "boa noite" e ele puxou uma espada. Eu disse "boa noite" de novo.|Ele olhou as horas, olhou para mim e me deu o relógio. Dado! Ninguém nunca me DEU nada. Acho que agora eu parei mesmo.|Sir Pontual|mg_guardavel|.55,.5
+@joelhos mgn_jorunn
+G|Mantas|Quem fica de joelhos sente frio, mesmo que não lembre. Junte os panos que o vento levou. Eu costuro.|Seis mantas. Faltam três mil. A gente começa pelo começo.|6|Pano Levado
+K|Os Que Pisam|Os cavalos sem cabeça passam por cima de quem está ajoelhado. Isso eu não admito.|Obrigada. Já perdi gente demais debaixo de casco.|mg_cavalosem|7
+I|Três Nomes|Eu pergunto o nome de cada um. Quase nunca respondem. Hoje três mexeram a boca. Chegue o ouvido perto.|Olaf, Ingrid e "me deixe levantar". Isso não é nome. É melhor do que nome.|Escutar|Ajoelhados|.3,.45,"Olaf", diz ele, com gelo na língua.;;.55,.35,"Ingrid. Eu tinha uma vaca.";;.75,.6,"Me deixe levantar."
+L|Cordão de Penitente|Eles ficam presos por um cordão de gelo, na cintura. Os penitentes carregam os nós. Traga.|Este aqui desata. Vou ficar craque nisso.|mg_penitente|6|Cordão de Gelo
+E|O Primeiro a Levantar|O terceiro está tentando levantar AGORA. E o que manda ficar de joelhos percebeu. Dê um minuto a ele. Um só!|Ele caiu duas vezes. Na terceira ficou de pé. Pediu uma pá. Agora somos dois na estrada.|Mão-no-Ombro|mg_joelhado|.55,.5
+@tronob mgn_sigrun4
+G|Lanche de Gigante|Trezentos gigantes com fome cercam um castelo pior do que trezentos inimigos. Junte raiz-de-neve. MUITA.|Isso dá para o Bjorn. Agora falta para os outros.|7|Raiz-de-Neve
+K|Queda de Braço|Os titãs acham que são grandes. Que fofos. Mostre 5 deles deitados.|Meu povo está apostando em você. Não perca, eu apostei minha bota.|mg_titan|5
+I|A Pedra do Meu Pai|Meu pai jogou três pedras neste castelo quando era moço. Quero saber se acertou.|Acertou as três! Ele sempre disse que foram quatro. Mentiroso. Que saudade.|Medir|Pedras|.3,.45,Uma pedra enorme, cravada até a metade.;;.55,.6,Outra. Embaixo dela, uma armadura achatada.;;.75,.45,A terceira tem um desenho: um gigante mostrando a língua.
+L|Colher de Pau|A colher da minha avó mexia sopa para o clã inteiro. As espadas daqui derreteram e levaram junto o cabo. Traga metal, eu faço outra.|Ficou torta. A dela também era.|mg_espadas|6|Metal Torto
+E|A Quarta Pedra|O titã da porta está com uma pedra na mão. É A QUARTA! Ele guardou! Pegue, que eu jogo de novo.|Joguei. Quebrou a torre do sino. Pai, foram quatro. Desculpe ter duvidado.|Guarda-Pedra|mg_titan|.55,.5

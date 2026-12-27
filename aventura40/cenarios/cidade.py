@@ -1,5 +1,6 @@
 import os; os.environ['TAM']='2268x2160'; os.environ['CENTRO']='3.9'
-from nat import *
+from kit import *
+import kit,modelos4 as M4
 random.seed(21)
 OURO=mat('ouro',(240,186,76)); BAN=mat('ban',(40,78,176)); BAN2=mat('ban2',(186,58,56)); BRA=matr('bra',[(164,166,184),(182,184,200),(198,200,212)],.8); BR2=matr('br2',[(138,142,162),(156,160,178),(174,178,194)],1.4); AGM=mat('agm',(108,200,226)); VIT=mat('vit',(96,190,240)); VERDE=matr('ver',[(66,120,58),(90,152,66),(130,188,80)],3)
 # ruas (escala real: avenida 6,4 u = 11 m, rua 3,4 u = 6 m)
@@ -47,7 +48,8 @@ def torre(x,y,r=1.5,h=5,cor=None,ban=0,nome='torre',tel=1):
     for k in range(10): a=k*math.tau/10; s.cx(x+math.cos(a)*r*1.12,y+math.sin(a)*r*1.12,h+.95,.4,.4,.5,BR2,rz=a)
     if tel:
         T=cor or AZ
-        for k in range(5): q=r*1.1*(1-k/5.4); s.cil(x,y,h+.8+k*r*.42,q,r*.44,T[k%4],q-r*.2,16)
+        for k in range(5): q=r*1.1*(1-k/5.4); Peca().cil(x,y,h+.8+k*r*.42,q,r*.44,T[k%4],q-r*.2,16)
+        with quieto(int(abs(x*7+y))): cone_telhas(s,x,y,h+.72,r*1.22,r*2.2,T,7,1.05)
         s.cil(x,y,h+.8+r*2.1,.1,.9,OURO,.02,6).cx(x+.45,y,h+1.3+r*2.1,.8,.04,.4,BAN)
     for z in(h*.38,h*.8): s.cx(x,y-r*.98,z,.3,.14,.8,MAE).cx(x,y-r*1.01,z,.18,.14,.62,VID)
     if ban: s.cx(x,y-r*1.06,h*.6,.8,.06,1.9,BAN).cx(x,y-r*1.09,h*.62,.34,.05,.6,OURO).cx(x,y-r*1.09,h*.6-.85,.8,.05,.12,OURO)
@@ -75,7 +77,16 @@ for X in(-4.3,4.3): s.cx(X,Y-1.32,4.1,.9,.06,.2,OURO)
 s.fecha('castelo',Y-1.2,['r',-7.6,Y-2.4,7.6,Y+3])
 s=Peca().cx(0,Y-1.6,2.6,4.2,1.6,5.2,BRA).cx(0,Y-2.45,1.7,2.5,.16,3.2,BR2).cx(0,Y-2.52,1.55,2.0,.14,2.8,MAD)
 for l in(-1,1): s.cx(l*.5,Y-2.6,1.55,.08,.08,2.8,OURO).cx(l*1.75,Y-2.5,3.0,.8,.06,2.6,BAN).cx(l*1.75,Y-2.55,3.3,.4,.05,.7,OURO)
-s.cx(0,Y-2.6,1.55,.07,.08,2.8,MAE).cil(0,Y-2.35,4.1,.72,.2,BR2,rx=math.pi/2,n=16).cil(0,Y-2.42,4.1,.56,.2,VIT,rx=math.pi/2,n=16).cx(0,Y-2.66,4.1,.08,.05,1.1,OURO).cx(0,Y-2.66,4.1,1.1,.05,.08,OURO).tri(0,Y-1.6,5.2,4.6,1.8,1.7,AZ[1]).tri(0,Y-2.5,5.2,3.4,.1,1.2,BR2).fecha('entrada',Y-2.4)
+s.cx(0,Y-2.6,1.55,.07,.08,2.8,MAE).cil(0,Y-2.35,4.1,.72,.2,BR2,rx=math.pi/2,n=16).cil(0,Y-2.42,4.1,.56,.2,VIT,rx=math.pi/2,n=16).cx(0,Y-2.66,4.1,.08,.05,1.1,OURO).cx(0,Y-2.66,4.1,1.1,.05,.08,OURO).tri(0,Y-1.6,5.2,4.6,1.8,1.7,AZ[3]).tri(0,Y-2.5,5.2,3.4,.1,1.2,BR2)
+with M4.quieto(13):
+    al=math.atan2(1.7,2.3)
+    for l in(-1,1):
+        nn=M4.V3((l*math.sin(al),0,math.cos(al))); dn=M4.V3((l*math.cos(al),0,-math.sin(al))); Lr=math.hypot(2.4,1.78)
+        for i in range(9):
+            for j in range(6+i%2): M4.telha(s,M4.V3((0,Y-2.55+(j+.5-(i%2)*.5)*1.9/6,6.95))+dn*Lr*i/9,M4.V3((0,1,0)),nn,1.9/6,Lr/9*1.25,.05,M4.tom(random.choice(AZ),random.choice((0,0,1,-1))))
+        s.linha([(l*2.42,Y-2.6,5.16),(0,Y-2.6,6.98)],.09,OURO,6)
+    s.cil(0,Y-2.5,6.95,.1,.7,OURO,.0,6)
+s.fecha('entrada',Y-2.4)
 torre(-8.4,Y-.6,1.9,8,ban=1,nome='torrao'); torre(8.4,Y-.6,1.9,8,ban=1,nome='torrao')
 torre(-3.4,Y+2.4,1.3,9.6,nome='torrao'); torre(3.4,Y+2.4,1.3,9.6,nome='torrao')
 # ponte do fosso e beiradas
@@ -101,8 +112,15 @@ X,Y=-11.6,3.4; s=Peca().cx(X,Y,2.1,4.6,5.4,4.2,PAR).cx(X,Y,.25,4.9,5.7,.5,PED2)
 s.tri(X,Y,4.2,4.5,5.4,2.7,AZ[0])
 for l in(-1,1):
     for k in range(6):
-        for j in range(8): s.cx(X+l*(2.62-(k+.5)*.437),Y-2.65+j*.757,4.12+(k+.5)*.525,.74,.755,.09,random.choice(AZ),ry=l*.80)
-s.cx(X,Y,7.2,.26,6.2,.2,OURO)
+        for j in range(8): Peca().cx(X+l*(2.62-(k+.5)*.437),Y-2.65+j*.757,4.12+(k+.5)*.525,.74,.755,.09,random.choice(AZ),ry=l*.80)
+with M4.quieto(12):
+    al=math.atan2(2.7+.42,2.62)
+    for l in(-1,1):
+        nn=M4.V3((l*math.sin(al),0,math.cos(al))); dn=M4.V3((l*math.cos(al),0,-math.sin(al))); Lr=math.hypot(2.62,3.12); tp=M4.V3((X,Y-3.03,7.12)); s.add([tp-nn*.05,tp-nn*.05+dn*Lr,tp-nn*.05+dn*Lr+M4.V3((0,6.06,0)),tp-nn*.05+M4.V3((0,6.06,0))],[(0,1,2,3) if l>0 else (3,2,1,0)],M4.tom(AZ[0],-2))
+        for i in range(14):
+            for j in range(20+i%2): M4.telha(s,tp+dn*Lr*i/14+M4.V3((0,(j+.5-(i%2)*.5)*6.06/20,0)),M4.V3((0,1,0)),nn,6.06/20,Lr/14*1.25,.05,M4.tom(random.choice(AZ),random.choice((0,0,0,1,-1))))
+    [s.linha([(X+l*2.66,Y-3.06,4.0),(X,Y-3.06,7.16)],.09,OURO,6) for l in(-1,1)]
+s.cx(X,Y,7.2,.26,6.2,.2,OURO); [s.cil(X,Y-3.0+q*1.5,7.28,.09,.34,OURO,.0,6) for q in range(5)]
 s.tri(X,Y-2.66,4.2,4.4,.14,2.7,PAR).cil(X,Y-2.6,4.7,.85,.2,OURO,rx=math.pi/2,n=16).cil(X,Y-2.68,4.7,.7,.2,VIT,rx=math.pi/2,n=16).cx(X,Y-2.9,4.7,.07,.05,1.4,BRA).cx(X,Y-2.9,4.7,1.4,.05,.07,BRA).cx(X,Y-2.72,1.3,1.7,.16,2.6,BR2).cx(X,Y-2.8,1.15,1.3,.14,2.3,MAD).cx(X,Y-2.9,1.15,.07,.06,2.3,OURO)
 for l in(-1,1): s.cx(X+l*1.45,Y-2.75,2.0,.5,.12,2.0,BR2).cx(X+l*1.45,Y-2.8,2.0,.32,.12,1.7,VIT)
 PORTAS.append((X,Y-3.6,'catedral')); s.cx(X,Y-3.1,.14,2.6,.6,.28,PED2).fecha('catedral',Y-2.8,['r',X-2.5,Y-2.9,X+2.5,Y+2.8])
@@ -122,20 +140,24 @@ def banca(x,y,c1,c2):
     s.cx(x,y-.1,.55,1.9,.7,.12,MAD).cx(x,y-.42,.28,1.9,.06,.5,MAE)
     for k in range(12): s.pedra(x-.75+(k%6)*.3,y-.28+(k//6)*.28,.68,(.11,.11,.1),random.choice(P),.1)
     s.fecha('banca',y-.45,['r',x-1.05,y-.5,x+1.05,y+.45])
+banca=troca(banca,kit.banca)
 CR=mat('crm',(246,240,226)); VRM=mat('vrm',(206,70,70)); AZC=mat('azc',(74,122,192)); VRD=mat('vrd',(86,152,92))
 for x,y,c in((7.0,3.2,VRM),(10.4,3.2,AZC),(8.6,.9,VRD),(11.6,.8,VRM),(-5.2,2.9,AZC)): banca(x,y,c,CR)
 def poste2(x,y): Peca().cil(x,y,0,.2,.25,PED,.14,8).cil(x,y,.2,.06,1.6,FER).cx(x,y,1.95,.26,.26,.36,VID).cil(x,y,2.13,.24,.2,FER,0,8).fecha('poste',y,['c',x,y,.14]); BR.append((x,y,1.95,'l'))
+poste2=troca(poste2,kit.poste2)
 for y in(-20.4,-15.4,-10): poste2(-3.7,y); poste2(3.7,y)
 for x in(-15.6,-11.5,11.5,15.8): poste2(x,-6.6)
 for k in range(8): a=k*math.tau/8+.39; poste2(math.cos(a)*6.8,-3+math.sin(a)*6.8)
 for x,y in((-15.6,6.6),(12.6,9.4),(12.6,14),(-4.0,3.9),(4.0,3.9),(-15.6,11.6)): poste2(x,y)
 def estand(x,y): s=Peca().cil(x,y,0,.07,3.0,MAE).cx(x+.02,y-.08,2.2,.9,.05,1.5,BAN).cx(x+.02,y-.12,2.3,.36,.05,.5,OURO).cx(x,y,2.98,1.1,.08,.08,OURO); s.fecha('estandarte',y,['c',x,y,.12])
+estand=troca(estand,lambda x,y:M4.estand(x,y,BAN,OURO))
 for y in(-22.4,-14.6,-9.6): estand(-4.6,y); estand(4.6,y)
 estand(-6.2,9.0); estand(6.2,9.0)
 def canteiro(x,y,w,d):
     s=Peca(); s.cx(x,y,.16,w,d,.32,BR2).cx(x,y,.2,w-.2,d-.2,.32,VERDE)
     for i in range(int(w*d*9)): s.cx(x+rs(-w/2+.2,w/2-.2),y+rs(-d/2+.15,d/2-.15),.42+rs(0,.08),.11,.11,.12,random.choice(FLO))
     s.fecha('canteiro',y-d/2,['r',x-w/2,y-d/2,x+w/2,y+d/2])
+canteiro=troca(canteiro,lambda x,y,w,d:M4.canteiro(x,y,w,d,BR2))
 canteiro(-5.6,9.2+.6,2.2,.9); canteiro(5.6,9.8,2.2,.9); canteiro(-16.0+.7,8.4,1.4,.9)
 for x,y,e,k in((-15.4,15.8,1.0,0),(-10.6,16.8,.95,1),(-15.2,9.8,.0+.85,1),(10.6,16.4,1.0,0),(11.4,10.4,.8,1),(17.8,14.6,.95,0),(17.6,2.6,.8,1),(-10.0,-8.0,.75,0),(10.2,-8.2,.7,1),(-9.6+.6,8.9,.0+.7,1),(-10.6,-17.2,.8,1),(11.0-.4,-16.6,.7,0),(-12.4,13.2,1.0,0),(-15.6,13.0,.9,1),(2.9+.5,-16.8,.6,1)): e>.1 and arvore(x,y,e,k)
 def banco(x,y): Peca().cx(x,y,.28,1.1,.34,.08,MAD).cx(x,y+.16,.52,1.1,.07,.3,MAD).cx(x-.42,y,.14,.1,.3,.28,FER).cx(x+.42,y,.14,.1,.3,.28,FER).fecha('banco',y-.17,['r',x-.55,y-.17,x+.55,y+.2])

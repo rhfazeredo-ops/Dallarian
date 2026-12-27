@@ -2,6 +2,7 @@
 import os,sys,json as _j
 ID=sys.argv[1]; MU=_j.load(open('/home/claude/dallarian/aventura40/mundo.json')); MP=MU['mapas'][ID]; os.environ['TAM']='2268x1620'; os.environ['LEVE']='1'
 from kit import *
+import kit,modelos4 as M4
 random.seed(sum(map(ord,ID))*7+dict(abismo=5).get(ID,0))
 gx,gy=MP['grade']; LADO={}
 for v in MP['vizinhos']: a,b=MU['mapas'][v]['grade']; LADO['E' if a>gx else 'W' if a<gx else 'S' if b>gy else 'N']=v
@@ -87,6 +88,7 @@ if ID=='velmor': LG=(random.choice((-1,1))*12.6,-13.4,4.0)
 if ID=='lagofundo': LG=(10.4,-8.6,7.0)
 if VILA=='skarn': LG=(-14.5,-15.5,3.8)
 if VILA=='deserto': LG=(-15,16.5,3.6)
+PO_=[]
 def agua(x,y):   # >0 = dentro da água (distância até a margem)
     if not AGT: return -9
     k=AGT[1]; n=fbm(x,y,.35,4)*1.1
@@ -328,7 +330,7 @@ if VILA:
         nm=['taverna','casa','casa','loja','casa','casa','casa','casa','casa','casa','casa'][n]; n+=1; OCU.append((x,y,2.5)); OCU.append((x,y-2.6,1.0))
         if VILA=='lua': casa_elfa(x,y,rs(1,1.15),PRATA,AZM,nm)
         if VILA=='sol': casa_elfa(x,y,rs(1,1.15),MARF,DOU,nm)
-        if VILA=='orc': tenda(x,y,1.2,LON[1],MAD); PORTAS.append((x,y-2.3,nm))
+        if VILA=='orc': sv_=M4.M2.servico(nm,0); tenda(x,y,1.2,LON[1],dict(artefato=M4.M2.TELS['roxo'][1],ferreiro=M4.M2.TELS['ardosia'][1],taverna=M4.M2.TELS['laranja'][1]).get(sv_,(MAD,OSSO,SECA)[len(PORTAS)%3])); PORTAS.append((x,y-2.3,nm))
         if VILA=='skarn': casa_skarn(x,y,nm); OCU.append((x,y-2.6,3.4))
         if VILA=='gelo': casa_norte(x,y,nm); OCU.append((x,y-2.4,3.2))
         if VILA in('mar','deserto'): casa_barro(x,y,4.2,3.0,rs(2.2,3.2),BARRO if VILA=='deserto' else PAR,nm)
@@ -340,6 +342,16 @@ if VILA:
         PIER=[(1.2,-9.2,1.2,-18.6)]; barco(8.4,-18.2,1.02,((-.5,4.4),(.02,5.2),(.52,4.0)),1,BAN); OCU.append((1.2,-9.6,2.6))
         for x,y in((-2.6,-8.6),(5.2,-8.4)): s=Peca(); caixote(s,x,y); caixote(s,x+.6,y+.1,.45); barril(s,x-.6,y-.1); s.fecha('tralha',y-.3,['r',x-.9,y-.35,x+.9,y+.35]); OCU.append((x,y,1.2))
     if VILA=='mar': naufragio(-15.6,-12); OCU.append((-15.6,-12,3))
+_marco=marco
+def marco2(k):   # desenho novo dos marcos mais simples, no mesmo lugar
+    if not marco_.cap: return
+    x,y=OCU[-1][:2]
+    if k=='torre': M4.torre_vigia(x,y)
+    if k=='feno': [M4.feno(a,b) for a,b in((x-1,y),(x+.2,y-.7),(x+1.2,y+.4))]
+    if k=='palafita': M4.palafita(x,y)
+    if k=='estatuas': [M4.estatua_solta(x+l,y,('pal','aur0')[i]) for i,l in enumerate((-1.4,1.4))]
+    if k=='pedras': [M4.menir(x+math.cos(a)*2,y+math.sin(a)*1.8,a,M4.rs(1.5,2.2),CRIS[1]) for a in[q*1.047 for q in range(6)]]
+marco_=M4.troca(_marco,marco2); marco=lambda k:(marco_ if k in('torre','feno','palafita','estatuas','pedras') else _marco)(k)
 AJ=acha(1.2,-8,8,-9,9) or acha(1.2); AJ and anjo(*AJ)
 if ID=='geada':
     import nat as _n; _n.PALHA=globals()['PALHA']=matr('palhag',[(196,176,132),(222,208,176),(240,238,230)],1.6); _n.AZ=globals()['AZ']=[mat('azg%d'%i,c) for i,c in enumerate(((238,246,255),(224,236,250),(120,148,196),(248,252,255),(206,220,240)))]
@@ -373,9 +385,12 @@ if AGT:
             i+=1
     if VILA=='gelo': PONTES+=PIER
     for a,b,c,d in PONTES:
-        L=math.hypot(c-a,d-b); an=math.atan2(d-b,c-a); s=Peca(); [s.cx(a+(c-a)*t,b+(d-b)*t,.05+rs(0,.02),.33,2.6,.12,PED2 if LAVA else MAD,rz=an) for t in[(k+.5)/max(1,int(L/.35)) for k in range(int(L/.35))]]; s.fecha('ponte')
+        L=math.hypot(c-a,d-b); an=math.atan2(d-b,c-a); s=Peca(); [s.cx(a+(c-a)*t,b+(d-b)*t,.05+rs(0,.02),.33,2.6,.12,PED2 if LAVA else MAD,rz=an) for t in[(k+.5)/max(1,int(L/.35)) for k in range(int(L/.35))]]
+        with M4.quieto(int(abs(a*9+b))): M4.pontao(a,b,c,d,LAVA)
         for l in(-1,1):
-            ox,oy=-math.sin(an)*1.3*l,math.cos(an)*1.3*l; s=Peca(); n=max(2,int(L/1.1)); [s.cx(a+ox+(c-a)*k/n,b+oy+(d-b)*k/n,.35,.15,.15,.9,PED if LAVA else MAE) for k in range(n+1)]; s.cx((a+c)/2+ox,(b+d)/2+oy,.72,L,.1,.12,PED if LAVA else MAD,rz=an).cx((a+c)/2+ox,(b+d)/2+oy,.4,L,.08,.09,PED if LAVA else MAD,rz=an).fecha('guarda',min(b,d)+oy); [COL.append(['c',a+ox+(c-a)*k/(n*3),b+oy+(d-b)*k/(n*3),.1]) for k in range(n*3+1)]
+            ox,oy=-math.sin(an)*1.3*l,math.cos(an)*1.3*l; s=Peca(); n=max(2,int(L/1.1)); [s.cx(a+ox+(c-a)*k/n,b+oy+(d-b)*k/n,.35,.15,.15,.9,PED if LAVA else MAE) for k in range(n+1)]; s.cx((a+c)/2+ox,(b+d)/2+oy,.72,L,.1,.12,PED if LAVA else MAD,rz=an).cx((a+c)/2+ox,(b+d)/2+oy,.4,L,.08,.09,PED if LAVA else MAD,rz=an)
+            with M4.quieto(int(abs(a*9+b)+l)): M4.guarda(a,b,c,d,l,LAVA)
+            [COL.append(['c',a+ox+(c-a)*k/(n*3),b+oy+(d-b)*k/(n*3),.1]) for k in range(n*3+1)]
 sobre=lambda x,y:any(dist([(a,b),(c,d)],x,y)<1.12 for a,b,c,d in PONTES)
 chao(f)
 # bordas: paredão nos lados fechados, árvores no resto

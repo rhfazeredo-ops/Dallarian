@@ -1,4 +1,5 @@
-from nat import *
+from kit import *
+import kit,modelos4 as M4
 random.seed(9)
 sol.data.color=(1,.72,.56); sol.data.energy=3.0
 B=[mat('b%d'%i,c) for i,c in enumerate(((78,56,66),(98,70,76),(60,44,56),(116,82,82)))]; TOPO=matr('topo',[(96,74,82),(118,92,96),(142,112,110)],.9); LAV=[(255,214,90),(255,150,40),(236,88,30),(170,44,32)]; LVM=mat('lvm',(255,160,50)); CIN=matr('cin',[(70,54,62),(92,72,78),(114,90,92)],2); FERR=matr('ferr',[(84,88,108),(112,118,138),(146,152,170)],1.6); OURO=mat('ouro',(236,178,72)); CRV=mat('crv',(255,96,60))
@@ -46,6 +47,7 @@ def estatua(x,y):   # guardião de pedra com martelo
     s.cx(x,y-.45,1.3,.12,.12,1.5,MAE).cx(x,y-.45,.85,.62,.36,.36,FERR).cx(x,y-.64,.85,.3,.04,.2,OURO).fecha('estatua',y-.5,['r',x-.65,y-.55,x+.65,y+.55])
 estatua(PX-3.7,8.6); estatua(PX+3.7,8.6)
 def braseiro(x,y): s=Peca().cil(x,y,0,.34,.14,FER,.3).cil(x,y,.1,.1,.75,FER).cil(x,y,.8,.2,.3,FER,.44).cil(x,y,1.06,.36,.1,FOGO,.3).cil(x,y,1.1,.2,.42,FOGO,0,7); s.fecha('braseiro',y,['c',x,y,.36]); BR.append((x,y,1.15,'b'))
+braseiro=troca(braseiro,kit.braseiro)
 for x,y in((PX-1.9,1.6),(PX+1.9,1.6),(PX-1.75,7.5),(PX+1.75,7.5),(-2.6,-6.4),(2.2,-6.2)): braseiro(x,y)
 # trilho com vagonete de minério
 s=Peca(); y=-3.4
@@ -59,6 +61,7 @@ def tronco(x,y,e):
     s=Peca(); m=CIN; s.linha([(x,y,0),(x+.1*e,y,e),(x-.1*e,y,2*e),(x+.2*e,y,2.9*e)],.14*e,m,7)
     for z,dx,dz in((1.2,.9,.8),(1.6,-1,.7),(2.1,.6,.7),(2.3,-.5,.6)): s.linha([(x,y,z*e),(x+dx*.6*e,y-.1,(z+dz*.4)*e),(x+dx*e,y-.15,(z+dz)*e)],.06*e,m,5)
     s.fecha('tronco',y,['c',x,y,.3*e])
+tronco=troca(tronco,lambda x,y,e:kit.morta.des(x,y,e,CIN))
 for q in((-3.4,-3.8,.9),(9.9,-.9,.8),(3.6,-9.0,.95),(-11.6,-.0,.8),(-9.6,9.4,.9),(9.0,9.2,.95),(-1.9,-12.4,.8)): tronco(*q)
 for q in((3.2,2.0,.45),(-2.9,-9.6,.45),(1.9,-9.8,.35),(-8.0,-2.8,.4),(11.4,-1.2,.45),(-6.4,6.2,.35)): rocha(*q,m=B[1])
 s=Peca()

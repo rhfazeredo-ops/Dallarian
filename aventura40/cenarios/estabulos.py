@@ -1,6 +1,7 @@
 # Estábulos (um estilo por povo). Gera estabulos.png + estabulos_i.json {nome:[x,w,h,ax,ay]}: ax,ay = meio da frente, no chão
 import os,sys; os.environ['TAM']='1080x980'; sys.argv=['estabulos.py']
 from kit import *
+import modelos4 as M4
 random.seed(5); chao(lambda x,y,r:((90,120,80),0)); COL.clear()
 OURO=mat('ouro9',(236,182,76)); ESC=mat('esc9',(34,26,36)); AGUA=mat('agua9',(96,176,214)); LUA_=mat('lua9',(170,220,255)); DOU=[mat('dou%d'%i,c) for i,c in enumerate(((226,166,62),(240,192,86),(206,140,52)))]
 TL=dict(hum=AZ,gel=[mat('tg%d'%i,c) for i,c in enumerate(((232,242,254),(216,230,248),(250,252,255),(84,96,128)))],sol=[mat('ts%d'%i,c) for i,c in enumerate(((226,76,56),(204,62,50),(240,98,70)))],lua=[mat('tl%d'%i,c) for i,c in enumerate(((98,82,184),(82,68,160),(118,100,204)))],orc=[mat('to%d'%i,c) for i,c in enumerate(((150,46,40),(98,70,48),(120,84,54)))],des=[mat('td%d'%i,c) for i,c in enumerate(((232,214,176),(196,92,58)))])
@@ -29,7 +30,8 @@ def estab(X,Y,t):
         for lado in(-1,1):
             for i in range(nf):
                 q=(i+.5)/nf; y=Y+lado*(D/2+of)*(1-q); z=z0-of*math.tan(a)+q*H+.08; w=(W+.6)/nt
-                for j in range(nt): s.cx(X-(W+.6)/2+(j+.5)*w,y,z+rs(0,.03),w,cs/nf*1.14,.09,random.choice(tel),rx=-lado*a-lado*.07)
+                for j in range(nt): Peca().cx(X-(W+.6)/2+(j+.5)*w,y,z+rs(0,.03),w,cs/nf*1.14,.09,random.choice(tel),rx=-lado*a-lado*.07)
+        with M4.quieto(int(abs(X*7+Y))): M4.telhado(s,X,Y,z0,W,D,a,tel,of,.3,.27)
         zr=z0+(D/2)*math.tan(a)+.15; s.cx(X,Y,zr,W+.7,.22,.16,OURO if t in('sol','lua') else MAE)
         if t=='orc': [s.linha([(X+q*(W/2+.3),Y,zr),(X+q*(W/2+.65),Y,zr+.35),(X+q*(W/2+.6),Y,zr+.85)],.09,OSSO) for q in(-1,1)]; [s.linha([(X+q*(W/2-.1),yf-.05,h-.1),(X+q*(W/2+.12),yf-.35,h+.15),(X+q*(W/2+.06),yf-.5,h+.6)],.07,OSSO) for q in(-1,1)]
         elif t=='hum': s.cx(X+W*.3,Y,zr+.25,.5,.5,.4,MAD).cil(X+W*.3,Y,zr+.42,.46,.4,AZ[0],0,8); s.linha([(X+W*.3,Y,zr+.8),(X+W*.3,Y,zr+1.1)],.03,FER)

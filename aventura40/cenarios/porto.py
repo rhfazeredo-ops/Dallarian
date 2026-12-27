@@ -1,5 +1,6 @@
 import os; os.environ['TAM']='2268x1836'; os.environ['CENTRO']='0.5'
-from nat import *
+from kit import *
+import kit,modelos4 as M4
 random.seed(33)
 AREIA=[(214,186,128),(232,206,148),(244,222,170)]; VELA=mat('vela',(240,230,206)); VELS=mat('vels',(214,198,168)); CAS=matr('cas',[(96,60,42),(116,74,50),(136,90,60)],2); OURO=mat('ouro',(236,182,76)); BAN=mat('ban',(40,78,176)); VRM=mat('vrm',(206,70,70)); AZC=mat('azc',(74,122,192)); CR=mat('crm',(246,240,226)); VRD=mat('vrd',(86,152,92)); CORD=mat('cord',(196,160,104)); PEI=mat('pei',(150,186,206)); BRA=matr('bra',[(178,178,192),(198,198,208),(216,216,222)],1)
 def ss(a,b,x): t=max(0,min(1,(x-a)/(b-a))); return t*t*(3-2*t)
@@ -46,6 +47,7 @@ s.fecha('redondo')
 s=Peca().cil(X,Y,0,1.0,.4,PED2,.95,8).cil(X,Y,.35,.65,.5,BRA,.55,8).linha([(X,Y,.8),(X,Y,2.6)],.11,PED).linha([(X-.55,Y-.05,2.1),(X+.55,Y-.05,2.1)],.09,PED).cil(X,Y,2.55,.24,.1,PED,None,12)   # âncora, símbolo do porto
 P=[(X+math.cos(a)*.95,Y-.02,1.75+math.sin(a)*.8) for a in[math.pi*(1+k/10) for k in range(11)]]; s.linha(P,.11,PED).cil(P[0][0],Y,P[0][2],.2,.36,PED,0,6).cil(P[-1][0],Y,P[-1][2],.2,.36,PED,0,6).fecha('ancora',Y-.9,['c',X,Y,1.05])
 def poste2(x,y): Peca().cil(x,y,0,.2,.25,PED,.14,8).cil(x,y,.2,.06,1.6,FER).cx(x,y,1.95,.26,.26,.36,VID).cil(x,y,2.13,.24,.2,FER,0,8).fecha('poste',y,['c',x,y,.14]); BR.append((x,y,1.95,'l'))
+poste2=troca(poste2,kit.poste2)
 for k in range(6): a=k*math.tau/6+.52; poste2(X+math.cos(a)*3.8,Y+math.sin(a)*3.8)
 # navios
 def barco(x,y,e,mastros,alto=1,bandeira=BAN,nome='navio'):
@@ -55,12 +57,12 @@ def barco(x,y,e,mastros,alto=1,bandeira=BAN,nome='navio'):
     st=[-1+2*k/n for k in range(n+1)]; niv=[(-.95,.35),(-.45,.8),(0,.93),(.5,1.0)]
     for a,b in zip(st,st[1:]):
         for l in(-1,1):
-            pa=[(x+a*L*(1+.0*q),y+l*sec(a)*q,-.75+(zc(a)+.75)*h) for h,q in((0,.5),(.35,.82),(.72,.96),(1,1))]; pb=[(x+b*L,y+l*sec(b)*q,-.75+(zc(b)+.75)*h) for h,q in((0,.5),(.35,.82),(.72,.96),(1,1))]
+            s.c=(.42+.1*l,.36,.61); pa=[(x+a*L*(1+.0*q),y+l*sec(a)*q,-.75+(zc(a)+.75)*h) for h,q in((0,.5),(.35,.82),(.72,.96),(1,1))]; pb=[(x+b*L,y+l*sec(b)*q,-.75+(zc(b)+.75)*h) for h,q in((0,.5),(.35,.82),(.72,.96),(1,1))]
             for i in range(3): s.add([pa[i],pb[i],pb[i+1],pa[i+1]],[(0,1,2,3)],(MAE,CAS,OURO if i==2 and 0 else CAS)[i] if i<2 else MAD)
-            s.linha([(pa[3][0],pa[3][1],pa[3][2]),(pb[3][0],pb[3][1],pb[3][2])],.07*e,OURO,5)
+            s.linha([(pa[3][0],pa[3][1],pa[3][2]),(pb[3][0],pb[3][1],pb[3][2])],.07*e,OURO,5); s.c=None
         za,zb=zc(a)-.22*e,zc(b)-.22*e; s.add([(x+a*L,y-sec(a),za),(x+b*L,y-sec(b),zb),(x+b*L,y+sec(b),zb),(x+a*L,y+sec(a),za)],[(0,1,2,3)],MAD)
     if alto and e>1:
-        s.cx(x-L*.78,y,1.75*e,L*.36,B*1.5,.9*e,CAS).cx(x-L*.78,y,2.22*e,L*.4,B*1.62,.1*e,OURO)
+        s.cx(x-L*.78,y,1.75*e,L*.36,B*1.5,.9*e,CAS).cx(x-L*.78,y,2.22*e,L*.4,B*1.62,.1*e,MAD); [s.cx(x-L*.78,y+l*B*.8,2.34*e,L*.41,.07*e,.18*e,OURO) for l in(-1,1)]; [s.cx(x-L*.78+l*L*.2,y,2.34*e,.07*e,B*1.6,.18*e,OURO) for l in(-1,1)]; [s.cil(x-L*.78+q*L*.066,y-B*.8,2.4*e,.03*e,.26*e,MAE,.03*e,6) for q in(-3,-2,-1,0,1,2,3)]; s.cx(x-L*.78,y-B*.8,2.68*e,L*.41,.09*e,.07*e,MAD); M4.lanterna(s,x-L*.98,y-B*.8,2.95*e,1.3)
         for k in range(4): s.cx(x-L*.93+k*L*.1,y-B*.77,1.75*e,.3*e,.06,.42*e,VID)
         for k in range(6): s.cx(x-L*.55+k*L*.2,y-sec(-.55+k*.2)*.93,.32*e,.34*e,.1,.3*e,mat('pre',(40,24,26))).cx(x-L*.55+k*L*.2,y-sec(-.55+k*.2)*.96,.5*e,.4*e,.1,.06*e,OURO)
     s.linha([(x+L*.92,y,zc(1)*.95),(x+L*1.42,y,zc(1)*1.5)],.09*e,MAE)
@@ -69,7 +71,7 @@ def barco(x,y,e,mastros,alto=1,bandeira=BAN,nome='navio'):
         nx=6; nz=6   # vela cheia, virada para a câmera
         def pv(i,j): u=i/nx*2-1; v=j/nz; W=w*(1-.18*v); return (X+u*W+.1*e,y-.12-.55*e*math.sin(math.pi*(i/nx))*math.sin(math.pi*(.15+.75*v)),z0+(z1-z0)*v+.12*e*(abs(u)**2)*(1-v)*-1)
         for i in range(nx):
-            for j in range(nz): s.add([pv(i,j),pv(i+1,j),pv(i+1,j+1),pv(i,j+1)],[(0,1,2,3)],VELS if i in(1,4) else VELA)
+            for j in range(nz): s.c=(.2+t*.3,.7,.4+h*.02); s.add([pv(i,j),pv(i+1,j),pv(i+1,j+1),pv(i,j+1)],[(0,1,2,3)],M4.tom(VELA,-1) if (i+j)%5==0 else VELS if j in(1,4) else VELA); s.c=None
         for z,q in((z0,1.05),(z1,.88)): s.linha([(X-w*q,y-.1,z),(X+w*q,y-.1,z)],.07*e,MAE)
         s.linha([(X,y,h),(X,y,h+.5*e)],.04,OURO).cx(X-.42*e,y,h+.3*e,.8*e,.04,.36*e,bandeira)
         s.linha([(X,y,h),(x+(L*1.3 if t>.2 else -L*.9),y,zc(1))],.022,CORD,4)
@@ -100,7 +102,12 @@ for x,y,w,d,h,p,t,nm in((-14.6,9.6,4.4,3.0,2.1,0,AZ,'casa'),(-5.0,9.4,5.2,3.2,3.
 X,Y=-13.6,1.4; s=Peca()   # galpão de peixe, aberto
 for a in(-1.7,0,1.7):
     for b in(-.9,.9): s.cx(X+a,Y+b,1.0 if b<0 else 1.25,.14,.14,2.0 if b<0 else 2.5,MAE)
-for k in range(10): s.cx(X-2.05+k*.455,Y,2.3,.45,2.5,.09,random.choice(AZ),rx=.24)
+for k in range(10): Peca().cx(X-2.05+k*.455,Y,2.3,.45,2.5,.09,random.choice(AZ),rx=.24)
+with M4.quieto(8):
+    n_=M4.V3((0,-math.sin(.24),math.cos(.24))); d_=M4.V3((0,-math.cos(.24),-math.sin(.24)))
+    for i in range(9):
+        for q in range(15+i%2): M4.telha(s,M4.V3((X-2.2+(q+.5-(i%2)*.5)*4.4/15,Y,2.32))+d_*(-1.28+i*.28)+n_*.03,M4.V3((1,0,0)),n_,4.4/15,.35,.05,M4.tom(random.choice(AZ),random.choice((0,0,-1,1))))
+    s.cx(X,Y,2.26,4.4,2.5,.06,MAE,rx=.24)
 s.cx(X,Y-.2,.62,3.4,.9,.12,MAD).linha([(X-1.7,Y-.95,1.75),(X+1.7,Y-.95,1.75)],.035,CORD)
 for k in range(9): x=X-1.5+k*.375; s.pedra(x,Y-1.0,1.5,(.07,.05,.18),PEI,.05).cx(x,Y-1.0,1.28,.14,.04,.1,PEI); s.pedra(x,Y-.3,.75,(.2,.08,.07),PEI,.05)
 s.fecha('peixaria',Y-.95,['r',X-1.8,Y-.95,X+1.8,Y+.95])
@@ -120,7 +127,7 @@ def banca(x,y,c1,c2,P):
     s.cx(x,y-.1,.55,1.9,.7,.12,MAD).cx(x,y-.42,.28,1.9,.06,.5,MAE)
     for k in range(12): s.pedra(x-.75+(k%6)*.3,y-.28+(k//6)*.28,.68,(.13,.1,.09),random.choice(P),.1)
     s.fecha('banca',y-.45,['r',x-1.05,y-.5,x+1.05,y+.45])
-banca(-7.6,3.5,VRM,CR,[PEI,CR]); banca(-4.4,3.5,AZC,CR,[FLO[0],FLO[1],VRD]); banca(4.4,3.5,VRD,CR,[FLO[1],OURO,VRD])
+banca=troca(banca,lambda x,y,c1,c2,P:kit.banca.des(x,y,c1,c2)); banca(-7.6,3.5,VRM,CR,[PEI,CR]); banca(-4.4,3.5,AZC,CR,[FLO[0],FLO[1],VRD]); banca(4.4,3.5,VRD,CR,[FLO[1],OURO,VRD])
 for L,y,c in((((-2.6,2.5,.6),(-2.1,2.9,.5)),2.3,['r',-3,2.2,-1.8,3.2]),(((6.2,2.6,.7),(6.0,3.3,.6)),2.3,['r',5.7,2.2,6.6,3.6])): 
     s=Peca(); [caixote(s,a,b,e) for a,b,e in L]; caixote(s,L[0][0]+.05,L[0][1]+.05,.45,L[0][2],.3); s.fecha('caixas',y,c)
 s=Peca(); [barril(s,*q) for q in((-1.8-.3,-8.6),(2.0,-12.4),(2.5,-12.0),(-7.6,-6.9),(7.7,-7.0),(7.3,-6.8))]; s.fecha('barris',-12.5) if 0 else None
@@ -139,6 +146,7 @@ def palma(x,y,e):
         for i,(u,v) in enumerate(zip(pts,pts[1:])): w0,w1=(.3,1)[min(i,1)],(1,.8,.05)[i]; s.add([u-q*w0,v-q*w1,v+q*w1,u+q*w0],[(0,1,2,3)],FOL[k%2])
     for k in range(3): s.pedra(T.x+.12*math.cos(k*2),T.y-.12,T.z-.12*e,(.12*e,.12*e,.12*e),MAE,.05)
     s.fecha('palmeira',y,['c',x,y,.22*e])
+palma=troca(palma,kit.palma)
 for q in((-12.4,-3.4+1.2,1.25),(12.6,1.6,1.3),(-18.8,-10.6,1.3),(14.8,-9.4,1.1),(19.0,-7.0,1.25),(-16.6,-12.6,1.1)): palma(*q)
 for x,y,e in((-11.2,-.6,.5),(11.2,-.9,.55),(-13.8,-13.8,.5),(13.7,-13.6,.6),(-19.0,-14.2,.55),(11.0,.8,.3)): rocha(x,y,e)
 s=Peca()

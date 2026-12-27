@@ -1,0 +1,102 @@
+@campos tome
+G|O Fermento da Vovó|Meu fermento morreu! Era o mesmo pote desde a minha bisavó. Dá para começar outro com flor de moinho, que tem levedura selvagem na pétala. Traga 5?|Cheira a chuva e a maçã verde. Vai dar certo. Tem que dar.|5|Flor de Moinho
+K|Focinho na Farinha|Deixei a massa descansando lá fora e os javalis vieram pelo cheiro. Afaste 6 antes que eles aprendam a abrir porta.|Um deles deixou a marca do focinho na massa. Assei assim mesmo.|javali|6
+L|Farinha Roubada|Sumiram três sacos. As pegadas são de lobo, mas lobo não come farinha. Veja o que eles carregam.|O pano é meu, mas o nó não. Isto é nó de gente. Alguém amarrou comida nos lobos.|lobo|5|Pedaço de Saco
+I|O Homem dos Lobos|Se alguém está dando pão aos lobos, dorme por perto. Procure um acampamento escondido.|Um menino? Sozinho? E ele dava o MEU pão para os lobos não morderem ninguém?|Procurar|Pistas|.3,.6,Uma fogueira fria e migalhas de pão de maçã.;;.62,.35,Uma cama de palha pequena demais para um adulto.;;.8,.7,Um bilhete torto: "o grandão não obedece mais".
+E|O Grandão|O menino se chama Beto e agora trabalha aqui. Mas tem um lobo que ele não acalma, e que vai atrás dele toda noite. Ajude o meu ajudante.|O Beto chorou um pouco. Depois comeu quatro pães. Vai ser padeiro, esse.|Meia-Noite, o Lobo Grandão|lobo|.55,.6
+@riacho dona_berta
+I|Três Colheres|Meu marido escondeu três colheres de prata pelas ruínas, para eu achar uma por aniversário. Ele se foi antes de me dar a primeira pista. Ajuda uma velha?|A primeira... "para a sopa". A segunda... "para o chá". Ah, Horácio.|Cavar|Colheres|.3,.35,Uma colher com um H gravado.;;.55,.65,Outra colher, enrolada em fita azul.;;.75,.4,Um buraco vazio, com teia fresca por cima.
+L|A Terceira Colher|A terceira foi levada, e as aranhas gostam do que brilha. Traga os casulos que você encontrar, eu abro com jeito.|Botões, um dente de ouro, uma moeda... nenhuma colher. Mas olhe este papel!|aranha|5|Casulo Brilhante
+G|Letra de Horácio|O papel está em pedaços, espalhado pelo vento. É a letra dele, eu conheço esse "B" barrigudo. Traga o resto.|"Berta, a terceira está onde você me disse sim." Na ponte velha!|4|Pedaço de Carta
+K|Lobos na Ponte|A ponte velha virou toca de lobo. Eu vou lá com ou sem você. Prefiro com.|Meus joelhos não são mais os mesmos. Os seus são ótimos.|lobo|7
+E|Onde Eu Disse Sim|Uma aranha gorda fez o ninho bem em cima do lugar. Está sentada na minha colher, a descarada.|"Para mexer o tempo devagar." Foi o que ele gravou. Fique com a do chá, meu bem. Tenho duas mãos só.|Dona Agulha|aranha|.6,.5
+@lago irma_clara
+G|Chá de Espelho|As ervas da margem só servem se forem colhidas sem olhar o próprio reflexo. Não sei por quê. Minha mestra dizia e eu obedeço.|Você olhou, não olhou? Tudo bem. Eu também sempre olho.|5|Erva do Espelho
+I|Pedras Que Choram|Três pedras da margem amanhecem molhadas, até na seca. Encoste a mão e me diga o que sentiu.|Tristeza, saudade e... cócegas? A terceira não é uma pedra, então.|Encostar|Pedras|.25,.55,Uma tristeza antiga sobe pelos dedos.;;.5,.75,Saudade de um lugar onde você nunca foi.;;.72,.45,Cócegas. A pedra dá uma risadinha e afunda.
+K|Pinças Demais|Os caranguejos estão comendo os ovos daquela coisa que ri. Ela não fez mal a ninguém. Afaste 7.|Ouvi a risadinha de novo. Acho que foi um obrigado.|caranguejo|7
+L|Gosma de Curar|Lodo de lago cura queimadura. O cheiro não cura nada, já vou avisando.|Perfeito. Fique contra o vento, por favor.|lodoso|6|Lodo Limpo
+E|O Que Ria|O caranguejo velho encurralou a criatura. Ela é a última do tipo, eu acho. Corra!|Ela deixou isto na minha porta: uma pedra seca, no meio da chuva. Vou guardar para sempre.|Trava-Porta|caranguejo|.6,.6
+@trigais padre_bento
+G|O Sino Sem Voz|O badalo do sino caiu e rachou. O ferreiro refaz se eu levar os cacos. Eles rolaram pelo trigal.|Faltava um, mas o sino vai entender.|4|Caco de Badalo
+K|Lagartos no Altar|Os lagartos descobriram que o altar pega sol de manhã. A missa está ficando constrangedora.|Um ficou. É pequeno, e não ronca. Deixei.|lagarto|7
+I|Quem Tirou o Badalo?|O ferreiro disse que a corda foi cortada, não gasta. Alguém não queria que o sino tocasse. Veja os três caminhos do trigal.|Cera no ouvido... Ninguém rouba um sino por maldade. Alguém tinha medo do som.|Examinar|Rastros|.3,.4,Uma faca de cozinha enterrada.;;.6,.3,Bolinhas de cera, do tamanho de um ouvido.;;.7,.7,Pegadas fundas de javali, muitas, sempre na hora da missa.
+L|O Sino Chama|Entendi: o sino toca e os javalis vêm. Alguém nos poupou deles! Os maiores usam um guizo antigo. Traga.|São guizos de uma fazenda queimada há vinte anos. Aprenderam que sino é hora de comer. Coitados.|javali|5|Guizo Antigo
+E|Hora da Missa|Vou tocar o sino uma vez, com você do lado. O maior de todos vem. Depois disso, espero, silêncio.|A viúva Celeste veio pedir desculpas pela corda. Eu dei a ela a cera de volta, para guardar de lembrança.|Badalada|javali|.5,.55
+@pradaria vovo_ze
+T|O Neto que Não Escreve|Meu neto Barto... não, Bartô é o ermitão. Está vendo? A cabeça. Leve este queijo a ele e pergunte se a gente ainda está brigado.|O Zé mandou queijo? Depois de trinta anos? ...É de cabra. Ele lembrou.|barto
+G|Trinta Anos de Teimosia|Brigamos por causa de uma cerca. A cerca caiu faz vinte anos. Junte umas estacas dela para mim, quero mostrar uma coisa ao velho.|Olhe o tamanho disso. Perdemos trinta anos por oito palmos de pau.|5|Estaca Velha
+K|O Pasto Entre Nós|Entre a casa dele e a minha só tem lobo. Abra o caminho e eu vou andando. Devagar, mas vou.|Já estou com a bengala na mão. Não me apresse.|lobo|8
+L|Presente à Altura|Não posso chegar de mão abanando. O couro de lagarto dá um cinto bonito, e a barriga do Zé precisa.|Vai ter que ser cinto comprido.|lagarto|5|Couro Macio
+E|Oito Palmos|A Focinheira dormiu bem em cima da nossa velha cerca. Trinta anos nos separando, a danada! Tire ela dali.|O Zé chorou. Eu também, mas diga que foi a poeira. Vamos fazer uma cerca nova. Com portão.|Focinheira|lobo|.45,.5
+@floresta capataz_hugo
+L|O Machado que Canta|Meus machados amanhecem cegos. Alguma coisa mastiga o fio! Tire a resina dura que as aranhas usam na teia, quero ver uma coisa.|Tem pó de ferro na resina. Elas estão comendo os meus machados!|aranha|6|Resina de Teia
+G|Lenha do Chão|Enquanto isso, a serraria para. Traga galho caído. Árvore em pé, esta semana, ninguém corta.|Sabe que é bem mais fácil assim? Por que a gente nunca fez assim?|6|Galho Caído
+I|A Árvore Marcada|Os homens dizem que tem três troncos com marca de mão. Mão de seiva, de dentro para fora. Vá ver que bobagem é essa.|...De dentro para fora. Mande os homens para casa mais cedo hoje.|Olhar|Troncos|.3,.3,Uma mão de seiva, pequena, com cinco dedos.;;.65,.4,Outra mão. Os dedos apontam para a serraria.;;.5,.75,Duas mãos juntas, como quem pede.
+K|Javalis Assustados|Os bichos estão correndo do fundo da mata e atropelando todo mundo. Segure os que vêm para a serraria.|Bicho não corre assim de homem. Corre de coisa pior.|javali|8
+E|A Comedora de Ferro|Ela saiu da toca. Está do tamanho de uma carroça e foi direto no meu melhor serrote. As mãos na árvore eram um aviso, não eram?|Mandei plantar doze mudas. E no tronco apareceu outra marca hoje: um polegar para cima.|Fio-Cego|aranha|.55,.45
+@pantano pescador_davi
+G|Sopa de Convalescente|Mãe Jurema disse sopa. Mas a sopa dela tem gosto de sapato. Se você trouxer cogumelo de palafita, eu mesmo faço.|Cheira bem! Cof... viu? Nem tossi quase.|5|Cogumelo de Palafita
+L|A Rede Perdida|Quando adoeci, larguei a rede na água. Os lodosos engoliram pedaço por pedaço. Você consegue...? Eu sei. Desculpa.|Dá para remendar. Foi minha mãe que teceu.|lodoso|6|Pedaço de Rede
+I|Os Potes da Água|A água tinha gosto de ferro. Pus três potes em lugares diferentes, para comparar. Prove. Não, cheire! Só cheire!|O terceiro é o ruim, e a corrente vem de lá. Tem alguma coisa podre no fundo.|Cheirar|Potes|.25,.6,Cheiro de barro. Água boa.;;.5,.35,Cheiro de folha. Água boa também.;;.75,.55,Ferro e carne velha. A água borbulha sozinha.
+K|Rio Abaixo|Eles se juntam onde a água é pior. Se você abrir espaço, eu jogo carvão e cal. Aprendi com a Jurema.|Olhe, já dá para ver o fundo num pedaço!|lodoso|8
+E|O Gosto de Ferro|Achei! Um lodoso engoliu um navio inteiro de pregos e está enferrujando por dentro. É ele que envenena a água.|Fiz sopa para a vila inteira, com a água limpa. Ninguém reclamou. A Jurema repetiu.|Ferrugem, o Come-Pregos|lodoso|.6,.5
+@savana kael
+K|O Riso da Noite|Hiena ri quando está nervosa. Hoje riram a noite inteira. Afaste 8 e escute se elas param.|Pararam. Agora eu é que estou nervoso.|hiena|8
+I|O Rastro Redondo|Achei uma pegada redonda, sem dedo. Quinze anos de savana e nunca vi igual. Siga as outras três.|Uma roda. Uma roda só. Quem anda de roda na savana?|Seguir|Pegadas|.3,.4,Um círculo perfeito na areia.;;.55,.6,Outro círculo, com cheiro de graxa.;;.75,.35,Um pião de madeira gigante, tombado, com amassado de dentada.
+G|O Brinquedo do Ancião|É o pião do Obi! Ele fez para o filho há cinquenta anos. O vento deve ter soltado. Junte as lascas que as hienas arrancaram.|Vou colar tudo antes que ele veja. Me ajude a não contar.|5|Lasca de Pião
+L|Cola de Lagarto|A melhor cola se faz com escama fervida. Fede, mas segura até telhado.|Fede mais do que eu lembrava.|lagarto|6|Escama Grossa
+E|Gira|O pião rolou de novo, com hiena atrás. A chefe do bando acha que é presa! Tire ela de cima antes que quebre outra vez.|O Obi viu tudo. Ele sorriu, deu corda no pião e disse: "a savana também brinca". Foi embora assoviando.|Gargalhada|hiena|.5,.5
+@desfiladeiro mineiro_otto
+G|Canário Fujão|Meu canário fugiu da mina. Mineiro sem canário não desce. Ele adora semente de cacto: espalhe... não, primeiro ache!|Ele tem gosto caro, esse passarinho.|5|Semente de Cacto
+I|Pi-Piu|Escutei ele cantar em três cantos do desfiladeiro. Fique quieto e procure.|Só penas? Amarelas... Mas ele estava cantando ontem! Tem coisa errada.|Escutar|Cantos|.3,.45,Um piado, vindo de dentro da rocha.;;.55,.3,Penas amarelas e um buraco no chão.;;.72,.65,O piado de novo. Desta vez, debaixo dos seus pés.
+K|Buraco Ocupado|Os escorpiões tomaram os túneis velhos. Se o Pingo está lá embaixo, está com medo. Limpe a entrada.|Eu ouvi! Ele está mais no fundo!|escorpiao|8
+L|Lampião Vivo|Lagarto do desfiladeiro tem gordura que queima sem fumaça. Preciso para descer sem sufocar o Pingo.|Isso dá uma noite inteira de luz. Vamos.|lagarto|5|Gordura Clara
+E|Canário na Mina|Um escorpião enorme fechou o túnel com o próprio corpo, e o Pingo canta do outro lado. Eu seguro o lampião. Você segura o resto.|Olhe só! Ele não fugiu. Achou um veio de ouro e ficou cantando em cima. Um canário destes...|Tampa-Túnel|escorpiao|.6,.5
+@costa marisa
+G|Garrafas ao Mar|A maré trouxe garrafas com bilhete. Todas com a mesma letra. Junte 5, quero ler na ordem.|"Dia 1: o papagaio aprendeu a mandar." O quê?|5|Garrafa com Bilhete
+L|Diário de Bordo|O resto do diário virou comida de caranguejo. Eles guardam papel debaixo da casca, sabia?|"Dia 9: obedecemos ao papagaio. Ele navega melhor que o capitão."|caranguejo|6|Folha Molhada
+I|Terra à Vista|"Dia 14: enterramos o tesouro em três partes, por ordem do Almirante." O papagaio, claro. Cave!|Biscoito, biscoito e... biscoito. Tesouro de papagaio.|Cavar|Baús|.25,.5,Um baú cheio de biscoito de água e sal.;;.5,.7,Outro baú. Mais biscoito.;;.78,.4,Biscoito, e um chapeuzinho de almirante.
+K|O Mar Quer Biscoito|Abrimos os baús e agora toda gosma da costa sentiu o cheiro. Ótimo plano, o nosso.|Salvamos dois baús. Você quer um? Está só um pouco salgado.|lodoso_mar|8
+E|O Almirante|Tem um caranguejo gigante com um papagaio em cima. O papagaio está dando ORDENS. Eu juro pelo meu pai!|"Arrr, rendição", foi o que ele disse. Agora mora comigo e reclama do café.|Fragata, a Montaria do Almirante|caranguejo|.55,.55
+@bosque sorrel
+G|Pena Perdida|Minha hipogrifa Alva está trocando as penas e tem vergonha. Junte as que caíram, antes que alguém ria dela.|São lindas. Eu falo isso todo dia, mas ela não acredita.|5|Pena de Hipogrifo
+K|Noite Sem Sono|Os lobos sombrios rondam o ninho. A Alva não dorme há três noites, e hipogrifa com sono é um perigo.|Ela cochilou! Fale baixo. Mais baixo.|lobo_sombrio|8
+I|O Ovo que Não Está|Ela olha sempre para os mesmos três lugares do bosque. Eu acho... eu acho que ela perdeu um ovo. Vá ver.|Então é isso. Ela não tem vergonha das penas. Ela está de luto. Ou de guarda.|Procurar|Ninhos|.3,.35,Um ninho antigo, arrumado com cuidado.;;.6,.55,Casca azul, partida por dentro.;;.75,.3,Pegadinhas de garra. Alguém nasceu e saiu andando.
+L|Seda para Subir|O filhote deve estar no alto. Traga seda de aranha sombria: aguenta o meu peso, e eu não sou magro.|Firme. Se eu cair, diga que foi com elegância.|aranha_sombria|6|Seda Preta
+E|Primeiro Voo|Achei o filhote! Está num galho, e lá embaixo tem um lobo do tamanho de um cavalo esperando ele cair.|Ele voou. Torto, mas voou. A Alva gritou tão alto que caíram as últimas penas.|Paciência, a Loba Sombria|lobo_sombrio|.5,.45
+@ruinas ilse
+I|Gramática de Pedra|Três runas não combinam com o resto. Alguém escreveu depois, com pressa. Copie para mim, sem pisar!|"Não", "abra", "ainda". Ou "ainda não abra". Pontuação faz tanta falta.|Copiar|Runas|.3,.4,A runa diz: NÃO.;;.55,.25,A runa diz: ABRA.;;.7,.6,A runa diz: AINDA.
+K|Alunos Aplicados|Os escorpiões estão andando em cima das runas de propósito. Na ordem certa! Estão LENDO. Pare com isso.|Nunca pensei que fosse dizer isto, mas eles leem melhor que os meus alunos.|escorpiao_rubro|8
+L|Pedra Falante|Os golens têm a mesma escrita no peito. Traga placas inteiras. Se vier em cacos eu choro.|"O professor dorme embaixo." Professor?|golem|6|Placa Escrita
+G|Giz de Mil Anos|O giz antigo brilha perto da porta escondida. Junte uns pedaços e vamos riscar o chão.|Brilhou! Bem ali, debaixo da minha barraca. Três anos dormindo em cima!|5|Giz Antigo
+E|O Professor|Abriu. É um golem com óculos. ÓCULOS. E ele não gostou das minhas notas de rodapé. Cuidado com a pedra... com ele. Com a mão dele!|Ele corrigiu o meu livro antes de desligar. Tirei seis. Seis! Preciso me sentar.|Magister Granito|golem|.5,.5
+@cemiterio pescadora_tila
+G|Flores de Domingo|Todo domingo aparece flor fresca num túmulo sem nome. Ninguém aqui tem coragem de ir ver. Traga umas para eu cheirar.|Isto é flor do outro lado do lago. Alguém vem de barco. De noite.|5|Flor Fresca
+K|Ossos na Rede|Quero esperar acordada, mas os afogados não me deixam em paz. Derrube 6 perto do cais.|Agora dá para ouvir os remos.|esqueleto_afogado|6
+I|O Túmulo Sem Nome|Passe a mão na pedra e veja se sobrou alguma letra. Olhe também em volta.|Tila. É o MEU nome. Alguém me enterrou sem corpo.|Ler|Pistas|.35,.4,Um T, quase gasto.;;.6,.35,Uma vela ainda morna.;;.5,.7,Um remo pequeno, de criança, com iniciais.
+L|O Que Eles Lembram|Espectro guarda lembrança dos outros. Se ele tiver uma minha, eu quero de volta.|Um barco virando. Um menino gritando o meu nome. Meu irmão achou que eu morri naquele dia!|espectro_afogado|5|Lembrança Molhada
+E|Domingo|Hoje é domingo. Ele está vindo de barco, e a coisa que virou o nosso barco também. Desta vez eu não vou soltar a mão dele.|Trinta anos trazendo flor para mim. Ele não disse nada. Só me entregou o remo.|Vira-Barco|esqueleto_afogado|.55,.6
+@cervos orlando
+T|Caçador Arrependido|Eu não quero mais caçar. Mas a menina não fala comigo. Entregue este arco para ela. Diga que pode quebrar.|É o arco dele? ...Não vou quebrar. Vou plantar feijão nele. Pode dizer.|iris
+G|Sementes de Desculpa|Se ele quer mesmo ajudar, os cervos gostam de broto de trevo. Junte alguns, e eu vejo se perdoo.|Metade é para os cervos. Metade é para ele provar, para ver se é bom.|5|Broto de Trevo
+K|Trilha dos Filhotes|As aranhas fizeram teia bem na altura dos filhotes. Eu sou pequena, eu vi. Tire elas de lá.|Agora passa cervo, passa eu e passa até o Orlando, se ele se abaixar.|aranha|7
+I|As Armadilhas|O Orlando disse onde pôs as armadilhas antigas. Ele chorou contando. Desarme as três.|Zero! Não sobrou nenhuma. Vou contar para o Cervo Branco.|Desarmar|Armadilhas|.3,.5,Uma mola enferrujada. Estala no vazio.;;.55,.35,Um laço de corda. Cortado.;;.75,.6,Um dente de ferro, fechado há muito tempo. Tinha flor crescendo dentro.
+E|Quem Protege Quem|Um javali enorme está bravo com o Orlando, e o bobo não quer atirar! Ele prometeu! Ajude ele, por favor!|Ele ficou parado na minha frente, sem arco nem nada. Está perdoado. Mas o feijão fica.|Rancor|javali|.5,.55
+@charco fantasma_rosa
+I|Coisas que Eram Minhas|...eu esqueci como era o meu rosto. Tinha um espelho. E uma boneca. E um sapato só. Você acha para mim?|...a boneca se chamava Rosa. Eu me chamava outra coisa.|Pegar|Lembranças|.3,.4,Um espelho embaçado por dentro.;;.55,.65,Uma boneca de pano, de vestido cor-de-rosa.;;.75,.35,Um sapato esquerdo, bem pequeno.
+K|Eles Têm Fome|...os lodosos comem as coisas esquecidas. Eles comeram o meu nome. Faça eles devolverem.|...uma letra. M. Eu acho que começava com M.|lodoso|8
+L|Fios de Voz|...as aranhas penduram o que as pessoas falam na bruma. Alguém me chamava, todo dia. Traga os fios.|"Ma-ri-a-na, vem jantar!" ...Mariana. Mariana! Eu lembrei!|aranha_sombria|7|Fio de Voz
+G|Lírio para a Mamãe|...a mamãe me chamava na hora do jantar e eu fui buscar uma flor antes. Era um lírio branco. Eu queria terminar.|...são bonitos. Ela ia ficar brava e depois ia rir.|5|Lírio da Bruma
+E|Hora do Jantar|...ele está na porta de casa. É ele que não me deixa entrar. Foi ele que me puxou, da outra vez. Você vai na frente?|...a luz da cozinha está acesa. Está cheirando a sopa. Obrigada. Pode ficar com a boneca. Ela gosta de você.|O Que Puxa|lodoso|.55,.5
+@praia velha_mariana
+L|Linha de Mar|Para a renda ficar boa, só com fio de baba de lodoso. Lavado, meu filho! Muito bem lavado.|Olhe que brilho. Ninguém pergunta de onde vem, e eu não conto.|lodoso_mar|6|Fio de Baba
+G|O Ponto Perdido|Tem um ponto de renda que só a minha avó sabia. Ela copiou das conchas. Traga umas bem desenhadas.|Volta, laço, volta... espere. Isto não é enfeite. É mapa.|6|Concha Riscada
+I|O Mapa de Renda|A renda da minha avó marca três lugares da praia. Oitenta anos com um mapa em cima da mesa, servindo bolo!|Um anel, uma vela e um banquinho de dois lugares. Vovó, sua danada!|Cavar|Marcas|.3,.45,Um anel feito de linha.;;.55,.7,Uma vela dentro de uma concha.;;.75,.5,Um banquinho de pedra com dois lugares, virado para o mar.
+K|Banco Ocupado|Os caranguejos sentaram no banco dela. Sentaram! Tire essa gente malcriada de lá.|Vou levar almofada.|caranguejo|8
+E|Dois Lugares|Fui sentar no banco e tinha um bicho enorme dormindo do lado. Não me importo com companhia, mas ele ocupa tudo.|Sentei, vi o sol cair e deixei a renda no lugar vazio. Ela ia gostar da vista.|Espaçoso|caranguejo|.6,.55
+@mata bruxa_morgana
+G|Caldeirão Pequeno|As crianças pediram "sopa de bruxa". Agora vou ter que inventar uma. Traga raiz doce, e fale a todos que é unha de dragão.|Eles tomaram tudo. Pediram mais unha.|5|Raiz Doce
+K|Uivo na Janela|Os lobos sombrios estão chegando perto demais da casa. Os pequenos inventaram nomes para eles, mas eu prefiro longe.|Um deles se chamava Biscoito. Não conte a ninguém o que aconteceu com o Biscoito.|lobo_sombrio|8
+I|Pique-Esconde|Três crianças não voltaram da brincadeira. São ótimas em se esconder. Boas até demais.|Dois. Só dois, e uma carta? Falta a Nina-Pequena!|Achar|Crianças|.3,.35,Um menino em cima da árvore. Ele jura que é uma coruja.;;.6,.6,Uma menina dentro de um tronco, dormindo.;;.78,.4,Um laço de fita vermelha preso numa teia.
+L|Seguindo a Fita|A Nina-Pequena usa fita vermelha em tudo. Se as aranhas a viram, tem fita nas patas.|Ainda está morna. Ela está perto. Por aqui!|aranha_sombria|6|Fita Vermelha
+E|Achei Você|A aranha velha prendeu a Nina-Pequena, e ela acha que ainda está brincando. Não deixe ela descobrir. Seja rápido, e grite "achei".|"Demorou!", foi o que ela disse. DEMOROU! ...Ai, meu coração. Quer sopa?|Esconde-Esconde|aranha_sombria|.65,.45

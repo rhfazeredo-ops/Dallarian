@@ -51,5 +51,5 @@ mt('corcel_ouro','do Corcel Encouraçado','l','Um corcel negro sob uma muralha d
 mt('raposa_verde','da Raposa da Mata','l','A irmã selvagem da raposa espectral. Aparece para quem ajuda sem pedir nada. Velocidade +130%.')
 mt('cervo_crepusculo','do Cervo do Crepúsculo','l','Chifres de noite, juba de folhas e uma aura roxa que não apaga. Velocidade +130%.')
 mt('cervo_selvagem','do Cervo do Coração do Mundo','l','A floresta inteira anda com ele, dentro de uma aura de sol. Velocidade +130%.')
-P=B['mapa']['ribeira']['portas']; P.pop('capela0',None); P['casa2']=['i_casa',[]]   # vila de Ribeira maior: o templo entra por vilas.js
+P=B['mapa']['ribeira']['portas']; P.pop('capela0',None); P['casa2']=['i_casa',[]]; P['ferraria0']=['i_ferraria',['tonho','rib_tadeu']]; B['mapa']['ribeira']['npcs']=[n for n in B['mapa']['ribeira']['npcs'] if n[0]!='tonho']   # vila de Ribeira maior: o templo entra por vilas.js
 json.dump(NOVAS,open('/tmp/novas.json','w')); open(F,'w').write('const B='+json.dumps(B,ensure_ascii=False,separators=(',',':'))+';'); print(len(NOVAS),'montarias novas,',len(B['miss']),'missões')

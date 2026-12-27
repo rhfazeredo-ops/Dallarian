@@ -369,3 +369,22 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - Todas por fragmento, menos a Estelar do Fenric. Ícones: `icones_frag.py` (`frag_s.png` agora tem 66 células; skin nova aumenta o 66 em `frag.js` e no script).
 - Feras: `tigre|urso_estr|pant|gelo` em `formas.py` e lobisomens `fenls`, `fenlp`, `fenlx`, sempre roxos e sem roupa.
 - **Como fazer a próxima skin:** uma linha em `BASE18` (`heroi.py`: folha nova → folha parecida) e uma receita em `skins18_pecas.py`: `cores` (troca a paleta), `tira` (some com peças), `pinta` (repinta), `cab` (peças da cabeça), `add` (peças novas; ajudantes `PQ`, `CV`, `HD`, `HC`, `Q`, `QC`, `pe`, `gola`, `faixa`, `estr`) e `fim` (depois de montar: `some`, `rabo_alto`, cores da saia). Ver as peças da base: `PECAS=1 HEROI=vaer python3 dump.py`. Prova rápida: `bash prova.sh a b c` → `/tmp/prova.png`. Corte na borda: `corte18.py`. Fila: `fila18.sh`.
+
+## Cenários v2 (26/dez/2026): todos os assets do mapa refeitos
+- **O que mudou:** árvores com folhas em escama, telhados de telhinhas, pedra com tijolo/rejunte/rachadura, madeira com veio, chão com capim desenhado no pixel, sombra nos encontros (oclusão), paredes das dungeons com friso, pilastra, nicho, corrente e pano, interiores com cortina, quadro, colcha e tapete. Vale para todos os mapas, cidades, interiores, dungeons e raids, templos, estátuas, bancas e estábulos.
+- **Arquivos:** `cen.py` (materiais por tipo em `matr`, quina chanfrada, `pintar` com 7 degraus de luz, `carimba`, `oclusao`), `modelos2.py` (natureza e casa), `modelos3.py` (objetos e prédios dos povos), `modelos4.py` (ganchos automáticos, fonte, estátua, torre, ponte…). Entram sozinhos por `from kit import *`.
+- **Regra de ouro:** o modelo novo NUNCA muda o mapa. `@novo(velha)` roda a função antiga muda (`Peca.CAP`), que gasta o mesmo sorteio e registra colisão, luz e porta; depois desenha com sorteio próprio. Desenho extra vai em `with quieto():`. Trocar função local de um mapa: `f=troca(f,nova)`.
+- **Refazer tudo:** `bash filav2.sh <mapas>` (2 por vez, retoma por `okv2_<mapa>`; usa `LEVE=1`). Depois: `congelados.py`, `enfeites.py`, `tira_arvore.py` (com os originais novos em `antes_estabulo/`), `remenda.py` (originais novos em `antes_vilas/`).
+- **Conferir:** `python3 compara.py <mapas>` (máscara, portas e entradas iguais às de `v1/`) e `node casa_vilas.cjs` (templo, barraca e estátua acham as mesmas peças).
+
+## Vida nova no jogo (26/dez/2026, noite): placas, pedra, descanso, balões, historinhas, segredos e brilho
+- **Ordem da base:** `morgelia.py` → `haras.py` → **`historias.py`** → `cores.py` → `node confere.cjs`. Sempre as três primeiras juntas.
+- **Plaquinhas e ícones** (`placas.py` → `placas.png`, `placas_i.json`; `placas.js`): a mesma placa para cada serviço (poção, ferreiro, artefato, taverna, mercado, estábulo, grifo) e o ícone igual no minimapa e no mapa do lugar. `serv.cjs` → `serv.json` diz o serviço de cada porta; os modelos de casa mudam conforme ele.
+- **Cores das missões** (`corQ` em `motor.js`): vermelha chefe mundial (`ch===3`), amarela principal (`p`), verde dungeon (`v`), azul o resto.
+- **Pedra de Retorno** (`pedra.js`, ícone `pedra_ic.py`): item fixo na bolsa, 6 s de carregar, 10 min para usar de novo, marca com o taverneiro (`S.lar`). `PEDRAS` + `S.pd` já esperam outras pedras na Coleção.
+- **Descanso:** sentar no banquinho da taverna e sair do jogo. Conta a partir de 1 h, 8% do nível por hora, até 10 h; vira XP em dobro dos inimigos até acabar; o próximo só 12 h depois (`DESC`).
+- **Balões do herói** (`falas.js`): `FALAH[herói][acontecimento]`; chamar `dizH('evento')`.
+- **Historinhas** (`hist1.txt`, `hist2.txt` → `historias.py`): 50 cadeias de 5 missões (`hx_<mapa>_<n>`), a última com um elite de nome próprio (`MOBS.el`). Formato de cada linha no topo do script.
+- **Segredos** (`segredos.txt` → `segredos.py` → `segtxt.js`; `seg.js`; desenhos `seg_arte.py`): 2 por mapa, sem marca nenhuma, brilham só de perto. O lugar é sorteado por mapa entre os pontos alcançáveis a pé.
+- **Efeitos** (`brilho.js` + `heroi30/efeitos.py`): `camada(f)` desenha em pixel exato e espalha a luz por cima do escuro; `camadaChao(f)` deixa a luz por baixo das pessoas; `acende(f)` repete só a luz do que fica entre as pessoas. Desliga sozinho se o celular ficar lento. Efeito novo: desenhar dentro de um dos `des*` que já passam por aí. Teste: `fx.py` (folha com todas as habilidades de cada herói).
+- **Pós-processo dos cenários:** `python3 fecha.py` (faz tudo o que falta dos `okv2_` novos).

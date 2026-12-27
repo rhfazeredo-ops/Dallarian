@@ -1,4 +1,5 @@
-from nat import *
+from kit import *
+import kit,modelos4 as M4
 random.seed(4)
 sol.data.color=(1,.84,.6); sol.rotation_euler=(math.radians(44),math.radians(-46),0)
 R1=[mat('r%d'%i,c) for i,c in enumerate(((176,84,54),(206,108,64),(150,66,48),(222,130,76)))]; TOPO=matr('topo',[(206,118,70),(226,142,86),(240,168,108)],.8); OSSO=matr('osso',[(196,180,150),(222,208,178),(240,230,206)],2); LONA=[mat('l%d'%i,c) for i,c in enumerate(((232,214,176),(214,190,148),(178,58,48),(198,74,54)))]; SEC=mat('sec',(150,110,66)); CACT=matr('cac',[(60,112,66),(84,142,76),(116,172,92)],5)
@@ -24,7 +25,7 @@ def tenda(x,y,e,c,c2):   # cone de lona com varas e porta
         a,b=k*math.tau/n,(k+1)*math.tau/n; r=1.7*e; h=2.7*e; s.add([(x+math.cos(a)*r,y+math.sin(a)*r,0),(x+math.cos(b)*r,y+math.sin(b)*r,0),(x+math.cos(b)*.14,y+math.sin(b)*.14,h),(x+math.cos(a)*.14,y+math.sin(a)*.14,h)],[(0,1,2,3)],LONA[c if k%2 else c2])
         a+=.3; s.linha([(x+math.cos(a)*r*1.02,y+math.sin(a)*r*1.02,0),(x-math.cos(a)*.24,y-math.sin(a)*.24,h+.55*e)],.05,MAE)
     s.add([(x-.5*e,y-1.66*e,0),(x+.5*e,y-1.66*e,0),(x,y-.95*e,1.35*e)],[(0,1,2)],mat('pre',(36,20,24))); s.linha([(x-.55*e,y-1.7*e,0),(x,y-.98*e,1.42*e),(x+.55*e,y-1.7*e,0)],.05,OSSO); s.fecha('tenda',y-1.5*e,['c',x,y,1.55*e])
-tenda(-6.2,3.6,1.15,2,3); tenda(-9.6,3.2,.95,0,1); tenda(-3.6,6.6,.9,2,0); PB=PED; import nat; nat.PED=R1[2]; fogueira(-5.4,.2); nat.PED=PB
+tenda=troca(tenda,lambda x,y,e,c,c2:kit.tenda.des(x,y,e,LONA[c],LONA[c2])); tenda(-6.2,3.6,1.15,2,3); tenda(-9.6,3.2,.95,0,1); tenda(-3.6,6.6,.9,2,0); PB=PED; import nat; nat.PED=R1[2]; fogueira(-5.4,.2); nat.PED=PB
 # crânio de dragão e costelas
 s=Peca(); X,Y=6.6,2.9; PRE=mat('pre2',(44,26,30)); OSS2=matr('oss2',[(170,150,124),(196,178,148),(214,198,166)],2)
 s.pedra(X,Y+.7,.8,(1.15,1.0,.8),OSSO,.12,3)
@@ -69,11 +70,13 @@ def cacto(x,y,e):
     s=Peca().cil(x,y,0,.24*e,1.7*e,CACT,.2*e,9).pedra(x,y,1.7*e,(.22*e,.22*e,.2*e),CACT,.05)
     for l,z in((-1,.7),(1,1.0)): s.linha([(x,y,z*e),(x+l*.6*e,y,z*e+.1*e),(x+l*.62*e,y,(z+.7)*e)],.14*e,CACT,8)
     s.cx(x,y-.05,1.95*e,.16,.16,.14,FLO[0]).fecha('cacto',y,['c',x,y,.32*e])
+cacto=troca(cacto,kit.cacto)
 for q in((9.6,4.4,1.1),(-9.8,-5.4,1.0),(3.4,-9.8,.9),(9.4,-9.2,1.1),(-3.2,-10.2,.9),(9.9,9.8,1.0)): cacto(*q)
 def espinho(x,y,e):
     s=Peca()
     for k in range(14): a=rs(0,6.28); h=rs(.3,.75)*e; s.linha([(x,y,0),(x+math.cos(a)*.45*e,y+math.sin(a)*.3*e,h)],.028,SEC,4)
     s.fecha('espinho',y)
+espinho=troca(espinho,lambda x,y,e:kit.espinho.des(x,y,e,SEC))
 for i in range(22):
     x,y=rs(-11,11),rs(-13,14)
     if via(x,y)>1.7: espinho(x,y,rs(.7,1.1))

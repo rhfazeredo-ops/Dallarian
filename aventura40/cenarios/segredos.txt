@@ -1,0 +1,188 @@
+@campos
+caixa|A lancheira do Tomé|Dentro tem meio pão de mel e um bilhete: "para quem chegar até aqui com fome".
+monte|O tesouro do espantalho|Três botões, um chapéu pequeno e uma moeda polida. Alguém dá mesada ao espantalho.
+@riacho
+garrafa|Carta sem resposta|"Se o rio devolver esta garrafa, eu caso com você." Ela está gasta de tanto ir e voltar.
+laje|Pegadinhas|Pés de criança marcados na pedra, de quando a pedra ainda era barro. Os dedos estão abertos, de alegria.
+@lago
+flor|A flor que olha para baixo|Todas as flores procuram o sol. Esta procura o próprio reflexo.
+garrafa|Peixe honorário|Um diploma molhado: "a Bartolo, por deixar todos escaparem".
+@trigais
+monte|Cama de gato|Um buraco fofinho no trigo, com pelo laranja. Você ouve um ronrom, mas não vê ninguém.
+laje|O jogo da velha|Um jogo riscado na pedra. Faz anos que falta a última jogada. Você joga. Deu velha.
+@pradaria
+caixa|Contador de ovelhas|Um caderno: "1, 2, 3, 4, zzz". Todas as páginas são iguais.
+flor|O dente-de-leão que não solta|Você sopra. Ele não solta nenhum pelinho. Você tem a impressão de que ele achou graça.
+@floresta
+laje|J e M|Duas letras e um coração. Ao lado, mais novo: "e agora também o Pedrinho".
+monte|Despensa de esquilo|Nozes, uma chave e um dedal. O esquilo tem planos.
+@pantano
+garrafa|Vento engarrafado|O rótulo diz "ar puro, abrir em caso de pântano". Você abre. Funciona por dois segundos.
+caixa|Botas da sorte|Um pé só, com uma rã dentro. A rã não quer sair. É dela.
+@savana
+monte|O osso enterrado|Uma hiena enterrou aqui o seu melhor osso. Tem um laço. Era presente.
+laje|Mapa de estrelas|Furinhos na pedra. À noite, cada um tem uma estrela bem em cima.
+@desfiladeiro
+garrafa|A última gota|Um cantil vazio e um bilhete: "deixei para o próximo". O próximo também deixou.
+laje|O eco educado|Você diz oi para a parede. Ela responde: "bom dia".
+@costa
+garrafa|Pedido de socorro, versão 3|"Ignorem as duas anteriores. A ilha é ótima. Mandem limão."
+caixa|Luneta do capitão|Aponta sempre para a mesma janela, no porto. Tem uma vela acesa lá.
+@bosque
+flor|A rosa que cresce de noite|Tem espinhos por dentro, virados para ela mesma.
+laje|Placa de guilda|"Aqui, Bram errou um tiro. Nunca vamos esquecer." Alguém tentou raspar.
+@ruinas
+laje|Recado do pedreiro|Embaixo da coluna, em velmoriano antigo: "está torta, mas ninguém vai notar".
+caixa|O penico do rei|Ouro maciço. A Ilse vai chamar de "taça cerimonial".
+@cemiterio
+flor|Flor de quem ficou|Um vaso com água fresca. O nome na pedra é de um cachorro.
+monte|Cova rasa|Só tem um chapéu. A lápide diz: "aqui jaz meu cabelo".
+@charco
+garrafa|Bruma em conserva|Alguém guardou um pouco de neblina. Dentro dela, bem longe, uma luz de janela.
+caixa|Vassoura aposentada|"Voou 80 anos. Agora só varre." Ela dá um pulinho quando você passa.
+@cervos
+flor|Trevo de cinco folhas|O de quatro dá sorte. Este dá conversa: um cervo parou para olhar também.
+monte|Chifre caído|Tão liso que parece esculpido. Um passarinho fez dele um poleiro.
+@praia
+garrafa|O mar de presente|Uma menina guardou "um pouco de mar" para a avó, que morava longe. A tampa nunca foi aberta.
+monte|Castelo de areia|Tem torre, ponte e um caranguejo de guarda. Ele levanta a pinça. Você faz continência.
+@mata
+caixa|Dentes de leite|Um potinho com o nome de cada criança. Morgana guardou todos.
+laje|Cuidado com a bruxa|A placa foi corrigida, com letra de criança: "cuidado, a bruxa É MINHA AMIGA".
+@geleira
+laje|O homem de neve eterno|Está aqui há cem anos. Alguém troca o cachecol dele todo inverno.
+garrafa|Bilhete para a Hel|"Volto antes da neve." A tinta congelou antes de secar.
+@caldeira
+monte|Batatas assadas|A terra é tão quente que alguém enterrou batatas. Estão no ponto.
+laje|Pegada de dragão|Você cabe dentro. Deitado, com folga.
+@picos
+caixa|Livro do cume|Todos que chegaram assinaram. A última linha diz: "o Erik chegou. Ele voltou."
+flor|Flor da altitude|Só abre quando alguém perde o fôlego perto dela. Abriu.
+@cume
+laje|O degrau que falta|Mil degraus, dizem os monges. São 999. Eles descobriram e rezam para ninguém contar.
+garrafa|Um suspiro antigo|Você destampa e alguém, há muito tempo, suspira de alívio.
+@cinzas
+monte|Bigorna de brinquedo|Do tamanho de uma noz. Embaixo: "para a B., quando ela crescer. Ou antes."
+flor|Flor de cinza|Desmancha quando você toca. No dia seguinte, dizem, está de pé outra vez.
+@passo_brasas
+caixa|Baralho do guarda|Falta o rei. No lugar, um papel: "promovido".
+laje|Placa oficial|"Proibido virar as placas." Está virada.
+@orla_esmeralda
+flor|Flor 1|A primeira do catálogo. Embaixo, a letra firme: "começo por esta. Tenho a vida toda."
+monte|Ninho de cipó|Três ovos verdes. Um deles pisca para você.
+@selva
+laje|O ídolo de férias|Um ídolo pequeno, de olhos fechados e braços atrás da cabeça.
+garrafa|Repelente|"Funciona contra tudo, menos mosquito."
+@vidro
+laje|Seu nome no vidro|Alguém riscou o seu nome aqui. A letra é a sua. Você nunca esteve aqui.
+caixa|Areia de outra praia|Um potinho com areia fofa e uma concha. Alguém trouxe o mar para o deserto.
+@recife
+garrafa|Canção para a Ela|Partitura de uma sereia muda. O último compasso diz: "aqui, você ri".
+flor|Anêmona tímida|Fecha quando você olha, abre quando você disfarça.
+@mangue
+monte|Doze velas de barro|Todas acesas. Não venta aqui.
+garrafa|Troco|Uma moeda e um bilhete do barqueiro: "ela pagou a mais".
+@fungos
+flor|Cogumelo que cochicha|Você chega o ouvido. Ele diz: "não conta que eu falo".
+laje|Roda de dança|Doze pés de cogumelo em círculo. No centro, um par de sapatos gastos.
+@cristal
+laje|Dó sustenido|Um cristal pequeno desafina de propósito. Os outros fingem que não ouvem.
+caixa|Diapasão da Selun|Quebrado ao meio. As duas metades ainda tocam a mesma nota.
+@abismo
+monte|Regador vazio|Pequeno, de lata, com um M riscado. A terra em volta está úmida.
+laje|A borda|Alguém escreveu, bem na beira: "eu também olhei. Dá para voltar."
+@ossos
+caixa|Medalhas da guarda|Trinta medalhas e um pano de polir. Varek vem aqui toda semana.
+flor|Uma papoula|A única cor do vale. Os esqueletos desviam dela.
+@partidas
+laje|Meio banco|Metade de um banco de praça. A outra metade está do lado de lá da Fenda.
+garrafa|Eco do outro lado|Você destampa e escuta a sua própria voz: "não abre!" Tarde demais.
+@trono
+flor|Flor-de-raio|Cresceu onde caiu o primeiro raio. Dá um choquinho, por carinho.
+caixa|Guarda-chuva|No Trono da Tempestade. Virado do avesso. Alguém tentou.
+@outono
+flor|Um broto de primavera|Verde, no meio do outono eterno. Ele está atrasado ou adiantado?
+monte|Folhas juntadas|Alguém fez um monte perfeito para pular. Você pula. Não tem ninguém olhando.
+@bosque_dourado
+laje|Regra do bosque|"Não corra perto da fonte." Embaixo: "nem você, Ilvar."
+caixa|A moeda do próximo|Uma moeda de noventa anos e um bilhete: "você olhou. Agora esconda outra."
+@clareira_lua
+flor|Flor de lua cheia|Fechada, esperando. Se você ficar quieto, ela conta os dias em voz baixa.
+laje|Marcas de lança|Mil risquinhos no chão, sempre no mesmo lugar. Mil noites em pé.
+@vagalumes
+garrafa|Pote aberto|Era para guardar vagalumes. A tampa está jogada longe, com força.
+monte|Estrela cadente|Uma pedrinha morna. Os vagalumes dormem em volta, como se fosse a mãe deles.
+@vigia_lunar
+caixa|Tabuleiro de dois povos|Peças élficas contra peças gor. O jogo está parado há semanas. Os dois acham que é a vez do outro.
+laje|Muro novo|Um tijolo de cristal, um de pedra, um de cristal. Alguém desenhou uma carinha no meio.
+@salteadores
+caixa|Divisão justa|"Um para você, um para mim, um para mim." Bandido fazendo conta.
+monte|Moeda de arrependido|Uma bolsa roubada, cheia, com um bilhete: "não consegui gastar".
+@valsanthar
+flor|Raiz que lembra|Você toca na raiz e sente cheiro da sua casa.
+laje|Primeira semente|"Aqui começou a floresta. Foi sem querer."
+@garganta
+garrafa|Bilhete de caravana|"Se você está lendo, passamos. Se não está, também."
+monte|Pião pequeno|Ainda gira. Gira mais do que devia.
+@planicie
+laje|Rastro redondo|Uma linha comprida na pedra, de uma roda só. Vai embora na direção do sol.
+flor|Cacto apaixonado|Dois cactos abraçados. Deve doer. Eles não parecem se importar.
+@oasis
+garrafa|Água do primeiro poço|"Bebi e fiquei. Você também vai querer." Assinado por quarenta pessoas.
+caixa|Tenda minúscula|Uma tenda de boneca, completa, com um camelo de pano bem velho.
+@costa_ossos
+garrafa|Mapa molhado|O caminho de volta para Aldren, riscado. Ao lado: "ainda não".
+laje|A lista da morsa|Riscos na rocha, em grupos de cinco. Um para cada náufrago salvo. São muitos.
+@tundra
+monte|Boneca de lã|Coberta de neve, menos o rosto. Alguém volta para limpar.
+laje|Pedra dos dias|Os riscos param todos no mesmo dia. Hoje tem um risco novo.
+@vidrofrio
+flor|Folha verde|De verdade. Macia. No meio de um milhão de folhas de vidro.
+caixa|Machado envolto em pano|"Obrigado pelos trinta anos." Einar, com certeza.
+@geada
+caixa|Jantar servido|Pão, sopa e quatro pratos. A sopa está congelada. Tem um lugar vazio, com migalhas.
+garrafa|Carta para a Clara|"Está frio, mas o cachecol é bom." Rasurado três vezes e nunca enviado.
+@lagofundo
+laje|Olho no gelo|Você limpa a neve e olha para baixo. Alguma coisa olha para cima. As duas piscam.
+garrafa|Quanto falta?|"Desci 200. Não é o fundo." "Desci 400. Não é o fundo." Tem mais nove bilhetes.
+@serpes
+monte|Bota mastigada|Eydis perdeu mais uma. A Teimosa enterrou para o inverno.
+laje|Nome de serpe|Quarenta nomes riscados na pedra, com carinho. O último é "Teimosa (não adianta)".
+@aurora
+flor|Pedaço de céu|Uma lasca da aurora caiu aqui. Está fria, e cantarola.
+caixa|A luneta do Isidor|Tem um recado na lente: "olhe para baixo também".
+@velmor
+laje|Amarelinha|Riscada no mármore do palácio. O céu foi pisado muitas vezes.
+caixa|O convite|"O Príncipe Vharen convida para o seu nono aniversário." Tem um desenho de cachorro no canto.
+@joelhos
+monte|Bengala fincada|De alguém que se levantou e não precisou mais dela.
+laje|Dois joelhos gastos|A pedra afundou no formato. Ao lado, a marca de uma bota, apontando para longe.
+@tronob
+flor|A flor da Elyra|Seca há mil anos. Ele nunca jogou fora.
+garrafa|Uma voz pequena|Você destampa e uma menina canta três notas. Depois diz: "achou!"
+@ribeira
+laje|A altura do Rolan|Risquinhos numa pedra atrás das casas: seis anos, sete, oito. Aos nove, "parei de caber".
+monte|Osso do Zeca|Enterrado por um cachorro muito organizado: tem etiqueta.
+@cidade
+garrafa|Vinho do Conselheiro|Vazia. O rótulo diz "só para emergências". São doze.
+laje|Aqui tropeçou o rei|Uma placa minúscula, no chão. Alguém teve muita coragem.
+@porto
+garrafa|Barco na garrafa|Se você olhar bem, tem alguém na proa, acenando.
+caixa|Coleção de nós|Quarenta nós de marinheiro. O último está escrito: "não sei desfazer".
+@amanhecer
+flor|Girassol do porto|Olha para o mar. O sol nasce lá primeiro.
+@sahrim
+caixa|Jogo de chá|Para um camelo. Tem até babador.
+@rakkgor
+laje|Aula de escrita|"MOKTAL SABE ESCREVE." Embaixo, corrigido por outra mão: "ESCREVER. BOM."
+monte|Escudo de criança|Uma tampa de panela, com dentes de mentira pintados.
+@folhaurea
+flor|Orquídea fofoqueira|Ela se inclina, como quem vai contar. Desiste.
+laje|Vaga reservada|"Este banco é de Faelan desde o Terceiro Outono."
+@lunaria
+garrafa|Luar engarrafado|Safra de uma noite muito boa. Ainda brilha.
+laje|Relógio de lua|Está atrasado novecentos anos. Ninguém em Lunária tem pressa.
+@ultima_chama
+monte|Lenha com nomes|Cada família marca a sua. Uma tora diz: "para quem chegar sem nada".
+@skarn
+laje|Pegada de bebê|Bebê gigante. Você cabe sentado.

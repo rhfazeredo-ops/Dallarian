@@ -2,6 +2,8 @@
 import os,sys,json as _j
 ID=sys.argv[1]; os.environ['TAM']=dict(minas='2700x1400',tecela='1944x1944',templo='1944x2160',abadia='1728x2592',forja='2700x1512',inverno='2160x2160',tumba='2160x2160',coral='2700x1512',colmeia='2160x1944',santuario='2160x2160',necropole='2592x1728',cidadela='2160x2376',covil='3456x2916',bastilha='2700x2376',observatorio='2700x2430',palacio='2700x2430',arena='2808x2430',frota='2700x2430',urso='2700x2430',oficina='2700x2430',ninho='2700x2430',cripta='2700x2430',portao='2700x2430',semaurora='3456x2916',topo='2376x2916')[ID[3:]]; os.environ['LEVE']='1'
 from kit import *
+import modelos4 as M4,cen,random as R_
+from modelos4 import tom,quieto
 random.seed(sum(map(ord,ID))*13); K=ID[3:]; MU=_j.load(open('/home/claude/dallarian/aventura40/mundo.json'))
 # piso 4 tons, junta, parede, topo, poça, enfeites
 TM=dict(
@@ -180,7 +182,11 @@ def f(x,y,r):
     if w>-.16: return TM['j'],0
     n=fbm(x,y,.4)*.7+fbm(x,y,1.6,5)*.3
     for a,y0,y1 in CAR:
-        if abs(x-a)<1.25 and y0<y<y1: return (TAP if abs(x-a)<1.0 else (226,176,76)),0
+        if abs(x-a)<1.25 and y0<y<y1:   # passadeira com losangos e barra dupla
+            dx=abs(x-a); w_=abs(((y-y0)%1.8)-.9)
+            if dx>=1.12 or .9<dx<1.0: return (226,176,76),0
+            if dx>=1.0: return tuple(int(v*.7) for v in TAP),0
+            z_=dx/.62+w_/.62; return ((226,176,76) if .84<z_<1.0 or z_<.26 else tuple(min(255,int(v*1.28)) for v in TAP) if z_<.84 else TAP),0
     for a_,b_,w_,h_,l_ in NAUS:   # convés de tábuas com neve por cima
         e_=dep(('n',a_,b_,w_,h_,l_),x,y)
         if e_>-.12:
@@ -204,6 +210,33 @@ def f(x,y,r):
 WM=matr('pw',[tuple(int(v*k) for v in TM['w']) for k in(.86,1,1.14)],1.1); TP=mat('pt',TM['t']); TP2=mat('pt2',tuple(int(v*1.25) for v in TM['t']))
 chao(f)
 g=1.4; N=int(LX*2/g)+4; M_=int(LY*2/g)+4
+CAPA=matr('pedcap',[tuple(int(v*k) for v in TM['t']) for k in(1.08,1.24,1.40)],1.2); FRI=matr('pedfri',[tuple(min(255,int(v*k)) for v in TM['w']) for k in(1.12,1.28,1.44)],1.2); MUSW=mat('muswD',tuple(int(a*.45+b*.55) for a,b in zip(TM['w'],(70,120,70)))); FL2=[mat('flw%d'%i,c) for i,c in enumerate(TM.get('fl') or [(120,44,54),(214,170,90)])]
+def parede2(s,x,y,h,sul,i,j):   # bloco de parede v2: tijolo contínuo, capa com friso, pilastra e detalhe
+    L=x-g/2; e=g/2+.012
+    with quieto(i*131+j*7+3):
+        s.c=(.31,.52,.71); Peca.QUINA=0; s.cx(x,y,h/2,g+.02,g+.02,h,WM); s.c=(.52,.33,.68); s.cx(x,y,h+.05,g+.05,g+.05,.12,CAPA); Peca.QUINA=1; s.c=None
+        for a,b in((-1,0),(1,0),(0,-1),(0,1)):
+            if den(x+a*g,y+b*g): s.c=(.8,.45,.3); s.cx(x+a*(g/2-.06),y+b*(g/2-.06),h+.12,.2 if a else g+.06,.2 if b else g+.06,.09,FRI); s.c=None
+        if not sul: return
+        yf=y-e; s.c=(.35,.7,.42); s.cx(x,yf-.05,.13,g+.02,.12,.28,FRI).cx(x,yf-.06,h-.14,g+.02,.14,.16,FRI); s.c=None
+        if i%3==0: s.cx(x,yf-.07,h/2+.02,.42,.16,h-.42,FRI).cx(x,yf-.1,h-.32,.54,.22,.16,FRI).cx(x,yf-.1,.34,.54,.22,.18,FRI); return
+        q=R_.random()
+        if q<.16:   # tijolos soltos e buraco
+            s.cx(x+rs(-.3,.3),yf-.0,rs(.7,1.4),.36,.03,.2,tom(WM,-2)); [s.cx(x+rs(-.5,.5),yf-rs(.14,.34),.06,.2,.13,.11,WM,rz=rs(0,3)) for _ in range(3)]
+        elif q<.30:   # corrente com argola
+            a=rs(-.3,.3); [s.pedra(x+a,yf-.05,h-.4-k*.12,(.035 if k%2 else .06,.03,.075),FER,0,1) for k in range(int(6+q*20))]; s.cil(x+a,yf-.03,h-.34,.08,.05,FER,.08,8,rx=math.pi/2)
+        elif q<.44 and not CEU:   # musgo ou geada escorrendo
+            [s.pedra(x+rs(-.55,.55),yf-.01,h-.3-abs(rs(-.7,.7)),(rs(.1,.24),.03,rs(.12,.34)),MUSW,.4,2) for _ in range(5)]
+        elif q<.60 and TM.get('fl'):   # pano na parede
+            s.cx(x,yf-.08,h-.36,.86,.06,.06,OURO); s.c=(.2,.8,.6); [s.add([(x-.36+k*.18,yf-.07-.02*(k%2),h-.38),(x-.18+k*.18,yf-.07-.02*((k+1)%2),h-.38),(x-.18+k*.18,yf-.07-.02*((k+1)%2),.62+.16*abs(k-1)),(x-.36+k*.18,yf-.07-.02*(k%2),.62+.16*abs(k-2))],[(0,3,2,1)],FL2[0] if k%2 else tom(FL2[0],-1)) for k in range(4)]; s.c=None; s.pedra(x,yf-.12,1.42,(.17,.03,.2),FL2[1],0,2)
+        elif q<.72:   # nicho com vela
+            s.cx(x,yf-.02,1.18,.52,.06,.62,FRI).cx(x,yf-.05,1.2,.34,.03,.46,ESCN).cx(x,yf-.12,.9,.5,.18,.07,FRI).cil(x,yf-.13,.93,.05,.14,VELW,.045,8).cil(x,yf-.13,1.07,.09,.16,FOGO,0,6)
+ESCN=mat('escn',tuple(int(v*.45) for v in TM['t'])); VELW=mat('velw',(238,228,204))
+if not TM.get('liso'):
+    def _px(X,Y,ID_,pal,rg):   # laje com quina, lasca e rachadura, desenhada no pixel
+        ok=np.array([min(sum(abs(int(a)-int(b)) for a,b in zip(c,p)) for p in PI_)<46 for c in pal])[ID_]; j=np.floor(Y); u=X/1.2+(j%2)*.5; k=np.floor(u); fy=Y-j; fu=u-k; h=np.mod(k*7919+j*104729,97); D=np.zeros(X.shape,np.int16); D[(fy<.055)|(fu<.045)]=-3; D[(fy>=.055)&(fy<.115)]=-1; D[(fu>.968)&(fy>=.055)]=-1; D[(fy>.94)&(fu>.06)]=1; D[(fu>=.045)&(fu<.082)&(fy>.115)]=1
+        r=np.abs((fu-.5)*1.2*np.cos(h)+(fy-.5)*np.sin(h)+.05*np.sin(fu*17+h)+.04*np.sin(fy*23))<.016; D[r&(h<15)&(np.abs(fy-.5)<.42)&(np.abs(fu-.5)<.44)]=-2; q=(fu<.2)&(fy<.055+(.2-fu)*1.2)&(np.abs(h-40)<4); D[q]=-2; ok=ok&(np.abs(X)<12.4)&~((Y<-28)&(np.abs(X)>9)) if K=='semaurora' else ok; return np.where(ok,D,0)
+    cen.PISO[0]=_px
 for i in range(N):
     for j in range(M_):
         x,y=-LX-1.33+i*g,-LY-1+j*g
@@ -215,14 +248,16 @@ for i in range(N):
         if CEU: s.cx(x,y,-.3,g+.02,g+.02,.9,WM).cx(x,y,.2,g+.06,g+.06,.14,TP2); (i+j)%3==0 and s.cx(x,y,.5,.42,.42,.6,WM).cx(x,y,.84,.56,.56,.12,TP2)
         elif ROCHA: h*=rs(.85,1.2); s.pedra(x+rs(-.12,.12),y+rs(-.1,.1),h*.36,(g*.78,g*.74,h*.7),WM,.2); h>1 and s.pedra(x+rs(-.3,.3),y+.1,h*.86,(g*.5,g*.46,h*.26),TP2,.2)
         else:
-            s.cx(x,y,h/2,g+.02,g+.02,h,WM).cx(x,y,h+.05,g+.06,g+.06,.12,TP2 if h>1 else TP)
-            if sul: s.cx(x,y-g/2-.03,.12,g,.08,.24,TP2)
+            Peca().cx(x,y,h/2,g+.02,g+.02,h,WM).cx(x,y,h+.05,g+.06,g+.06,.12,TP2 if h>1 else TP)
+            if sul: Peca().cx(x,y-g/2-.03,.12,g,.08,.24,TP2)
+            parede2(s,x,y,h,sul,i,j)
         s.fecha('muro',y-g/2,['r',x-g/2,y-g/2,x+g/2,y+g/2])
 for yy,w,px in FAI:   # pontes de ferro sobre a lava
     for l in(-1,1): Peca().cx(px+l*2.5,yy,.45,.2,w*2+1.4,.9,FER).fecha('ponte',yy-w,['r',px+l*2.5-.12,yy-w-.6,px+l*2.5+.12,yy+w+.6])
 LON_=[mat('band',(150,44,52)),mat('teia',(226,226,236)),mat('ovo',(222,214,196))]
 OURO_=mat('ouroR',(238,184,76)); LUZL=mat('luaR',(206,224,255)); ESC_=mat('escR',(34,28,42)); LIV=[mat('liv%d'%i,c) for i,c in enumerate(((170,60,56),(70,96,160),(92,140,96),(214,170,90)))]
 PEDN=mat('nevD',(238,246,255)); GLO=mat('geloD',(150,212,248)); VELR=mat('velR',(150,160,186)); bx_=lambda x,y:min(SALAS,key=lambda q:math.hypot((q[0]-x)/q[2],(q[1]-y)/q[3]))[0]
+import modelos4 as M4,cen
 def tocha(x,y): braseiro(x,y)
 def enf(k,x,y):
     if k=='barril_': s=Peca(); barril(s,x,y); barril(s,x+.55,y+.15); s.pedra(x,y,.72,(.26,.26,.07),PEDN,.02,1); s.fecha('barris',y-.25,['r',x-.3,y-.3,x+.85,y+.45])
@@ -335,6 +370,26 @@ def enf(k,x,y):
     if k=='neve': s=Peca(); s.pedra(x,y,.05,(.7,.5,.16),PAR,.1); s.fecha('neve')
 OC=[]; bx,by,bw,bh=SALAS[NC]; ALTY=by+bh*(.7 if not any(q[0]=='r' and q[1:5]==tuple(SALAS[NC]) for q in AD) else .6)
 if RACA and K!='arena': OC+=[(bx+a,ALTY+b) for a in(-1.6,0,1.6) for b in(-1,.6)]
+CSE={'estatua':(PED2,'pal'),'estatua_r':(None,'pal3')}
+def enf2(k,x,y):   # desenho novo dos enfeites mais pobres
+    if k=='trilho': M4.vagao(x,y)
+    if k=='escora': M4.escora(x,y)
+    if k=='flamula': M4.estand(x,y,FL2[0],FL2[1])
+    if k in('estatua','estatua_r'):
+        b=TM['w'] if k=='estatua' else (196,202,224); b=tuple(int(v*.55+w*.45) for v,w in zip(b,(214,212,220))); s=Peca(); m=matr('mr_p%d'%len(TM['p']),[tuple(int(v*q) for v in b) for q in(.74,.84,.94)],1.4); M4.pedestal(s,x,y,1.0,.55,m,OURO_); M4.corpo(s,'pal' if (int(abs(x*3+y))%2) else 'pal3',x,y,.53,.8,[b,b,b],luz=LUZL); [s.pedra(x+rs(-.5,.5),y-.48,.04,(.08,.06,.05),m,.3,1) for _ in range(3)]; s.fecha('estatua',y-.45)
+    if k=='mesa':
+        s=Peca(); [s.cx(x,y-.3+q*.2,.55,1.7,.19,.08,MAD) for q in range(4)]; s.cx(x,y,.47,1.5,.6,.08,MAE); [s.cx(x+a*.68,y+b*.28,.25,.12,.12,.5,MAE) for a in(-1,1) for b in(-1,1)]; s.cil(x-.55,y+.1,.59,.05,.22,VELW,.045,8).cil(x-.55,y+.1,.81,.1,.14,FOGO,0,6).cil(x-.55,y+.1,.585,.1,.02,FER,.1,10).cx(x+.05,y-.02,.6,.5,.34,.02,PAR,rz=.12).cx(x+.0,y-.04,.615,.3,.02,.005,ESC_,rz=.12).cx(x+.04,y+.05,.615,.3,.02,.005,ESC_,rz=.12).cil(x+.5,y+.1,.59,.07,.16,OURO_,.09,9).cil(x+.55,y-.18,.59,.13,.02,PED2,.13,12).pedra(x+.55,y-.18,.65,(.09,.08,.05),LIV[0],.05,2).cx(x-.25,y+.22,.63,.24,.18,.08,LIV[1],rz=-.2).cx(x-.24,y+.22,.7,.22,.17,.07,LIV[3],rz=.1); s.fecha('mesa',y-.4)
+    if k=='banco': s=Peca(); [s.cx(x,y-.09+q*.13,.27,1.4,.12,.06,MAD) for q in range(2)]; [s.cx(x,y+.12,.42+q*.15,1.4,.05,.13,MAD) for q in range(2)]; [s.cx(x+l*.62,y,.14,.1,.28,.28,MAE).cx(x+l*.66,y+.12,.42,.08,.09,.7,MAE).pedra(x+l*.66,y+.12,.8,(.06,.06,.07),MAE,0,2) for l in(-1,1)]; s.fecha('banco',y-.16)
+    if k=='vaso':
+        s=Peca(); m=(M4.TIJ,LIV[1],PALHA)
+        for q,(a,b,e) in enumerate(((0,0,1),(.4,.12,.8))): c_=m[(q+int(abs(x)))%3]; s.cil(x+a,y+b,0,.1*e,.16*e,c_,.19*e,12).cil(x+a,y+b,.16*e,.19*e,.2*e,c_,.1*e,12).cil(x+a,y+b,.36*e,.08*e,.08*e,c_,.13*e,12).cil(x+a,y+b,.2*e,.195*e,.04*e,OURO_,.185*e,12)
+        [s.add([(x+.7+q*.1,y-.1,.0),(x+.82+q*.1,y-.08,.0),(x+.76+q*.1,y-.06,.08)],[(0,1,2)],m[0]) for q in range(2)]; s.fecha('vasos',y-.2)
+    if k=='corrente':   # braseira de ferreiro com brasas
+        s=Peca(); [s.cx(x-.36+q*.24+(z%2)*.1,y-.24,.12+z*.17,.23,.14,.16,PED if (q+z)%3 else PED2) for q in range(4) for z in range(3)]; s.cx(x,y+.03,.28,.9,.5,.56,PED).cx(x,y,.57,1.04,.76,.09,FER).cx(x,y,.6,.8,.52,.06,M4.CARV); [s.pedra(x+rs(-.34,.34),y+rs(-.2,.2),.64,(.08,.08,.05),M4.BRASA if q%3 else M4.CARV,.2,1) for q in range(18)]; M4.chama(s,x-.12,y,.62,.16,.36,5); M4.chama(s,x+.18,y-.05,.62,.12,.26,5); s.fecha('braseira',y-.3)
+    if k=='bigorna': s=Peca().cil(x,y,0,.27,.4,TRO,.25,12).cil(x,y,.06,.28,.05,FER,.28,12).cx(x,y,.44,.34,.24,.08,FER).cx(x,y,.52,.22,.17,.1,FER).cx(x,y,.63,.56,.25,.13,FER).cil(x+.27,y,.64,.1,.26,FER,.01,8,ry=math.pi/2).linha([(x-.1,y-.06,.72),(x+.2,y-.02,.78)],.022,MAE,5).cx(x-.14,y-.07,.74,.12,.18,.1,FER); s.fecha('bigorna',y-.2)
+_enf=enf; enf_=M4.troca(_enf,enf2); enf=lambda k,x,y:(enf_ if k in('trilho','escora','flamula','estatua','estatua_r','mesa','banco','vaso','bigorna','corrente') else _enf)(k,x,y)
+if TRI:
+    with quieto(3): M4.trilhos(TRI)
 red=lambda n:.62 if not any(q[0]=='r' and q[1:5]==tuple(SALAS[n]) for q in AD) else None
 folga=lambda x,y,k:not RACA or all(den(x+a,y+b,-.25) for a in(-.75,0,.75) for b in(-1.25 if k!='tocha' else -1.0,0)) and ag(x,y+1.4)<-.15 and ag(x,y+.7)<-.3 and ag(x+.8,y+1.4)<-.15
 def poe(k,x,y,f=2.0):

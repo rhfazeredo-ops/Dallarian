@@ -1012,3 +1012,11 @@ Em vez de modelar do zero ou editar o texto do modelo, embrulhar as funções qu
 - Prova em 8 poses lado a lado (frente, diagonal, costas, corrida, golpe) antes da fila longa.
 ## Artes de tamanhos diferentes na mesma vitrine
 Igualar pela **área pintada** (raiz quadrada dos pixels opacos), não pela altura ou largura da imagem: chifre, cauda e asa enganam a medida. A maior largura e a maior altura da lista definem a escala única.
+
+## Refazer a arte de um mundo inteiro sem quebrar o jogo (dez/2026)
+- Separar **lugar** de **desenho**: embrulhar cada função antiga (roda sem desenhar, gasta o mesmo sorteio, registra colisão/porta/luz) e desenhar o modelo novo em cima com sorteio próprio. Mapa, missões e NPCs ficam idênticos; conferir comparando a máscara de colisão com a antiga.
+- O que mais rende beleza em pixel art renderizada: textura por **tipo de material** (madeira, pedra, reboco, telha), folhas em escama sobre um miolo escuro com o tom escolhido pela direção da luz, oclusão calculada de uma passada de posição, carimbos de poucos pixels no chão e paleta grande com saída final em 255 cores.
+- Paleta pequena demais puxa a cor para um tom de destaque errado (telha azul virando ciano): aumentar as cores antes de culpar o material.
+
+## Brilho para todos os efeitos de um jogo em canvas (sem borrar a arte)
+Desenhar os efeitos numa camada transparente do tamanho do mundo (1 pixel = 1 pixel de arte), colar com `imageSmoothing` desligado e somar em `lighter` duas cópias pequenas da mesma camada (1/3 e 1/12) suavizadas. O desenho fica nítido e só a luz se espalha. Luz do chão entra ANTES das pessoas, senão lava o rosto do herói; luz do ar entra depois do escuro da dungeon. Medir o tempo do quadro e desligar sozinho no celular fraco. Efeito some por pontilhado (Bayer 4x4), nunca por transparência borrada.

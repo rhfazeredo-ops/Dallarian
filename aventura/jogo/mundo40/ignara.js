@@ -82,5 +82,5 @@ const arI=desHabAr;desHabAr=()=>{const e=P.esc;P.esc=null;arI();P.esc=e;gira(tru
  for(const m of MB)if(m.qm>0&&m.hp>0){const G=m.B.ch||m.B.g,n=G?4:2;for(let i=0;i<n;i++)poe(G?FM_:FP,Math.floor(gt*13)+i*3,m.x-cx+(i-(n-1)/2)*(G?20:13),m.y-cy-(i%2?8:14)-(G?14:0))}
  if(!costasF())jato();for(const f of FOG)if(!(costasF()&&f.t<.12))cometa(f);
  for(const m of MET)if(m.t>0){const[X,Y]=metP(m),x=X-cx,y=Y-cy;for(let i=5;i>0;i--)poe(PUF,1+i,x+i*9,y-i*23,0);poe(PUF,1,x+3,y-8,0);g.drawImage(PED,Math.round(x)-13,Math.round(y)-13)}
- for(const e of EXP){const F=e.G||e.q>.5?XG:XP,f=Math.floor(e.t/.46*F.n);if(f<F.n){const z=e.G?Math.max(1,Math.min(1.25,1.1*e.q+.1)):e.q<.3?.7:e.q>.5?.85:1,w=Math.round(F.w*z),h=Math.round(F.h*z);g.globalAlpha=e.t<.12?.95:Math.max(.5,.95-(e.t-.12)*1.5);g.drawImage(F.c,f*F.w,0,F.w,F.h,Math.round(e.x-cx-w/2),Math.round(e.y-cy-10-h*.56),w,h);g.globalAlpha=1}}};
+ for(const e of EXP){const F=e.G||e.q>.5?XG:XP,f=Math.floor(e.t/.46*F.n);if(f<F.n){const z=e.G?Math.max(1,Math.min(1.25,1.1*e.q+.1)):e.q<.3?.7:e.q>.5?.85:1,w=Math.round(F.w*z),h=Math.round(F.h*z);g.globalAlpha=e.t<.1?.92:Math.max(.28,.8-(e.t-.1)*2);g.drawImage(F.c,f*F.w,0,F.w,F.h,Math.round(e.x-cx-w/2),Math.round(e.y-cy-10-h*.56),w,h);g.globalAlpha=1}}};
 }

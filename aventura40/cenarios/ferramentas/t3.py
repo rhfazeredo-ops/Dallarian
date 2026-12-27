@@ -1,0 +1,11 @@
+import sys; sys.path.insert(0,'/home/claude/t')
+from base import T
+t=T('druida','campos'); t.W(600)
+print(t.J("JSON.stringify(SEGA.map(s=>[s.x,s.y,s.t[0]]))"))
+for i in (0,1): t.J(f"[P.x,P.y]=perto(SEGA[{i}].x+16,SEGA[{i}].y+14)"); t.W(700); t.foto()
+t.J("alvoC.f()"); t.W(300); t.foto(); t.J("document.querySelector('#fala button').click()"); t.W(900); t.foto()
+t.J("['hx_campos_1','hx_campos_2','hx_campos_3','hx_campos_4'].forEach(k=>S.q[k]={s:'d'})"); t.J("const n=NP.find(n=>n.k==='tome');[P.x,P.y]=perto(n.x+20,n.y+20);oferece(mis('hx_campos_5'),n)"); t.W(300); t.foto()
+t.J("[...document.querySelectorAll('#fala button')].pop().click()"); t.W(1500); print(t.J("JSON.stringify(MB.filter(m=>m.q).map(m=>[m.nome,m.lv,m.mhp,m.B.g,m.x|0,m.y|0]))"))
+t.J("(()=>{const m=MB.find(m=>m.k==='hx_campos');[P.x,P.y]=perto(m.x+60,m.y+50)})()"); t.W(500); t.foto(); t.J("abreDiario()"); t.W(200); t.foto()
+print(t.J("(()=>{const r=[];for(const m of Object.keys(SEGT))if(!D[m])r.push(m);return JSON.stringify([r,MISS.filter(q=>q.sp&&q.hx).length])})()"))
+t.folha(); t.fim()
