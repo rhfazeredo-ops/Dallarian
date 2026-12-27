@@ -1023,3 +1023,11 @@ Desenhar os efeitos numa camada transparente do tamanho do mundo (1 pixel = 1 pi
 
 ## Mapa pintado gigante em jogo de celular
 Cortar o chão em ladrilhos de ~1100 px e guardar das peças que tapam o herói só uma **máscara de 1 bit** (a cor já está no chão): o mapa 4x maior pesou menos que o antigo. Render grande demais para a memória: fotografar em 2 ou 3 faixas e fechar a paleta uma vez só para todas, senão aparece emenda. Para aumentar um mapa feito à mão sem refazer, gerar um anel novo em volta e guardar o deslocamento no json; todo ponto fixo do código (lojas, estátua, save) soma esse deslocamento.
+
+## Jogo HTML5 no iPhone (dez/2026, Pequena Aventura)
+- Duas portas: casca no GitHub Pages (manifest + `sw.js`, instala pela Tela de Início) e app Capacitor 8 (`--packagemanager SPM`; o 7 quebra pedindo Podfile). Nas duas o jogo vem do bucket e se atualiza sozinho.
+- Safari: cada `new Audio` precisa de toque e ignora `volume` (dois tocadores fixos ligados ao WebAudio resolvem); ogg em falta (usar mp3 e medir o silêncio do começo, o WebKit soma ~35 ms);
+  sem tela cheia nem trava de rotação; `env(safe-area)` não chega dentro de iframe (medir fora e passar por variável). O progresso do Safari e o do ícone instalado são separados.
+- Se a página faz `document.write`, reinjetar as etiquetas `apple-*` e o manifest, senão a instalação sai sem ícone.
+- Prova sem iPhone: WebKit do Playwright em ubuntu (rápido) e simulador no `macos-15` com Xcode 26 (a fila do `macos-26` estourou 15 min três vezes). O simulador não tem GPU: fps dele não vale.
+- Os artefatos do Actions não baixam daqui; as fotos vão para um ramo do repositório (`fotos-iphone`).

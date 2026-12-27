@@ -2,7 +2,7 @@
 // 1) música: no iOS cada Audio novo precisa de um toque e o volume não obedece; aqui dois tocadores são liberados no primeiro toque e o volume passa pelo WebAudio.
 // 2) sons: o Safari antigo não lê .ogg, então usa sfx.mp3 (SFX_ATRASO corrige o silêncio que o mp3 põe no começo).
 // 3) bordas: recorte da câmera (a página de dentro não enxerga env(safe-area), então mede na de fora) e tela em pé, que o jogo gira sozinho.
-// Para testar fora do iPhone: localStorage.pa_ios=1
+// Para testar fora do iPhone: localStorage.pa_ios=1 (ou 62 para fingir o recorte)
 (() => {
   const n = navigator; let forca = 0; try { forca = localStorage.getItem('pa_ios'); } catch (e) {}
   const EH = window.EH_IOS = !!forca || /iPhone|iPad|iPod/.test(n.userAgent) || (/Mac/.test(n.platform) && n.maxTouchPoints > 1); if (!EH) return;
@@ -11,7 +11,7 @@
   let topo = window; try { while (topo.parent !== topo && topo.parent.document) topo = topo.parent; } catch (e) {}
   const mede = () => {
     const d = topo.document, p = d.createElement('div'); p.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; d.documentElement.appendChild(p);
-    const c = topo.getComputedStyle(p), v = k => parseFloat(c['padding' + k]) || 0, pe = topo.innerHeight > topo.innerWidth, B = window.IOS_BORDA = pe ? { l: v('Top'), r: v('Bottom') } : { l: v('Left'), r: v('Right') }; p.remove();
+    const c = topo.getComputedStyle(p), v = k => parseFloat(c['padding' + k]) || 0, pe = topo.innerHeight > topo.innerWidth, B = window.IOS_BORDA = forca > 1 ? { l: +forca, r: +forca } : pe ? { l: v('Top'), r: v('Bottom') } : { l: v('Left'), r: v('Right') }; p.remove();
     document.documentElement.style.setProperty('--sl', B.l + 'px'); document.documentElement.style.setProperty('--sr', B.r + 'px');
   };
   mede(); addEventListener('resize', mede); addEventListener('orientationchange', () => setTimeout(() => { mede(); dispatchEvent(new Event('resize')); }, 350));

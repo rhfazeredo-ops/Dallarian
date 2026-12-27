@@ -10,8 +10,8 @@
 @font-face{font-family:Almendra;font-weight:700;font-display:swap;src:url(fonts/almendra-latin-700-normal.woff2) format('woff2')}
 /* Telas de fora do jogo: início, seleção e criação de herói. O jogo em si é a pasta mundo40/. */
 html,body{margin:0;height:100%;background:#120a1c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#g{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden}
-#t{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;color:#f2e4c8;font:600 11.5px/1.35 Nunito,system-ui,sans-serif}
+#g{position:fixed;left:0;top:0;transform-origin:0 0}
+#t{position:absolute;left:0;top:0;transform-origin:0 0;color:#f2e4c8;font:600 11.5px/1.35 Nunito,system-ui,sans-serif}
 #t *{box-sizing:border-box}
 #t .px,#t .bt,#t .pn,#t .ca{image-rendering:pixelated}
 .fundo{position:absolute;max-width:none;pointer-events:none}
@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:#120a1c;overflow:hidden;touch-action:n
 .veu.sa,.veu.cr{background:linear-gradient(90deg,#0a081400 55%,#0a081470 85%)}
 .brilho{position:absolute;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);transition:background .3s}
 .pisa{position:absolute;pointer-events:none;width:128px;height:26px;transform:translate(-44%,-50%);border-radius:50%;background:radial-gradient(#3a2430d0,#3a243090 45%,transparent 70%)}
+.veu,#t .car,#t .fd{left:var(--bl,0px);right:var(--br,0px)}   /* fundo até a borda no iPhone com recorte */
 canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 h1,h2,h3{font-family:Almendra,serif;font-weight:700;margin:0;color:#ffe49a}
 /* botões e painéis: molduras de pixel em 9 fatias */

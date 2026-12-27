@@ -48,7 +48,7 @@ jobs:
           xcrun simctl launch $U com.rhfazeredo.pequenaaventura; sleep 8; foto app-1; sleep 25; foto app-2; sleep 30; foto app-3
           xcrun simctl terminate $U com.rhfazeredo.pequenaaventura; sleep 2; xcrun simctl launch $U com.rhfazeredo.pequenaaventura; sleep 45; foto app-4-reaberto; xcrun simctl terminate $U com.rhfazeredo.pequenaaventura
           cp -r aventura/web web-teste; python3 aventura/ios/teste/injeta.py web-teste/index.html; (cd web-teste && python3 -m http.server 8000 >/dev/null 2>&1 &) ; sleep 2
-          xcrun simctl openurl $U http://localhost:8000/; sleep 20; foto safari-1-guia
+          xcrun simctl openurl $U http://localhost:8000/; sleep 45; xcrun simctl openurl $U http://localhost:8000/; sleep 15; foto safari-1-guia
           xcrun simctl openurl $U 'http://localhost:8000/?jogar'; sleep 60; foto safari-2-jogo
       - if: always()
         uses: actions/upload-artifact@v4

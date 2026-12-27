@@ -51,11 +51,11 @@
   const chave = c => 'pa40_save' + (c === 'paladino' ? '' : '_' + c), save = c => ler(chave(c), null), meus = () => ORD.filter(c => HER[c].ok && (save(c) || {}).lv);
 
   // ---- tela deitada: 320 de altura (ou mais, em tela quadrada)
-  let S = 1, VW = 0, VH = 320, poe = null;
+  let S = 1, BL = 0, BR = 0, VW = 0, VH = 320, poe = null;
   function mede() {
     const w = innerWidth, h = innerHeight, r = h > w, B = window.IOS_BORDA || { l: 0, r: 0 }, W = (r ? h : w) - B.l - B.r, H = r ? w : h; box.style.left = r ? 0 : B.l + 'px'; box.style.top = r ? B.l + 'px' : 0;
     box.style.width = W + 'px'; box.style.height = H + 'px'; box.style.transform = r ? 'rotate(90deg) translateY(-100%)' : 'none';
-    S = Math.min(H / 320, W / 560); VW = W / S; VH = H / S; T.style.width = VW + 'px'; T.style.height = VH + 'px'; T.style.transform = `scale(${S})`; poe && poe();
+    S = Math.min(H / 320, W / 560); VW = W / S; VH = H / S; BL = B.l / S; BR = B.r / S; T.style.setProperty('--bl', -BL + 'px'); T.style.setProperty('--br', -BR + 'px'); T.style.width = VW + 'px'; T.style.height = VH + 'px'; T.style.transform = `scale(${S})`; poe && poe();
   }
   addEventListener('resize', mede);
 
@@ -83,7 +83,7 @@
   const PE = [619, 606];   // onde o herói pisa na imagem do salão (1914x822): centro do topo do pedestal. Trocou o fundo? Ajustar aqui e em CHAF (chafariz).
   function salao(cls, esq) {
     let G = {}; poe = () => {
-      const k = Math.max(VW / 1914, VH / 822), lado = $('.lado').offsetLeft, quer = (esq + lado) / 2, x = Math.max(VW - 1914 * k, Math.min(0, quer - PE[0] * k)), y = (VH - 822 * k) / 2;
+      const k = Math.max((VW + BL + BR) / 1914, VH / 822), lado = $('.lado').offsetLeft, quer = (esq + lado) / 2, x = Math.max(VW + BR - 1914 * k, Math.min(-BL, quer - PE[0] * k)), y = (VH - 822 * k) / 2;
       G = { k, x, y, px: x + PE[0] * k, py: y + PE[1] * k }; const f = $('.fundo'); f.style.cssText = `width:${1914 * k}px;height:${822 * k}px;left:${x}px;top:${y}px`;
       const b = $('.brilho'), i = $('.her'), n = $('.nm'); if (b) b.style.cssText = `left:${G.px}px;top:${G.py - 7}px;width:210px;height:62px;background:radial-gradient(${HER[cls].fx[1]}aa,transparent 68%)`;
       const o = $('.pisa'); if (o) o.style.cssText = `left:${G.px}px;top:${G.py - 5}px`; if (i) { const h = Math.min(VH * .62, G.py - 50) * HER[cls].alt; i.style.height = h + 'px'; i.style.top = G.py - h + 'px'; i.style.left = G.px + 'px'; i.style.translate = '0'; i.style.transform = 'translateX(-50%)'; }
@@ -105,14 +105,14 @@
     const L = meus(), u = ler('pa40_ultimo', null), c = L.includes(u) ? u : L[0], v = c && save(c), [arq, , tw, th, ld] = TELAS[tela()];
     T.innerHTML = `<img class="fundo px" src="${U}${arq}.jpg" alt=""><div class="veu ti"></div><img class="logo px" src="${E}logo.png" alt="Pequena Aventura">
       <div class="menu">${c ? `<button class="bi ouro" id="jg"><img class="bu" src="${U}${arte(c, v)}_busto.png" alt=""><span><b>Continuar</b><small>${HER[c].n}, nível ${v.lv}</small></span></button><button class="bi" id="go"><img class="px" src="${E}i_grupo.png" alt=""><b>Heróis</b></button>` : `<button class="bi ouro so" id="go"><b>Começar aventura</b></button>`}<button class="bi" id="cf"><img class="px" src="${E}i_engr.png" alt=""><b>Opções</b></button></div>`;
-    poe = () => { const k = Math.max(VW / tw, VH / th), w = tw * k, h = th * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(VW - w) * ld}px;top:${(VH - h) * .6}px`; $('.logo').style.width = Math.min(205, VW * .3) + 'px'; }; poe(); fagulhas('campo');
+    poe = () => { const L = VW + BL + BR, k = Math.max(L / tw, VH / th), w = tw * k, h = th * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(L - w) * ld - BL}px;top:${(VH - h) * .6}px`; $('.logo').style.width = Math.min(205, VW * .3) + 'px'; }; poe(); fagulhas('campo');
     if (c) $('#jg').onclick = () => { sel = c; joga(c); }; $('#go').onclick = () => L.length ? lista() : cria(); $('#cf').onclick = opcoes;
   }
   function opcoes() {
-    const a = som(), d = janela(`<h2>Configurações</h2><button class="bt" id="o0">Música: ${a[0] ? 'ligada' : 'desligada'}</button><button class="bt" id="o1">Efeitos: ${a[1] ? 'ligados' : 'desligados'}</button><button class="bt" id="o2">Tela cheia</button>${ganhas(1).length > 1 ? `<button class="bt" id="o3">Imagem: ${TELAS[tela()][1]}</button>` : ''}<button class="bt ouro" data-r="f">Pronto</button><small class="vs">versão de teste</small>`);
+    const a = som(), d = janela(`<h2>Configurações</h2><button class="bt" id="o0">Música: ${a[0] ? 'ligada' : 'desligada'}</button><button class="bt" id="o1">Efeitos: ${a[1] ? 'ligados' : 'desligados'}</button>${window.EH_IOS ? '' : '<button class="bt" id="o2">Tela cheia</button>'}${ganhas(1).length > 1 ? `<button class="bt" id="o3">Imagem: ${TELAS[tela()][1]}</button>` : ''}<button class="bt ouro" data-r="f">Pronto</button><small class="vs">versão de teste</small>`);
     [0, 1].forEach(i => d.querySelector('#o' + i).onclick = () => { a[i] = a[i] ? 0 : 1; por('pa_audio', JSON.stringify(a)); musica(true); d.remove(); opcoes(); });
     const o3 = d.querySelector('#o3'); if (o3) o3.onclick = () => { const G = ganhas(1), n = G[(G.indexOf(tela()) + 1) % G.length]; por('pa_tela', JSON.stringify([n, ganhas().length])); inicio(); opcoes(); };
-    d.querySelector('#o2').onclick = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} };
+    if (!window.EH_IOS) d.querySelector('#o2').onclick = () => { const e = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} };
   }
 
   // =====================  SELEÇÃO
