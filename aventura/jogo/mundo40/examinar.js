@@ -1,0 +1,40 @@
+// Pontos de examinar: 1) o lugar é sempre limpo, visível, longe da água, da estrada e dos outros; 2) tem um objeto modelado ali (pistas.png, feito por
+// pistas_arte.py), escolhido pelas palavras do texto; 3) brilha como os itens de segredo e, assim que é examinado, some numa nuvem de faíscas.
+const PISTR=[
+ ['cerca',/\bcerca (fica|sub)|última cerca|mourão|porteira|curral/], ['boneco',/boneca|ursinho|brinquedo|cavalinho|marionete|peão de|sapatinho|colherzinha/],['espelho',/espelho|reflexo/],['sino',/\bsinos?\b|badalo/],['altar',/altar|ídolo|oferenda|santuário/],
+ ['jaula',/jaula|gaiola|grades/],['casulo',/casulo|teia/],['ninho',/\bovos?\b|ninho/],['armadilha',/armadilha|\brede\b|laço de caça/],['velas',/\bvelas?\b|ritual/],['circulo',/círculo|portal|selo|pentagrama|símbolo|fenda|rachadura|ponte de luz|gema de/],
+ ['tumba',/túmulo|lápide|sepultur|cova|caixão|afogad[oa] na|aqui jaz|epitáfio|mausoléu|'sir |'dama |'borin/],['braseiro',/braseiro|farol|forja|acende|pega fogo|chamas|tocha/],['lanterna',/lanterna|lampião|vagalume|luzinha/],
+ ['escama',/escama/],['garra',/\bgarras?\b|lava esfriada|virou vidro|arranh/],['pena',/\bpenas?\b(?! de)|pluma/],['caveira',/caveira|crânio|esqueleto|mandíbula/],['ossos',/oss[oa]|ossada|carcaça|costela|\bdentes?\b|presa de/],
+ ['pegada',/pegada|rastro|trilha de|marcas de (bota|roda|arrast|casco|cavalo|pé|passos|pessoas)|\bpassos\b/],['fogueira',/fogueira|cinzas?\b|brasas?\b|acampamento|queimad|incêndio|carvão|fumaça|foco apagado|fogo (morre|apaga)|apaga/],
+ ['livro',/diário|livro|caderno|calendário|página|anotaç/],['papel',/bilhete|carta|mapa|papel|recado|contrato|lista|documento|pergaminho|desenho|escrit[oa]|placa|recibo|convite|panfleto|receita/],
+ ['cama',/\bcama|colch|dormi|ferid[oa]|doente|febre/],['corrente',/corrente|algema|coleira|acorrentad|grilh/],['frasco',/frasco|garrafa|poção|veneno|seiva|pote|balde|experimento|remédio|antídoto|mana no chão|óleo/],['barril',/barri[ls]|tonel|pólvora/],
+ ['bau',/baú|cofre|tesouro|armário/],['caixa',/caix[ao]|caixote|carga|mercadoria|encomenda|suprimento/],['saco',/\bsacos?\b|saca\b|semente|mochila|bolsa|grão|farinha|moedas?/],['roda',/carroça|trenó|\brodas?\b|carruagem/],
+ ['joia',/\banel\b|anéis|colar|medalh|aliança|coroa|brasão|broche|pingente|jo[ií]a|talismã|amuleto|chave/],['arma',/espada|lança|machado|flecha|\barco\b|escudo|armadura|elmo|punhal|adaga|\bfaca|martelo|arma\b|lâmina|martelinho|soldado|guerreiro|luta/],
+ ['gelo',/\bgelo|congelad|geada|gelad|neve|inverno/],['cristal',/crista(l|is)|prisma|gema|estilhaço|caco/],['agua',/poça|água|poço|fonte|bica|lodo|lama|nascente|lago|riacho|maré/],['concha',/concha|coral|âncora|areia|praia|navio|barco|casco|mastro|bote|bandeira negra/],
+ ['sangue',/sangue/],['buraco',/buraco|escavad|cavad|túnel|\btoca\b|terra (foi|mexida|revirada)|enterrad|desenterr/],['runa',/runa|inscriç|entalh|pedra|estátua|mural|menir|totem|letreiro|riscad|gravad/],
+ ['erva',/erva|cogumelo|raiz|raízes|folhas?\b|musgo|planta|muda\b|canteiro|fungo|sementeira/],['flor',/\bflor(es)?\b|ramo de|pétala|buquê|rosa\b/],['toco',/toco|tronco|árvore|lenha|\btora|casca|carvalho|pinheiro|lenhador/],['galho',/galho|madeira|\bpau\b|tábua|cerca|mourão/],
+ ['pano',/pano|tecido|fita|laço|capa\b|capuz|cachecol|manto|vestido|roupa|bandeira|estandarte|chapéu|camis|bota|sandália|luva|lenço|uniforme|tapete|barraca|espantalho|vela rasgada/],['estaca',/estaca|\bcordas?\b|\bnó\b|poste/],
+ ['prato',/prato|comida|pão|sopa|mesa|caneca|panela|queijo|bolo|fruta|peixe|mel\b|tigela|torta|prova/],['porta',/porta|portão|tranca|janela|casa\b|quarto|chalé|cabana/],['entulho',/celeiro|escombro|destroço|quebrad|ruína|parede|pedaço|caíd|muro|desab/],
+];
+const GENTEP=/^(um|uma|o|a|os|as|dois|duas|três|mais|outr[oa]s?|outro|última?|último|no alto|atrás|aos pés|na maca)?\s*(\w+\s){0,2}(pescador|mãe|velh[oa]|menin[oa]|monge|noviços?|grumete|capit[ãa]o?|marinheiro|mulher|homem|anão|caçador|viajante|cozinheiro|viúva|criança|família|soldado|ferreiro|professora|irmãos|prisioneir|lenhador(es)?|mercenário|moça|guarda|aldeã|camponês|refém|ancião|avó|avô|garot[oa]|aprendiz|bardo|moleiro|pastor|padeir[oa]|vizinh[oa]|tecelã|batedora)/i;
+const txP=p=>typeof p[2]==='string'?p[2]:Array.isArray(p[2])?p[2].map(f=>f[1]).join(' '):'';
+const PROV={Acender:'braseiro',Apagar:'fogueira',Libertar:'jaula',Plantar:'erva',Queimar:'fogueira',Proteger:'gente',Acordar:'gente',Cravar:'estaca',Rasgar:'saco',Curar:'erva',Ativar:'circulo',Selar:'circulo',Cavar:'buraco',Desarmar:'armadilha',Sentir:'buraco',Contar:'agua',Achar:'papel',Virar:'papel',Medir:'estaca'};
+function tipoP(q,i,so){const p=q.o.pt[i],t=txP(p).toLowerCase();if(p.tp)return p.tp;let r=null,m=1e9;if(GENTEP.test(t)&&!/morto|morta|esfolad|estátua|chapéu do|bota de|\bosso|roupa/.test(t.slice(0,60)))r='gente';
+ // vale a primeira palavra que aparece na frase: é quase sempre o que está no chão
+ if(!r)for(const[k,re]of PISTR){const a=re.exec(t);if(a&&a.index<m){m=a.index;r=k}}if(so)return r;
+ if(!r&&!(r=PROV[q.o.vb]))for(let j=0;j<q.o.pt.length&&!r;j++)if(j!==i){const z=tipoP(q,j,1);if(z&&z!=='gente')r=z}return p.tp=r||(q.o.vb==='Ler'?'papel':'runa')}
+{const FL=['v1','v2','v3'];let AL=null,ALi='',ONT=[],PI=null;
+const juntoPeca=(x,y)=>M.pecas.some(p=>y<p[6]+4&&y+6>p[3]&&x+34>p[2]&&x-34<p[2]+p[4]&&p[6]-y<150&&[[0,0],[-22,0],[22,0],[0,-26],[-18,-22],[18,-22],[0,-44]].some(([a,b])=>x+a>p[2]&&x+a<p[2]+p[4]&&y+b>p[3]&&y+b<p[3]+p[5]&&tapa(p,x+a,y+b)));
+// lugar bom: dá para chegar a pé, espaço aberto em volta, nada tapando, longe de água, estrada, pessoas, saídas e outros pontos
+window.lugarBom=(x,y,us=[])=>{if(ALi!==id){ALi=id;AL=alcance()}const L=AL.map(p=>[p,Math.hypot(p[0]-x,p[1]-y)]).sort((a,b)=>a[1]-b[1]),W=(M.agua||[]);
+ const longe=[...(M.saidas||[]).map(s=>[(s.r[0]+s.r[2])/2,(s.r[1]+s.r[3])/2,130]),...(M.portas||[]).map(p=>[p[0],p[1],64]),...NP.map(n=>[n.x,n.y,70]),...PDG.map(p=>[p.x,p.y,110]),...(ANJO?[[ANJO.x,ANJO.y,110]]:[]),...us.map(u=>[u[0],u[1],110]),...SEGA.map(s=>[s.x,s.y,60])];
+ for(const[f,wa]of M.int?[[16,0],[9,0]]:[[42,95],[34,70],[26,46],[18,20]])for(const[p,d]of L){if(d>(f>40?700:1400))break;const[a,b]=p;if(b<90||a<60||a>M.w-60||b>M.h-50)continue;if(!folga(a,b,f)||!folga(a,b,f*.5))continue;if(!M.int&&naRua(a,b,30))continue;if(longe.some(u=>Math.hypot(u[0]-a,u[1]-b)<u[2]*(M.int?.5:1)))continue;if(wa&&W.some(w=>Math.abs(w[0]-a)<wa&&Math.abs(w[1]-b)<wa))continue;if(escondido(a,b)||juntoPeca(a,b))continue;return[a,b]}
+ return perto(x,y)};
+window.altP=(q,i)=>{const t=tipoP(q,i);return t==='gente'?66:(PISTI[t]||PISTI.runa)[4]};
+window.pxExam=(q,i)=>{const P_=q.o.px=q.o.px||{};if(P_[i])return P_[i];const us=[];for(const z of MISS)if(z.o.px&&z.o.m===id)for(const j in z.o.px)us.push(z.o.px[j]);const p=q.o.pt[i];let c=id==='campos'&&q.id==='hs_2'&&M.pontos&&M.pontos[i];if(!c)c=noMapa(lim(p[0],.04,.96),lim(p[1],.07,.95));return P_[i]=lugarBom(c[0],c[1],us)};
+const ativos=()=>{const L=[];for(const q of MISS)if(q.o.k==='inspect'&&q.o.m===id&&q.o.px){const e=est(q);if(e&&e.s==='a'&&!pronta(q))for(const i in q.o.px)if(!(e.v||[]).includes(+i))L.push({k:q.id+i,x:q.o.px[i][0],y:q.o.px[i][1],t:tipoP(q,+i),i:+i})}return L};
+let idA='';const s0=segQ;segQ=E=>{s0(E);if(!I.pistas)return;const L=ativos();
+ if(idA===id)for(const o of ONT)if(!L.some(z=>z.k===o.k)&&Math.hypot(o.x-P.x,o.y-P.y)<700)for(let n=0;n<16;n++)pt(o.x+rnd(-16,16),o.y,rnd(4,36),n%2?'#fff2c0':'#bfe4ff',34);
+ idA=id;ONT=L;for(const o of L){const x=Math.round(o.x-cx),y=Math.round(o.y-cy);if(x<-80||y<-80||x>VW+80||y>VH+90)continue;
+  E.push([o.y,7.5,()=>{if(o.t==='gente'){const b=FL[(o.i+o.k.length)%3],im=I[b];if(!im){folha(b).catch(()=>0);return}somb(o.x,o.y,13);const R_=[0,34,58,17,56],pt_=dist(o,P)<300;if(pt_)brSeg(o,x,y,R_,1);const f=Math.floor(gt*3+o.i)%4;g.drawImage(im,f*84,(o.i%2?1:0)*84,84,84,x-42,y-64,84,84);if(pt_)brSeg(o,x,y,R_,2);return}
+   const r=PISTI[o.t]||PISTI.runa;const pt_=dist(o,P)<300;if(pt_)brSeg(o,x,y,r,1);g.drawImage(I.pistas,r[0],0,r[1],r[2],x-r[3],y-r[4],r[1],r[2]);if(pt_)brSeg(o,x,y,r,2)}])}}}

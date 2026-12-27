@@ -407,3 +407,9 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - **`pista.js`** marca o que é da missão (aro, luz fraca, lupa de perto); **`rola.js`** põe barrinha em texto maior que a caixa; `brSeg` (seg.js) é o brilho dos segredos.
 - **Joystick fixo** no canto (só responde a até 84 px do centro); tocar na missão da tela segue a missão, tocar de novo abre o diário.
 - **Ameaça pela cor do nome** (`corAm`): vermelho +4, laranja +2, amarelo ±2, verde -3 a -5, branco -6 ou menos (não ataca). A sombra do dragão não passa na Cidade Real nem em Morgélia e para depois da raid do Covil.
+
+## Pontos de examinar, ambulante e paz perto de NPC (27/dez)
+- `examinar.js`: `lugarBom()` escolhe o lugar (alcançável, aberto, longe de água, estrada, pessoas e nada tapando); `tipoP()` escolhe o objeto pelas palavras do texto; o objeto brilha como os itens de segredo e some assim que é examinado.
+- `pistas_arte.py` gera `pistas.png` + `pistas_i.json` (49 objetos). Objeto novo: bloco `novo('nome')…fim(s,'nome')` + regra em `PISTR`.
+- `ambulante.js`: Zé Mochila atravessa a estrada (`M.rua`) de ponta a ponta; 13% de chance por minuto, 10 min de descanso. Loja montada em `estoque()` pelo nível do herói. Testar com `poeAmb()`.
+- Monstro nunca nasce a menos de 340 de quem dá/recebe missão da história (`PRQ` em `povoa`) nem a menos de 400 da entrada ou estátua das dungeons (`afasta`).

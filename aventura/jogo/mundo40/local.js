@@ -12,6 +12,7 @@ function desLocal(){const L=LC;if(!L)return;L.s=lim(L.s,L.mn,L.mn*5);const W=M.w
  const al=rumo(),[ex,ey]=pr(P.x,P.y);OC.push([ex-11,ey-11,ex+11,ey+11]);if(al){const[a,b]=pr(al.x,al.y);h.strokeStyle='#120c1a';h.lineWidth=6;h.beginPath();h.arc(a,b,13,0,TAU);h.stroke();h.strokeStyle='#ffd23a';h.lineWidth=3;h.stroke()}
  for(const s of M.saidas||[])if(s.para&&s.para[0]!=='@'&&B.mapa[s.para]){const x=(s.r[0]+s.r[2])/2,y=(s.r[1]+s.r[3])/2,G=B.mapa[s.para];bol(lim(x,14/L.s,M.w-14/L.s),lim(y,14/L.s,M.h-14/L.s),4.5,'#f4b840');rot_(G.n+(G.nv?' ('+G.nv.join('-')+')':''),x,lim(y+(y<M.h/2?22:-22)/L.s,0,M.h),'#ffd98a',14,1)}
  for(const p of PDG){bol(p.x,p.y,5,dgNaMao(p.d)?'#7dea6a':'#8a86a0');rot_((B.dg[p.d]||{}).n||'Masmorra',p.x,p.y-18/L.s,'#c8a8ff',14,1)}
+ ambIco(h,pr,perto_?32:26,AW,AH);
  for(const s of M.srv||[]){const q=s.p||s,[a,b]=pr(q.x,s.p?q.y:s.y),t=perto_?30:24;if(a<-30||b<-30||a>AW+30||b>AH+30)continue;icoServ(h,s.s,a,b,t);OC.push([a-t/2,b-t/2,a+t/2,b+t/2]);rot_(SERVN[s.s],q.x,(s.p?q.y:s.y)+(t/2+9)/L.s,'#fff4d6',12)}
  for(const m of MB)if(m.hp>0&&m.B.ch){bol(m.x,m.y,5,'#ffb040');rot_(m.nome,m.x,m.y-16/L.s,'#ffb040',12)}if(ANJO){bol(ANJO.x,ANJO.y,3.6,'#f4ecd8')}
  h.textAlign='center';h.textBaseline='middle';h.lineJoin='round';for(const n of NP){if(n.bicho)continue;const[a,b]=pr(n.x,n.y);if(n.mk){h.font='900 24px Nunito,system-ui';h.lineWidth=5;h.strokeStyle='#120c1a';h.strokeText(n.mk[0],a,b-4);h.fillStyle=n.mk[1];h.fillText(n.mk[0],a,b-4);OC.push([a-8,b-16,a+8,b+10])}}
