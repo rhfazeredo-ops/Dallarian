@@ -1,7 +1,7 @@
 """Monta um herói 3D (variável HEROI: pal = paladino dourado, pal0 = paladino inicial, kaz0 = Kazhra inicial, kaz = Kazhra elevada, lun0/lun = Lunara, thr0/thr = Thrakar, ela0/ela = Elarion).
 Usado por folha.py, sela.py e hab.py com exec(). O paladino dourado é o pala41.py puro; os outros trocam as peças do corpo."""
 import os,re
-HRN=os.environ.get('HEROI','pal'); BASE18=dict(vaez='vaer',vaed='vaer',fene='fenw',fenp='fen0',fenx='fen0',aui='aus',auk='aus',aub='aus',ignr='igna',ignv='ignc',palr='pal2',palv='pal0',lyas='lya',lyax='lyae',kazl='kaz',brul='bru0',thrl='thr0',sylo='syl0',fenls='fenl',fenlp='fenl',fenlx='fenl',palh='pal2',ignh='igna',auh='aur',bruh='bru',thrh='thrf',kazh='kazc',lyah='lya',vaeh='vaer',elah='ela',fenh='fen0',lunh='lun',sylh='syl0',palx='pal3',lyaz='lya',aum='aus',fenlh='fenl'); HR=BASE18.get(HRN,HRN); _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
+HRN=os.environ.get('HEROI','pal'); BASE18=dict(vaez='vaer',vaed='vaer',fene='fenw',fenp='fen0',fenx='fen0',aui='aus',auk='aus',aub='aus',ignr='igna',ignv='ignc',palr='pal2',palv='pal0',lyas='lya',lyax='lyae',kazl='kaz',brul='bru0',thrl='thr0',sylo='syl0',fenls='fenl',fenlp='fenl',fenlx='fenl',palh='pal2',ignh='igna',auh='aur',bruh='bru',thrh='thrf',kazh='kazc',lyah='lya',vaeh='vaer',elah='ela',fenh='fen0',lunh='lun',sylh='syl0',palx='pal3',lyaz='lya',aum='aus',fenlh='fenl'); HR=BASE18.get(HRN,HRN); HDN=HRN=='paln'; HR='pal0' if HDN else HR; _S=open('pala41.py').read().split("if __name__=='__main__':")[0]
 def _troca(s,a,b): assert s.count(a)==1,(a[:60],s.count(a)); return s.replace(a,b)
 def _bloco(s,a,b,novo): i,j=s.index(a),s.index(b); return s[:i]+novo+s[j:]
 _C0=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0)
@@ -300,5 +300,24 @@ def base(nome,f):
             for b,k_ in(('thigh',.35),('calf',.75)): m=pb[b+l].matrix_basis; q_=m.to_quaternion().slerp(__import__("mathutils").Quaternion((1,0,0,0)),k_); pb[b+l].matrix_basis=Matrix.Translation(m.translation)@q_.to_matrix().to_4x4()
         up()
 """
-if HRN!=HR or os.environ.get('PECAS'): exec(open('skins18.py').read())
+if (HRN!=HR and not HDN) or os.environ.get('PECAS'): exec(open('skins18.py').read())
+if HDN:   # Dallarian esculpido, skin inicial (dall_hd.py)
+    _k=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0); _S=_troca(_S,_k,"C=dict(aco=(146,152,170),acoc=(196,202,216),malha=(78,80,98),ouro=(228,164,48),ouroc=(250,206,96),creme=(238,224,194),cremee=(196,174,146),azul=(38,76,190),azule=(34,60,158),azull=(20,38,112),pele=(246,186,138),peles=(206,130,94),cab=(246,194,76),cab2=(202,130,44),cabc=(255,222,128),barba=(150,94,48),couro=(132,80,50),couroc=(164,108,68),couroe=(84,50,40),calca=(62,60,98),calcae=(42,40,72),olho=(40,92,196),branco=(250,246,240),boca=(168,76,64),preto=(38,26,44),luz=(255,244,196),sob=(140,88,40),mad=(176,116,62),made=(132,80,44))")
+    _A,_B=open('dall_hd.py').read().split('#@@\n'); _S=_bloco(_S,'# tronco','# capa',_A); _S=_bloco(_S,"Q(co((0,0,-.28)","RT=bpy.data.meshes",_B)
+    _S=_troca(_S,"for o in (rig,TB,CPV,G,RO): o.parent=R0","for o in (rig,TB,CPV,G,RO,*[k for p in MAO.values() for k in p]): o.parent=R0")
+    _S+="""
+exec(open('pix2.py').read()); NRM=mat_normal(); METAL=[NM.index(k) for k in('aco','acoc','ouro','ouroc')]; FIXO=[NM.index(k) for k in('luz','olho','branco')]; FORTE={NM.index(k):w for k,w in dict(olho=2.6,branco=1.5,preto=1.5,barba=1.9,ouro=1.5,ouroc=1.3,sob=1.3,boca=1.5,luz=1.5).items()}
+def punhos():
+    m=G.matrix_basis; o_=m.translation; z=(m.to_3x3()@Vector((0,0,1))).normalized()
+    for l,(f,a) in MAO.items():
+        b=RM@pb['lowerarm'+l].matrix; h=b@Vector((0,.32,0)); e=(b.translation-h).normalized(); d=h-o_; u=d.dot(z); perto=(d-z*u).length<.07 and -.4<u<.65; k=z if z.z>0 else -z
+        if not perto: k=Vector((0,0,1)) if abs(e.z)<.8 else Vector((0,1,0))
+        x=(e-k*e.dot(k)); x=x.normalized() if x.length>.05 else k.orthogonal()
+        if perto: y=k.cross(x); R=Matrix((x,y,k)).transposed()
+        else: k=(k-e*k.dot(e)).normalized(); y=k.cross(e); R=Matrix((e,y,k)).transposed()
+        o=f if perto else a; o.matrix_basis=Matrix.Translation(h)@R.to_4x4(); f.hide_render=not perto; a.hide_render=perto
+DOBRO=[]
+def leve(sc,px,cores,brilho=(),ss=4,idm=None,tmp='/tmp/r.png',linha=True):
+    punhos(); up(); F=fotos2(sc,px*2,3,idm,NRM,tmp); DOBRO.append(limpa(monta(F,px*2,cores,METAL,FIXO,FORTE),40)); return limpa(monta(F,px,cores,METAL,FIXO,FORTE),12)
+"""
 exec(_S,globals())

@@ -438,3 +438,9 @@ Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de 
 - `remendo.py`: apaga sombra órfã ou resto de objeto do chão com um trecho parecido do próprio mapa. Depois de mexer em `big/`, a peça da `_frente` tem de ter as mesmas cores do `_fundo`, senão `fatia.py` recusa.
 - Chefe de mapa a mais de 520 de NPC da história; monstro de dungeon a mais de 400 de qualquer entrada ou saída (vale para a escada da Cidadela).
 - Quem regravar um mapa com `fatia` à mão tem de rodar `anjolivre.py <mapa>` depois (estátua limpa e estrada).
+
+## Personagem esculpido em alta definição (27/dez/2026, teste no Dallarian inicial)
+- `heroi30/dall_hd.py` = corpo novo (malhas contínuas com peso nos ossos, dobras, matelassê, rosto, mechas, punhos que seguem o cabo). `heroi30/pix2.py` = pintura nova (6 tons, metal com reflexo, luz de borda).
+- Gerar: `HEROI=paln python3 gera_hd.py folha|hab|sela` (cerca de 35 min) → `paln2*.png` (dobro) e `paln*.png` (tamanho antigo). Teste rápido: `python3 prova_hd.py` e `gera_hd.py hab t`.
+- No jogo as folhas entram como `pal0*.png`; `hd.js` lista quem está no dobro e dobra os recortes, então o resto do código continua em 138/160.
+- Folha em dobro pesa 4x na memória (cerca de 130 MB o herói): só o herói do jogador, nunca monstros e povo.
