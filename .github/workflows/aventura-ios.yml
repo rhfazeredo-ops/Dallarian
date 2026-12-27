@@ -35,7 +35,7 @@ jobs:
       - run: bash aventura/ios/montar.sh teste
       - name: Compilar para o simulador
         run: |
-          cd aventura/ios/ios/App
+          set -o pipefail; cd aventura/ios/ios/App
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build | tail -40
           test -d "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
       - name: Abrir no iPhone simulado e fotografar
@@ -53,6 +53,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: fotos-iphone, path: fotos }
+  fotos:       # deixa as fotos do teste no ramo fotos-iphone (sempre um commit só)
+    needs: [safari, testar]
+    if: ${{ always() && !inputs.enviar }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/f, merge-multiple: true }
+      - run: |
+          git checkout -q --orphan fotos-iphone && git rm -rqf . && cp /tmp/f/*.png . && git add ./*.png
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Fotos do teste de iPhone (${GITHUB_SHA::7})" && git push -qf origin fotos-iphone
   testflight:
     if: ${{ inputs.enviar }}
     runs-on: macos-15

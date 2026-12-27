@@ -6,7 +6,7 @@ O jogo é o mesmo do Android: mora no Supabase e se atualiza sozinho ao abrir. S
    Só a casca mora no GitHub Pages (`pages.yml` copia a pasta). `sw.js` guarda o que já foi baixado (abre sem internet o que já foi visitado; música não).
    O iPhone separa o progresso do Safari e o do ícone instalado.
 2. **App (`aventura/ios`)**: `montar.sh` cria o projeto do Xcode com Capacitor; `aventura-ios.yml` compila num Mac da nuvem e testa no iPhone simulado
-   (fotos no artefato `fotos-iphone`). Só precisa de versão nova na Apple quando mudar o lançador, o ícone ou o próprio app.
+   (fotos no ramo `fotos-iphone`). Só precisa de versão nova na Apple quando mudar o lançador, o ícone ou o próprio app.
 
 Ajustes de iPhone dentro do jogo: `aventura/jogo/ios.js` (música e volume, sons em mp3, recorte da câmera, zoom). Testar no computador: `localStorage.pa_ios=1`.
 Mudou `audio/sfx.ogg`? Refazer o mp3: `ffmpeg -i audio/sfx.ogg -c:a libmp3lame -q:a 3 audio/sfx.mp3`.

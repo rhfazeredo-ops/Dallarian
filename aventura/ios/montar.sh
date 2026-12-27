@@ -14,7 +14,6 @@ for f in $A/Assets.xcassets/Splash.imageset/*.png; do cp recursos/abertura.png "
 cat >> $A/AppDelegate.swift <<'S'
 
 @objc(JogoViewController) class JogoViewController: CAPBridgeViewController {
-    override var prefersHomeIndicatorAutoHidden: Bool { false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
     override var prefersStatusBarHidden: Bool { true }
     override func capacitorDidLoad() { UIApplication.shared.isIdleTimerDisabled = true }
