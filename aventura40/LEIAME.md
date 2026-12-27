@@ -377,6 +377,16 @@ Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de 
 - Feras da Presa da Lua Antiga: `tigre|urso_luar` e `fenlh`, roxas com juba prateada e olhos turquesa.
 - Cajado que encosta na borda da célula: `GS=.92 HEROI=x DIRS=3 QF=s python3 folha.py` refaz só aqueles quadros com a arma menor (o `auh` inteiro foi feito com `GS=.92`).
 
+## Equilíbrio e desempenho (27/dez/2026) — `equil.js`, `equilibrio/`
+**Regra do dono:** chefe final e conteúdo final têm que ser desafiadores mesmo com os melhores itens do jogo.
+- `equil.js` guarda tudo que regula força: faixa de poder por raridade (os itens fora da curva são trazidos para perto na abertura, sem mexer em `base.js`), bônus de conjunto, poções (40 a 50% da vida, 18 s), dano e resistência por herói (`CLD`, `CLR`), vida e dano dos monstros por nível e tipo (`MVD`, `MDN`: n, e, m, f, r, R, w) e o Difícil (`DIFV`, `DIFD`).
+- **Não ajustar no olho:** `equilibrio/sim.js` é um robô que joga no motor de verdade. `bash tudo.sh saida.json 14,30,80` roda os 12 heróis e `python3 ver.py saida.json` mostra tempo/dano sofrido (em vidas), `p` = poções, `+` = fração de derrotas. Mudar `cfg.json`, `poe.py` escreve no `equil.js`. `abl.py` mede quanto vale cada habilidade e talento; `xp.cjs`, a subida de nível.
+- Alvos com equipamento típico: comum 2 a 4 s; chefe de dungeon ~55 a 80 s com 1 a 3 poções; Difícil pede equipamento bom; chefe final de raid ~85 s por fase com o melhor equipamento e ~135 s no Difícil.
+- XP: missão de nível bem menor que o herói rende menos (15% por nível, a partir de 4) e o XP por nível subiu até 1,6 vez.
+- Não dá para usar dois artefatos iguais.
+- Desempenho: o brilho (`brilho.js`) só roda quando algo foi desenhado na camada e junta as duas luzes antes de ir para a tela; nome repetido vira figura pronta (`txt`); tela de 120 Hz roda a 60. No simulador o quadro caiu de 55 para 16 a 20 ms.
+- Sombra do dragão: `sombra_dragao.py`, 6 quadros de 900 px em curvas (antes, 256 px esticados 8 vezes).
+
 ## Cenários v2 (26/dez/2026): todos os assets do mapa refeitos
 - **O que mudou:** árvores com folhas em escama, telhados de telhinhas, pedra com tijolo/rejunte/rachadura, madeira com veio, chão com capim desenhado no pixel, sombra nos encontros (oclusão), paredes das dungeons com friso, pilastra, nicho, corrente e pano, interiores com cortina, quadro, colcha e tapete. Vale para todos os mapas, cidades, interiores, dungeons e raids, templos, estátuas, bancas e estábulos.
 - **Arquivos:** `cen.py` (materiais por tipo em `matr`, quina chanfrada, `pintar` com 7 degraus de luz, `carimba`, `oclusao`), `modelos2.py` (natureza e casa), `modelos3.py` (objetos e prédios dos povos), `modelos4.py` (ganchos automáticos, fonte, estátua, torre, ponte…). Entram sozinhos por `from kit import *`.

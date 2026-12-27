@@ -10,7 +10,7 @@ function raidPovoa(n,D_,R,us,np,mb){RDA={n,ini:0,ala:-1,res:{},lem:[],f:0,cura:1
   if(s.ch&&!morto_(s.ch)){const p=vaga(x,y-(n==='dg_topo'?150:16),26,[],0);mb.push({k:s.ch,ox:p[0],oy:p[1],nv:d.nv[1],rd:1,...(s.ch===d.ch?{fim:1}:{})})}});
  if(n==='dg_topo'){const[x,y]=M.salas[3],p=vaga(x,y-150,26,[],0);if(!morto_('dgb_homem')){if(!mb.some(m=>m.k==='dgb_vharen'))mb.push({k:'dgb_vharen',ox:p[0],oy:p[1],nv:d.nv[1],rd:1});for(const k of['dgb_coroa','dgb_homem'])mb.push({k,ox:p[0],oy:p[1]+(k==='dgb_coroa'?70:0),nv:d.nv[1],rd:1,...(k==='dgb_homem'?{fim:1}:{})})}
   RDA.f=S.dgr&&S.dgr.fv||1;RDA.c=[x,y];if(morto_('dgb_elyra')){const q=vaga(x-150,y+330,16,[],0);np.push({k:'mgn_elyra',x:q[0],y:q[1],r:0});RDA.ely=1}}}
-const raidDif=()=>{if(DGH)for(const m of MB){m.mhp=Math.round(m.mhp*1.9);m.hp=m.mhp;m.dm*=1.45}};
+const raidDif=()=>{if(DGH)for(const m of MB){m.mhp=Math.round(m.mhp*DIFV);m.hp=m.mhp;m.dm*=DIFD}};
 // um lacaio ou uma fase caiu
 function raidMorte(m){if(!slDe()||!S.dgr)return;const mt=S.dgr.mt=S.dgr.mt||{};mt[m.k]=1;salva();const sb=B.mapa[id].sobe;if(sb&&sb.pr.includes(m.k)){const n=sb.pr.filter(morto_).length;setTimeout(()=>{diz(n===sb.pr.length?'As '+n+' luas acenderam. A porta do fundo abriu!':'Uma lua acendeu na porta do fundo ('+n+' de '+sb.pr.length+')','#bfe6ff');[523,784].forEach((f,i)=>setTimeout(()=>som(f,.4,.1,'sine',1),i*160))},1500)}
  {const so=B.mapa[id].sono;if(so&&so.includes(m.k)){const n=so.filter(morto_).length;setTimeout(()=>diz('Guardiões vencidos: '+n+' de '+so.length,'#ffd98a'),1500)}}if(m.k==='dgb_elyra')elyraVolta(m);if(m.k==='dgb_coroa'){S.dgr.mt.dgb_coroa=0;setTimeout(()=>faseHomem(m),900)}if(m.k==='dgb_homem')setTimeout(fimVharen,1500)}

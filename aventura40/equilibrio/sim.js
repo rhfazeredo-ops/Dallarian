@@ -1,0 +1,28 @@
+// Simulador de equilíbrio: roda o motor de verdade (upd) com um jogador-robô, sem desenhar.
+(()=>{const T0=window.setTimeout;let sim=false,FILA=[],tq=0;window.setTimeout=(f,t,...a)=>sim?(FILA.push([tq+(t||0)/1000,()=>f(...a)]),0):T0.call(window,f,t,...a);
+const CONT={rec:0,cura:0};const ap0=apanha;window.apanha=function(m,k){const h=P.hp;ap0(m,k);if(P.hp<h)CONT.rec+=h-P.hp};
+const poss=i=>B.it[i];
+window.EQUIPA=(L,tier)=>{ // tier: 'c' fraco (loja/verde), 'm' típico, 't' topo
+ S.lv=L;const w=a=>a.dm/(18+5*(a.rq-1)+2.2*a.rq)+.6*a.hp/(100+24*(a.rq-1))+.2*a.mp/(60+7*(a.rq-1));
+ const forca=a=>{const b=18+5*(L-1)+2.2*L,h=100+24*(L-1),m=60+7*(L-1);return a.dm/b+.6*a.hp/h+.2*a.mp/m};
+ const G=Object.entries(B.it).filter(([k,i])=>i.ty==='art'&&!i.cl&&(i.rq||1)<=L&&(i.rq||1)>=Math.max(1,L-(tier==='t'?14:9))&&!/^(av_|rep_)/.test(k)).map(([k,i])=>[forca(i),k,i.q]).sort((a,b)=>b[0]-a[0]);
+ let E;if(tier==='t'){const H=Object.entries(B.it).filter(([k,i])=>i.cl&&i.rq<=L).map(([k,i])=>[forca(i),k,i.q]),T=[...G,...H].sort((a,b)=>b[0]-a[0]).slice(0,6);E=T;const val=X=>{const s={};let v=0;for(const g of X){v+=g[0];const t=B.it[g[1]].st;if(t)s[t]=(s[t]||0)+1}for(const t in s)for(const n in B.conj[t].b)if(s[t]>=+n){const c=B.conj[t].b[n];v+=forca({dm:c.dmg||0,hp:c.hp||0,mp:c.mp||0})}return v};for(const t in B.conj){const Q=G.filter(g=>B.it[g[1]].st===t).slice(0,t==='nyxaros'?6:5);if(Q.length<5)continue;const X=[...Q];for(const g of[...H,...G].sort((a,b)=>b[0]-a[0]))if(X.length<6&&!X.includes(g))X.push(g);if(val(X)>val(E))E=X}window.FORCAT=val(E)}else if(tier==='m'){const r=G.filter(g=>g[2]==='r'),e=G.filter(g=>g[2]==='e'),md=(A,n)=>A.slice(Math.floor(A.length*.35),Math.floor(A.length*.35)+n);E=[...md(e,L>=20?2:L>=10?1:0)];E.push(...md(r,6-E.length))}else{const u=G.filter(g=>g[2]==='u'||g[2]==='c');E=u.slice(Math.floor(u.length*.4),Math.floor(u.length*.4)+(L<3?1:L<6?3:6))}
+ S.eq=E.map(g=>g[1]);while(S.eq.length<6)S.eq.push(null)};
+window.TALENTOS=(modo)=>{S.tal={};S.teste=0;const at=TAL.findIndex(A=>A.L.some(t=>t.id==='braco')),df=TAL.findIndex(A=>A.L.some(t=>t.id==='pele')),ou=[0,1,2].find(i=>i!==at&&i!==df),O=modo==='def'?[df,at,ou??df]:[at,ou??df,df];
+ let v=1;while(v&&sobra()>0){v=0;for(const i of O){if(i===undefined||i<0)continue;for(const t of[...TAL[i].L].sort((a,b)=>b.l-a.l))if(podeT(t)){S.tal[t.id]=tl(t.id)+1;v=1;break}if(v)break}}};
+const zera=()=>{limpaHab();chLimpa();TI=[];LZ=null;FX=[];NUM=[];P.st='idle';P.av=0;P.esc=P.esr=null;P.inv=0;P.fora=9;P.hp=vmax();P.mp=mmax();P.cd.fill(0);P.come=null;P.fan=0;P.conf=0;P.mx=P.my=0;S.fraco=0;S.leao=Date.now()+1e9;S.tip={};FILA=[];['ur','fal','ferv','casca','vot'].forEach(k=>{if(P[k])P[k]=0})};
+const DIR=[...Array(12)].map((_,i)=>[Math.cos(i*TAU/12),Math.sin(i*TAU/12)]);
+function robo(ch){let al=null,md=1e9;for(const m of MB)if(m.hp>0){const q=dist(m,P);if(q<md){md=q;al=m}}P.mx=P.my=0;if(!al||P.st==='cai')return;
+ const PG=ARE.filter(z=>!z.ok&&z.k&&z.t>.32&&(z.s*7%1)<DESV&&z.d-z.t<1.25);if(PG.some(z=>dentro(z,P,14))){let b=null,bv=1e9;for(const d of DIR)for(const r of[40,80,130]){const p={x:P.x+d[0]*r,y:P.y+d[1]*r*.82};if(!livre(p.x,p.y))continue;const n=PG.filter(z=>dentro(z,p,10)).length*300+r;if(n<bv){bv=n;b=d}}if(b){P.mx=b[0];P.my=b[1];if(P.st!=='atk')return}}
+ if(ch&&POC_&&P.cdp<=0&&P.st!=='atk'){if(P.hp<vmax()*.42){P.hp=Math.min(vmax(),P.hp+vmax()*B.it[S.lv>=50?'pocao5':S.lv>=35?'pocao4':S.lv>=20?'pocao3':S.lv>=10?'pocao2':'pocao'].cu);P.cdp=CDPOC;NPOC++}else if(P.mp<mmax()*.12&&P.hp>vmax()*.7){P.mp+=mmax()*.5;P.cdp=CDPOC;NPOC++}}
+ if(P.st==='atk')return;const lg=(HAB[0].al||120)>160&&!(FL),alc=lg?Math.min(230,HAB[0].al-20):46+al.B.r,ang=Math.atan2(al.y-P.y,al.x-P.x);
+ const f=P.hp/vmax(),sab=i=>sabe(i)&&P.cd[i]<=0&&P.mp>=custo(i);
+ if(FL){const quer=1;if(!window.FERA_&&sab(quer)){window.FERA_=1;golpe(quer);return}}
+ if(md<(lg?260:150)){for(const i of[6,3,1,2,4,5]){if(!sab(i)||FL&&(i===1||i===2))continue;const H=HAB[i],def=!H.v&&i!==6;if(i===6&&!(ch||al.B.el||MB.filter(m=>m.hp>0).length>2))continue;if(def&&f>.7)continue;if(!def&&!ch&&P.mp<mmax()*.25&&f>.5)continue;if(i===5&&lg&&f>.6&&!H.al)continue;if(H.al&&md>H.al-6)continue;if(i===5&&!H.al){P.mx=Math.cos(ang);P.my=Math.sin(ang)}golpe(i);if(P.st==='atk'||P.cd[i]>0){if(i!==5)P.mx=P.my=0;return}}}
+ if(md>alc){P.mx=Math.cos(ang);P.my=Math.sin(ang)/1}else if(P.cd[0]<=0)golpe(0)}
+let DESV=.75,POC_=0,NPOC=0;
+window.LUTA=(L,mobs,op={})=>{DESV=op.desv??.75;sim=true;POC_=op.poc??1;NPOC=0;P.cdp=0;window.FERA_=0;recalc();zera();if(op.hp)P.hp=vmax()*op.hp;const ini=[P.x,P.y];CONT.rec=0;MB=mobs.map((m,i)=>{const a=(i*2.1)+.4,p=perto(P.x+Math.cos(a)*(m.q||150),P.y+Math.sin(a)*(m.q||150)*.8);return nasce({k:m.k,ox:p[0],oy:p[1],nv:m.nv-(m.el?1:0),el:m.el,some:1,caca:1,fim:m.fim})});if(op.hard)for(const m of MB){m.mhp=Math.round(m.mhp*DIFV);m.hp=m.mhp;m.dm*=DIFD}
+ const hp0=MB.reduce((a,m)=>a+m.mhp,0),dt=1/30;let t=0,mn=P.mp,morreu=0,mxp=0;const ch=mobs.some(m=>MOBS[m.k].ch);S.xp=0;const ou=S.ou;const lv=S.lv,inv=S.inv.slice(),eq=S.eq.slice(),q=S.q,sm=S.st.m;S.q={};
+ while(t<(op.max||240)){tq+=dt;t+=dt;for(let i=0;i<FILA.length;i++)if(FILA[i][0]<=tq){const f=FILA.splice(i--,1)[0];try{f[1]()}catch(e){}}robo(ch);S.xp=0;pausa=false;try{upd(dt)}catch(e){window.ERR=String(e.stack).slice(0,300);break}mn=Math.min(mn,P.mp);if(P.st==='cai'||P.hp<=0){morreu=1;break}if(!MB.some(m=>m.hp>0))break}
+ const r={pc:NPOC,t:+t.toFixed(1),m:morreu,hp:+(P.hp/vmax()).toFixed(2),rec:+(CONT.rec/vmax()).toFixed(2),mp:+(mn/mmax()).toFixed(2),dps:Math.round((hp0-MB.reduce((a,m)=>a+Math.max(0,m.hp),0))/t),rs:MB.reduce((a,m)=>a+Math.max(0,m.hp),0)/hp0,r1:hp0};S.lv=lv;S.inv=inv;S.eq=eq;S.q=q;S.ou=ou;S.st.m=sm;pausa=true;[P.x,P.y]=ini;MB=[];zera();sim=false;return r};
+})();
