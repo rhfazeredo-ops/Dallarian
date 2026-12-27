@@ -37,7 +37,7 @@ def fatia(n,O,J):
     return L,j
 if __name__=='__main__':   # python3 fatia.py <mapa> [...] : de big/ para cá
     for n in sys.argv[1:]:
-        r=fatia(n,'big/',''); assert r,n; L,j=r; json.dump(j,open(n+'.json','w'))
+        r=fatia(n,'big/',''); assert r,n; L,j=r; from anjolivre import anjolivre; print('anjo',anjolivre(j)); json.dump(j,open(n+'.json','w'))
         for f in(n+'_fundo.png',n+'_frente.png'):
             if j.get('tl') and os.path.exists(f): os.remove(f)
         print(n,len(L),'arquivos',round(sum(os.path.getsize(f) for f in L)/1e6,2),'MB',j['mk'],j.get('tl'))

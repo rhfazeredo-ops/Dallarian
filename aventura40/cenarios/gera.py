@@ -234,7 +234,8 @@ def marco(k):
         s=Peca(); [s.linha([(x+a*1.15,y+b*1.15,0),(x+a,y+b,3.0)],.09,MAE) for a in(-.8,.8) for b in(-.6,.6)]; [s.cx(x-.9+q*.36,y,3.0,.34,1.6,.1,MAD) for q in range(6)]; s.cx(x,y-.78,3.62,2,.1,.1,MAD); [s.cx(x+a,y+b,3.85,.1,.1,1.6,MAE) for a in(-.85,.85) for b in(-.7,.6)]; [s.cx(x-1.05+q*.42,y,4.7,.42,2,.07,LON[1 if q%2 else 0],rx=.2) for q in range(6)]; s.fecha('torre',y-.8,[['c',x+a,y+b,.14] for a in(-.85,.85) for b in(-.65,.65)])
     if k=='piramide': piramide(x,y)
     if k=='naufragio': naufragio(x,y)
-    if k=='casa': casa(x,y,4.4,3.0,porta=rs(-1,1)); OCU.append((x,y-3,1.2))
+    if k=='casa':
+        import nat; q_=random.choice(((178,72,58),(206,158,62),(122,120,132),(96,132,84),None)); casa(x,y,4.4,3.0,porta=rs(-1,1),tel=[nat.mat('tc%d%d'%(sum(q_),i),tuple(max(0,min(255,int(c*f))) for c in q_)) for i,f in enumerate((1,1.12,.88,1.22))] if q_ else None); OCU.append((x,y-3,1.2))
     if k=='trigo': trigal(x-2.7,y-2.2,x+2.7,y+2.2); cerca([(x-3,y+2.5),(x+3,y+2.5)]); cerca([(x-3,y-2.5),(x-.8,y-2.5)])
     if k=='feno': [Peca().cil(a,b-.4,.42,.42,.85,PALHA,.42,16,rx=-math.pi/2).fecha('feno',b-.4,['r',a-.42,b-.4,a+.42,b+.45]) for a,b in((x-1,y),(x+.2,y-.7),(x+1.2,y+.4))]
     if k=='sino':   # sino de mergulho no tripé, em cima do buraco no gelo

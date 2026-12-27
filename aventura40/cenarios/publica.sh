@@ -1,5 +1,5 @@
 # Copia o mundo 2.5D para o jogo (aventura/jogo/mundo40) e as fontes para aventura40/cenarios
-set -e
+set -eo pipefail
 O=/home/claude/mundo40; J=/home/claude/dallarian/aventura/jogo/mundo40; F=/home/claude/dallarian/aventura40/cenarios
 cd $O; python3 cores.py
 python3 - <<'P'
@@ -22,7 +22,7 @@ for m in [f[:-5] for f in L if f.endswith('.json') and f!='base.json']:
         N=[f'{m}_f{b}{c}.png' for b in range(j0['tl'][1]) for c in range(j0['tl'][0])]+[f'{m}_m{k}.png' for k in range(len(j0['mk']))]; L=[f for f in L if f not in a]+N; continue
     if not all(x in L for x in a): continue
     ck=J+m+'.json'
-    if os.path.exists(ck) and os.path.getmtime(ck)>max(os.path.getmtime(O+x) for x in a+[m+'.json']) and json.load(open(ck)).get('mk'): N=[m+'_fundo.png']+[f'{m}_m{k}.png' for k in range(len(json.load(open(ck))['mk']))]
+    if os.path.exists(ck) and os.path.getmtime(ck)>max(os.path.getmtime(O+x) for x in a+[m+'.json']) and json.load(open(ck)).get('mk'): jc=json.load(open(ck)); N=([f'{m}_f{b}{c}.png' for b in range(jc['tl'][1]) for c in range(jc['tl'][0])] if jc.get('tl') else [m+'_fundo.png'])+[f'{m}_m{k}.png' for k in range(len(jc['mk']))]
     else:
         r=fatia(m,O,J)
         if not r: print('sem máscara',m); continue
@@ -46,6 +46,7 @@ for f in L:
 L+=globals().get('PRONTOS',[])
 for f in os.listdir(J):
     if f not in L: os.remove(J+f); print('saiu',f)
+F_=[f for f in L if not os.path.exists(J+f)]; assert not F_,('FALTA',F_)
 print(len(L),'arquivos',round(t/1e6,1),'MB')
 P
 mkdir -p $F/antes_estabulo; cp antes_estabulo/*.png $F/antes_estabulo/; cp *.py *.cjs hist*.txt segredos.txt publica.sh fila3.sh $F/ 2>/dev/null || true; rm -f $F/jogo_v1.html; mkdir -p $F/ferramentas; cp /home/claude/gente/{gente,bando,fera,fera_novo,montaria,montarias,variantes,chefes,pix}.py /home/claude/gente/chefes_racas.txt /home/claude/gente/chefes_gelo.txt /home/claude/gente/mobs_gelo.txt /home/claude/gente/filam.sh /home/claude/gente/filamt.sh /home/claude/gente/filac.sh /home/claude/gente/filaf.sh /home/claude/gente/filab.sh $F/ferramentas/; cp /home/claude/heroi30/{lunara.txt,thrakar.txt,elarion.txt,lyandra.txt,vaelor.txt,aurelia.txt,ignara.txt,bruxo.txt,arte_gor.py,arte_ignara.py,arte_skins.py,arte_fila4.py,arte_aurelia.py,fila.sh} $F/ferramentas/; cp /home/claude/heroi30/{pala41,heroi,folha,totem,sela,hab,luzes,efeitos,icones}.py $F/ferramentas/
