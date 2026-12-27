@@ -20,7 +20,7 @@ def desl(dx,dy):   # tudo que se desenha aqui dentro anda dx,dy (móveis no mesm
 RJ=mat('rejunte',(74,76,94)); s=Peca(); s.c=(.4,.6,.5); Peca.QUINA=0   # piso
 if QUAL=='ferraria':
     s.cx(0,0,-.075,W,D,.03,RJ)
-    for i in range(16):
+    for i in range(int(W/.475)):
         for j in range(int(D/.457)+1): s.cx(-W/2+.24+i*.475,-D/2+.23+j*.457,-.05,.46,.44,.1,PED if (i*7+j*3)%5 else PED2)
 elif IGR:
     s.cx(0,0,-.075,W,D,.03,RJ)
