@@ -238,8 +238,19 @@ def carimba(t,K_,z,rg):   # textura do chão feita em pixel, por tipo de solo
             q=S[NM[k]]; q=q[int(rg.integers(0,len(q)))]; h,w=q.shape; m=K_[y:y+h,x:x+w]==k; q=q*(2 if k in(1,4) and rg.random()<.38 else 1)
             if m.all(): D[y:y+h,x:x+w]=np.where(q!=0,q,D[y:y+h,x:x+w])
     return D
+PALF=None
+def em_ladrilhos(nm,vivas,n):   # mapa grande: fotografa e pinta em pedaços do tamanho de um mapa comum, com a mesma paleta
+    global IW,IH,PALF
+    W,H=IW,IH; NX,NY=-(-W//2300),-(-H//1700); MG=32; cam=sc.camera; r=sc.render; L0=cam.location.copy(); O0=cam.data.ortho_scale; eu=cam.matrix_world.to_3x3() if 0 else cam.rotation_euler.to_matrix(); R_,U_=eu@Vector((1,0,0)),eu@Vector((0,1,0)); T_=f'/tmp/{nm}.png'; id0=idm(); r.use_persistent_data=True
+    r.resolution_x,r.resolution_y=W//2,H//2; vl=bpy.context.view_layer; import pix as _p; vl.material_override=None; _p.albedo(True); sc.cycles.pixel_filter_type='BLACKMAN_HARRIS'; sc.cycles.samples=1; sc.cycles.filter_width=.01; a=np.array(foto(sc,T_))[...,:3]; _p.albedo(False)
+    k=min(max(n+80,216),254-len(vivas)); PL=Image.fromarray(a).quantize(k,method=Image.Quantize.MEDIANCUT,kmeans=3); PALF=np.array(PL.getpalette()[:k*3]).reshape(-1,3); del a; out=np.zeros((H,W,3),np.uint8); tw,th=-(-W//NX),-(-H//NY)
+    for j in range(NY):
+        for i in range(NX):
+            x0,y0,x1,y1=max(0,i*tw-MG),max(0,j*th-MG),min(W,(i+1)*tw+MG),min(H,(j+1)*th+MG); IW,IH=x1-x0,y1-y0; cam.data.ortho_scale=IW/PP; cam.location=L0+R_*(((x0+x1)/2-W/2)/PP)-U_*(((y0+y1)/2-H/2)/PP); r.resolution_x,r.resolution_y=IW*SS,IH*SS
+            A,LZ,I=fotos(sc,IW,SS,id0,T_); q=pintar(A,LZ,I,vivas,n); del A,LZ,I; a0,b0,a1,b1=i*tw,j*th,min(W,(i+1)*tw),min(H,(j+1)*th); out[b0:b1,a0:a1]=q[b0-y0:b1-y0,a0-x0:a1-x0]; print('ladrilho',i,j,flush=True)
+    IW,IH=W,H; PALF=None; cam.data.ortho_scale=O0; cam.location=L0; return np.array(Image.fromarray(out).quantize(255,method=Image.Quantize.MEDIANCUT,kmeans=1,dither=0).convert('RGB'))
 def pintar(A,LZ,I,vivas,n):
-    P,ch,K_=posicao('/tmp/pos_%d.exr'%_os.getpid()); a=A[...,:3]; n=min(max(n+80,216),254-len(vivas)); PL=Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=3); pal=np.array(PL.getpalette()[:n*3]).reshape(-1,3); pal=np.concatenate([pal,np.array(vivas)]).astype(np.uint8); Q=Image.new('P',(1,1)); Q.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.minimum(np.array(Image.fromarray(a).quantize(palette=Q,dither=0)),len(pal)-1); B=blocos(ix,IW,SS)[...,0]
+    P,ch,K_=posicao('/tmp/pos_%d.exr'%_os.getpid()); a=A[...,:3]; n=min(max(n+80,216),254-len(vivas)); pal=PALF if PALF is not None else np.array(Image.fromarray(a[::3,::3]).quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=3).getpalette()[:n*3]).reshape(-1,3); pal=np.concatenate([pal,np.array(vivas)]).astype(np.uint8); Q=Image.new('P',(1,1)); Q.putpalette(pal.ravel().tolist()+[0]*(768-pal.size)); ix=np.minimum(np.array(Image.fromarray(a).quantize(palette=Q,dither=0)),len(pal)-1); B=blocos(ix,IW,SS)[...,0]
     id_=np.zeros(B.shape[:2],np.int16); me=np.full(B.shape[:2],-1,np.float32)   # um por vez: gasta pouca memória
     for k in range(len(pal)): c=(B==k).sum(-1).astype(np.float32); c=np.where(ch,N.uniform_filter(c,3)+c*.8,c); m=c>me; id_[m]=k; me[m]=c[m]
     del B,ix,me; rg=np.random.default_rng(7); lu=LZ[...,1].reshape(IH,SS,IW,SS).mean((1,3),dtype=np.float32)/255; lu=np.where(ch,N.gaussian_filter(N.median_filter(lu,3),.6),lu); fr_=N.uniform_filter(np.abs(lu-N.median_filter(lu,3)),7)>.010; lu=np.where(fr_,N.gaussian_filter(N.median_filter(lu,7),1.6),lu); oc,nn=oclusao(P); e=lu*(1-.62*oc) if ch.any() else np.minimum(1,lu*1.22+.05)*(1-.42*oc)
@@ -260,13 +271,16 @@ def pintar(A,LZ,I,vivas,n):
     ag=(K_==5)&ch; di=N.distance_transform_edt(ag|~ch) if ag.any() else np.full(t.shape,99.); on=np.sin(P[...,0]*5.2+np.sin(P[...,1]*3.1)*1.7)*.9; t=np.where(ag&(di<2.2+on),t+2,t); t=np.where(ag&(di>4.6+on)&(di<6.2+on),t+1,t)
     if PISO[0]: t=np.where((K_==6)&ch,t+PISO[0](P[...,0],P[...,1],id_,pal,rg),t)
     br=id_>=len(pal)-len(vivas); t=np.where(br,np.maximum(t,4)+(lu>.5),t).clip(0,6); R=np.stack([rampa7(c) for c in pal]); o=R[id_,t]; o[fora]=R[id_[fora],0]*.62+np.array((20,14,40))*.38
-    o=o.clip(0,255).astype(np.uint8); q=Image.fromarray(o).quantize(255,method=Image.Quantize.MEDIANCUT,kmeans=1,dither=0); return np.array(q.convert('RGB'))
+    o=o.clip(0,255).astype(np.uint8)
+    if PALF is not None: return o
+    q=Image.fromarray(o).quantize(255,method=Image.Quantize.MEDIANCUT,kmeans=1,dither=0); return np.array(q.convert('RGB'))
 PX_=lambda x:round(x*PP+IW/2)
 PY_=lambda y:round(IH/2-(y-CY)*PP*SE)
 def pp(L): return [[PX_(q[0]),PY_(q[1]),*q[2:]] for q in L]
 def saida(x0,y0,x1,y1,para,ex=0,ey=0,d=0,msg=''): return dict(r=[PX_(x0),PY_(y1),PX_(x1),PY_(y0)],para=para,x=ex,y=ey,d=d,msg=msg)
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
     if 'r' in sys.argv: q=np.array(Image.open(f'{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
+    elif IW*IH>9e6: q=em_ladrilhos(nm,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
     else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{nm}_fundo.png')
     print('fundo',nm,flush=True)
     px=lambda x:x*PP+IW/2; py=lambda y:IH/2-(y-CY)*PP*SE
@@ -279,7 +293,7 @@ def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
         m=np.zeros((y1-y0,x1-x0),np.uint8); P2=np.stack([(X-x0)*16,(Y-y0)*16],1).round().astype(np.int32)
         for f in me.polygons: cv2.fillConvexPoly(m,P2[list(f.vertices)],255,lineType=8,shift=4)
         m=m>0; pe.append(np.dstack([q[y0:y1,x0:x1],np.where(m,255,0)]).astype(np.uint8)); inf.append([x0,y0,x1-x0,y1-y0,round(py(y)),o.name.split('.')[0]])
-    x=yy=lh=0; W=Image.new('RGBA',(2000,9000))
+    x=yy=lh=0; W=Image.new('RGBA',(2000,9000 if IW*IH<9e6 else 30000))
     for i in sorted(range(len(pe)),key=lambda i:-pe[i].shape[0]):
         h,w=pe[i].shape[:2]
         if x+w>2000: x=0; yy+=lh; lh=0

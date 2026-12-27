@@ -1,0 +1,5 @@
+// Comida e bebida típicas: uma comida e uma bebida valem ao mesmo tempo, 30 minutos de jogo cada. S.tip={food:[item,segundos],drink:[...]}
+const TIPN={vida:v=>'+'+pc_(v)+' de vida',mana:v=>'+'+pc_(v)+' de mana',dano:v=>'+'+pc_(v)+' de dano',crit:v=>'+'+pc_(v)+' de chance de crítico',vel:v=>'+'+pc_(v)+' de velocidade',def:v=>'-'+pc_(v)+' de dano recebido',cura:v=>'curas '+pc_(v)+' mais fortes',rec:v=>'habilidades voltam '+pc_(v)+' mais rápido',xp:v=>'+'+pc_(v)+' de XP dos inimigos',regen:v=>'recupera '+pc_(v)+' da vida por segundo',rmana:v=>'recupera '+pc_(v)+' da mana por segundo',sangue:v=>'cada inimigo vencido cura '+pc_(v)+' da vida'},TIP_T=1800;
+function pc_(v){return String(Math.round(v*1000)/10).replace('.',',')+'%'}
+function cm(k){const t=S.tip;if(!t)return 0;let v=0;for(const q of['food','drink']){const a=t[q];if(a&&a[1]>0)v+=(B.it[a[0]].tp||{})[k]||0}return v}
+for(const k in B.it){const i=B.it[k];if(i.tp){const e=Object.entries(i.tp).map(([a,v])=>TIPN[a](v)).join(' e ');i.tf=e[0].toUpperCase()+e.slice(1);i.tf+=' por 30 min'}}

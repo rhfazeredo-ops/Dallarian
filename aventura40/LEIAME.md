@@ -378,7 +378,7 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - **Conferir:** `python3 compara.py <mapas>` (máscara, portas e entradas iguais às de `v1/`) e `node casa_vilas.cjs` (templo, barraca e estátua acham as mesmas peças).
 
 ## Vida nova no jogo (26/dez/2026, noite): placas, pedra, descanso, balões, historinhas, segredos e brilho
-- **Ordem da base:** `morgelia.py` → `haras.py` → **`historias.py`** → `cores.py` → `node confere.cjs`. Sempre as três primeiras juntas.
+- **Ordem da base:** `morgelia.py` → `haras.py` → **`historias.py`** → **`comidas.py`** → `cores.py` → `node confere.cjs`. Sempre as três primeiras juntas.
 - **Plaquinhas e ícones** (`placas.py` → `placas.png`, `placas_i.json`; `placas.js`): a mesma placa para cada serviço (poção, ferreiro, artefato, taverna, mercado, estábulo, grifo) e o ícone igual no minimapa e no mapa do lugar. `serv.cjs` → `serv.json` diz o serviço de cada porta; os modelos de casa mudam conforme ele.
 - **Cores das missões** (`corQ` em `motor.js`): vermelha chefe mundial (`ch===3`), amarela principal (`p`), verde dungeon (`v`), azul o resto.
 - **Pedra de Retorno** (`pedra.js`, ícone `pedra_ic.py`): item fixo na bolsa, 6 s de carregar, 10 min para usar de novo, marca com o taverneiro (`S.lar`). `PEDRAS` + `S.pd` já esperam outras pedras na Coleção.
@@ -388,3 +388,6 @@ Artes do dono, recortadas por `arte_skins18.py`. Folhas novas (sempre no fim das
 - **Segredos** (`segredos.txt` → `segredos.py` → `segtxt.js`; `seg.js`; desenhos `seg_arte.py`): 2 por mapa, sem marca nenhuma, brilham só de perto. O lugar é sorteado por mapa entre os pontos alcançáveis a pé.
 - **Efeitos** (`brilho.js` + `heroi30/efeitos.py`): `camada(f)` desenha em pixel exato e espalha a luz por cima do escuro; `camadaChao(f)` deixa a luz por baixo das pessoas; `acende(f)` repete só a luz do que fica entre as pessoas. Desliga sozinho se o celular ficar lento. Efeito novo: desenhar dentro de um dos `des*` que já passam por aí. Teste: `fx.py` (folha com todas as habilidades de cada herói).
 - **Pós-processo dos cenários:** `python3 fecha.py` (faz tudo o que falta dos `okv2_` novos).
+- **Comidas típicas** (`comidas.py` depois de `historias.py`; `comidas.js`, `comidas2.js`; arte do dono em `img/comidas.png`): `tip_0` a `tip_19`, uma comida e uma bebida por taverna, 30 min de jogo, uma de cada ao mesmo tempo (`S.tip`). O efeito entra nas contas por `cm('dano')` etc.
+- **Outras Pedras de Retorno** (`pedras.js`, ícones `pedra_moldura.py`): 11 no total, só enfeite, aba Pedras na Coleção. Pedra nova = uma entrada em `PEDRAS` com `c` (3 cores), `m.chao/ar/clar` e a origem (`cai`, `seg`, `mis` ou `nseg`), mais uma runa no script de ícones na mesma ordem.
+- **Pistas de segredo** (`psiu.js`): morador perto chama "Ei, psiu!", botão Ouvir, e a pista fica no Diário até o segredo ser achado.

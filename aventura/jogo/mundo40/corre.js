@@ -1,7 +1,7 @@
 // Corrida: botão acima do joystick. Toca e o herói dispara enquanto a estamina durar; ela acaba rápido e volta sozinha.
 const COR_T=3,COR_V=1.55,COR_VOLTA=7,COR_MIN=.25,COR={e:1,on:0,par:0,esp:0,t:0,p:0,R:[],v:-1};   // e = estamina de 0 a 1
 const correndo=()=>COR.on&&P.st==='run'&&!montado&&!P.fan;
-const velCorre=()=>correndo()?COR_V:1;
+const velCorre=()=>(correndo()?COR_V:1)*(1+(montado?0:cm('vel')));
 function paraCorrer(vazia){if(!COR.on)return;COR.on=0;COR.esp=vazia?1:.5;if(vazia){som(150,.22,.07,'sine',.6);$('cr').classList.remove('nao');void $('cr').offsetWidth;$('cr').classList.add('nao')}}
 function corre(){if(conv||pausa||P.st==='cai')return;if(COR.on)return paraCorrer();if(montado)return diz('Desça da montaria para correr','#ffd98a');if(P.fan)return;if(COR.e<COR_MIN){$('cr').classList.remove('nao');void $('cr').offsetWidth;$('cr').classList.add('nao');return}COR.on=1;COR.par=0;COR.t=0;som(300,.2,.07,'triangle',2.2)}
 function correUpd(dt){
