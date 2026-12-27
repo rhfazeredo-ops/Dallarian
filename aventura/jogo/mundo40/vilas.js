@@ -49,5 +49,5 @@ function vilasNovas(n,np,us){desloca(n);if(!M.v0){M.v0=1;const T=TEMPLO[n],dentr
  for(const a of M.abr||[])abre_(a[1],a[2],20,14);const T=TEMPLO[n],R=BARRACA[n];if(T&&T[0]){fecha_(T[4],T[5]-74,o_(T[0]),66);abre_(T[4],T[5]-6,30,12);if(T[0]==='gel')for(const l of[-73,73])fecha_(T[4]+l,T[5]-8,15,14);us.push([T[4],T[5]+4],[T[4]-60,T[5]+10],[T[4]+60,T[5]+10])}
  if(R){const[c,x,y]=R,o=BANCS[c],k='art_'+n;M.pecas=M.pecas.filter(p=>p[7]!=='bancaart');M.pecas.push(pecaV(o,x,y,y-12,'bancaart','bancas'));fecha_(x,y-28,82,34);const vx=x-112,vy=y-4;abre_(vx,vy,14,10);us.push([x,y-20],[x-60,y-10],[x+60,y-10],[vx,vy],[x,y+34],[vx,vy+30]);np.push({k,x:vx,y:vy,r:0,ne:1})}}
 // mapas sem estátua desenhada no chão: lugar fixo e livre
-const ANJOF={ribeira:[616,915],cidade:[1130,1630],porto:[1130,752]};
+const ANJOF={ribeira:[616,915],cidade:[1531,1260],porto:[2608,949]};
 const o_=t=>Math.round(TEMPS[t][1]/2-14);

@@ -15,7 +15,7 @@ def fatia(n,O,J):
         if f.shape[:2]!=m.shape: return None
         e=int((np.abs(a[...,:3].astype(int)-f).max(-1)[m]>0).sum()); ms.append(m)
         if e<m.sum()*.6 or j.get('off') is None: erro+=e; tot+=int(m.sum())   # prédio que o jogo tira (templo novo no lugar): o chão já foi remendado, o recorte não importa
-    if erro>tot*.0005: return None
+    if erro>tot*(.0005 if j.get("off") is None else .003): print("erro",n,erro,tot); return None
     # arruma as máscaras em folhas de 2000x2000, sem cortar nenhuma no meio
     od=sorted(range(len(P)),key=lambda i:-ms[i].shape[0]); x=y=lh=pg=0; fo=[]
     for i in od:
@@ -38,7 +38,7 @@ def fatia(n,O,J):
     return L,j
 if __name__=='__main__':   # python3 fatia.py <mapa> [...] : de big/ para cá
     for n in sys.argv[1:]:
-        r=fatia(n,'big/',''); assert r,n; L,j=r; from anjolivre import anjolivre; print('anjo',anjolivre(j)); json.dump(j,open(n+'.json','w'))
+        r=fatia(n,'big/',''); assert r,n; L,j=r; from anjolivre import anjolivre; print('anjo',anjolivre(j,n)); json.dump(j,open(n+'.json','w'))
         for f in(n+'_fundo.png',n+'_frente.png'):
             if j.get('tl') and os.path.exists(f): os.remove(f)
         print(n,len(L),'arquivos',round(sum(os.path.getsize(f) for f in L)/1e6,2),'MB',j['mk'],j.get('tl'))

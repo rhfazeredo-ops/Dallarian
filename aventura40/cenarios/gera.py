@@ -128,6 +128,8 @@ if TOCO:   # o ramal que não leva a outro mapa nunca entra na água
         if all(agua(HUB[0]+(Q_[-1][0]-HUB[0])*t*1.2,HUB[1]+(Q_[-1][1]-HUB[1])*t*1.2)<-1 for t in(.3,.6,.8,1)) : break
         a+=.4; TR[-1]=[HUB,(HUB[0]+math.cos(a)*6,HUB[1]+math.sin(a)*7)]
 via_=via; PO_=[p for p in POC if via(p[0],p[1])>p[2]+1.4]; PONTES=[]
+if os.environ.get('VIA'):   # só a distância até a estrada, em células de 8 px (estrada.py usa)
+    import numpy as _n; a_=PY_(0); b_=PY_(0)-PY_(1); _n.save(f"estr/{ID}.npy",_n.array([[via_((i*8+4-PX_(0))/54,(a_-j*8-4)/b_) for i in range(IW//8)] for j in range(IH//8)],dtype=_n.float16)); print('VIA',ID); sys.exit()
 if S4>1 and not VILA and AGT and AGT[1] in'VL' and AGT[0] in('rio','brejo','gelo','lava'):   # laguinhos soltos, longe do rio e uns dos outros
     for a,b,q in PO_:
         if len(LAGOA)<5 and abs(a)<LX-4 and abs(b)<LY-5 and agua_(a,b)<-q-3.5 and via(a,b)>q+2.4 and all(math.hypot(a-c,b-d)>q+e+7 for c,d,e in LAGOA): LAGOA.append((a,b,q))
