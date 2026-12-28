@@ -117,7 +117,7 @@ for q in(-1,1):
 b_=funde([co((0,.112,1.628),(0,.128,1.572),.024,.012,5),co((0,.1,1.6),(0,.124,1.574),.05,.018,5)],.006,1); pinta(b_,['barba'],lambda c,q:0*c[:,0]); cab_(b_)
 CEN=Vector((0,-.02,1.72)); MECHAS=[]
 def bloco_c(pts,w,t,m='cab',solto=0):   # mecha em bloco: telhado de duas águas que acompanha a cabeça e fecha em ponta
-    pts=[Vector(p) for p in pts]; V=[]; F=[]; n=len(pts)
+    pts=[Vector((p[0]*.89,CEN.y+(p[1]-CEN.y)*.93,CEN.z+(p[2]-CEN.z)*(.93 if p[2]>CEN.z else 1))) for p in pts]; w=[a*.88 for a in w]; t=[a*.66 for a in t]; V=[]   # menos volume, pedido do dono; F=[]; n=len(pts)
     for i,p in enumerate(pts):
         d=(pts[min(n-1,i+1)]-pts[max(0,i-1)]).normalized(); r=p-CEN; r=(r-d*r.dot(d)).normalized(); s=d.cross(r); a=w[i]/2; h=t[i]
         V+=[p-s*a-r*h*.5,p-s*a*.92+r*h*.35,p+s*a*.12+r*h,p+s*a*.95+r*h*.2,p+s*a-r*h*.5]
@@ -126,7 +126,7 @@ def bloco_c(pts,w,t,m='cab',solto=0):   # mecha em bloco: telhado de duas águas
     F+=[tuple(range(4,-1,-1)),tuple(range((n-1)*5,n*5))]; me_=bpy.data.meshes.new('blc'); me_.from_pydata([tuple(v) for v in V],[],F); o=bpy.data.objects.new('blc',me_); sc.collection.objects.link(o)
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
     pinta(o,[m],lambda c,q:0*c[:,0]); me_.polygons.foreach_set('use_smooth',np.zeros(len(me_.polygons),bool)); cab_(o); MECHAS.append((o,solto)); return o
-bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=(0,-.045,1.765)); o=bpy.context.object; o.scale=(.108,.112,.105); pinta(liga([o]),['cab2'],lambda c,q:0*c[:,0]); o=bpy.context.object; o.data.polygons.foreach_set('use_smooth',np.zeros(len(o.data.polygons),bool)); cab_(o)
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=(0,-.045,1.765)); o=bpy.context.object; o.scale=(.1,.106,.1); pinta(liga([o]),['cab2'],lambda c,q:0*c[:,0]); o=bpy.context.object; o.data.polygons.foreach_set('use_smooth',np.zeros(len(o.data.polygons),bool)); cab_(o)
 for x_,m_,e_ in((-.066,'cab',-.008),(.066,'cab',-.008),(.0,'cabc',.012)):   # topo: três blocos da testa para trás
     bloco_c([(x_*.5+.01,.098-abs(x_)*.25,1.816+e_*.5),(x_*.9,.062,1.862+e_),(x_*1.2,-.03,1.872+e_*1.4),(x_*1.35,-.12,1.812+e_),(x_*1.3,-.16,1.73),(x_*1.25,-.16,1.68)],[.045,.09,.108,.11,.1,.06],[.022,.046,.05,.05,.04,.015],m_)
 for q in(-1,1):
