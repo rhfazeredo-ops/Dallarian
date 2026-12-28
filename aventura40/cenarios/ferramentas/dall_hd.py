@@ -100,36 +100,41 @@ for sg,l in((-1,'_l'),(1,'_r')):
     f=1-ss(v[:,2],.07,.16); b_=f*ss(v[:,1],.06,.13); pesa(o,{'calf'+l:1-f,'foot'+l:f-b_,'ball'+l:b_})
     def cano(U,V): a=U*math.tau; r=.103+.024*V+.005*np.sin(a*5+1)*V+.004*np.sin(a*3+V*9); return np.stack([x+np.sin(a)*r,-.018+np.cos(a)*r*1.02,.4-.125*V],-1)
     o,U,V=grade(48,14,cano); fv=((V[:-1,:-1]+V[1:,1:])/2).ravel(); fu=((U[:-1,:-1]+U[1:,1:])/2).ravel(); pinta(o,['couroc','couroe','couro'],lambda c,q:np.where((fv>.9)|(fv<.07),1,np.where(np.sin(fu*31+fv*4)<-.8,2,0))); s_=o.modifiers.new('s','SOLIDIFY'); s_.thickness=.014; P(o,'calf'+l)
-# ---- cabeça
-H='Head'; HZ=.05; HK=1.14; PIV=Vector((0,.01,1.6)); PV=np.array(PIV)
+# ---- cabeça (arte do dono em 4 vistas, 27/dez): rosto largo e aberto, cabelo em blocos facetados
+H='Head'; HZ=.055; HK=1.2; PIV=Vector((0,.01,1.6)); PV=np.array(PIV)
 def cab_(o): poe_(o,(vs(o)-PV)*HK+PV+np.array((0,0,HZ))); return P(o,H)
-o=funde([co((0,-.01,1.46),(0,.012,1.68),.08,.07),es((0,-.02,1.44),(.12,.07,.05))],.01,4); pinta(o,['pele'],lambda c,q:0*c[:,0]); P(o,'neck_01')
-o=funde([es((0,.0,1.75),(.1,.115,.105)),es((0,.035,1.69),(.086,.085,.1)),es((0,.05,1.63),(.076,.07,.05)),*[es((q*.064,.03,1.638),(.028,.045,.036)) for q in(-1,1)],es((0,.1,1.598),(.04,.032,.028)),*[es((q*.056,.082,1.684),(.032,.03,.026)) for q in(-1,1)],es((0,.105,1.748),(.074,.022,.016)),co((0,.112,1.745),(0,.142,1.688),.011,.018,10),es((0,.136,1.684),(.02,.016,.013)),es((0,.12,1.638),(.03,.012,.013)),*[es((q*.102,.0,1.7),(.016,.026,.034)) for q in(-1,1)]],.0062,3)
-v=vs(o); n=ns(o); r=np.hypot((np.abs(v[:,0])-.042)/.026,(v[:,2]-1.716)/.017); v-=n*(.010*np.exp(-r**2)*(v[:,1]>.05))[:,None]; poe_(o,v)
+o=funde([co((0,-.015,1.46),(0,.0,1.68),.09,.08),es((0,-.02,1.44),(.12,.07,.05))],.01,3); pinta(o,['pele'],lambda c,q:0*c[:,0]); P(o,'neck_01')
+o=funde([es((0,-.005,1.75),(.094,.108,.1)),cx((0,.035,1.722),(.156,.135,.135),b=.035),cx((0,.035,1.645),(.16,.13,.085),b=.028),cx((0,.07,1.606),(.1,.085,.055),b=.022),cx((0,.098,1.746),(.142,.032,.022),b=.009),co((0,.1,1.748),(0,.146,1.688),.012,.022,4),cx((0,.124,1.684),(.044,.034,.018),b=.007),cx((0,.103,1.642),(.066,.022,.016),b=.007),*[cx((q*.055,.082,1.69),(.05,.05,.03),b=.012) for q in(-1,1)],*[es((q*.094,-.002,1.695),(.018,.028,.036)) for q in(-1,1)]],.0062,2)
 def rosto(c,q):
-    x,y,z=c.T; ax=np.abs(x); f=y>.05; e=ax-.041; r=np.zeros(len(x),int)
-    r=np.where(f&(np.abs(e)<.025)&(np.abs(z-1.7145)<.0145),1,r); r=np.where(f&(np.abs(e+.002)<.0115)&(np.abs(z-1.7145)<.0145),2,r); r=np.where(f&(np.abs(e)<.03)&(z>1.7265)&(z<1.7365),3,r)
-    r=np.where(f&(ax>.012)&(ax<.078)&(np.abs(z-(1.75+.12*(ax-.04)-6*np.maximum(0,ax-.055)**2))<.0085),4,r); r=np.where(f&(np.abs(z-1.6415+.1*ax)<.0042)&(ax<.03),5,r)
-    r=np.where((y>.07)&(z<1.626)&(ax<.044)&(z>1.55),6,r); r=np.where(f&(z>1.655)&(z<1.664)&(ax>.006)&(ax<.03)&(ax<.02),r,r); r=np.where((ax<.013)&(np.abs(z-1.675)<.0035)&(y>.12),7,r); return r
-pinta(o,['pele','branco','olho','preto','sob','boca','barba','peles'],rosto); cab_(o)
-# cabelo: base e mechas grossas com onda, varridas para trás
-o=funde([es((0,-.025,1.768),(.112,.112,.1)),es((0,-.075,1.7),(.1,.06,.12))],.01,2); pinta(o,['cab2'],lambda c,q:0*c[:,0]); cab_(o)
-HB={k:[] for k in('cab','cab2','cabc')}
-def me(pts,r,m,pt=.03):
-    cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; cu.resolution_u=6; s_=cu.splines.new('BEZIER'); s_.bezier_points.add(len(pts)-1); n=len(pts)-1
-    for i,p in enumerate(pts): q=s_.bezier_points[i]; q.co=PIV+(Vector(p)-PIV)*HK+Vector((0,0,HZ)); q.handle_left_type=q.handle_right_type='AUTO'; u=i/n; q.radius=r*HK*(.55+.75*math.sin(min(1,u*1.5+.12)*math.pi/2))*(1-max(0,u-.45)/.55)**.6 if i<n else r*pt
-    o=bpy.data.objects.new('m',cu); sc.collection.objects.link(o); o.data.materials.append(M[m]); HB[m].append(o)
-KC=['cab','cab2','cabc','cab2','cab','cab2']; RR=lambda a:float(HRNG.uniform(-a,a)); ct=0
-for i in range(15):   # topo: da linha da testa por cima até as costas
-    a=-1.35+2.7*i/14; sx,cy_=math.sin(a),math.cos(a); up_h=.052*cy_+.012; end=1.52+RR(.03)+.03*abs(sx); f=.03*(-1)**i
-    me([(sx*.086,.022+.075*cy_,1.77+.026*cy_),(sx*.1,.03*cy_,1.782+.078*cy_),(sx*.112+f*.2,-.07-.01*cy_,1.768+.07*cy_),(sx*.13+f*.6,-.105-.035*cy_,1.69+.02*cy_),(sx*.118-f*.6,-.108-.045*cy_,1.6),(sx*.178+f*1.2,-.125-.075*cy_,end)],.027+.004*cy_,KC[ct%6]); ct+=1
-for i in range(9):   # laterais, na frente das orelhas até o ombro, pontas para fora
-    for q in(-1,1):
-        b=i/8; y0=.06-.13*b; w=.027*(-1)**i; me([(q*(.082+.02*b),y0,1.8-.01*b),(q*(.118+.012*b),y0-.02,1.745),(q*(.124+.014*b)+w,y0-.035-.02*b,1.675),(q*(.128+.01*b)-w,y0-.04-.03*b,1.59),(q*(.185+.02*b+.03*(i%2)),y0-.03-.03*b,1.5-.03*b+RR(.02))],.024,KC[(i+1)%6]); ct+=1
-for i in range(9):   # nuca
-    x=-.09+.18*i/8; w=.016*(-1)**i; me([(x*.8,-.105,1.79),(x*1.1+w,-.155,1.7),(x*1.0-w,-.155,1.6),(x*1.5+w*1.6,-.2-RR(.02),1.47+RR(.025))],.031,KC[(i+1)%6]); ct+=1
-for x0,x1,m in((-.012,-.1,'cabc'),(.03,.095,'cab'),(.005,-.05,'cab')): me([(x0,.098,1.79),(x0*1.4+(x1-x0)*.2,.084,1.846),(x1*.9,.02,1.866),(x1*1.15,-.07,1.832),(x1*1.3,-.13,1.76)],.026,m)   # topete
-for m,Lh in HB.items(): P(liga(Lh),H)
+    x,y,z=c.T; ax=np.abs(x); f=y>.05; e=ax-.042; r=np.zeros(len(x),int)
+    r=np.where(f&(np.abs(e)<.026)&(np.abs(z-1.7165)<.0135),1,r); r=np.where(f&(np.abs(e+.002)<.0125)&(np.abs(z-1.7165)<.0135),2,r); r=np.where(f&(np.abs(e)<.031)&(z>1.728)&(z<1.7365),3,r)
+    r=np.where(f&(np.abs(z-(1.6405+.35*np.maximum(0,ax-.022)))<.0045)&(ax<.036),4,r); return r
+pinta(o,['pele','branco','olho','preto','boca'],rosto); cab_(o)
+for q in(-1,1):
+    b_=cx((q*.043,.108,1.7475),(.064,.024,.0165),(0,-q*.2,0),.004); pinta(liga([b_]),['sob'],lambda c,n:0*c[:,0]); cab_(bpy.context.object)
+    b_=cx((q*.083,.03,1.705),(.012,.03,.06),b=.004); pinta(liga([b_]),['barba'],lambda c,n:0*c[:,0]); cab_(bpy.context.object)
+b_=funde([co((0,.112,1.628),(0,.128,1.572),.024,.012,5),co((0,.1,1.6),(0,.124,1.574),.05,.018,5)],.006,1); pinta(b_,['barba'],lambda c,q:0*c[:,0]); cab_(b_)
+CEN=Vector((0,-.02,1.72)); MECHAS=[]
+def bloco_c(pts,w,t,m='cab',solto=0):   # mecha em bloco: telhado de duas águas que acompanha a cabeça e fecha em ponta
+    pts=[Vector(p) for p in pts]; V=[]; F=[]; n=len(pts)
+    for i,p in enumerate(pts):
+        d=(pts[min(n-1,i+1)]-pts[max(0,i-1)]).normalized(); r=p-CEN; r=(r-d*r.dot(d)).normalized(); s=d.cross(r); a=w[i]/2; h=t[i]
+        V+=[p-s*a-r*h*.5,p-s*a*.92+r*h*.35,p+s*a*.12+r*h,p+s*a*.95+r*h*.2,p+s*a-r*h*.5]
+    for i in range(n-1):
+        for k in range(5): F.append((i*5+k,i*5+(k+1)%5,(i+1)*5+(k+1)%5,(i+1)*5+k))
+    F+=[tuple(range(4,-1,-1)),tuple(range((n-1)*5,n*5))]; me_=bpy.data.meshes.new('blc'); me_.from_pydata([tuple(v) for v in V],[],F); o=bpy.data.objects.new('blc',me_); sc.collection.objects.link(o)
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.normals_make_consistent(inside=False); bpy.ops.object.mode_set(mode='OBJECT')
+    pinta(o,[m],lambda c,q:0*c[:,0]); me_.polygons.foreach_set('use_smooth',np.zeros(len(me_.polygons),bool)); cab_(o); MECHAS.append((o,solto)); return o
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=(0,-.045,1.765)); o=bpy.context.object; o.scale=(.108,.112,.105); pinta(liga([o]),['cab2'],lambda c,q:0*c[:,0]); o=bpy.context.object; o.data.polygons.foreach_set('use_smooth',np.zeros(len(o.data.polygons),bool)); cab_(o)
+for x_,m_,e_ in((-.088,'cab',-.02),(-.045,'cab2',.004),(.0,'cabc',.012),(.045,'cab',.004),(.088,'cab2',-.02)):   # topo: da testa para trás
+    bloco_c([(x_*.62+.012,.096-abs(x_)*.2,1.818+e_*.5),(x_*.95,.06,1.858+e_),(x_*1.15,-.03,1.866+e_*1.6),(x_*1.25,-.115,1.81+e_),(x_*1.2,-.155,1.73),(x_*1.15,-.155,1.685)],[.03,.058,.068,.075,.075,.05],[.022,.04,.042,.042,.035,.015],m_)
+bloco_c([(-.05,.088,1.826),(-.098,.076,1.8),(-.132,.046,1.744),(-.152,.022,1.69),(-.172,.006,1.65),(-.158,-.004,1.622)],[.03,.065,.078,.08,.065,.015],[.03,.045,.05,.045,.04,.01],'cabc')
+bloco_c([(.062,.086,1.824),(.104,.07,1.79),(.134,.04,1.738),(.152,.016,1.688),(.17,-.002,1.652),(.156,-.01,1.626)],[.03,.06,.074,.075,.06,.015],[.03,.045,.045,.045,.04,.01],'cab')
+for q in(-1,1): bloco_c([(q*.108,.02,1.822),(q*.138,-.045,1.775),(q*.155,-.085,1.71),(q*.158,-.1,1.66),(q*.13,-.11,1.63)],[.05,.085,.09,.075,.02],[.03,.045,.045,.04,.01],'cab2' if q<0 else 'cabc')
+for q in(-1,1):
+    bloco_c([(q*.092,-.035,1.7),(q*.118,-.045,1.645),(q*.158,-.04,1.6),(q*.192,-.03,1.572)],[.07,.085,.075,.02],[.035,.045,.04,.012],'cab2' if q<0 else 'cab',1); bloco_c([(q*.08,-.06,1.66),(q*.1,-.07,1.59),(q*.128,-.066,1.535),(q*.15,-.06,1.51)],[.06,.07,.06,.015],[.03,.04,.035,.01],'cab' if q<0 else 'cab2',1)
+    bloco_c([(q*.055,-.13,1.735),(q*.088,-.14,1.66),(q*.13,-.145,1.59),(q*.165,-.145,1.555)],[.08,.09,.08,.02],[.035,.045,.04,.012],'cab2' if q>0 else 'cab',1)
+bloco_c([(0,-.145,1.72),(0,-.165,1.64),(0,-.17,1.57),(0,-.165,1.515)],[.09,.1,.085,.015],[.035,.045,.04,.01],'cab',1)
 # ---- punho fechado no cabo e mão aberta (posicionados quadro a quadro)
 MAO={}
 def forma_mao(l,aberta):

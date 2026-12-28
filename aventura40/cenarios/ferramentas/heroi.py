@@ -302,7 +302,7 @@ def base(nome,f):
 """
 if (HRN!=HR and not HDN) or os.environ.get('PECAS'): exec(open('skins18.py').read())
 if HDN:   # Dallarian esculpido, skin inicial (dall_hd.py)
-    _k=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0); _S=_troca(_S,_k,"C=dict(aco=(146,152,170),acoc=(196,202,216),malha=(78,80,98),ouro=(228,164,48),ouroc=(250,206,96),creme=(238,224,194),cremee=(196,174,146),azul=(38,76,190),azule=(34,60,158),azull=(20,38,112),pele=(246,186,138),peles=(206,130,94),cab=(246,194,76),cab2=(202,130,44),cabc=(255,222,128),barba=(150,94,48),couro=(132,80,50),couroc=(164,108,68),couroe=(84,50,40),calca=(62,60,98),calcae=(42,40,72),olho=(40,92,196),branco=(250,246,240),boca=(168,76,64),preto=(38,26,44),luz=(255,244,196),sob=(140,88,40),mad=(176,116,62),made=(132,80,44))")
+    _k=re.search(r'^C=dict\(.*\)$',_S,re.M).group(0); _S=_troca(_S,_k,"C=dict(aco=(146,152,170),acoc=(196,202,216),malha=(78,80,98),ouro=(228,164,48),ouroc=(250,206,96),creme=(238,224,194),cremee=(196,174,146),azul=(38,76,190),azule=(34,60,158),azull=(20,38,112),pele=(244,172,122),peles=(206,130,94),cab=(238,166,54),cab2=(206,130,40),cabc=(246,184,72),barba=(168,106,34),couro=(132,80,50),couroc=(164,108,68),couroe=(84,50,40),calca=(62,60,98),calcae=(42,40,72),olho=(40,92,196),branco=(250,246,240),boca=(168,76,64),preto=(38,26,44),luz=(255,244,196),sob=(98,58,26),mad=(176,116,62),made=(132,80,44))")
     _A,_B=open('dall_hd.py').read().split('#@@\n'); _S=_bloco(_S,'# tronco','# capa',_A); _S=_bloco(_S,"Q(co((0,0,-.28)","RT=bpy.data.meshes",_B)
     _S=_troca(_S,"for o in (rig,TB,CPV,G,RO): o.parent=R0","for o in (rig,TB,CPV,G,RO,*[k for p in MAO.values() for k in p]): o.parent=R0")
     _S+="""
