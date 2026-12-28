@@ -448,3 +448,4 @@ Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de 
 - Cabeça nova do Dallarian (arte do dono em 4 vistas, cabelo em mechas finas, sem balanço a pedido dele) gerada e publicada em 27/dez; a cabeça anterior é `dall_hd_v1.py`. Próximo: outras 8 skins nesse nível.
 - Toque: o clique que aperta o botão C não vale para botões que nascem embaixo do dedo (`toqC` em `motor.js`). Gente em casas fica a 64 px ou mais (`espalhaInt` em `vida.js`).
 - Bolsa: cada item guarda o quadradinho em `s[2]` (`lugares()`); `moveItem('i:3','e:0')` decide a troca e `arrastaItem()` faz o segurar e arrastar (230 ms). A lista guarda a rolagem em `pinta.y`. Os scripts dividem o mesmo escopo: função com nome repetido apaga a outra sem avisar (`arrasta` já era do menu).
+- Chefes de mapa: `clareira()` escolhe lugar sem copa por cima, longe de entrada/gente e perto de estrada; `chefesAVista()` confere de novo com o mapa montado (`sistemas.js`).
