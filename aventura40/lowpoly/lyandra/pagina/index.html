@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Lyandra em 3D</title>
+<meta name="claude:search" content="Visualizador 3D da Lyandra, paladina elfa ruiva de espada longa e escudo de fênix, em low poly pintado à mão. Dá para girar com o dedo, aproximar com dois dedos, ver parado, correndo e golpeando, e trocar entre a pintura e a malha.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#4d6a45;color:#fff6e2;font:600 16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@800&display=swap"></head><body>
+<style>
+#palco{position:fixed;inset:0;background:radial-gradient(ellipse 75% 55% at 50% 58%,#8fae6a,#5c7d4c 55%,#33492f);touch-action:none}
+canvas{display:block;width:100%;height:100%}
+header{position:fixed;left:18px;top:14px;pointer-events:none}h1{margin:0;font:800 34px/1.05 Alegreya,serif}header p{margin:3px 0 0;font-size:15px;font-weight:500;color:#f3ecd2}
+nav{position:fixed;left:0;right:0;bottom:0;padding:12px 12px 18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button{min-height:46px;padding:0 17px;border:0;border-radius:9px;background:#22331fdd;color:#fff6e2;font:700 16px "Alegreya Sans",system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:#e2b14d;color:#2a1c08}button:focus-visible{outline:3px solid #fff}
+</style>
+<div id="palco"></div>
+<header><h1>Lyandra</h1><p id="info">Carregando o modelo…</p></header>
+<nav aria-label="Controles"><button data-c="Modelo" aria-pressed="false">Modelo</button><button data-c="Parado" aria-pressed="false">Parado</button><button data-c="Correr" aria-pressed="true">Correr</button><button data-c="Golpe" aria-pressed="false">Golpe</button><button id="jogo" aria-pressed="false">Câmera do jogo</button><button id="malha" aria-pressed="false">Ver malha</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),palco=$('palco'),bin=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+async function liga(){
+ const d=await (await fetch('modelo.json')).json();
+ const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;palco.append(r.domElement);
+ const cena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,40);
+ cena.add(new THREE.HemisphereLight(0xdfe9ff,0x8a7a5a,.62));const sol=new THREE.DirectionalLight(0xfff0d6,.88);sol.position.set(-2.2,4,2.6);sol.castShadow=true;sol.shadow.mapSize.set(1024,1024);Object.assign(sol.shadow.camera,{left:-2,right:2,top:2.5,bottom:-1.5});sol.shadow.bias=-.0015;sol.shadow.normalBias=.02;cena.add(sol);
+ const contra=new THREE.DirectionalLight(0x9fc0ff,.35);contra.position.set(2,2.5,-3);cena.add(contra);
+ const chao=new THREE.Mesh(new THREE.CircleGeometry(3,40),new THREE.ShadowMaterial({opacity:.33}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;cena.add(chao);
+ const g=new THREE.BufferGeometry(),A=(n,a,k,nz)=>g.setAttribute(n,new THREE.BufferAttribute(a,k,nz));
+ A('position',Float32Array.from(bin(d.pos,Int16Array),v=>v/16000),3);A('normal',Float32Array.from(bin(d.nor,Int8Array),v=>v/127),3);A('uv',bin(d.uv,Uint16Array),2,true);A('skinIndex',bin(d.sk,Uint8Array),4);A('skinWeight',bin(d.sw,Uint8Array),4,true);
+ // o arquivo traz 2 ossos por vértice; a placa pede 4
+ {const a=bin(d.sk,Uint8Array),b=bin(d.sw,Uint8Array),I=new Uint8Array(d.nv*4),W=new Uint8Array(d.nv*4);for(let i=0;i<d.nv;i++){I[i*4]=a[i*2];I[i*4+1]=a[i*2+1];W[i*4]=b[i*2];W[i*4+1]=255-b[i*2]}A('skinIndex',I,4);A('skinWeight',W,4,true)}
+ const img=new Image();img.src=d.tex;await img.decode();const tex=new THREE.Texture(img);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=8;tex.needsUpdate=true;
+ const mt=new THREE.MeshLambertMaterial({map:tex,skinning:true,side:THREE.DoubleSide}),mw=new THREE.MeshBasicMaterial({color:0xfff2c8,wireframe:true,skinning:true});
+ const eixo=new THREE.Group();eixo.rotation.x=-Math.PI/2;cena.add(eixo);const m=new THREE.SkinnedMesh(g,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;eixo.add(m);
+ const ossos=Array.from({length:d.nb},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;m.add(b);return b});m.bind(new THREE.Skeleton(ossos,ossos.map(()=>new THREE.Matrix4())),new THREE.Matrix4());
+ const cl={};for(const k in d.cl)cl[k]={...d.cl[k],m:bin(d.cl[k].m,Float32Array)};
+ let atual='Correr',t0=performance.now(),giro=.6,alt=.16,zoom=1,auto=true;
+ // rastro de luz: fita fina que segue a ponta da lâmina durante a descida
+ const fita=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false,blending:THREE.NormalBlending}));fita.frustumCulled=false;fita.visible=false;eixo.add(fita);
+ const NR=64,fp=new Float32Array(NR*6),fc=new Float32Array(NR*8),fi=[];for(let i=0;i<NR-1;i++){const k=i*2;fi.push(k,k+1,k+2,k+1,k+3,k+2)}
+ fita.geometry.setAttribute('position',new THREE.BufferAttribute(fp,3));fita.geometry.setAttribute('color',new THREE.BufferAttribute(fc,4));fita.geometry.setIndex(fi);
+ const rastro=(g,q)=>{const R=d.rastro[g];fita.visible=!!R&&q>R.ini&&q<R.fim+4;if(!fita.visible)return;const c=Math.min(q,R.fim),some=q>R.fim?1-(q-R.fim)/4:1,n=R.p.length;
+  for(let i=0;i<NR;i++){const f=Math.min(c,R.ini+(R.fim-R.ini)*i/(NR-1)),x=Math.min((f-R.ini)*4,n-1),j=Math.floor(x),k=Math.min(j+1,n-1),u=x-j,v=Math.max(0,1-(c-f)/3.2)**1.6*.5*some;
+   for(let l=0;l<3;l++){const t=R.p[j][1][l]*(1-u)+R.p[k][1][l]*u,b=R.p[j][0][l]*(1-u)+R.p[k][0][l]*u;fp[i*6+l]=t;fp[i*6+3+l]=t+(b-t)*.32*(v/.5);fc[i*8+l]=fc[i*8+4+l]=[1,.96,.84][l]}fc[i*8+3]=Math.min(1,v*1.7);fc[i*8+7]=0}
+  fita.geometry.attributes.position.needsUpdate=fita.geometry.attributes.color.needsUpdate=true};
+ // golpe sorteado: de lado ou de cima, nunca o mesmo mais de 2 vezes seguidas
+ let golpe='GolpeLado',seg=0;const sorteia=()=>{let g=Math.random()<.5?'GolpeLado':'GolpeCima';if(g===golpe&&seg>=2)g=g==='GolpeLado'?'GolpeCima':'GolpeLado';seg=g===golpe?seg+1:1;golpe=g};
+ const pose=t=>{const G=atual==='Golpe';if(G&&t/1000*30>=cl[golpe].n+8){t0+=(cl[golpe].n+8)/30*1000;t=Math.max(0,performance.now()-t0);sorteia()}
+  const c=cl[G?golpe:atual],x=G?Math.min(t/1000*c.fps,c.n-1):t/1000*c.fps%c.n,i=Math.floor(x),j=G?Math.min(i+1,c.n-1):(i+1)%c.n,k=x-i;rastro(G?golpe:'',x+(G&&t/1000*c.fps>c.n-1?99:0));for(let b=0;b<d.nb;b++){const p=i*d.nb*12+b*12,q=j*d.nb*12+b*12,e=ossos[b].matrix.elements;for(let l=0;l<3;l++)for(let o=0;o<4;o++)e[o*4+l]=c.m[p+l*4+o]*(1-k)+c.m[q+l*4+o]*k;ossos[b].matrixWorldNeedsUpdate=true}};
+ const tam=()=>{const w=palco.clientWidth,h=palco.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(tam).observe(palco);tam();
+ const pts=new Map();let dist0=0;
+ palco.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);palco.setPointerCapture(e.pointerId);auto=false;dist0=0});
+ palco.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){giro-=(e.clientX-p[0])*.009;alt=Math.max(-.1,Math.min(1.35,alt+(e.clientY-p[1])*.006))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist0)zoom=Math.max(.32,Math.min(1.7,zoom*dist0/q));dist0=q}});
+ for(const n of['pointerup','pointercancel'])palco.addEventListener(n,e=>{pts.delete(e.pointerId);dist0=0});
+ palco.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.32,Math.min(1.7,zoom*(1+e.deltaY*.001)))},{passive:false});
+ for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{atual=b.dataset.c;t0=performance.now();if(atual==='Golpe')sorteia();document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ $('malha').onclick=e=>{const v=m.material===mt;m.material=v?mw:mt;e.target.setAttribute('aria-pressed',v)};
+ $('jogo').onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);alt=v?.70:.16;zoom=v?1.35:1;auto=!v;if(v)giro=.6};
+ $('info').textContent='Arraste para girar, dois dedos para aproximar';
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)auto=false;
+ let ant=performance.now();(function quadro(){const n=performance.now();if(auto)giro+=(n-ant)*.00035;ant=n;pose(n-t0);const D=(cam.aspect<.8?6.4:4.9)*zoom*(atual==='Modelo'?1.22:1),y=.98+(1-Math.min(1,zoom))*.62;cam.position.set(Math.sin(giro)*Math.cos(alt)*D,y+Math.sin(alt)*D,Math.cos(giro)*Math.cos(alt)*D);cam.lookAt(0,y-.06,0);r.render(cena,cam);requestAnimationFrame(quadro)})();
+ window.V={golpe:(n,ms)=>{golpe=n;t0=performance.now()-ms},qual:()=>golpe,set:(c,g_,a_,z_)=>{document.querySelector(`[data-c="${c}"]`).click();auto=false;giro=g_;alt=a_;zoom=z_}};
+}
+liga().catch(e=>{$('info').textContent='Não consegui abrir o 3D neste aparelho.';console.error(e)});
+}</script></body></html>

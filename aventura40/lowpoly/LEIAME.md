@@ -31,3 +31,8 @@ Ataque básico tem 2 golpes sorteados: `GolpeLado` e `GolpeCima`, nunca o mesmo 
 `golpes.py` é a prova: mostra as poses e conta quadros com o cabo dentro do corpo (tem que dar 0). `ritmo.py` mede tremidas.
 `GolpeCima` (42 quadros, impacto no 22): junta força, arqueia com o martelo atrás da cabeça, passo à frente e queda reta. `pernas.py` prova as pernas.
 Quem modela é o agente `modelador-3d` (`.claude/agents/`).
+
+## Lyandra (`lyandra/`, dez/2026)
+Feita pelo agente `modelador-3d` a partir da arte do dono. 4,8 mil triângulos. `lyandra.py` (corpo, armas, pintura), `cabeca_lya.py`, `cena_lya.py` (guarda com escudo, corrida, 2 golpes), `golpes_lya.py` (detector), `confere_lya.py`, `prova_lya.py`, `exporta_lya.py`, `testa_pagina.py`.
+Espada na mão direita e escudo no antebraço esquerdo, cada um com matriz própria. Cabelo comprido: 5 blocos largos atrás, coroa inteiriça, parte baixa presa ao peito; tiras finas ficam com cara de "cacho de banana".
+Trabalha em `/home/claude/lyandra_lp`, com `malha.py` e `pinta_lp.py` de `/home/claude/lowpoly`.
