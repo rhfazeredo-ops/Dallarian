@@ -40,3 +40,4 @@ Quem usar algo num jogo publicado inclui a licença junto.
 
 ## Guardados, sem uso previsto
 **ozz** (MIT, animação de esqueleto em C++), **bgfx** (BSD-2) e **wicked** (Wicked Engine, MIT): peças para quem escreve o próprio motor em C++.
+**raylib** (zlib, C99, exporta para Android e web): base para programar um jogo do zero em C. Só vale se um dia trocarmos de motor; o jogo atual já é JavaScript no canvas.

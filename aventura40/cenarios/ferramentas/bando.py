@@ -145,6 +145,8 @@ G_.update(
 ATQ=dict(espada='Sword_Attack',adaga='Sword_Regular_A',maca='TreeChopping_Loop',machado='TreeChopping_Loop',picareta='TreeChopping_Loop',martelo='TreeChopping_Loop',lanca='Sword_Attack',cajado='Sword_Attack',arco='Pistol_Shoot')
 ARMA_C=(-35,-45)
 def pose_mob(g,m,i):
+    a=g.get('arma')
+    if m=='para': base('Idle_Loop',i/4)
     a=g.get('arma'); an=ATQ.get(a,'Zombie_Scratch')
     if m=='corre': base('Zombie_Walk_Fwd_Loop' if g.get('faixas') else 'Jog_Fwd_Loop',i/6); firma(.6)
     if m=='bate':
@@ -164,6 +166,7 @@ if __name__=='__main__' or 1:
         FR=([('p',i) for i in range(4)]+[('a',i) for i in range(8)]) if MODO=='npc' else [('corre',i) for i in range(6)]+[('bate',i) for i in range(4)]+[('morre',0)]
         if 'm' in ARGS: FR=[('morre',0)]   # refaz só o quadro caído
         if T: FR=[FR[0],FR[5]]+([FR[7],FR[8],FR[10]] if MODO=='mob' else [])
+        IDLE='idle' in ARGS; FR=[('para',i) for i in range(4)] if IDLE else FR
         DS=(1,6) if T else range(8); im={}
         for q in FR:
             quadro(*q) if MODO=='npc' else pose_mob(g,*q)
@@ -172,6 +175,7 @@ if __name__=='__main__' or 1:
         nome=n+('_g' if GG else '')
         if 'm' in ARGS: V=Image.open(nome+'.png').convert('RGBA'); V.paste(W,(10*PX,0)); V.save(nome+'.png'); print('caido',nome); [bpy.data.objects.remove(o) for o in novos]; continue
         if T: out.append(W)
+        elif IDLE: W.save(nome+'_i.png'); print('OK',nome+'_i',flush=True)
         else:
             W.save(nome+'.png'); J=json.load(open('cores2.json')) if os.path.exists('cores2.json') else {}; J[n]={k:list(c) for k,c in zip(M,CORES)}; J.setdefault('_cel',{})[nome]=[PX,len(FR),round(PX/2+alvo*(1.7 if GG else 1)*PPx*math.cos(math.radians(40)))]; json.dump(J,open('cores2.json','w')); print('OK',nome,flush=True)
         for o in novos: bpy.data.objects.remove(o)

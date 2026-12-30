@@ -10,6 +10,8 @@ def quad(f,mo,H=.36,L=.4,W=.13,pesc=(0,-.16,.16),cab=.1,foc=.16,fw=.05,orelha='p
     if mo=='corre': b=.035*S(f*TAU*2)+.012; ab=.04*S(f*TAU+.6)
     if mo=='bate': av=AV[f]; ab=[.03,.1,-.03,0][f]
     if mt: b=-H+W*.85
+    pa=mo=='para'
+    if pa: ab=[0,-.012,-.03,-.012][int(f*4)%4]
     y0=-av*.6; flex=.035*S(f*TAU) if mo=='corre' else [.02,.05,-.04,0][f] if mo=='bate' else 0
     # corpo: garupa, lombo, peito, barriga
     G_=V3(0,L*.46+y0,H+b-flex*.6); P_=V3(0,-L*.32+y0,H+.03+b+flex*.4); Mz=V3(0,.05+y0,H+.02+b+flex)
@@ -51,7 +53,7 @@ def quad(f,mo,H=.36,L=.4,W=.13,pesc=(0,-.16,.16),cab=.1,foc=.16,fw=.05,orelha='p
     if manchas: [E((S(k*2.4)*W*1.0,-L*.55+k*L*.12+y0,H+W*.62*abs(Co(k*1.7))+.03+b),(.034,.042,.034),'crina') for k in range(12)]
     if listras: [[C((s*W*.35,-L*.45+k*L*.24+y0,H+W*1.02+b),(s*W*1.02,-L*.42+k*L*.24+y0,H+W*.1+b),.028,.006,'crina',5) for s in(-1,1)] for k in range(5)]
     # rabo
-    q=G_+V3(0,L*.34,W*.38); w=.06*S(f*TAU) if mo=='corre' else 0; cai=-.12 if mt else 0
+    q=G_+V3(0,L*.34,W*.38); w=.06*S(f*TAU) if mo in('corre','para') else 0; cai=-.12 if mt else -.1 if pa else 0
     if rabo=='peludo': pts=[q-V3(0,.06,0),q+V3(w*.3,.08,-.03+cai*.5),q+V3(w*.8,.19,-.05+cai),q+V3(w*1.3,.29,-.01+cai),q+V3(w*1.6,.39,.05+cai)]; tubo(pts,[.045,.07,.09,.066,.004],'pelo',9); C(pts[3],pts[4],.068,.004,'claro',9); [tufo(pts[2]+V3(s*.05,0,-.02),(s*.5,1,-.4),.12,.04,'pelo') for s in(-1,1)]
     if rabo=='fino': tubo([q-V3(0,.05,0),q+V3(w*.5,.12,-.02+cai*.6),q+V3(w,.25,.0+cai),q+V3(w*.4,.36,.1+cai),q+V3(-w*.6,.4,.22+cai)],[.034,.028,.025,.025,.02],'pelo',8); E(q+V3(-w*.6,.4,.23+cai),(.03,.03,.04),'crina')
     if rabo=='leao': m=q+V3(w,.18,.02+cai); C(q-V3(0,.04,0),m,.026,.02,'pelo',7); E(m+V3(0,.05,.05),(.045,.06,.045),'crina')
@@ -71,9 +73,10 @@ def quad(f,mo,H=.36,L=.4,W=.13,pesc=(0,-.16,.16),cab=.1,foc=.16,fw=.05,orelha='p
         if mo!='corre': st=al=0
         if mo=='bate' and not tr: st=[.03,.07,-.18,-.08][f]; al=[0,.15 if s<0 else .05,.03,0][f]
         pe=V3(o.x+s*aberto,(L*.6 if tr else -L*.42)+y0*.4+st,.032+al)
+        if pa: pe=V3(o.x+s*(aberto+.012),o.y+(.035 if tr else -.015),.032)
         if mt: pe=V3(s*(W+.2),o.y+(.1 if tr else -.12),.035)
-        if tr: k,h=lp(o,pe,.4)+V3(s*aberto*.4,-.07,.02+aberto*.6),lp(o,pe,.76)+V3(0,.075,.015); rr=(W*.78,W*.5,W*.3,tp*.68)
-        else: k,h=lp(o,pe,.45)+V3(s*aberto*.45,.05,.01+aberto*.6),lp(o,pe,.82)+V3(0,-.008,0); rr=(W*.62,W*.42,W*.31,tp*.72)
+        if tr: k,h=lp(o,pe,.4)+V3(s*aberto*.4,-.07 if not pa else -.03,.02+aberto*.6),lp(o,pe,.76)+V3(0,.075 if not pa else .035,.015); rr=(W*.78,W*.5,W*.3,tp*.68)
+        else: k,h=lp(o,pe,.45)+V3(s*aberto*.45,.05 if not pa else .012,.01+aberto*.6),lp(o,pe,.82)+V3(0,-.008,0); rr=(W*.62,W*.42,W*.31,tp*.72)
         C(o,k,rr[0],rr[1],'pelo',9); E(k,(rr[1],)*3,'pelo'); C(k,h,rr[1],rr[2],'pelo' if not casco else 'pata',8); E(h,(rr[2],)*3,'pata'); C(h,pe,rr[2],rr[3],'pata',8); mp='casco' if casco else 'garra' if 'garra' in CR else 'pata'; E(pe+V3(0,-.018,0),(tp*.95,tp*1.15,.034),mp)
         if not casco: [E(pe+V3(j*tp*.6,-tp*1.05,-.004),(tp*.4,tp*.5,.026),mp) for j in(-1,0,1)]; H>.2 and [tufo(pe+V3(j*tp*.6,-tp*1.4,0),(0,-1,-.3),.03,.01,'dente') for j in(-1,0,1)]
     if mt and aberto:   # bicho rasteiro caído: tomba de lado

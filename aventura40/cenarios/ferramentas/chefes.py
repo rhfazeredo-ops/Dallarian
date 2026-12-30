@@ -401,11 +401,13 @@ if __name__=='__main__':
     if 'cai' in _a[2:]: FU=[FR[10]]
     if 'h3' in _a[2:]: FU=FR[11:]
     if 'mob' in _a[2:]: FR=FR[:11]; FU=FR
-    NPC_='npc' in _a[2:]
+    NPC_='npc' in _a[2:]; IDLE='idle' in _a[2:]
+    if IDLE: FR=[(i/4,'para') for i in range(4)]; FU=FR; DS=(0,1,2) if T else range(8)
     if NPC_: FR=[(i/4,'pose') for i in range(4)]+[(i/8,'corre') for i in range(8)]; FU=FR if not T else [FR[0],FR[5],FR[7]]
     cels={}
     for q in FU:
         [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); PR.clear(); MORTO=q[1]=='cai'; FN(q[0],'corre' if q[1]=='cai' and BICHO else 'para' if q[1]=='cai' else q[1]); solta()
+        if IDLE: respira(VIV,FR.index(q),.02)
         if q[1]=='cai':   # tombado
             mx=Matrix.Translation((0,0,.32 if NOME!='verme' else .16))@Matrix.Rotation(math.radians(165),4,'Y')@Matrix.Translation((0,0,-.55 if NOME!='verme' else -.3)) if NOME in('aracna','mare','fiandeira','carangelo','verme') else Matrix.Translation((0,0,.3))@Matrix.Rotation(math.radians(-88),4,'Y')@Matrix.Translation((0,0,-.4)) if NOME in('morsa','lobop','mamute','urgoth','cervov','ursop','lanterneiro','lanternao','filhote','caoret','serpeo','couraca','ovado','cavalosem','mastim') else Matrix.Translation((.3 if NOME=='guardia' else .45,0,.2))@Matrix.Rotation(math.radians(-82),4,'Y') if not BICHO else Matrix()
             if NOME=='guardia': mx=Matrix.Translation((.25,0,.2))@Matrix.Scale(.88,4)@Matrix.Rotation(math.radians(-82),4,'Y')
@@ -414,7 +416,9 @@ if __name__=='__main__':
         for d in DS:
             for o,x,m in em: x.matrix_local=Matrix.Translation(o)@Matrix.Rotation(math.radians(-45*d),4,'Z')@Matrix.Translation(-o)@m
             R.rotation_euler=(0,0,math.radians(45*d)); bpy.context.view_layer.update(); cels[d,q]=leve(sc,PX,CORES,BR,ss=SS,idm=idm,tmp=f'/tmp/c_{NOME}.png')
-    if 'cai' in _a[2:]:
+    if IDLE and not T:
+        I_=Image.new('RGBA',(PX*4,PX*8)); [I_.paste(Image.fromarray(cels[d,q]),(i*PX,d*PX)) for i,q in enumerate(FR) for d in range(8)]; I_.save(('' if 'mob' in _a[2:] else 'ch_')+NOME+'_i.png')
+    elif 'cai' in _a[2:]:
         I_=Image.open(f'ch_{NOME}.png'); [I_.paste(Image.fromarray(cels[d,FR[10]]),(10*PX,d*PX)) for d in range(8)]; I_.save(f'ch_{NOME}.png')
     elif 'h3' in _a[2:]:
         I_=Image.open(f'ch_{NOME}_h.png'); [I_.paste(Image.fromarray(cels[d,FR[k+11]]),(k*PX,d*PX)) for d in range(8) for k in range(6)]; I_.save(f'ch_{NOME}_h.png')

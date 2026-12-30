@@ -231,14 +231,17 @@ MONT=base in('cavalo','tigre','lobog','ave','grifo','hipogrifo','manticora');
 if MONT and not VOO: PX=150; Z0=.5; K0=1.2; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='CAMERA']; camera(sc,PX/PP,(0,0,Z0),PX,ss=4,elev=40)
 R.scale=(K0,)*3; SS=sc.render.resolution_x//PX; CORES=list(CR.values()); BR=tuple(i for i,k in enumerate(CR) if k in BRILHO)
 FR=[((i+.25)/6,'corre') for i in range(6)]+([(i,'bate') for i in range(4)]+[(0,'morre')] if not MONT else [(.25*0,'para')]); FR=FR[:6] if VOO else FR; DS=(1,2,4) if T else (0,1,2,3,4,5,6,7); FR=[FR[1],FR[4],FR[-3],FR[-1]] if T and len(FR)>7 else FR; cels={}
+IDLE='idle' in sys.argv; FR=[(i/4,'para') for i in range(4)] if IDLE else FR; DS=(1,2,6) if T and IDLE else DS
 for q in FR:
     [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); 
     if VOO: ob=globals()['quad']; globals()['_v']=1; import builtins; fnv=fn; quad=lambda f,m,**k:ob(f,m,**{**k,'voa':.12}); fnv(*q); quad=ob
     else: fn(*q)
+    if IDLE: respira(VIV,FR.index(q))
     for d in DS: R.rotation_euler=(0,0,math.radians(45*d)); bpy.context.view_layer.update(); cels[d,q]=leve(sc,PX,CORES,BR,ss=SS,idm=idm,tmp=f'/tmp/f_{N}{G}.png')
 W=Image.new('RGBA',(PX*len(FR),PX*len(DS))); [W.paste(Image.fromarray(cels[d,q]),(i*PX,j*PX)) for i,q in enumerate(FR) for j,d in enumerate(DS)]
-nome=N+('_g' if G else '')
-if T: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/f_{nome}.png')
+nome=N+('_g' if G else '')+('_i' if IDLE else '')
+if IDLE and not T: W.save(nome+'.png')
+elif T: V=Image.new('RGBA',W.size,(96,130,72,255)); V.alpha_composite(W); V.save(f'/tmp/f_{nome}.png')
 else:
     W.save(nome+'.png'); J=json.load(open('cores.json')) if os.path.exists('cores.json') else {}; J[N]={k:list(v) for k,v in CR.items()}; J.setdefault('_cel',{})[nome]=[PX,len(FR),round(PX/2+Z0*PP*math.cos(math.radians(40)))]; json.dump(J,open('cores.json','w'))
 print('OK',nome,flush=True)
