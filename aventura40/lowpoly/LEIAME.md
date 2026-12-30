@@ -1,0 +1,20 @@
+# Personagem low poly liso, pintado sobre a peça (dez/2026)
+
+Estilo escolhido pelo dono: MMO low poly **liso** (linha visual do Albion, personagem original), sem Tripo e sem pixel.
+Herói piloto: Dallarian, skin base (~7,5 mil triângulos, um atlas de 2048).
+
+| Arquivo | O que faz |
+|---|---|
+| `malha.py` | peças em código: `loft`, `membro`, `caixa` chanfrada, `tubo`, `anel`, espelho; já saem com UV e peso de osso |
+| `pinta_lp.py` | pintura em código: pinceladas, volume, desgaste, borda clara, relevo |
+| `dallarian.py` | o corpo e a armadura (`monta`) e a pintura das 16 células (`atlas`) |
+| `cena_lp.py` | poses com os movimentos CC0 (UAL), braços presos ao cabo do martelo, cena do Blender |
+| `ver.py at` | folha de prova (`at` repinta o atlas) |
+| `saia.py` | prova da saia na corrida |
+| `exporta.py` | `modelo.json` do visualizador e o mapa UV em branco |
+| `pagina/` | visualizador three.js (girar com o dedo, animações, malha) |
+
+Lições: cor do pano fica em blocos simples e o volume vai pintado; mechas de cabelo são poucas e grandes;
+saia precisa de peso alto na coxa **só na frente** (`bs`), senão a perna atravessa; ombreira pesa mais na clavícula que no braço;
+posição em int16 usa fator 16000 (altura até 2,04), com 20000 a cabeça estoura.
+Precisa de `mov.pkl` (movimentos convertidos por `aventura40/corpo3d/`).

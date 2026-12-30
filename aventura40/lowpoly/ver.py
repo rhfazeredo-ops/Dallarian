@@ -1,0 +1,13 @@
+import sys; from cena_lp import *
+if 'at' in sys.argv: D.salva(D.atlas()).save('atlas.png')
+sc=cena(); P,h=monta(); R,O=blender(P); px=560; I=Image.new('RGB',(px*4,px*3),(104,120,104)); T0={b:(np.eye(3),np.zeros(3)) for b in D.BO}; T0['MART']=(np.eye(3),V(-.72,0,.65)); aplica(P,O,T0); tri=sum(sum(len(f)-2 for f in m.F) for m in P.values()); print('triangulos',tri)
+cam(sc,2.05,(0,0,.92),px,10)
+for i,a in enumerate((0,-40,-90,180)): R.rotation_euler=(0,0,math.radians(a)); q=C3.foto(sc,'/tmp/p.png'); I.paste(q,(i*px,0),q)
+cam(sc,.85,(0,0,1.48),px,12)
+for i,a in enumerate((0,-38)): R.rotation_euler=(0,0,math.radians(a)); q=C3.foto(sc,'/tmp/p.png'); I.paste(q,(i*px,px),q)
+cam(sc,2.7,(0,0,.95),px,40)
+for i,(a,f,g) in enumerate((('Idle_Loop',0,-25),('Jog_Fwd_Loop',4,-45),('Jog_Fwd_Loop',16,0),('Jog_Fwd_Loop',10,140),('Sword_Attack',9,-30),('Sword_Attack',15,-30))): h.quadro(a,f); aplica(P,O,h.T); R.rotation_euler=(0,0,math.radians(g)); q=C3.foto(sc,'/tmp/p.png'); j=i+6; I.paste(q,((j%4)*px,j//4*px),q)
+I.save('/tmp/v_blender.png')
+cam(sc,1.5,(0,0,.95),700,18); K=Image.new('RGB',(4200,700),(104,120,104))
+for i,(a,f,g) in enumerate((('Idle_Loop',0,-10),('Idle_Loop',0,35),('Sword_Attack',9,20),('Jog_Fwd_Loop',16,-60),('Jog_Fwd_Loop',5,-60),('Jog_Fwd_Loop',16,20))): h.quadro(a,f); aplica(P,O,h.T); R.rotation_euler=(0,0,math.radians(g)); q=C3.foto(sc,'/tmp/p.png'); K.paste(q,(i*700,0),q)
+K.save('/tmp/v.png')

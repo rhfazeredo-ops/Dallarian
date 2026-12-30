@@ -1031,3 +1031,7 @@ Cortar o chão em ladrilhos de ~1100 px e guardar das peças que tapam o herói 
 - Se a página faz `document.write`, reinjetar as etiquetas `apple-*` e o manifest, senão a instalação sai sem ícone.
 - Prova sem iPhone: WebKit do Playwright em ubuntu (rápido) e simulador no `macos-15` com Xcode 26 (a fila do `macos-26` estourou 15 min três vezes). O simulador não tem GPU: fps dele não vale.
 - Os artefatos do Actions não baixam daqui; as fotos vão para um ramo do repositório (`fotos-iphone`).
+
+## Personagem low poly liso em código (dez/2026)
+- Caminho que o dono pediu depois de recusar corpo realista com pintura projetada: modelar cada peça em código já com UV e osso, e pintar o atlas em cima da peça. Ferramentas e lições em `aventura40/lowpoly/LEIAME.md`.
+- Mostrar sempre num visualizador que gira com o dedo, além de uma prova no tamanho do jogo.
