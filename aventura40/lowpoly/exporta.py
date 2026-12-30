@@ -9,10 +9,10 @@ for n,m in P.items():
             pos+=list(m.P[v]); nor+=cn[l]; uv+=list(U[l].uv); b=sorted(m.B[v],key=lambda z:-z[1])[:2]; b=b+[(b[0][0],0.)]*(2-len(b)); sk+=[BO.index(b[0][0]),BO.index(b[1][0])]; sw+=[b[0][1],b[1][1]]
 b64=lambda a,t:base64.b64encode(np.asarray(a,t).tobytes()).decode()
 CL={}
-for nome,ac,N,fps,ini,fim in(('Parado','Idle_Loop',30,15,0,60),('Correr','Jog_Fwd_Loop',24,30,0,24),('Golpe','Sword_Attack',38,30,0,38)):
+for nome,ac,N,fps,ini,fim in(('Parado','Idle_Loop',30,15,0,60),('Correr','Jog_Fwd_Loop',24,30,0,24),('GolpeLado','GolpeLado',FIM['GolpeLado']+1,30,0,0),('GolpeCima','GolpeCima',FIM['GolpeCima']+1,30,0,0)):
     F=[]
     for i in range(N):
-        T=h.quadro(ac,ini+(fim-ini)*i/N if nome!='Golpe' else min(i,37))
+        T=h.quadro(ac,ini+(fim-ini)*i/N if 'Golpe' not in nome else i)
         for b in BO: A,t=T.get(b,(np.eye(3),np.zeros(3))); F+=list(np.concatenate([A,t[:,None]],1).ravel())
     CL[nome]=dict(n=N,fps=fps,m=b64(F,'<f4'))
 im=Image.open('atlas.png').convert('RGB'); f=io.BytesIO(); im.save(f,'WEBP',quality=90); T0=[]

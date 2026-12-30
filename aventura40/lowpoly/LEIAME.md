@@ -25,4 +25,7 @@ Quando houver folha de referência dele, medir em pixels e modelar em cima dela;
 **Corpo**: proporção robusta de MMO aprovada como direção: ombro e peito largos, cintura fina, antebraço, mão, panturrilha e bota grandes, pernas abertas.
 Poucas curvas: membros de 6 lados, tronco de 8, sombreado reto, quase sem dobras pintadas (~3,9 mil triângulos).
 Cabelo: só os blocos da folha, sem fios nem lascas soltas (ele achou estranho); `VOL` em `cabeca.py` controla o volume.
-Martelo de duas mãos: uma mão perto da cabeça do martelo, outra na ponta do cabo (`ABERTO`), nunca juntas como espada; golpe próprio em `GOLPE`. Prova: `pegada.py`.
+Martelo de duas mãos: uma mão perto da cabeça do martelo, outra na ponta do cabo (`ABERTO`), nunca juntas como espada; golpes próprios em `GOLPES` (cena_lp.py).
+Ataque básico tem 2 golpes sorteados: `GolpeLado` e `GolpeCima`, nunca o mesmo mais de 2 vezes seguidas; começam e terminam na pose de parado.
+`desvia.py` calcula o desvio das mãos que tira o martelo de dentro do corpo (grava `ajuste_maos.json`; rodar de novo sempre que mudar corpo, golpe ou pegada, ~3 min).
+`golpes.py` é a prova: mostra as poses e conta quadros com o cabo dentro do corpo (tem que dar 0). `ritmo.py` mede tremidas.

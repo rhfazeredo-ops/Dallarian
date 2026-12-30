@@ -38,20 +38,23 @@ async function liga(){
  const ossos=Array.from({length:d.nb},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;m.add(b);return b});m.bind(new THREE.Skeleton(ossos,ossos.map(()=>new THREE.Matrix4())),new THREE.Matrix4());
  const cl={};for(const k in d.cl)cl[k]={...d.cl[k],m:bin(d.cl[k].m,Float32Array)};
  let atual='Correr',t0=performance.now(),giro=.6,alt=.16,zoom=1,auto=true;
- const pose=t=>{const c=cl[atual],f=t/1000*c.fps,cic=atual==='Golpe'?c.n+14:c.n,x=f%cic,i=Math.min(Math.floor(x),c.n-1),j=atual==='Golpe'?Math.min(i+1,c.n-1):(i+1)%c.n,k=x-Math.floor(x);for(let b=0;b<d.nb;b++){const p=i*d.nb*12+b*12,q=j*d.nb*12+b*12,e=ossos[b].matrix.elements;for(let l=0;l<3;l++)for(let o=0;o<4;o++)e[o*4+l]=c.m[p+l*4+o]*(1-k)+c.m[q+l*4+o]*k;ossos[b].matrixWorldNeedsUpdate=true}};
+ // golpe sorteado: de lado ou de cima, nunca o mesmo mais de 2 vezes seguidas
+ let golpe='GolpeLado',seg=0;const sorteia=()=>{let g=Math.random()<.5?'GolpeLado':'GolpeCima';if(g===golpe&&seg>=2)g=g==='GolpeLado'?'GolpeCima':'GolpeLado';seg=g===golpe?seg+1:1;golpe=g};
+ const pose=t=>{const G=atual==='Golpe';if(G&&t/1000*30>=cl[golpe].n+8){t0+=(cl[golpe].n+8)/30*1000;t=Math.max(0,performance.now()-t0);sorteia()}
+  const c=cl[G?golpe:atual],x=G?Math.min(t/1000*c.fps,c.n-1):t/1000*c.fps%c.n,i=Math.floor(x),j=G?Math.min(i+1,c.n-1):(i+1)%c.n,k=x-i;for(let b=0;b<d.nb;b++){const p=i*d.nb*12+b*12,q=j*d.nb*12+b*12,e=ossos[b].matrix.elements;for(let l=0;l<3;l++)for(let o=0;o<4;o++)e[o*4+l]=c.m[p+l*4+o]*(1-k)+c.m[q+l*4+o]*k;ossos[b].matrixWorldNeedsUpdate=true}};
  const tam=()=>{const w=palco.clientWidth,h=palco.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(tam).observe(palco);tam();
  const pts=new Map();let dist0=0;
  palco.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);palco.setPointerCapture(e.pointerId);auto=false;dist0=0});
  palco.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){giro-=(e.clientX-p[0])*.009;alt=Math.max(-.1,Math.min(1.35,alt+(e.clientY-p[1])*.006))}pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist0)zoom=Math.max(.32,Math.min(1.7,zoom*dist0/q));dist0=q}});
  for(const n of['pointerup','pointercancel'])palco.addEventListener(n,e=>{pts.delete(e.pointerId);dist0=0});
  palco.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.32,Math.min(1.7,zoom*(1+e.deltaY*.001)))},{passive:false});
- for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{atual=b.dataset.c;t0=performance.now();document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{atual=b.dataset.c;t0=performance.now();if(atual==='Golpe')sorteia();document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  $('malha').onclick=e=>{const v=m.material===mt;m.material=v?mw:mt;e.target.setAttribute('aria-pressed',v)};
  $('jogo').onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);alt=v?.70:.16;zoom=v?1.35:1;auto=!v;if(v)giro=.6};
  $('info').textContent='Arraste para girar, dois dedos para aproximar';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)auto=false;
  let ant=performance.now();(function quadro(){const n=performance.now();if(auto)giro+=(n-ant)*.00035;ant=n;pose(n-t0);const D=(cam.aspect<.8?6.4:4.9)*zoom,y=.98+(1-Math.min(1,zoom))*.62;cam.position.set(Math.sin(giro)*Math.cos(alt)*D,y+Math.sin(alt)*D,Math.cos(giro)*Math.cos(alt)*D);cam.lookAt(0,y-.06,0);r.render(cena,cam);requestAnimationFrame(quadro)})();
- window.V={set:(c,g_,a_,z_)=>{document.querySelector(`[data-c="${c}"]`).click();auto=false;giro=g_;alt=a_;zoom=z_}};
+ window.V={golpe:(n,ms)=>{golpe=n;t0=performance.now()-ms},qual:()=>golpe,set:(c,g_,a_,z_)=>{document.querySelector(`[data-c="${c}"]`).click();auto=false;giro=g_;alt=a_;zoom=z_}};
 }
 liga().catch(e=>{$('info').textContent='Não consegui abrir o 3D neste aparelho.';console.error(e)});
 }</script></body></html>
