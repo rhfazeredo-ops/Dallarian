@@ -12,38 +12,12 @@ PC={}
 def add(nome,m): PC[nome]=m; return m
 def dup(nome,m): add(nome+'_l',m); add(nome+'_r',m.esp())
 def monta():
-    # ---- cabeca ----
-    A=[(1.700,.045,.030,.060,.03),(1.690,.082,.070,.098,.06),(1.655,.104,.102,.120,.16),(1.610,.110,.113,.124,.30),(1.575,.108,.106,.122,.42),(1.545,.106,.109,.116,.52),(1.510,.100,.114,.104,.63),(1.478,.090,.116,.085,.74),(1.448,.070,.113,.062,.85),(1.428,.040,.094,.040,.93),(1.424,.018,.060,.02,1.)]
-    ca=loft([dict(c=(0,0,z),rx=a,rf=f,rb=b,v=v,p=2.25) for z,a,f,b,v in A],16,CE['rosto'],'head',tampa=(1,1))
-    n=M(); b=[('head',1.)]; T=lambda u,v:cel(0,u,v); I=[n.v(p,b) for p in((0,-.107,1.592),(-.017,-.106,1.52),(0,-.139,1.518),(.017,-.106,1.52),(0,-.108,1.500),(-.024,-.104,1.512),(.024,-.104,1.512))]
-    for f,uv in(((0,5,2),((.5,.36),(.455,.62),(.5,.60))),((0,2,6),((.5,.36),(.5,.60),(.545,.62))),((5,4,2),((.455,.62),(.5,.67),(.5,.61))),((4,6,2),((.5,.67),(.545,.62),(.5,.61)))): n.f([I[i] for i in f],[T(*t) for t in uv])
-    ca.junta(n)
-    pes=membro((0,.018,1.45),(0,.022,1.33),[(0,.062,.064),(.5,.066,.068),(1,.085,.080)],10,CE['rosto'],'neck_01',rec=(0,.90,1,1.)); ca.junta(pes); add('cabeca',ca)
-    o=membro((.100,.012,1.545),(.150,.030,1.578),[(0,.020,.026),(.5,.018,.026),(1,.004,.007)],6,CE['rosto'],'head',rec=(.03,.03,.16,.10),tampa=(0,1),ref=V(0,0,-1)); dup('orelha',o)
-    # ---- cabelo: touca + mechas grandes ----
-    C=[(1.752,.030,.030,.040,0),(1.742,.078,.080,.090,.1),(1.712,.112,.114,.128,.25),(1.672,.126,.112,.142,.4),(1.625,.128,.070,.146,.55),(1.57,.124,.045,.142,.7),(1.50,.112,.010,.126,.85),(1.44,.092,-.015,.108,1.)]
-    cb=loft([dict(c=(0,.004,z),rx=a,rf=f,rb=b,v=v,p=2.1) for z,a,f,b,v in C],14,CE['cabelo'],'head',rec=(0,0,1,.45),tampa=(1,0))
-    def mecha(P,r,ach=.55,pes=None,c0=V(0,.01,1.60)):
-        C_=np.array(P,float); t=np.linspace(0,1,len(C_)); tt=np.linspace(0,1,7); from scipy.interpolate import make_interp_spline as sp; C2=sp(t,C_,k=min(3,len(C_)-1))(tt); rr=r*np.array([.55,.95,1.08,1.0,.80,.48,.05]); ref=[un(c-c0) for c in C2]; k=len(cb.P)
-        os=lambda p,i:[('head',1.)] if p[2]>1.46 else [('head',.55),('spine_03',.45)]
-        cb.junta(tubo(C2,rr,6,CE['cabelo'],os,rec=(mecha.i%4/4,.5,(mecha.i%4+1)/4,1),ref=ref,ach=ach)); mecha.i+=1
-    mecha.i=0
-    for k in(1,-1):
-        x=lambda *p:V(k*p[0],p[1],p[2])
-        mecha([x(.018,-.108,1.695),x(.042,-.126,1.738),x(.070,-.050,1.768),x(.088,.060,1.745),x(.095,.130,1.690)],.046)           # topete para tras
-        mecha([x(.060,-.100,1.690),x(.108,-.092,1.722),x(.138,-.020,1.700),x(.150,.065,1.640),x(.150,.110,1.560)],.043)
-        mecha([x(.090,-.085,1.672),x(.128,-.074,1.655),x(.142,-.050,1.590),x(.150,-.030,1.510),x(.168,-.045,1.440)],.034)            # lateral do rosto
-        mecha([x(.112,-.030,1.700),x(.148,.000,1.650),x(.156,.030,1.560),x(.158,.045,1.470),x(.185,.040,1.395)],.044)
-        mecha([x(.095,.060,1.725),x(.138,.090,1.650),x(.146,.115,1.550),x(.135,.130,1.450),x(.150,.150,1.370)],.048)
-        mecha([x(.045,.080,1.755),x(.075,.142,1.670),x(.080,.160,1.560),x(.070,.160,1.450),x(.082,.185,1.350)],.050)
-        mecha([x(.030,-.02,1.758),x(.050,.090,1.755),x(.045,.155,1.690),x(.040,.170,1.590),x(.050,.180,1.500)],.046)
-    mecha([V(0,-.095,1.715),V(-.012,-.118,1.752),V(0,-.03,1.784),V(.005,.08,1.768),V(0,.150,1.715)],.044)
-    mecha([V(0,.110,1.735),V(.0,.160,1.640),V(0,.172,1.530),V(-.01,.165,1.430),V(.01,.195,1.325)],.052)
-    add('cabelo',cb)
+    # ---- cabeca e cabelo: cabeca.py ----
+    import cabeca; ca,o,cb=cabeca.monta_cabeca(); add('cabeca',ca); dup('orelha',o); add('cabelo',cb)
     # ---- cachecol ----
     co=lambda p:[('spine_03',.75),('neck_01',.25)]
-    ch=anel((0,.004,1.372),.105,.100,.036,14,6,CE['cachecol'],co,rec=(0,0,1,.5),gz=.034,onda=lambda t:.020*math.cos(TAU*t)); ch.junta(anel((0,-.012,1.342),.132,.130,.040,14,6,CE['cachecol'],co,rec=(0,0,1,.5),gz=.040,onda=lambda t:.030*math.cos(TAU*t)-.006*math.sin(2*TAU*t)))
-    ch.junta(tubo([V(.055,.125,1.35),V(.075,.165,1.25),V(.070,.180,1.12),V(.085,.200,.98)],[.045,.062,.070,.060],6,CE['cachecol'],lambda p,i:[('spine_03',1.)],rec=(0,.5,1,1),ref=V(0,1,0),ach=.22)); add('cachecol',ch)
+    ch=anel((0,.004,1.372),.105,.100,.036,14,6,CE['cachecol'],co,rec=(0,0,1,.5),gz=.034,onda=lambda t:.020*math.cos(TAU*t)); ch.junta(anel((0,-.012,1.342),.132,.130,.040,14,6,CE['cachecol'],co,rec=(0,0,1,.5),gz=.040,onda=lambda t:.034*math.cos(TAU*t)-.026*max(0,1-abs(t-.5)/.12)-.008*math.sin(2*TAU*t)))
+    add('cachecol',ch)
     # ---- tronco ----
     R=[(1.385,.085,.080,.085,0,'spine_03'),(1.350,.165,.108,.112,.10,'spine_03'),(1.300,.200,.135,.130,.22,'spine_03'),(1.225,.198,.150,.136,.40,'spine_03'),(1.140,.172,.134,.122,.60,'spine_02'),(1.050,.148,.112,.110,.80,'spine_01'),(.965,.146,.108,.112,1.,'pelvis')]
     def bt(p,i):
@@ -64,22 +38,22 @@ def monta():
     # ---- cinto, fivela, bolsa ----
     ci=loft([dict(c=(0,.008,z),rx=a,rf=f,rb=b,v=v,p=2.5) for z,a,f,b,v in((1.002,.150,.113,.115,0),(.998,.163,.128,.130,.08),(.938,.170,.134,.136,.92),(.934,.155,.12,.12,1.))],16,CE['cinto'],'pelvis')
     g=(0,0,.5,.5); y=-.132
-    for c,h in(((0,y,1.000),(.052,.011,.011)),((0,y,.936),(.052,.011,.011)),((-.043,y,.968),(.010,.011,.036)),((.043,y,.968),(.010,.011,.036)),((.004,y-.006,.968),(.040,.007,.007))): ci.junta(caixa(c,h,CE['misc'],'pelvis',.004,rec=g))
+    for c,h in(((0,y,1.000),(.052,.011,.011)),((0,y,.936),(.052,.011,.011)),((-.043,y,.968),(.010,.011,.036)),((.043,y,.968),(.010,.011,.036))): ci.junta(caixa(c,h,CE['misc'],'pelvis',.004,rec=g))
     E=np.array([[math.cos(.5),-math.sin(.5),0],[math.sin(.5),math.cos(.5),0],[0,0,1]]).T; ci.junta(caixa((-.182,-.088,.905),(.056,.036,.062),CE['misc'],[('pelvis',.7),('thigh_r',.3)],.014,E,rec=(.5,0,1,.5))); add('cinto',ci)
     # ---- ombreiras ----
-    om=J['upperarm_l'][0]; ob=[('clavicle_l',.62),('upperarm_l',.38)]; ang=.55; Xo=V(math.cos(ang),0,-math.sin(ang)); Zo=V(math.sin(ang),0,math.cos(ang)); Yo=V(0,1,0); omb=M()
-    for c0,rx,ry,h,a0,rec in((om+Xo*.055-Zo*.030,.104,.116,.075,.26,(0,.5,1,1)),(om+Xo*.012+Zo*.012,.118,.132,.098,.10,(0,0,1,.5))):
-        L=[]
-        for i,t in enumerate((.12,.42,.75,1.02,1.25,1.42)): a=t*math.pi/2.9; L.append(dict(c=c0+Zo*(h*math.cos(a)*1.0),rx=rx*math.sin(a)/math.sin(1.42*math.pi/2.9),ry=ry*math.sin(a)/math.sin(1.42*math.pi/2.9),X=Xo,Y=Yo,v=i/5))
-        L[-1]['rx']*=1.05; L[-1]['ry']*=1.05
-        omb.junta(loft(L,12,CE['ombro'],lambda p,i:ob,rec=rec,tampa=(1,0),p=2.3)); u=L[-1]; omb.junta(anel(u['c'],u['rx'],u['ry'],.013,14,5,CE['misc'],ob,rec=g,X=Xo,Y=Yo))
-    # crista
-    dup('ombreira',omb)
+    om=J['upperarm_l'][0]; ob=[('clavicle_l',.45),('upperarm_l',.55)]; ang=.62; Xo=V(math.cos(ang),0,-math.sin(ang)); Zo=V(math.sin(ang),0,math.cos(ang)); Yo=V(0,1,0); omb=M(); c0=om+Xo*.028-Zo*.020; L=[]
+    def fo_(P,i,u): return P
+    for i,(t,kx) in enumerate(((.16,1),(.46,1),(.78,1),(1.05,1),(1.28,1),(1.42,1.03))): q_=t*math.pi/2.9; e_=math.sin(1.42*math.pi/2.9); L.append(dict(c=c0+Zo*.122*math.cos(q_)+Xo*.018*(i/5)**2,rx=.136*math.sin(q_)/e_*kx,ry=.138*math.sin(q_)/e_*kx,X=Xo,Y=Yo,v=i/5))
+    omb.junta(loft(L,12,CE['ombro'],lambda p,i:ob,rec=(0,0,1,.5),tampa=(1,0),p=2.5)); u=L[-1]; omb.junta(anel(u['c'],u['rx']*1.0,u['ry']*1.0,.013,14,5,CE['ombro'],ob,rec=(0,.55,1,.95),X=Xo,Y=Yo,gz=.017)); dup('ombreira',omb)
+    # ---- correias de couro por cima do ombro, com botao ----
+    cb_=lambda p,i:[('spine_03',.75),('clavicle_l',.25)] if p[2]>1.24 else [('spine_03',1.)]
+    co_=tubo([V(.146,-.150,1.262),V(.144,-.146,1.292),V(.140,-.128,1.335),V(.136,-.060,1.378),V(.136,.030,1.386),V(.138,.112,1.335),V(.136,.142,1.25),V(.120,.134,1.13),V(.100,.122,1.00)],[.022,.030,.031,.030,.030,.029,.026,.024,.022],6,CE['cinto'],cb_,rec=(0,0,1,1),ref=[V(0,-1,.0),V(0,-1,.3),V(0,-.7,.7),V(0,-.3,1),V(0,.3,1),V(0,.8,.6),V(0,1,.1),V(0,1,0),V(0,1,0)],ach=.36)
+    co_.junta(tubo([V(.141,-.139,1.315),V(.141,-.156,1.322)],[.016,.012],8,CE['misc'],[('spine_03',.75),('clavicle_l',.25)],rec=(.12,.04,.34,.14),ref=V(0,0,1))); dup('correia',co_)
     # ---- bracos ----
     a,c,p=J['upperarm_l'][0],J['upperarm_l'][1],J['lowerarm_l'][1]
-    br=membro(a-(c-a)*.12,c+(c-a)*.02,[(0,.066,.070,0,0),(.22,.080,.084,0,.10),(.45,.078,.082,0,.24),(.60,.082,.084,0,.33),(.62,.092,.096,0,.35),(.72,.090,.094,0,.42),(.74,.082,.086,0,.44),(.76,.092,.096,0,.46),(.90,.088,.092,0,.56),(.98,.068,.072,0,.62),(1.05,.056,.060,0,.64)],10,CE['braco'],'upperarm_l',tampa=(1,1))
-    br.junta(membro(c-(p-c)*.10,p,[(0,.056,.060,0,.64),(.16,.072,.076,.006,.70),(.38,.080,.082,.006,.80),(.60,.070,.072,0,.92),(1.,.050,.052,0,1.)],10,CE['braco'],'lowerarm_l',tampa=(1,0))); dup('braco',br)
-    bc=membro(c+(p-c)*.36,p+(p-c)*.06,[(0,.080,.082,0,0),(.02,.102,.104,0,.04),(.12,.100,.102,0,.14),(.60,.082,.084,0,.62),(.92,.073,.075,0,.92),(1.,.060,.062,0,1.)],10,CE['bracel'],'lowerarm_l'); dup('bracelete',bc)
+    br=membro(a-(c-a)*.12,c+(c-a)*.02,[(0,.070,.074,0,0),(.22,.086,.092,0,.10),(.45,.090,.094,0,.24),(.60,.094,.097,0,.33),(.62,.104,.107,0,.35),(.71,.102,.105,0,.42),(.73,.090,.094,0,.44),(.76,.102,.106,0,.46),(.86,.106,.110,0,.52),(.96,.100,.104,0,.58),(1.0,.080,.084,0,.62),(1.05,.066,.070,0,.64)],10,CE['braco'],'upperarm_l',tampa=(1,1))
+    br.junta(membro(c-(p-c)*.10,p,[(0,.066,.070,0,.64),(.16,.084,.090,.006,.70),(.38,.090,.094,.006,.80),(.60,.074,.078,0,.92),(1.,.050,.052,0,1.)],10,CE['braco'],'lowerarm_l',tampa=(1,0))); dup('braco',br)
+    bc=membro(c+(p-c)*.50,p+(p-c)*.10,[(0,.070,.074,0,0),(.02,.088,.092,0,.04),(.34,.080,.084,0,.34),(.36,.090,.094,0,.38),(.50,.088,.092,0,.50),(.52,.076,.080,0,.54),(.92,.070,.074,0,.92),(1.,.058,.062,0,1.)],10,CE['bracel'],'lowerarm_l'); dup('bracelete',bc)
     # ---- maos fechadas ----
     d=un(p-c); X,Y=eixos(d); X=X*np.sign(X[0]); E=np.stack([X,Y,-d],1); h0=J['hand_l'][0]; ma=caixa(h0+d*.056,(.047,.064,.058),CE['mao'],'hand_l',.016,E,rec=(0,0,.5,1))
     for i in range(4): ma.junta(caixa(h0+d*(.102)-X*.032+Y*(-.047+.031*i),(.042,.0152,.029),CE['mao'],'hand_l',.006,E,rec=(.5,0,1,.5)))
@@ -108,20 +82,18 @@ def monta():
     ma.junta(membro((0,0,y0+.145),(0,0,y0+.10),[(0,.018,.018),(.5,.044,.044),(1,.05,.05)],8,CE['misc'],H,rec=g,tampa=(1,0))); ma.junta(membro((0,0,y0-.10),(0,0,y0-.18),[(0,.052,.052),(.35,.050,.050),(.5,.034,.034),(.8,.036,.036),(1,.026,.026)],8,CE['misc'],H,rec=g)); ma.junta(membro((0,0,-.37),(0,0,-.46),[(0,.026,.026),(.3,.036,.036),(.7,.036,.036),(1,.016,.016)],8,CE['misc'],H,rec=g,tampa=(1,1))); add('martelo',ma)
     return PC
 # ================= PINTURA =================
-AZ,CR,OU,AC,CO,PE,CA,EC=(44,72,124),(200,184,150),(190,142,62),(128,132,142),(110,72,46),(214,152,112),(190,140,74),(58,54,66)
+AZ,CR,OU,AC,CO,PE,CA,EC=(42,72,138),(214,198,166),(214,152,54),(142,144,152),(112,70,44),(226,152,108),(190,140,74),(58,54,66)
 def atlas():
     X,Yy=np.meshgrid(np.arange(T),np.arange(T)); C=[None]*16
-    # rosto (u .5 = frente)
-    c=base(PE,cima=.10,baixo=.20,br=.03,sx=30,sy=12); bl=lambda x,y,sx,sy:np.exp(-((X-x)/sx)**2-((Yy-y)/sy)**2)
-    lz=1+.10*bl(256,150,60,45)+.10*bl(256,262,14,40)+.08*(bl(205,300,26,16)+bl(307,300,26,16))-.22*(bl(212,246,34,14)+bl(300,246,34,14))-.18*(bl(180,372,22,60)+bl(332,372,22,60))-.16*bl(256,350,40,8)-.30*np.clip((Yy-452)/60,0,1); c=tom(c,lz); c=mist(c,np.ones_like(c)*V3(.86,.42,.32),.28*(bl(198,322,26,20)+bl(314,322,26,20)+.6*bl(256,322,14,12)))
+    # rosto: projetado de frente (cabeca.py): px = 256+x*1.707 ; py = (275-z)*1.28
+    bl=lambda x,y,sx,sy:np.exp(-((X-x)/sx)**2-((Yy-y)/sy)**2)
+    c=base((234,156,110),cima=.06,baixo=.06,br=.018,sx=40,sy=16); px=lambda x,z:(256+x*1.707,(275-z)*1.28); c=tom(c,1-.10*bl(*px(0,40),190,40)); c=mist(c,np.ones_like(c)*V3(.86,.42,.32),.14*(bl(*px(62,150),34,22)+bl(*px(-62,150),34,22)))
     for k in(1,-1):
-        x=lambda a:256+k*a; ol=mk(poli([(x(20),250),(x(32),236),(x(52),234),(x(70),246),(x(52),258),(x(32),259)]),b=.6); c=mist(c,np.ones_like(c)*V3(.93,.92,.90),ol); ir=mk(lambda d,q:d.ellipse([(x(43)-11)*q,235*q,(x(43)+11)*q,259*q],fill=255))*ol; c=mist(c,np.ones_like(c)*V3(.13,.36,.74),ir); c=mist(c,np.ones_like(c)*V3(.35,.68,.95),mk(lambda d,q:d.ellipse([(x(43)-7)*q,247*q,(x(43)+7)*q,258*q],fill=255),b=1.5)*ol); c=mist(c,np.zeros_like(c)+.04,mk(lambda d,q:d.ellipse([(x(43)-5)*q,241*q,(x(43)+5)*q,252*q],fill=255))*ol); c=mist(c,np.ones_like(c),mk(lambda d,q:d.ellipse([(x(43)-6)*q,239*q,(x(43)-1)*q,244*q],fill=255)))
-        c=mist(c,np.ones_like(c)*V3(.20,.09,.06),mk(linha([(x(17),250),(x(31),235),(x(52),232),(x(73),245)],5.5),b=.5)); c=mist(c,np.ones_like(c)*V3(.55,.28,.18),.7*mk(linha([(x(30),262),(x(52),262),(x(66),253)],2.5),b=.8))
-        c=mist(c,np.ones_like(c)*V3(.42,.23,.09),mk(poli([(x(13),226),(x(18),212),(x(48),202),(x(80),214),(x(84),224),(x(50),215),(x(20),230)]),b=.7)); c=mist(c,np.ones_like(c)*V3(.70,.44,.18),.7*mk(linha([(x(22),214),(x(48),206),(x(72),213)],3),b=1))
-        c=mist(c,np.ones_like(c)*V3(.45,.20,.13),.9*mk(lambda d,q:d.ellipse([(x(8)-4)*q,326*q,(x(8)+4)*q,331*q],fill=255),b=.8))
-    c=mist(c,np.ones_like(c)*V3(.40,.16,.12),mk(linha([(222,370),(240,366),(256,369),(272,366),(290,370)],4.5),b=.6)); c=mist(c,np.ones_like(c)*V3(.82,.46,.36),.75*mk(poli([(232,374),(280,374),(268,385),(244,385)]),b=1.5))
-    bb=mk(poli([(226,402),(238,394),(256,398),(274,394),(286,402),(280,436),(256,456),(232,436)]),b=2); c=mist(c,base((178,116,46),br=.16,sx=3,sy=16),bb*.95); c=mist(c,np.ones_like(c)*V3(.62,.38,.15),.8*mk(poli([(212,356),(256,346),(300,356),(296,363),(256,354),(216,363)]),b=1.4))
-    som=np.clip((np.abs(X-256)-90)/70,0,1); c=mist(c,c*V3(.84,.77,.76),som*.8); C[0]=c
+        q=lambda *P:[px(k*x,z) for x,z in P]; ol=mk(poli(q((24,188),(34,200),(60,202),(72,194),(62,184),(34,183))),b=.5); c=mist(c,np.ones_like(c)*V3(.95,.95,.94),ol); cx,cy=px(k*48,193); el=lambda r,dx=0,dy=0:mk(lambda d,w:d.ellipse([(cx+dx-r)*w,(cy+dy-r)*w,(cx+dx+r)*w,(cy+dy+r)*w],fill=255),b=.4)
+        c=mist(c,np.ones_like(c)*V3(.06,.34,.74),el(15.5)*ol); c=mist(c,np.ones_like(c)*V3(.16,.60,.95),el(8,0,6)*ol); c=mist(c,np.zeros_like(c)+.03,el(6.5)*ol); c=mist(c,np.ones_like(c),el(2.6,-5,-5)*ol)
+        c=mist(c,np.ones_like(c)*V3(.13,.07,.05),mk(linha(q((22,187),(34,201),(60,203),(76,193)),5.5),b=.4)); c=mist(c,np.ones_like(c)*V3(.52,.26,.17),.8*mk(linha(q((30,181),(60,182),(72,190)),3),b=.7))
+    bo=[(-52,117),(-46,111),(-24,111),(0,108),(24,111),(46,111),(52,117)]; c=mist(c,np.ones_like(c)*V3(.36,.15,.10),mk(linha([px(*p) for p in bo],4.6),b=.5)); c=mist(c,np.ones_like(c)*V3(.80,.44,.34),.55*mk(poli([px(*p) for p in((-26,108),(26,108),(18,98),(-18,98))]),b=2))
+    c=tom(c,np.where(Yy>.89*T,.74+.26*np.clip((Yy/T-.89)/.09,0,1),1.)); C[0]=c
     # tunica
     c=base(AZ,cima=.22,baixo=.30); XX=X*2.25; q=np.abs(((XX+Yy)%72)-36)<2.6; q2=np.abs(((XX-Yy)%72)-36)<2.6; ls=G((q|q2).astype(float),.9); al=((XX+Yy)%72-36)/36*((XX-Yy)%72-36)/36; c=tom(c,1-.38*ls+.10*np.roll(ls,3,0)+.06*(1-np.abs(al)))
     pa=[(178,-9),(334,-9),(318,300),(312,520),(200,520),(194,300)]; m=mk(poli(pa)); fr=base((50,82,140),cima=.26,baixo=.30); fr=tom(fr,1+.14*bl(256,190,50,110)-.10*mk(linha([(230,300),(236,512)],10),b=7)-.12*mk(linha([(286,330),(278,512)],10),b=7)); c=mist(c,fr,m); tr=mk(linha([(178,-9),(194,300),(200,520)],19))+mk(linha([(334,-9),(318,300),(312,520)],19)); tr=np.clip(tr,0,1); c=tom(c,1-.45*np.clip(G(tr,5)*1.4-tr,0,1)); c=mist(c,base(CR,cima=.12,baixo=.35,br=.09,sx=6,sy=14),tr); c=relevo(c,tr,.25,.0)
@@ -146,21 +118,16 @@ def atlas():
     pts=mk(lambda d,k:[d.line([(x*k,112*k),((x+9)*k,112*k)],fill=255,width=3*k) for x in range(4,512,18)]); c=tom(c,1+.5*pts); 
     for y0 in(190,232,268,306,336): c=tom(c,1-.34*mk(linha([(120,y0+8),(200,y0-4),(256,y0+7),(330,y0-5),(400,y0+6)],6),b=2.5)+.22*mk(linha([(130,y0+17),(200,y0+5),(256,y0+16),(330,y0+4),(390,y0+14)],4),b=2.5))
     pt_=G((y>.90).astype(float),1.2); c=mist(c,tom(base((104,58,30),cima=0,baixo=0,br=.08),1.1),pt_*.0+G(((y>.905)).astype(float),1)); c=borda(c,G((y>.905).astype(float),.8),(226,164,100),4,.8); C[5]=c
-    # cabelo: topo touca, embaixo 4 mechas
-    f=pinc(sx=2.2,sy=70); c=tom(np.ones((T,T,3))*V3(*CA)/255,1+.09*np.clip(f,-1.4,1.4)); vt=np.where(Yy<256,Yy/230,(Yy-256)/256); c=tom(c,np.where(Yy<256,.84+.08*np.cos(X/T*TAU),.74+.42*np.exp(-((vt-.30)/.20)**2)+.16*np.exp(-((vt-.68)/.10)**2)-.22*np.clip(vt-.8,0,.2)*5)); 
-    lx=(X%128)/128; c=tom(c,np.where(Yy>=256,1+.16*np.cos((lx-.0)*TAU),1)); 
-    for i in range(4):
-        for x0,l,s in((14,4,-1),(34,3,1),(50,5,-1),(70,3,1),(92,4,-1),(112,3,1)): c=tom(c,1+.20*s*mk(linha([(i*128+x0,262),(i*128+x0+5,350),(i*128+x0-3,430),(i*128+x0+4,508)],l),b=1.1))
-    C[6]=c
+    # cabelo: paleta de tons por inclinacao da face (v 0 claro -> 1 escuro)
+    v=(Yy/T)[...,None]; ks=[(0,(250,186,72)),(.25,(240,170,56)),(.5,(204,136,38)),(.75,(150,92,24)),(1,(84,48,18))]; c=np.stack([np.interp(v[...,0],[k for k,_ in ks],[q[i]/255 for _,q in ks]) for i in range(3)],-1); c=tom(c,1+.016*np.clip(pinc(sx=5,sy=34),-1.5,1.5)); C[6]=c
     # ombreira: 2 metades
-    c=base(AC,cima=0,baixo=0,br=.022,sx=30,sy=6); w=(Yy%256)/256; c=tom(c,1.30-.62*w-.20*np.cos((X/T)*TAU*2+.6)*w); br_=np.exp(-((w-.34+.05*np.cos(X/T*TAU*3))/.07)**2); c=mist(c,np.ones_like(c)*V3(.93,.95,1.),.50*br_*(.6+.4*np.clip(pinc(sx=22,sy=3),-1,1))); 
-    ris=mk(lambda d,k:[d.line([(x*k,y_*k),((x+a)*k,(y_+b)*k)],fill=255,width=int(1.6*k)) for x,y_,a,b in [(rng.randint(0,500),rng.randint(20,500),rng.randint(-26,26),rng.randint(4,20)) for _ in range(34)]]); c=tom(c,1-.35*ris+.35*np.roll(ris,2,0)); fx=np.exp(-((w-.80)/.018)**2)+np.exp(-((w-.72)/.012)**2); c=tom(c,1-.5*np.exp(-((w-.77)/.022)**2)+.25*np.exp(-((w-.735)/.014)**2)+.3*np.clip((w-.95)*20,0,1))
-    rb=mk(lambda d,k:[d.ellipse([(x-8)*k,(y_-8)*k,(x+8)*k,(y_+8)*k],fill=255) for y_ in(226,482) for x in range(21,512,43)]); c=tom(c,1-.5*np.clip(np.roll(G(rb,2),4,0)-rb,0,1)); c=mist(c,base(OU,cima=0,baixo=0,br=.04)*1.05,rb); c=borda(c,rb,(255,244,190),4,1); C[7]=c
+    c=base((150,151,158),cima=0,baixo=0,br=.018,sx=30,sy=6); w=(Yy%256)/256; c=tom(c,np.where(Yy<256,1.26-.56*w-.12*np.cos((X/T)*TAU*2+.6)*w,1.16-.34*w)); lu=np.exp(-((w-.42+.10*np.cos(X/T*TAU*2))/.10)**2)*(Yy<256)*(.55+.45*np.cos(X/T*TAU*2-.7)); c=mist(c,np.ones_like(c)*V3(.95,.95,.98),.42*np.clip(lu,0,1)); c=tom(c,1-.38*np.exp(-((w-.86)/.05)**2)*(Yy<256))
+    ris=mk(lambda d,k:[d.line([(x*k,y_*k),((x+a)*k,(y_+b)*k)],fill=255,width=int(1.5*k)) for x,y_,a,b in [(rng.randint(0,500),rng.randint(20,220),rng.randint(-26,26),rng.randint(4,16)) for _ in range(12)]]); c=tom(c,1-.22*ris+.22*np.roll(ris,2,0)); C[7]=c
     # bracelete
-    c=base((112,66,36),cima=.12,baixo=.25,br=.10,sx=12,sy=12); c=tom(c,1+.14*np.cos((X/T-.5)*TAU)); pl=mk(lambda d,k:d.polygon([(a*k,b*k) for a,b in((186,70),(326,70),(336,250),(256,452),(176,250))],fill=255)); c=tom(c,1-.5*np.clip(G(pl,7)*1.5-pl,0,1)); c=mist(c,tom(base(AC,cima=.35,baixo=.35,br=.05),1+.25*(X<256)-.10),pl); c=borda(c,pl,(240,244,255),7,.9); c=tom(c,1-.35*mk(linha([(256,80),(256,440)],4),b=1)+.3*mk(linha([(261,80),(261,440)],3),b=1))
-    for y0 in(150,330,440):
-        L=np.exp(-((Yy-y0)/17.)**8)*(1-pl); c=mist(c,base((82,46,26),cima=0,baixo=0,br=.08),L); c=borda(c,L,(206,142,84),4,.8); r=mk(lambda d,k:[d.ellipse([(x-9)*k,(y0-9)*k,(x+9)*k,(y0+9)*k],fill=255) for x in(60,130,382,452)])*(1-pl); c=mist(c,base(OU,cima=0,baixo=0,br=.03),r); c=borda(c,r,(255,244,190),4,1)
-    e=G((y<.13).astype(float),.8); c=mist(c,tom(base((150,94,52),cima=0,baixo=0,br=.08),1.1),e); c=borda(c,e,(236,180,116),5,.9); C[8]=c
+    c=base((116,70,42),cima=.16,baixo=.22,br=.08,sx=26,sy=7); c=tom(c,1+.16*np.cos((X/T-.5)*TAU))
+    for y0 in(18,176,196,262): c=tom(c,1-.40*mk(linha([(0,y0),(170,y0+5),(340,y0-3),(512,y0)],7),b=2)+.26*mk(linha([(0,y0+9),(170,y0+14),(340,y0+6),(512,y0+9)],5),b=1.5))
+    for y0,s_ in((300,1),(352,-1),(410,1)): c=tom(c,1-.34*mk(linha([(0,y0),(256,y0+34*s_),(512,y0)],7),b=2.2)+.20*mk(linha([(0,y0+10),(256,y0+10+34*s_),(512,y0+10)],5),b=2))
+    C[8]=c
     # mao: esquerda palma/dorso couro, direita dedos (couro no topo, pele na ponta)
     c=base((104,60,34),cima=.2,baixo=.35,br=.10,sx=12,sy=12); D=np.clip((X-256)/256,0,1); pd=tom(base(PE,cima=0,baixo=0,br=.04),1.1-.35*(Yy%256)/256); mk_=G(((X>256)&((Yy%256)>104)).astype(float),1.2); c=mist(c,pd,mk_); c=tom(c,1-.45*np.exp(-(((Yy%256)-104)/7.)**2)*(X>256)); 
     ln=np.clip(sum(np.exp(-((X-a)/3.)**2) for a in(66,128,190))*(X<256)*(Yy>200),0,1); c=tom(c,1-.4*ln); c=tom(c,1+.35*(np.exp(-((X-128)/90.)**2)*np.exp(-((Yy-120)/60.)**2))*(X<256)); e=((X%256<9)|(X%256>247)|(Yy%256<9)).astype(float); c=tom(c,1+.30*G(e,2)); C[9]=c
@@ -186,7 +153,7 @@ def atlas():
     # misc
     c=np.zeros((T,T,3)); h=T//2; o=base(OU,h,h,cima=.25,baixo=.45,br=.10,sx=16,sy=5); o=tom(o,1+.22*np.exp(-((np.arange(h)[:,None]-60)/18.)**2)*np.ones((h,h))); c[:h,:h]=o
     b_=base((134,82,44),h,h,cima=.22,baixo=.35,br=.10,sx=12,sy=9); ab=mk(poli([(0,0),(256,0),(256,96),(150,132),(106,132),(0,96)]),h,h); b_=tom(b_,1-.55*np.clip(np.roll(G(ab,4),7,0)-ab,0,1)); b_=mist(b_,base((164,104,58),h,h,cima=.2,baixo=.2,br=.1),ab); b_=borda(b_,ab,(240,186,120),5,.9); r=mk(lambda d,k:d.ellipse([112*k,96*k,144*k,128*k],fill=255),h,h); b_=mist(b_,base(OU,h,h,cima=0,baixo=0),r); b_=borda(b_,r,(255,244,190),5,1); c[:h,h:]=b_
-    a_=base(AC,h,h,cima=.32,baixo=.42,br=.06,sx=14,sy=6); xx,yy=np.meshgrid(np.arange(h),np.arange(h)); a_=tom(a_,1+.22*(xx<128)-.12); e=(np.abs((xx-128)/112.)**1.7+np.abs((yy-128)/122.)**1.7); a_=mist(a_,np.ones_like(a_)*V3(.90,.68,.24),G((e>.80).astype(float),1.5)*.95); a_=tom(a_,1-.4*np.exp(-((e-.76)/.05)**2)+.4*np.exp(-((xx-128)/4.)**2)*(e<.7)); c[h:,:h]=a_
+    a_=base(AC,h,h,cima=.32,baixo=.42,br=.06,sx=14,sy=6); xx,yy=np.meshgrid(np.arange(h),np.arange(h)); a_=tom(a_,1+.22*(xx<128)-.12); e=(np.abs((xx-128)/112.)**1.7+np.abs((yy-128)/122.)**1.7); a_=mist(a_,np.ones_like(a_)*V3(.62,.62,.66),G((e>.80).astype(float),1.5)*.95); a_=tom(a_,1-.4*np.exp(-((e-.76)/.05)**2)+.4*np.exp(-((xx-128)/4.)**2)*(e<.7)); c[h:,:h]=a_
     c[h:,h:]=base((64,38,24),h,h,cima=.4,baixo=.2,br=.10); C[15]=c
     A=np.zeros((T*4,T*4,3))
     for i in range(16): A[(i//4)*T:(i//4+1)*T,(i%4)*T:(i%4+1)*T]=C[i]

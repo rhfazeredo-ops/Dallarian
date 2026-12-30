@@ -8,6 +8,7 @@ def rot(a,b):
     a=un(a);b=un(b);v=np.cross(a,b);c=a@b; 
     if c<-.9999: return -np.eye(3)
     K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+c)
+FACE={'ca':13,'cabe':13,'orel':2,'ombr':30,'joel':10,'bota':34,'ol':2,'orr':2,'h':2}
 RIG={}; MOV=pickle.load(open('/home/claude/corpo50/mov.pkl','rb')); RE=MOV['rest']
 PAI=dict(pelvis='Root',spine_01='pelvis',spine_02='spine_01',spine_03='spine_02',neck_01='spine_03',head='neck_01')
 for s in'lr': PAI.update({f'clavicle_{s}':'spine_03',f'upperarm_{s}':f'clavicle_{s}',f'lowerarm_{s}':f'upperarm_{s}',f'hand_{s}':f'lowerarm_{s}',f'thigh_{s}':'pelvis',f'calf_{s}':f'thigh_{s}',f'foot_{s}':f'calf_{s}',f'ball_{s}':f'foot_{s}'})
@@ -60,8 +61,8 @@ def blender(P,atlas='atlas.png'):
         k=0
         for pl,us in zip(me.polygons,m.UV):
             for li,u in zip(pl.loop_indices,us): uv.data[li].uv=u
-        import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces) if n not in('saia_',) else None; bm.to_mesh(me); bm.free()
-        me.materials.append(mt); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); o.parent=R; me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(48)); O[n]=o
+        import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces) if n not in('cabelo','h') else None; bm.to_mesh(me); bm.free()
+        me.materials.append(mt); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); o.parent=R; me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(2 if n=='cabelo' else FACE.get(n[:4],48))); O[n]=o
     return R,O
 def aplica(P,O,T):
     for n,m in P.items():

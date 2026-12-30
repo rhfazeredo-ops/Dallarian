@@ -18,3 +18,7 @@ Lições: cor do pano fica em blocos simples e o volume vai pintado; mechas de c
 saia precisa de peso alto na coxa **só na frente** (`bs`), senão a perna atravessa; ombreira pesa mais na clavícula que no braço;
 posição em int16 usa fator 16000 (altura até 2,04), com 20000 a cabeça estoura.
 Precisa de `mov.pkl` (movimentos convertidos por `aventura40/corpo3d/`).
+
+**Cabeça (`cabeca.py`)**: facetada, vértice a vértice, medida na folha do dono (frente dá x e z, lado dá profundidade e z).
+Cada plano do cabelo recebe o tom na mão (`c m e x`, claro a escuro) e sombreamento reto. Tubos e mechas onduladas ele recusou.
+Quando houver folha de referência dele, medir em pixels e modelar em cima dela; `cabver.py` compara os dois lado a lado.
