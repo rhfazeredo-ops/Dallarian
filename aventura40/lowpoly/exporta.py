@@ -27,6 +27,6 @@ def guia(fundo,cor,arq,nomes=True):
         for us in m.UV: p=[(u*2048,(1-v)*2048) for u,v in us]; d.line(p+[p[0]],fill=cor,width=1)
     ft=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',26)
     if nomes:
-        for i,n in enumerate(('ROSTO (frente no meio)','TUNICA (frente no meio)','SAIA','BRACO','PERNA','BOTA','CABELO','OMBREIRA','BRACELETE','MAO','CINTO','CACHECOL','MARTELO frente','MARTELO lados','CABO','OURO | BOLSA / JOELHO | SOLA')): x,y=(i%4)*512,(i//4)*512; d.rectangle((x,y,x+511,y+511),outline=(255,60,60),width=3); d.rectangle((x+6,y+470,x+16+len(n)*17,y+506),fill=(20,20,24)); d.text((x+11,y+473),n,font=ft,fill=(255,255,255))
+        for i,n in enumerate(('ROSTO (frente no meio)','TUNICA (frente no meio)','SAIA','BRACO','PERNA','BOTA','CABELO','OMBREIRA','BRACELETE','MAO','CINTO','CACHECOL','MARTELO frente','MARTELO lados','CABO','OURO | BOLSA / JOELHO | SOLA')): x,y=(i%4)*512,(i//4)*512; d.rectangle((x,y,x+511,y+511),outline=(255,60,60),width=3); d.rectangle((x+6,y+470,x+16+len(n)*21,y+506),fill=(20,20,24)); d.text((x+11,y+473),n,font=ft,fill=(255,255,255))
     g.save(arq)
 guia(Image.new('RGB',(2048,2048),(225,225,225)),(60,60,70),'/home/claude/saida/dallarian_uv_em_branco.png'); guia(im,(255,255,255),'/tmp/uvp.png',False)
