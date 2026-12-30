@@ -37,3 +37,7 @@ def paleta(cels,n=48):   # mesma paleta para todos os quadros
     for c in cels:
         q=np.array(Image.fromarray(c[...,:3]).quantize(palette=P,dither=0).convert('RGB')); r.append(contorno(np.dstack([q,c[...,3]])))
     return r
+
+def respira(L,i,a=.028):   # parado: o corpo sobe e desce de leve, mais em cima do que no pe
+    k=[0,.6,1,.6][i%4]*a; bpy.context.view_layer.update()
+    for o in L: m=o.matrix_local.copy(); m.translation.z*=1+k; o.matrix_local=m

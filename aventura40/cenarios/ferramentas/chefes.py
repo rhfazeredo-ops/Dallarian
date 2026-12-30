@@ -84,6 +84,8 @@ def pose(J,f,mo):
     if mo=='pose': p=mist(J['anda'],J['anda'],0); w=.012*S(f*TAU); p.update(hr=(-.5,-.06,.74+w),hl=(.5,-.06,.74+w)); return p
     if mo=='bate': return trilha(J['bate'],f)
     if mo=='mag': return trilha(J['mag'],f)
+    if globals().get('IDLE') and not MORTO:   # parado em guarda: arma na mao como ao andar, so respirando
+        p=mist(J['anda'],J['anda'],0); w=.018*S(f*TAU); p['hr']=(p['hr'][0],p['hr'][1],p['hr'][2]+w); p['hl']=(p['hl'][0],p['hl'][1],p['hl'][2]+w); return p
     p=mist(J['anda'],J['anda'],0); p.update(hr=(-.6,-.12,1.0),hl=(.6,-.1,1.0),wd=(-.12,-.15,-1),wl=(.12,-.6,-1)); return p
 MORTO=0; DZ=dict(perjuro=.3,quebracla=.2,eclipsada=.4,najtess=.4,inverno=.6,vorgath=0,vharen=.4,vharen2=.2,hroth=.2,aldric=.4,ysmere=.6,isaldra=.6,elyra=.4,malvek=.5).get(NOME,1)   # pulo menor de quem encosta no alto do quadro
 class Q_: pass

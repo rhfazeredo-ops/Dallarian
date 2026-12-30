@@ -3,10 +3,13 @@ const PES=new URLSearchParams(location.search);
 // ---------- sprites: folha base + troca exata de cores ----------
 const rampa=c=>{const o=[];for(const[f,m,a]of[[.5,.3,[58,40,110]],[.76,.14,[70,52,120]],[1,0,[0,0,0]],[1.17,.12,[255,240,196]]])o.push(c.map((v,i)=>Math.floor(lim(v*f*(1-m)+a[i]*m,0,255))));o.push(o[0].map((v,i)=>Math.floor(Math.max(0,Math.min(255,c[i]*.5))*.7*.42+[58,40,110][i]*.3*.42+[22,16,40][i]*.5)));return o};
 const chaveCor=(b,c)=>c?b+'|'+Object.keys(c).map(k=>k+c[k].join('.')).join(','):b,DONO={};
-async function folha(b,c){const k=chaveCor(b,c);if(I[k])return k;await img(b);if(!c)return k;const im=I[b],cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const h=cv.getContext('2d',{willReadFrequently:true});h.drawImage(im,0,0);trocaCor(h,cv.width,cv.height,b,c);if(c.brilho)aura(h,cv.width,cv.height,c.brilho);I[k]=cv;return k}
+// folha de parado: <nome>_i, 4 quadros respirando (gente/fera.py, bando.py e chefes.py com 'idle')
+const semI=k=>k.replace(/_i(?=\||$)/,''),comI=k=>k.replace(/^[^|]+/,'$&_i'),paradaI=o=>{const k=comI(o.sp);return I[k]?k:0},quadroI=o=>Math.floor(gt*3.4+(o.fI===undefined?o.fI=Math.random()*4:o.fI))%4;
+async function folha(b,c){if(CEL[b+'_i'])await folha1(b+'_i',c).catch(()=>0);return folha1(b,c)}
+async function folha1(b,c){const k=chaveCor(b,c);if(I[k])return k;await img(b);if(!c)return k;const im=I[b],cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const h=cv.getContext('2d',{willReadFrequently:true});h.drawImage(im,0,0);trocaCor(h,cv.width,cv.height,b,c);if(c.brilho)aura(h,cv.width,cv.height,c.brilho);I[k]=cv;return k}
 // brilho em volta da ponta acesa dos chifres: três anéis de luz, só onde está vazio
 function aura(h,w,hh,c){const d=h.getImageData(0,0,w,hh),a=new Uint32Array(d.data.buffer),T=new Set(rampa(c).slice(1,4).map(p=>((255<<24)|(p[2]<<16)|(p[1]<<8)|p[0])>>>0)),o=new Uint8Array(a.length);for(let i=0;i<a.length;i++)if(T.has(a[i])){const x=i%w,y=i/w|0;for(let v=-4;v<=4;v++)for(let u=-4;u<=4;u++){const q=u*u+v*v;if(q>17)continue;const X=x+u,Y=y+v;if(X<0||Y<0||X>=w||Y>=hh)continue;const j=Y*w+X,z=q<=5?120:q<=10?70:34;if(z>o[j])o[j]=z}}const k=((c[2]<<16)|(c[1]<<8)|c[0])>>>0;for(let i=0;i<a.length;i++)if(o[i]&&!(a[i]>>>24))a[i]=((o[i]<<24)|k)>>>0;h.putImageData(d,0,0)}
-function trocaCor(h,w_,h_,b,c){const d=h.getImageData(0,0,w_,h_),a=new Uint32Array(d.data.buffer),O=CORES[b.replace(/_g$/,'')]||{},T=new Map();
+function trocaCor(h,w_,h_,b,c){const d=h.getImageData(0,0,w_,h_),a=new Uint32Array(d.data.buffer),O=CORES[b.replace(/_i$/,'').replace(/_g$/,'')]||{},T=new Map();
  for(const m in c)if(O[m]){const x=rampa(O[m]),y=rampa(c[m]);x.forEach((p,i)=>{for(const e of[0,1,-1]){const q=((255<<24)|((p[2]+e)<<16)|((p[1]+e)<<8)|(p[0]+e))>>>0;if(!e||!T.has(q))T.set(q,((255<<24)|(y[i][2]<<16)|(y[i][1]<<8)|y[i][0])>>>0)}})}
  let u=0,v=0;for(let i=0;i<a.length;i++){const p=a[i];if(!p)continue;if(p!==u){u=p;v=T.get(p)||p}a[i]=v}h.putImageData(d,0,0)}
 const CELULA=b=>CEL[b.split('|')[0]]||[84,12,64];

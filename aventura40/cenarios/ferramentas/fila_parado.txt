@@ -1,0 +1,171 @@
+aranha_i fera.py aranha idle
+besouro_i fera.py besouro idle
+caranguejo_i fera.py caranguejo idle
+cervo_i fera.py cervo idle
+coelho_i fera.py coelho idle
+draco_i fera.py draco idle
+elemental_i fera.py elemental idle
+enguia_i fera.py enguia idle
+escorpiao_i fera.py escorpiao idle
+espectro_i fera.py espectro idle
+fungo_i fera.py fungo idle
+golem_i fera.py golem idle
+hiena_i fera.py hiena idle
+javali_i fera.py javali idle
+lagarto_i fera.py lagarto idle
+leao_i fera.py leao idle
+lobo_i fera.py lobo idle
+lodo_i fera.py lodo idle
+naga_i fera.py naga idle
+ovo_i fera.py ovo idle
+pantera_i fera.py pantera idle
+planta_i fera.py planta idle
+raposa_i fera.py raposa idle
+serpente_i fera.py serpente idle
+arqueiro_i bando.py mob arqueiro idle
+bandida_i bando.py mob bandida idle
+bandido_i bando.py mob bandido idle
+bruto_i bando.py mob bruto idle
+capitao_i bando.py mob capitao idle
+cavaleiro_i bando.py mob cavaleiro idle
+cultista_i bando.py mob cultista idle
+draconato_i bando.py mob draconato idle
+espantalho_i bando.py mob espantalho idle
+esqueleto_i bando.py mob esqueleto idle
+feiticeiro_i bando.py mob feiticeiro idle
+kobold_i bando.py mob kobold idle
+mumia_i bando.py mob mumia idle
+aranha_g_i fera.py aranha g idle
+besouro_g_i fera.py besouro g idle
+bruto_g_i bando.py mob bruto g idle
+capitao_g_i bando.py mob capitao g idle
+caranguejo_g_i fera.py caranguejo g idle
+cavaleiro_g_i bando.py mob cavaleiro g idle
+cervo_g_i fera.py cervo g idle
+draco_g_i fera.py draco g idle
+draconato_g_i bando.py mob draconato g idle
+dragao_g_i fera.py dragao g idle
+elemental_g_i fera.py elemental g idle
+enguia_g_i fera.py enguia g idle
+escorpiao_g_i fera.py escorpiao g idle
+espantalho_g_i bando.py mob espantalho g idle
+espectro_g_i fera.py espectro g idle
+esqueleto_g_i bando.py mob esqueleto g idle
+feiticeiro_g_i bando.py mob feiticeiro g idle
+fungo_g_i fera.py fungo g idle
+golem_g_i fera.py golem g idle
+hidra_g_i fera.py hidra g idle
+javali_g_i fera.py javali g idle
+lagarto_g_i fera.py lagarto g idle
+lobisomem_g_i bando.py mob lobisomem g idle
+lobo_g_i fera.py lobo g idle
+lodo_g_i fera.py lodo g idle
+naga_g_i fera.py naga g idle
+olhao_g_i fera.py olhao g idle
+pantera_g_i fera.py pantera g idle
+planta_g_i fera.py planta g idle
+rainha_g_i bando.py mob rainha g idle
+rei_g_i bando.py mob rei g idle
+serpente_g_i fera.py serpente g idle
+yeti_g_i fera.py yeti g idle
+afogado_i chefes.py afogado mob idle
+ajoelhado_i chefes.py ajoelhado mob idle
+alfaiate_i chefes.py alfaiate mob idle
+aprendiz_i chefes.py aprendiz mob idle
+arpoeiro_i chefes.py arpoeiro mob idle
+avalanche_i chefes.py avalanche mob idle
+besteira_i chefes.py besteira mob idle
+bobo_i chefes.py bobo mob idle
+canta_i chefes.py canta mob idle
+caoret_i chefes.py caoret mob idle
+carangelo_i chefes.py carangelo mob idle
+carcereiro_i chefes.py carcereiro mob idle
+cavalosem_i chefes.py cavalosem mob idle
+cavgeada_i chefes.py cavgeada mob idle
+ceifa_i chefes.py ceifa mob idle
+cervov_i chefes.py cervov mob idle
+cobrador_i chefes.py cobrador mob idle
+cochicho_i chefes.py cochicho mob idle
+corista_i chefes.py corista mob idle
+cortesa_i chefes.py cortesa mob idle
+corvorei_i chefes.py corvorei mob idle
+costurado_i chefes.py costurado mob idle
+couraca_i chefes.py couraca mob idle
+domador_i chefes.py domador mob idle
+driade_i chefes.py driade mob idle
+espadas_i chefes.py espadas mob idle
+estatuav_i chefes.py estatuav mob idle
+fiandeira_i chefes.py fiandeira mob idle
+filhote_i chefes.py filhote mob idle
+fundidor_i chefes.py fundidor mob idle
+gargula_i chefes.py gargula mob idle
+gargulao_i chefes.py gargulao mob idle
+golemau_i chefes.py golemau mob idle
+guardareal_i chefes.py guardareal mob idle
+guardavel_i chefes.py guardavel mob idle
+irmagelo_i chefes.py irmagelo mob idle
+joelhado_i chefes.py joelhado mob idle
+jurado_i chefes.py jurado mob idle
+lamento_i chefes.py lamento mob idle
+lanternao_i chefes.py lanternao mob idle
+lanterneiro_i chefes.py lanterneiro mob idle
+leito_i chefes.py leito mob idle
+lobop_i chefes.py lobop mob idle
+mamute_i chefes.py mamute mob idle
+mastim_i chefes.py mastim mob idle
+medusa_i chefes.py medusa mob idle
+medusona_i chefes.py medusona mob idle
+mergulha_i chefes.py mergulha mob idle
+mestre_i chefes.py mestre mob idle
+morsa_i chefes.py morsa mob idle
+muralha_i chefes.py muralha mob idle
+ovado_i chefes.py ovado mob idle
+penitente_i chefes.py penitente mob idle
+peregrino_i chefes.py peregrino mob idle
+pernalta_i chefes.py pernalta mob idle
+reflexo_i chefes.py reflexo mob idle
+seringa_i chefes.py seringa mob idle
+serpeo_i chefes.py serpeo mob idle
+sineiro_i chefes.py sineiro mob idle
+skarnf_i chefes.py skarnf mob idle
+skarnx_i chefes.py skarnx mob idle
+titan_i chefes.py titan mob idle
+ursop_i chefes.py ursop mob idle
+valete_i chefes.py valete mob idle
+verme_i chefes.py verme mob idle
+ch_aldric_i chefes.py aldric idle
+ch_aracna_i chefes.py aracna idle
+ch_coroa__i chefes.py coroa_ idle
+ch_eclipsada_i chefes.py eclipsada idle
+ch_elyra_i chefes.py elyra idle
+ch_esporo_i chefes.py esporo idle
+ch_grosk_i chefes.py grosk idle
+ch_guardia_i chefes.py guardia idle
+ch_homem_i chefes.py homem idle
+ch_hroth_i chefes.py hroth idle
+ch_ignarok_i chefes.py ignarok idle
+ch_ignaroth_i chefes.py ignaroth idle
+ch_inverno_i chefes.py inverno idle
+ch_isaldra_i chefes.py isaldra idle
+ch_maelor_i chefes.py maelor idle
+ch_malvek_i chefes.py malvek idle
+ch_mare_i chefes.py mare idle
+ch_morvane_i chefes.py morvane idle
+ch_morwenna_i chefes.py morwenna idle
+ch_najtess_i chefes.py najtess idle
+ch_nyxaros_i chefes.py nyxaros idle
+ch_perjuro_i chefes.py perjuro idle
+ch_quebracla_i chefes.py quebracla idle
+ch_regente_i chefes.py regente idle
+ch_remendo_i chefes.py remendo idle
+ch_sahrek_i chefes.py sahrek idle
+ch_syrith_i chefes.py syrith idle
+ch_tirano_i chefes.py tirano idle
+ch_ulfgrim_i chefes.py ulfgrim idle
+ch_urgoth_i chefes.py urgoth idle
+ch_vharen2_i chefes.py vharen2 idle
+ch_vharen3_i chefes.py vharen3 idle
+ch_vharen_i chefes.py vharen idle
+ch_vorgath_i chefes.py vorgath idle
+ch_vyrmira_i chefes.py vyrmira idle
+ch_ysmere_i chefes.py ysmere idle
