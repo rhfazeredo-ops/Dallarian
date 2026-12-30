@@ -454,3 +454,15 @@ Artes do dono recortadas por `arte_skins15.py` e depois `verde15.py` (sobras de 
 - **Parado:** todo monstro e bicho tem a folha `<nome>_i.png` (4 quadros × 8 direções, mesma célula e mesmo pé da folha normal). Gerar: `python3 fera.py raposa idle`, `bando.py X idle`, `chefes.py X idle` (lista em `fila_parado.txt`). `cores.py` copia só as que são usadas e repete a célula; `folha()` carrega a `_i` junto e o desenho usa `paradaI(o)` quando `!o.an`. Monstro novo: gerar a `_i` também (o `cores.py` avisa "sem parado").
 - **Falas da missão:** `falamiss.js`. `FALAM[herói]` tem frases por tipo de pedido (k caçar, b chefe, i trazer, t recado, e escoltar, d defender, o investigar), `f` para a entrega e `t_` por assunto. `pecasM(q)` monta nome, plural, gênero, lugar e quem pediu. Frase com {X} precisa servir para masculino e feminino, um ou muitos.
 - **Balões:** são HTML (`#bols .bol`), por cima do jogo, com letra de 14 px. Usar `bolha(dono,texto,x,y,opacidade,cor)` a cada quadro; `bolFim()` tira os que não foram pedidos. Nunca escrever fala com `fillText` no canvas do mundo: sai serrilhado.
+
+## Heróis low poly dentro do jogo (30/dez)
+
+Dallarian (`pal0`) e Lyandra (`lya0`) iniciais são modelos low poly lisos. As outras skins deles e o resto do jogo ainda são pixel.
+
+- **Fazer os quadros:** `aventura40/lowpoly/jogo/gera.py` (`HERO=dal|lya`, retoma de onde parou; `ESC=41` px do jogo por metro, 2,5x). Poses em `poses.py`. Depois `junta.py`, que monta as folhas compactas (256 cores), as peças de luz (`fx3d/`) e a tabela `lpt.js`. Folha e tabela andam sempre juntas: não interromper o `junta.py`.
+- **No jogo:** `lp.js` traduz os recortes antigos (138/160) para a folha compacta, escolhe o quadro certo (`lpAgora`), sorteia o golpe (`lpSorteia`: de lado ou de cima, no máximo 2 iguais seguidos), faz a volta à guarda (`vg1`, `vg2`, `vh2`, `vh4`, `vh6`) e desenha **todos os efeitos lisos** dos dois heróis, em qualquer skin.
+- **Cores dos efeitos:** paleta `C0` no `lp.js`; Carmesim e Estelar trocam sozinhas (`tinge`).
+- **Brilho:** `luz` e `facho` só pintam na tela; na passada do brilho (`BR_`) entram só as peças nítidas. Se um efeito estourar em branco, mexer ali.
+- `cores.py` não copia mais `pal0`/`lya0` da pasta antiga.
+- `S.lpv`: marca que o modelo novo já foi mostrado uma vez para quem usava outra roupa.
+- Testes: `testes/lp.py paladino 10,11,1,2,3,4,5,6 <direção>` e `testes/lp2.py paladino` (parado, corrida, montaria, morte, espírito, sentado).

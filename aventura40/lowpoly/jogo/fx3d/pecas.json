@@ -1,0 +1,92 @@
+{
+ "martelo": {
+  "arquivo": "martelo.png",
+  "celula": [
+   170,
+   250
+  ],
+  "ancora": [
+   85,
+   209
+  ],
+  "colunas": 1,
+  "linhas": 1,
+  "quadros": 1,
+  "ppm": 102.5
+ },
+ "escudo_luz": {
+  "arquivo": "escudo_luz.png",
+  "celula": [
+   52,
+   72
+  ],
+  "ancora": [
+   26,
+   34
+  ],
+  "colunas": 16,
+  "linhas": 1,
+  "quadros": 16,
+  "ppm": 102.5
+ },
+ "leao": {
+  "arquivo": "leao.png",
+  "celula": [
+   376,
+   320
+  ],
+  "ancora": [
+   188,
+   227
+  ],
+  "colunas": 8,
+  "linhas": 8,
+  "quadros": 8,
+  "ppm": 102.5
+ },
+ "fenix": {
+  "arquivo": "fenix.png",
+  "celula": [
+   218,
+   208
+  ],
+  "ancora": [
+   109,
+   106
+  ],
+  "colunas": 6,
+  "linhas": 16,
+  "quadros": 6,
+  "ppm": 102.5
+ },
+ "asas_fenix": {
+  "arquivo": "asas_fenix.png",
+  "celula": [
+   350,
+   292
+  ],
+  "ancora": [
+   175,
+   288
+  ],
+  "colunas": 6,
+  "linhas": 8,
+  "quadros": 6,
+  "ppm": 102.5
+ },
+ "asas_sol": {
+  "arquivo": "asas_sol.png",
+  "celula": [
+   342,
+   290
+  ],
+  "ancora": [
+   171,
+   286
+  ],
+  "colunas": 6,
+  "linhas": 8,
+  "quadros": 6,
+  "ppm": 102.5
+ }
+}
