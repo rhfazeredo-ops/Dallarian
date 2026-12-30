@@ -22,3 +22,5 @@ Precisa de `mov.pkl` (movimentos convertidos por `aventura40/corpo3d/`).
 **Cabeça (`cabeca.py`)**: facetada, vértice a vértice, medida na folha do dono (frente dá x e z, lado dá profundidade e z).
 Cada plano do cabelo recebe o tom na mão (`c m e x`, claro a escuro) e sombreamento reto. Tubos e mechas onduladas ele recusou.
 Quando houver folha de referência dele, medir em pixels e modelar em cima dela; `cabver.py` compara os dois lado a lado.
+**Corpo**: proporção robusta de MMO aprovada como direção: ombro e peito largos, cintura fina, antebraço, mão, panturrilha e bota grandes, pernas abertas.
+Fios do cabelo: poucas mechas largas e suaves; muitos fios finos ficam com cara de palha.

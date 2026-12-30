@@ -26,7 +26,12 @@ def placa(m,P,F,osso,k=1):   # F: 'tom centro v v v...' ; centro = letra do dici
         for p in w:
             h=tuple(np.round(p,6)); I.setdefault(h,None)
             if I[h] is None: I[h]=m.v(p,osso)
-        ct=np.mean(w,0); m.f([I[tuple(np.round(p,6))] for p in w],[cel(6,float(np.clip(.5+(p-ct)[0]*2+(p-ct)[1]*2,.02,.98)),float(np.clip(TOM[t]-(p-ct)[2]*1.3,.02,.97))) for p in w])
+        ct=np.mean(w,0); g=cn
+        if cn=='h' and f[0][0]=='A' and f[-1][0] in'A': g='A'
+        if cn=='h' and sum(x[0]=='L' for x in f)>=3: g='L'
+        nn_=un(np.cross(w[1]-w[0],w[2]-w[0])); dv=W(*DIR[g])-W(0,0,0); dv=un(dv*V(k,1,1)); e=un(dv-nn_*(dv@nn_)); pp=np.cross(nn_,e); pp=pp*(1 if pp[2]+.3*pp[0]*k>=0 else -1); u0=(len(m.F)*.173)%.45+.22
+        m.f([I[tuple(np.round(p,6))] for p in w],[cel(6,float(np.clip(u0+(p-ct)@pp*1.25,.01,.99)),float(np.clip(TOM[t]+(p-ct)@e*1.0,.02,.97))) for p in w])
+DIR=dict(A=(-150,-300,-190),L=(110,-250,-170),D=(-110,-170,-120),E=(-75,-110,-90),F=(0,-20,-200),T=(20,-90,-110),h=(0,-160,-230))   # fios de cada mecha
 CEN=dict(h=(0,-40,190),A=(-120,-50,205),L=(105,-60,190),D=(-140,-140,40),E=(-125,-130,-30),F=(0,-160,10),T=(0,60,300))
 def brow(m):
     n=len(m.F)//2
@@ -35,6 +40,16 @@ def brow(m):
             P=np.array([m.P[i] for i in m.F[j]]); q=np.cross(P[1]-P[0],P[2]-P[0])
             if q@(P.mean(0)-W(x,104,208))<0: m.F[j]=m.F[j][::-1]
     for j in range(len(m.F)): m.UV[j]=[cel(6,.3,.78+.02*i) for i in range(len(m.F[j]))]
+def solta(m,E,osso,k=1,ton=.16):   # E: (x,d,z,meia largura); ultima = ponta. Quina para fora
+    C=[W(e[0]*k,*e[1:3]) for e in E]; cen=W(0,-40,190); R=[]
+    for i,e in enumerate(E[:-1]):
+        t=un(C[i+1]-C[max(i-1,0)]); o=un(C[i]-cen); o=un(o-t*(o@t)); b=np.cross(t,o); h=e[3]*S*1.45; R.append([m.v(q,osso) for q in(C[i]+b*h,C[i]+o*h*.75,C[i]-b*h,C[i]-o*h*.5)])
+    tp=m.v(C[-1],osso); n=len(R)
+    for i in range(n):
+        for q in range(4):
+            a,b=R[i][q],R[i][(q+1)%4]; c=[a,b,tp] if i==n-1 else [a,b,R[i+1][(q+1)%4],R[i+1][q]]; P=np.array([m.P[z] for z in c]); nn=np.cross(P[1]-P[0],P[2]-P[0]); fora=P.mean(0)-(np.mean([m.P[z] for z in R[i]],0)+(m.P[tp] if i==n-1 else np.mean([m.P[z] for z in R[i+1]],0)))/2
+            v0=ton+(.0 if q==0 else .20 if q==1 else .6); uv=[(.965,v0+i*.10),(.975,v0+i*.10)]+([(.97,v0+.16+i*.1)] if i==n-1 else [(.975,v0+.1+i*.1),(.965,v0+.1+i*.1)]); uv=[cel(6,a_,min(b_,.95)) for a_,b_ in uv]
+            m.f(c if nn@fora>0 else c[::-1],uv if nn@fora>0 else uv[::-1])
 def monta_cabeca():
     P=dict(h0=(0,86,268),h1=(40,84,266),h2=(76,62,262),t1=(86,46,215),
       g0=(0,122,212),b0=(9,120,212),b1=(48,116,216),b2=(84,84,208),
@@ -75,4 +90,13 @@ def monta_cabeca():
         placa(h,E_,['m E E1 E2 E5','m E E2 E3 E5','e E E1 E5 E4','e E E5 E3 E6 E4','e E E2 E7 E6 E3','m E E1 E7 E2'],bx,k)
     F=dict(a=(38,-174,112),b=(-40,-174,106),c=(-57,-206,0),d=(0,-212,-52),e=(55,-206,-2),f=(0,-188,-92),g=(-67,-180,-30),h=(67,-180,-30),i=(52,-130,60),j=(-52,-130,60),u=(0,-124,-10))
     placa(h,F,['c F a e d c b','e F e h f d','e F d f g c','m F a i h e','m F b c g j','x F h u f','x F f u g','x F i u h','x F j g u'],bx)
+    # mechas soltas por cima dos blocos
+    solta(h,[(-34,98,296,7),(-84,78,246,17),(-140,8,196,17),(-190,-86,146,13),(-232,-150,120,0)],hb)
+    solta(h,[(46,82,296,6),(96,44,252,16),(146,-30,206,16),(182,-120,160,12),(212,-176,138,0)],hb)
+    solta(h,[(-12,-60,344,8),(-24,-136,300,18),(-30,-198,226,18),(-16,-196,150,14),(-34,-212,92,0)],hb)
+    for k in(1,-1):
+        solta(h,[(112,-64,116,6),(166,-134,88,15),(206,-196,48,12),(246,-226,34,0)],bx,k)
+        solta(h,[(84,-176,92,8),(118,-206,46,16),(142,-222,2,12),(140,-232,-60,0)],bx,k)
+        solta(h,[(96,-66,26,5),(136,-110,0,13),(168,-160,-46,10),(196,-190,-58,0)],bx,k)
+    solta(h,[(22,-178,84,8),(24,-200,30,15),(12,-206,-28,12),(26,-200,-88,0)],bx)
     return ca,o,h
