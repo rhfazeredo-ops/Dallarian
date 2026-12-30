@@ -23,4 +23,6 @@ Precisa de `mov.pkl` (movimentos convertidos por `aventura40/corpo3d/`).
 Cada plano do cabelo recebe o tom na mão (`c m e x`, claro a escuro) e sombreamento reto. Tubos e mechas onduladas ele recusou.
 Quando houver folha de referência dele, medir em pixels e modelar em cima dela; `cabver.py` compara os dois lado a lado.
 **Corpo**: proporção robusta de MMO aprovada como direção: ombro e peito largos, cintura fina, antebraço, mão, panturrilha e bota grandes, pernas abertas.
-Fios do cabelo: poucas mechas largas e suaves; muitos fios finos ficam com cara de palha.
+Poucas curvas: membros de 6 lados, tronco de 8, sombreado reto, quase sem dobras pintadas (~3,9 mil triângulos).
+Cabelo: só os blocos da folha, sem fios nem lascas soltas (ele achou estranho); `VOL` em `cabeca.py` controla o volume.
+Martelo de duas mãos: uma mão perto da cabeça do martelo, outra na ponta do cabo (`ABERTO`), nunca juntas como espada; golpe próprio em `GOLPE`. Prova: `pegada.py`.

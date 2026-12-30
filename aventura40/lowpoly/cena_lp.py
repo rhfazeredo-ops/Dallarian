@@ -8,7 +8,10 @@ def rot(a,b):
     a=un(a);b=un(b);v=np.cross(a,b);c=a@b; 
     if c<-.9999: return -np.eye(3)
     K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+K+K@K/(1+c)
-FACE={'ca':13,'cabe':13,'orel':2,'ombr':30,'joel':10,'bota':34,'ol':2,'orr':2,'h':2}
+FACE={'ca':13,'cabe':13,'orel':2,'ol':2,'orr':2,'h':2}
+ABERTO=.50   # distancia entre as maos no cabo (martelo de duas maos)
+_p=((-.20,-.30,.03),(-.74,-.10,.66),.50)
+GOLPE=[(0,*_p),(7,(-.15,-.20,.36),(-.42,.42,.80),.44),(12,(-.05,-.42,-.10),(.08,-.78,-.62),.28),(18,(-.05,-.42,-.13),(.08,-.74,-.67),.28),(28,*_p),(60,*_p)]   # quadro, mao direita, direcao do cabo (no peito), abertura
 RIG={}; MOV=pickle.load(open('/home/claude/corpo50/mov.pkl','rb')); RE=MOV['rest']
 PAI=dict(pelvis='Root',spine_01='pelvis',spine_02='spine_01',spine_03='spine_02',neck_01='spine_03',head='neck_01')
 for s in'lr': PAI.update({f'clavicle_{s}':'spine_03',f'upperarm_{s}':f'clavicle_{s}',f'lowerarm_{s}':f'upperarm_{s}',f'hand_{s}':f'lowerarm_{s}',f'thigh_{s}':'pelvis',f'calf_{s}':f'thigh_{s}',f'foot_{s}':f'calf_{s}',f'ball_{s}':f'foot_{s}'})
@@ -42,13 +45,14 @@ class Heroi:
             g=rot(zz,z); h=s.p('hand_'+l,s.J['hand_'+l][0]); A,t=s.T['hand_'+l]; s.T['hand_'+l]=(g@A,g@(t-h)+h); c,_=s.peg(l); s.ik(l,alvo-(c-h)); 
         c,zz=s.peg(l); g=rot(zz,z); h=s.p('hand_'+l,s.J['hand_'+l][0]); A,t=s.T['hand_'+l]; s.T['hand_'+l]=(g@A,g@(t-h)+h)
     def quadro(s,ac,f):
-        s.pose(ac,f); A,_=s.T['spine_03']; s.tr=A; o=s.p('spine_03',s.J['spine_03'][0]); n=ac.split('_')[0]
-        if n in('Jog','Sprint'): c=o+A@V(-.215,-.255,-.02); z=un(A@V(-.60,.12,.80))
-        elif n in('Idle','Walk'): c=o+A@V(-.175,-.31,-.10); z=un(A@V(-.50,-.22,.84))
-        else: c,z=s.peg('r')
-        OFF=-.22 if n in('Idle','Walk') else -.24; a=s.p('upperarm_l',s.J['upperarm_l'][0]); al=c+z*OFF; v=a-al; lim=sum(np.linalg.norm(s.J[b+'_l'][1]-s.J[b+'_l'][0]) for b in('upperarm','lowerarm'))+.05; d=np.linalg.norm(v)
+        ab=ABERTO; s.pose(ac,f); A,_=s.T['spine_03']; s.tr=A; o=s.p('spine_03',s.J['spine_03'][0]); n=ac.split('_')[0]
+        if n in('Jog','Sprint'): c=o+A@V(-.20,-.27,.0); z=un(A@V(-.80,.02,.60))
+        elif n in('Idle','Walk'): c=o+A@V(-.20,-.30,.03); z=un(A@V(-.74,-.10,.66))
+        else:   # golpe de martelo: ergue por cima do ombro, esmaga na frente (a mao de cima escorrega pelo cabo)
+            i=max(j for j in range(len(GOLPE)-1) if GOLPE[j][0]<=min(f,GOLPE[-1][0]-.01)); a0,b0=GOLPE[i],GOLPE[i+1]; u=(f-a0[0])/(b0[0]-a0[0]); u=min(max(u,0),1); u=u*u*(3-2*u) if i!=1 else u*u; q=[np.array(x)*(1-u)+np.array(y)*u for x,y in zip(a0[1:],b0[1:])]; c=o+A@q[0]; z=un(A@q[1]); ab=float(q[2])
+        OFF=-ab; SOBE=ab-.28; a=s.p('upperarm_l',s.J['upperarm_l'][0]); al=c+z*OFF; v=a-al; lim=sum(np.linalg.norm(s.J[b+'_l'][1]-s.J[b+'_l'][0]) for b in('upperarm','lowerarm'))+.05; d=np.linalg.norm(v)
         if d>lim: c=c+v/d*(d-lim)
-        s.leva('r',c,z); s.leva('l',c+z*OFF,z); c,_=s.peg('r'); X=s.T['hand_r'][0]@V(-1,0,0); X=un(X-z*(X@z)); X=un(np.cross(z,un(np.cross(X,z)))) ; Y=np.cross(z,X); s.T['MART']=(np.stack([Y,-X,z],1) if s.lado(X,Y) else np.stack([X,Y,z],1),c); return s.T
+        s.leva('r',c,z); s.leva('l',c+z*OFF,z); c,_=s.peg('r'); X=s.T['hand_r'][0]@V(-1,0,0); X=un(X-z*(X@z)); X=un(np.cross(z,un(np.cross(X,z)))) ; Y=np.cross(z,X); s.T['MART']=(np.stack([X,Y,z],1),c-z*SOBE); return s.T
     def lado(s,X,Y): return False
 def monta():
     P=D.monta(); h=Heroi(D.J); h.prep(); return P,h
@@ -62,7 +66,7 @@ def blender(P,atlas='atlas.png'):
         for pl,us in zip(me.polygons,m.UV):
             for li,u in zip(pl.loop_indices,us): uv.data[li].uv=u
         import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm,faces=bm.faces) if n not in('cabelo','h') else None; bm.to_mesh(me); bm.free()
-        me.materials.append(mt); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); o.parent=R; me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(2 if n=='cabelo' else FACE.get(n[:4],48))); O[n]=o
+        me.materials.append(mt); o=bpy.data.objects.new(n,me); bpy.context.scene.collection.objects.link(o); o.parent=R; me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(2 if n=='cabelo' else FACE.get(n[:4],8))); O[n]=o
     return R,O
 def aplica(P,O,T):
     for n,m in P.items():
