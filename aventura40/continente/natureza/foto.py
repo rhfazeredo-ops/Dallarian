@@ -1,6 +1,6 @@
 import sys,os; sys.path[:0]=['/home/claude/lowpoly']; AQ=os.path.abspath(os.path.dirname(__file__)); cwd=os.getcwd(); os.chdir('/home/claude/lowpoly'); from cena_lp import cena,cam,C3; os.chdir(AQ); sys.path.insert(0,AQ)
 import bpy,math,json,numpy as np; from pecas import *; from PIL import Image
-ESC,KR=41.,2.5; PPM=ESC*KR
+ESC,KR=41.,2.8; PPM=ESC*KR
 def material():
     m=bpy.data.materials.new('v'); m.use_nodes=True; t=m.node_tree; b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0]; a=t.nodes.new('ShaderNodeVertexColor'); a.layer_name='cor'; t.links.new(a.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.85; b.inputs['Specular IOR Level'].default_value=.12; return m
 def poe(m,mt):
@@ -14,7 +14,7 @@ def tudo(nomes,pasta='q'):
     for n in nomes:
         o,P=poe(PECAS[n](),mt); r=sc.render; r.use_border=False
         for som in(0,1):
-            k=PPM if not som else PPM*.4; X=P[:,0]; Y=P[:,2]*c+P[:,1]*s
+            k=PPM if not som else ESC; X=P[:,0]; Y=P[:,2]*c+P[:,1]*s
             if som: # sombra do sol no chao
                 L=np.array(sc.objects['sol'].matrix_world)[:3,2]; Q=P-P[:,2:3]*L/L[2]; X=np.r_[Q[:,0],P[:,0]]; Y=np.r_[Q[:,1]*s,P[:,1]*s]
             x0,x1,y0,y1=X.min()-.12,X.max()+.12,Y.min()-.12,Y.max()+.12; w,h=int(math.ceil((x1-x0)*k)),int(math.ceil((y1-y0)*k)); q=max(w,h); cx,cy=(x0+x1)/2,(y0+y1)/2
