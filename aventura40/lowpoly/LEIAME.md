@@ -29,3 +29,5 @@ Martelo de duas mãos: uma mão perto da cabeça do martelo, outra na ponta do c
 Ataque básico tem 2 golpes sorteados: `GolpeLado` e `GolpeCima`, nunca o mesmo mais de 2 vezes seguidas; começam e terminam na pose de parado.
 `desvia.py` calcula o desvio das mãos que tira o martelo de dentro do corpo (grava `ajuste_maos.json`; rodar de novo sempre que mudar corpo, golpe ou pegada, ~3 min).
 `golpes.py` é a prova: mostra as poses e conta quadros com o cabo dentro do corpo (tem que dar 0). `ritmo.py` mede tremidas.
+`GolpeCima` (42 quadros, impacto no 22): junta força, arqueia com o martelo atrás da cabeça, passo à frente e queda reta. `pernas.py` prova as pernas.
+Quem modela é o agente `modelador-3d` (`.claude/agents/`).

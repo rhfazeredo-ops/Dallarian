@@ -21,7 +21,7 @@ if __name__=='__main__':
     testa('Idle_Loop',range(0,60,6)); testa('Jog_Fwd_Loop',range(0,24,2))
     K=Image.new('RGB',(3040,1520),(104,120,104))
     for j,ac in enumerate(GOLPES):
-        for i,f in enumerate((0,5,9 if j==0 else 10,12,14,17,24,29)):
+        for i,f in enumerate(((0,5,9,12,14,17,24,29) if j==0 else (0,6,11,17,20,21,22,34))):
             h.quadro(ac,f); aplica(P,O,h.T)
             for k,g in enumerate((-20,60)): R.rotation_euler=(0,0,math.radians(g)); q=C3.foto(sc,'/tmp/p.png'); K.paste(q,(i*380,(j*2+k)*380),q)
     K.save('/tmp/g.png'); K.crop((0,0,3040,1520)).save('/home/claude/saida/dallarian_golpes.png')

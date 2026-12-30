@@ -1,6 +1,8 @@
 # acha, quadro a quadro, o menor desvio das maos/cabo que tira o martelo de dentro do corpo; suaviza entre quadros -> ajuste_maos.json
-import os
-if os.path.exists('ajuste_maos.json'): os.remove('ajuste_maos.json')
+# uso: python3 desvia.py [GolpeCima ...]  (sem nome = todos)
+import os,sys,json
+VELHO=json.load(open('ajuste_maos.json')) if os.path.exists('ajuste_maos.json') else {}
+SO=sys.argv[1:]; VELHO={k:v for k,v in VELHO.items() if SO and k not in SO}; json.dump(VELHO,open('ajuste_maos.json','w'))
 from cena_lp import *; from mathutils.bvhtree import BVHTree; from scipy.optimize import minimize; from scipy.ndimage import gaussian_filter1d as gf
 sc=cena(); P,h=monta(); R,O=blender(P); CO=[n for n in P if n.split('_')[0] in('tronco','saia','cabeca','cabelo','perna','cachecol','cinto','joelheira')]
 FA={n:[p.vertices[:] for p in O[n].data.polygons] for n in CO}
@@ -30,8 +32,9 @@ def resolve(ac,F,ini=None,cola=.10):
             h.aj=x; h.quadro(ac,f); A,t=h.T['MART']; W=cabo@A.T+t; C=cb@A.T+t; g=h.peg('l')[0]; sol=(A.T@(g-t))[:2]; return 140*pen(B,W,.036)+60*pen(B,C,.015)+250*np.sum(np.minimum(C[:,2]-.02,0)**2)+30*np.sum(sol**2)+.10*np.sum(x[:3]**2)+.03*np.sum(x[3:]**2)+cola*np.sum((x-ini[i])**2)
         a=ini[i]; r=minimize(custo,a,method='Powell',options=dict(maxfev=170,xtol=.004,ftol=1e-4),bounds=[(-.22,.22)]*3+[(-.7,.7)]*3); rs.append(r.x if r.fun<custo(a) else a)
     return np.array(rs)
-OUT={}
+OUT={k:np.array(v) for k,v in VELHO.items()}
 for ac,n in(('Idle_Loop',61),('Jog_Fwd_Loop',24),('GolpeLado',FIM['GolpeLado']+1),('GolpeCima',FIM['GolpeCima']+1)):
+    if ac in OUT: continue
     lp='Loop' in ac; st=6 if n==61 else 1; F=list(range(0,n-(1 if n==61 else 0),st)); x=None
     for k,sg in enumerate((1.4,1.0,.7)): x=resolve(ac,F,x); x=gf(x,sg,axis=0,mode='wrap' if lp else 'nearest')
     x=resolve(ac,F,x,1.2)
@@ -39,8 +42,7 @@ for ac,n in(('Idle_Loop',61),('Jog_Fwd_Loop',24),('GolpeLado',FIM['GolpeLado']+1
     if st>1: g=np.arange(0,n-1)/st; x=np.array([x[int(j)%len(x)]*(1-j%1)+x[(int(j)+1)%len(x)]*(j%1) for j in g])
     OUT[ac]=x; print(ac,'desvio max',np.abs(x).max(0).round(2),flush=True)
 i0=OUT['Idle_Loop'][0]
-for ac in('GolpeLado','GolpeCima'):   # comeca e termina na pose de parado
+for ac in[g for g in GOLPES if g not in VELHO]:   # comeca e termina na pose de parado
     x=OUT[ac]; n=len(x)
     for i in range(4): w=1-i/4; x[i]=x[i]*(1-w)+i0*w; x[n-1-i]=x[n-1-i]*(1-w)+i0*w
-OUT['GolpeCima'][15]=OUT['GolpeCima'][16]   # impacto: mesma pose do quadro seguinte
 json.dump({k:np.round(v,4).tolist() for k,v in OUT.items()},open('ajuste_maos.json','w'))

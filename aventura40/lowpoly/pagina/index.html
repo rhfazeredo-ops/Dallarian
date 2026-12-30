@@ -38,10 +38,15 @@ async function liga(){
  const ossos=Array.from({length:d.nb},()=>{const b=new THREE.Bone();b.matrixAutoUpdate=false;m.add(b);return b});m.bind(new THREE.Skeleton(ossos,ossos.map(()=>new THREE.Matrix4())),new THREE.Matrix4());
  const cl={};for(const k in d.cl)cl[k]={...d.cl[k],m:bin(d.cl[k].m,Float32Array)};
  let atual='Correr',t0=performance.now(),giro=.6,alt=.16,zoom=1,auto=true;
+ // impacto no chão: anel de poeira, lascas e tremor
+ const anel=new THREE.Mesh(new THREE.RingGeometry(.72,1,28),new THREE.MeshBasicMaterial({color:0xe9dcb4,transparent:true,opacity:0,depthWrite:false}));anel.rotation.x=-Math.PI/2;anel.position.y=.012;cena.add(anel);
+ const lascas=Array.from({length:14},(_,i)=>{const q=new THREE.Mesh(new THREE.TetrahedronGeometry(.028+.022*(i%3)),new THREE.MeshLambertMaterial({color:i%3?0x9a8f78:0x6f8f4a}));q.visible=false;cena.add(q);const a=i/14*6.283+i*.7;return{q,a,v:.9+.5*(i%4),h:1.5+.45*(i%5)}});
+ const BATE=22;let treme=0;const impacto=s=>{const v=s>=0&&s<.75;treme=v?Math.max(0,1-s/.22)*.035:0;anel.material.opacity=v?.75*(1-s/.45)*(s<.45):0;if(v){const e=.12+Math.min(1,s/.45)**.5*.75;anel.scale.setScalar(e)}for(const l of lascas){l.q.visible=v;if(v){const y=.05+l.h*s-4.9*s*s;l.q.position.set(alvo[0]+Math.cos(l.a)*l.v*s*.6,Math.max(.02,y),alvo[1]+Math.sin(l.a)*l.v*s*.6);l.q.rotation.set(s*9+l.a,s*7,0)}}anel.position.x=alvo[0];anel.position.z=alvo[1]};
+ const alvo=d.alvo;
  // golpe sorteado: de lado ou de cima, nunca o mesmo mais de 2 vezes seguidas
  let golpe='GolpeLado',seg=0;const sorteia=()=>{let g=Math.random()<.5?'GolpeLado':'GolpeCima';if(g===golpe&&seg>=2)g=g==='GolpeLado'?'GolpeCima':'GolpeLado';seg=g===golpe?seg+1:1;golpe=g};
  const pose=t=>{const G=atual==='Golpe';if(G&&t/1000*30>=cl[golpe].n+8){t0+=(cl[golpe].n+8)/30*1000;t=Math.max(0,performance.now()-t0);sorteia()}
-  const c=cl[G?golpe:atual],x=G?Math.min(t/1000*c.fps,c.n-1):t/1000*c.fps%c.n,i=Math.floor(x),j=G?Math.min(i+1,c.n-1):(i+1)%c.n,k=x-i;for(let b=0;b<d.nb;b++){const p=i*d.nb*12+b*12,q=j*d.nb*12+b*12,e=ossos[b].matrix.elements;for(let l=0;l<3;l++)for(let o=0;o<4;o++)e[o*4+l]=c.m[p+l*4+o]*(1-k)+c.m[q+l*4+o]*k;ossos[b].matrixWorldNeedsUpdate=true}};
+  const c=cl[G?golpe:atual],x=G?Math.min(t/1000*c.fps,c.n-1):t/1000*c.fps%c.n,i=Math.floor(x),j=G?Math.min(i+1,c.n-1):(i+1)%c.n,k=x-i;impacto(G&&golpe==='GolpeCima'?t/1000-BATE/c.fps:-1);for(let b=0;b<d.nb;b++){const p=i*d.nb*12+b*12,q=j*d.nb*12+b*12,e=ossos[b].matrix.elements;for(let l=0;l<3;l++)for(let o=0;o<4;o++)e[o*4+l]=c.m[p+l*4+o]*(1-k)+c.m[q+l*4+o]*k;ossos[b].matrixWorldNeedsUpdate=true}};
  const tam=()=>{const w=palco.clientWidth,h=palco.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(tam).observe(palco);tam();
  const pts=new Map();let dist0=0;
  palco.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);palco.setPointerCapture(e.pointerId);auto=false;dist0=0});
@@ -53,7 +58,7 @@ async function liga(){
  $('jogo').onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);alt=v?.70:.16;zoom=v?1.35:1;auto=!v;if(v)giro=.6};
  $('info').textContent='Arraste para girar, dois dedos para aproximar';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)auto=false;
- let ant=performance.now();(function quadro(){const n=performance.now();if(auto)giro+=(n-ant)*.00035;ant=n;pose(n-t0);const D=(cam.aspect<.8?6.4:4.9)*zoom,y=.98+(1-Math.min(1,zoom))*.62;cam.position.set(Math.sin(giro)*Math.cos(alt)*D,y+Math.sin(alt)*D,Math.cos(giro)*Math.cos(alt)*D);cam.lookAt(0,y-.06,0);r.render(cena,cam);requestAnimationFrame(quadro)})();
+ let ant=performance.now();(function quadro(){const n=performance.now();if(auto)giro+=(n-ant)*.00035;ant=n;pose(n-t0);const D=(cam.aspect<.8?6.4:4.9)*zoom,y=.98+(1-Math.min(1,zoom))*.62;cam.position.set(Math.sin(giro)*Math.cos(alt)*D,y+Math.sin(alt)*D,Math.cos(giro)*Math.cos(alt)*D);cam.lookAt(0,y-.06,0);if(treme){cam.position.y+=Math.sin(n*.09)*treme;cam.position.x+=Math.cos(n*.11)*treme*.6}r.render(cena,cam);requestAnimationFrame(quadro)})();
  window.V={golpe:(n,ms)=>{golpe=n;t0=performance.now()-ms},qual:()=>golpe,set:(c,g_,a_,z_)=>{document.querySelector(`[data-c="${c}"]`).click();auto=false;giro=g_;alt=a_;zoom=z_}};
 }
 liga().catch(e=>{$('info').textContent='Não consegui abrir o 3D neste aparelho.';console.error(e)});

@@ -18,7 +18,8 @@ for nome,ac,N,fps,ini,fim in(('Parado','Idle_Loop',30,15,0,60),('Correr','Jog_Fw
 im=Image.open('atlas.png').convert('RGB'); f=io.BytesIO(); im.save(f,'WEBP',quality=90); T0=[]
 for b in BO: T0+=[1,0,0,(-.62 if b=='MART' else 0),0,1,0,0,0,0,1,(.60 if b=='MART' else 0)]
 CL['Modelo']=dict(n=1,fps=1,m=b64(T0,'<f4'))
-json.dump(dict(nb=len(BO),nv=len(pos)//3,pos=b64(np.array(pos)*16000,'<i2'),nor=b64(np.array(nor)*127,'i1'),uv=b64(np.clip(np.array(uv),0,1)*65535,'<u2'),sk=b64(sk,'u1'),sw=b64(np.array(sw)*255,'u1'),cl=CL,tex='data:image/webp;base64,'+base64.b64encode(f.getvalue()).decode()),open('modelo.json','w')); print(os.path.getsize('modelo.json')/1e6,'MB',len(pos)//9,'tri')
+h.quadro('GolpeCima',22); _A,_t=h.T['MART']; _c=_A@V(0,0,.68)+_t
+json.dump(dict(alvo=[round(float(_c[0]),3),round(float(-_c[1]),3)],nb=len(BO),nv=len(pos)//3,pos=b64(np.array(pos)*16000,'<i2'),nor=b64(np.array(nor)*127,'i1'),uv=b64(np.clip(np.array(uv),0,1)*65535,'<u2'),sk=b64(sk,'u1'),sw=b64(np.array(sw)*255,'u1'),cl=CL,tex='data:image/webp;base64,'+base64.b64encode(f.getvalue()).decode()),open('modelo.json','w')); print(os.path.getsize('modelo.json')/1e6,'MB',len(pos)//9,'tri')
 # mapa uv
 from PIL import ImageDraw,ImageFont
 def guia(fundo,cor,arq,nomes=True):

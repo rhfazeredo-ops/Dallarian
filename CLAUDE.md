@@ -17,5 +17,6 @@
   Jogo HTML5 canvas em `aventura/jogo`, APK lançador Capacitor em `aventura/apk` que se atualiza sozinho pelo bucket `aventura` do Supabase.
 
 - **Qualidade:** depois de mexer em animação chamar o agente `qualidade-animacao`; depois de mexer em arte, o `qualidade-arte` (`.claude/agents/`), sempre antes de publicar.
+- **Modelos 3D low poly** (heróis, monstros, armas, cenário): chamar o agente `modelador-3d` (`.claude/agents/`), que já tem o estilo aprovado e os testes.
 - **Biblioteca** de repositórios livres (ruído, terreno, física, efeitos): ver `biblioteca/README.md` antes de escrever do zero.
 - **Pequena Aventura agora é 2.5D (dez/2026):** ler `aventura40/LEIAME.md` ANTES de mexer. O 2D de cima (90°) foi aposentado (commit git `2716994` (última versão 2D)). Tudo em escala real.
