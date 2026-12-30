@@ -10,3 +10,8 @@ Pedido do dono: refazer mapa, chão, natureza, casas **por fora**, cenário e mo
 Técnica decidida: o chão deixa de ser uma foto gigante por mapa e passa a ser montado pelo jogo em pedaços, em volta do herói, a partir do dado e de peças. É o que permite este tamanho no celular.
 
 Ordem: 1) dono aprova o mapa; 2) natureza e chão + motor de pedaços, provados na Floresta de Aldren; 3) monstros; 4) casas por fora e vilas; 5) demais biomas; 6) religar missões, voos, portais das dungeons e salvar a posição de quem já joga; 7) só então trocar no jogo que está no ar.
+
+## Etapa 1 pronta para o dono ver (30/dez): natureza e chão da Floresta de Aldren
+Fontes em `natureza/`. `pecas.py` modela (cada peça é uma função), `foto.py` tira a foto da peça e da sombra (2,5x, 40°, mesma luz dos heróis), `atlas.py` junta, `chao.py` faz os ladrilhos, `dados.py` recorta o continente (estrada, água e serra por distância), `pagina/mundo.js` é o motor (WebGL): chão num shader, peças em lote por profundidade, sombra mais forte vence (não soma), árvore na frente do herói fica transparente e ele aparece por cima.
+Página "Floresta de Aldren (teste)": slug `b3426bc4-00e5-413e-8a33-b8683d12fa2e`. Testes: `testa.py`, `testa2.py`.
+Regra de plantio: nada de copa cobrindo estrada (olha 95 e 190 px acima do tronco). Falta: casas da Vila da Lenha, monstros.
