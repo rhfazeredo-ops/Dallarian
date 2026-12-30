@@ -20,6 +20,9 @@ def grava():   # le uma vez as animacoes e guarda cabeca/rotacao de cada osso
 class Mov:
     def __init__(s,npz):
         d=np.load(npz); s.B=[str(b) for b in d['B']]; s.J={b:(j[:3],j[3:]) for b,j in zip(s.B,d['J'])}; s.R=pickle.load(open('mov.pkl','rb')) if os.path.exists('mov.pkl') else grava(); r=s.R['rest']; s.par={b:RIG[b]['parent'] for b in s.B}
+        s.refaz()
+    def refaz(s):
+        r=s.R['rest']
         nm=lambda b:'Head' if b=='head' else 'root' if b=='Root' else b; s.nm=nm; s.al={}
         for b in s.B:
             if b=='Root': continue

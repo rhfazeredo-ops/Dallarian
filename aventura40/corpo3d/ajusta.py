@@ -4,7 +4,7 @@ H=1.8
 # juntas lidas no desenho (altura do boneco = 700; x = distancia do meio)
 import os
 DYF=float(np.load('dallf_m.npz')['DY']) if os.path.exists('dallf_m.npz') else -.3
-JU=dict(dallf_m=dict(pelvis=322,s1=290,s2=262,s3=236,pesc=118,cab=90,topo=6,clav=(12,134),om=(80,150),cot=(136,238),pun=(178,308),dedo=(226,392),quad=(44,330),joe=(62,480),tor=(92,632),pe=(1.45,1.3),dy=DYF,olho=48,queixo=96,axila=208,cint=258,nuca=165,semcabelo=1,hem=408,ya=(862,866,846,832),mao=1.35,K=44,liso=.8),
+JU=dict(dallf_m=dict(pelvis=322,s1=290,s2=262,s3=236,pesc=118,cab=90,topo=6,clav=(12,134),om=(80,150),cot=(136,238),pun=(178,308),dedo=(226,392),quad=(44,330),joe=(62,480),tor=(92,632),pe=(1.45,1.3),dy=DYF,olho=48,queixo=96,axila=208,cint=258,nuca=165,semcabelo=1,hem=420,voltas=6,suav=4,ya=(862,866,846,832),mao=1.35,K=44,liso=.8),
 humano_m=dict(pelvis=322,s1=290,s2=262,s3=236,pesc=122,cab=94,topo=6,clav=(12,136),om=(90,154),cot=(122,238),pun=(182,324),dedo=(232,408),quad=(46,326),joe=(46,470),tor=(74,640),pe=(1.45,1.3),olho=50,queixo=98,axila=222))
 ALV=dict(dallf_m=[('macrodetails/caucasian-male-young',1),('macrodetails/universal-male-young-maxmuscle-averageweight',1),('torso/torso-vshape-incr',.5)],humano_m=[('macrodetails/caucasian-male-young',1),('macrodetails/universal-male-young-maxmuscle-averageweight',1),('torso/torso-vshape-incr',.6)])
 def P(p): return np.array([p[0]/700*H,(1-p[1]/700)*H])
@@ -55,6 +55,7 @@ def vizinhos(F,n):
         for i in range(len(f)): a+=[f[i],f[i-1]]; b+=[f[i-1],f[i]]
     A=sp.csr_matrix((np.ones(len(a)),(a,b)),(n,n)); A.data[:]=1; d=np.asarray(A.sum(1)).ravel(); return sp.diags(1/np.maximum(d,1))@A
 def ajusta(n,voltas=3):
+    voltas=JU[n].get('voltas',voltas)
     N,F,G,B,W,Jn=deforma(n); M,_=mascara(n+'_frente'); L,_=mascara(n+'_esq'); body=np.arange(len(N))<13380
     # centro da vista de lado: alinha pelo tornozelo
     h,w=L.shape; m2=h/H
@@ -68,21 +69,22 @@ def ajusta(n,voltas=3):
         for bn,_,_ in SEG:
             for s in'lr':
                 i=B.index(f'{bn}_{s}'); p0,p1=Jn[f'{bn}_{s}']; o=p0[[0,2]]; e=p1[[0,2]]-o; C=np.linalg.norm(e); e/=C; p=np.array([-e[1],e[0]]); X=N[:,[0,2]]-o; t=X@e/C; u=X@p; dom=body&(W[:,i]>.5)
-                K=JU[n].get('K',24); fa=[]; fb=[]; cc=[]
+                K=JU[n].get('K',24); fa=[]; fb=[]; cc=[]; hd=[]
                 for k in range(K):
                     tt=(k+.5)/K; q=dom&(np.abs(t-tt)<.75/K)
                     if q.sum()<6: fa.append(np.nan);fb.append(np.nan);continue
-                    if bn=='thigh' and 'hem' in JU[n] and (o+e*tt*C)[1]>(1-JU[n]['hem']/700)*H: fa.append(1.);fb.append(1.);continue
-                    mx,mn=u[q].max(),-u[q].min(); r=mede(M,o+e*tt*C,e,p,1.9*max(mx,mn,.03)); fa.append(r[0]/max(mx,.012) if mx>0 else np.nan); fb.append(r[1]/max(mn,.012) if mn>0 else np.nan)
+                    if bn=='thigh' and 'hem' in JU[n]: tt=max(tt,(o[1]-(1-JU[n]['hem']/700)*H)/(-e[1]*C))
+                    mx,mn=u[q].max(),-u[q].min(); r=mede(M,o+e*tt*C,e,p,1.9*max(mx,mn,.03)); hd.append((tt,(r[0]+r[1])/2/max(np.ptp(N[q,1])/2,.01))); fa.append(r[0]/max(mx,.012) if mx>0 else np.nan); fb.append(r[1]/max(mn,.012) if mn>0 else np.nan)
                 def limpa(f):
                     f=np.array(f); ok=~np.isnan(f)&(f>.35)&(f<2.6); f=np.interp(np.arange(K),np.where(ok)[0],f[ok]) if ok.any() else np.ones(K); return gf(f,JU[n].get('liso',1.2),mode='nearest')
                 fa,fb=limpa(fa),limpa(fb); tk=np.clip(t,0,1)*K-.5; ka,kb=np.interp(tk,range(K),fa),np.interp(tk,range(K),fb); g=np.where(u>0,ka,kb); un=u*g
                 yc=np.interp(np.clip(t,0,1),[0,1],[p0[1],p1[1]]); gy=(ka+kb)/2
+                if 'suav' in JU[n] and bn in('upperarm','lowerarm'): h_=np.array(hd); ok=~np.isnan(h_[:,1]); q=dom; yb=np.interp(t,h_[:,0],[ (N[dom&(np.abs(t-tt)<.75/K),1].max()+N[dom&(np.abs(t-tt)<.75/K),1].min())/2 for tt in h_[:,0]]); yc=.5*yc+.5*yb; gy=np.interp(t,h_[ok,0],gf(np.clip(h_[ok,1]*(1.12 if bn=='upperarm' else .9),.5,1.8),1.5,mode='nearest'))
                 if bn in('thigh','calf'):
                     fy=[];
                     for k in range(K):
-                        tt=(k+.5)/K; q=dom&(np.abs(t-tt)<.75/K); zz=(o+e*tt*C)[1]; a,b=lado(zz)
-                        if zz>(1-JU[n].get('hem',0)/700)*H-.0 and 'hem' in JU[n]: fy.append((1.,1.)); continue
+                        tt=(k+.5)/K; q=dom&(np.abs(t-tt)<.75/K); zz=(o+e*tt*C)[1]; a,b=lado(min(zz,(1-JU[n]['hem']/700)*H) if 'hem' in JU[n] else zz)
+                        
                         if q.sum()<6: fy.append((np.nan,np.nan)); continue
                         c0=np.interp(tt,[0,1],[p0[1],p1[1]]); fy.append(((c0-(a+dy))/max(c0-N[q,1].min(),.01),((b+dy)-c0)/max(N[q,1].max()-c0,.01)))
                     f1,f2=limpa([v[0] for v in fy]),limpa([v[1] for v in fy]); gy=np.where(N[:,1]<yc,np.interp(tk,range(K),f1),np.interp(tk,range(K),f2))
@@ -96,8 +98,20 @@ def ajusta(n,voltas=3):
             a,b=lado(z); c0=0.; ok1=z>(1-JU[n].get('cint',999)/700)*H; ok2=ok1 and z<(1-JU[n].get('nuca',0)/700)*H; f1.append(np.nan if not ok1 else (c0-(a+dy))/max(c0-N[q,1].min(),.01)); f2.append(np.nan if not ok2 else ((b+dy)-c0)/max(N[q,1].max()-c0,.01))
         def limpa2(f): f=np.array(f,float); ok=~np.isnan(f)&(f>.4)&(f<2.2); return gf(np.interp(np.arange(K),np.where(ok)[0],f[ok]),1.3,mode='nearest')
         tk=np.clip((N[:,2]-z0)/(z1-z0),0,1)*K-.5; fx,f1,f2=map(limpa2,(fx,f1,f2)); R=N.copy(); R[:,0]*=np.interp(tk,range(K),fx); R[:,1]*=np.where(N[:,1]<0,np.interp(tk,range(K),f1),np.interp(tk,range(K),f2)); T+=wt[:,None]*(R-N)
-        for _ in range(10): T=.5*T+.5*(AD@T)
+        for _ in range(JU[n].get('suav',10)): T=.5*T+.5*(AD@T)
         N=N+T
+    if JU[n].get('semcabelo'):
+        from scipy import ndimage as nd
+        h2,w2=M.shape; m_=h2/H; br=W[:,[j for j,b in enumerate(B) if b.split('_')[0] in('upperarm','lowerarm','thigh','calf','hand')]].sum(1); ix=nd.distance_transform_edt(~np.pad(M,80),return_distances=False,return_indices=True)
+        for _ in range(3):
+            x=np.clip((w2/2+N[:,0]*m_).round().astype(int)+80,0,w2+159); y=np.clip((h2-1-N[:,2]*m_).round().astype(int)+80,0,h2+159); T=np.zeros_like(N); T[:,0]=(ix[1][y,x]-x)/m_; T[:,2]=-(ix[0][y,x]-y)/m_; T*=(br>.5)[:,None]
+            for _ in range(2): T=.5*T+.5*(AD@T)
+            N=N+T
+        Lp=np.pad(L,80); ix=nd.distance_transform_edt(~Lp,return_distances=False,return_indices=True); pe_=W[:,[j for j,b in enumerate(B) if b.split('_')[0] in('thigh','calf')]].sum(1); hz=(1-JU[n]['hem']/700)*H
+        for _ in range(3):
+            x=np.clip(((N[:,1]-dy)*m2).round().astype(int)+80,0,w+159); y=np.clip((h-1-N[:,2]*m2).round().astype(int)+80,0,h+159); T=np.zeros_like(N); T[:,1]=(ix[1][y,x]-x)/m2*((pe_>.5)&(N[:,2]<hz)&(np.abs(ix[1][y,x]-x)<60))
+            for _ in range(2): T=.5*T+.5*(AD@T)
+            N=N+T
     if JU[n].get('semcabelo'): return N,F,G,B,W,Jn,dy
     # cabelo: o alto da cabeca cresce ate a silhueta do desenho
     hi=W[:,B.index('head')]; zo=(1-JU[n]['olho']/700)*H+.012; q=body&(hi>.5)&(N[:,2]>zo); zt=N[q,2].max(); hf,wf=M.shape; T=np.zeros_like(N); cyh=(N[q,1].min()+N[q,1].max())/2

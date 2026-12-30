@@ -7,3 +7,6 @@ Trabalho em `/home/claude/corpo50`. Malha e deformações: dados CC0 do MakeHuma
 - `camera()` zera o tamanho da foto: acertar `resolution_x/y` depois.
 - Coxa debaixo da saia: não ajustar pela silhueta (`hem`), senão infla. Cocuruto: amostrar a vista de costas, é o que a câmera de 40° mais mostra.
 - As folhas do dono NÃO vão para o repositório (público).
+- `alinha.py`: sobrepõe o contorno do desenho ao modelo nas 4 vistas. Rodar SEMPRE antes de mostrar ao dono (ele percebeu peças desalinhadas).
+- `porte()` em `dall.py`: porte heroico por osso (ombros, braços, mãos, botas), vale para corpo e roupa juntos.
+- O dono escolheu o estilo **liso, tipo Albion** (30/dez/2026) e pediu para seguir no olho, sem gerar outra folha no ChatGPT.
