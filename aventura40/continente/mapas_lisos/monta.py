@@ -3,6 +3,7 @@ import json,sys,os,random,math,glob,numpy as np,rectpack; from PIL import Image
 D='/home/claude/mundo40/'; N=D+'n3/'; sys.path.append(N); Image.MAX_IMAGE_PIXELS=None
 NEV={'geleira','picos','cume','geada','serpes','tundra','ultima_chama','skarn','costa_ossos','aurora','vidrofrio','lagofundo','velmor','joelhos','tronob'}
 TIR=json.load(open(N+'tirados.json')); IGN=('tro','cap','fl0','fl1','fl2','fl3','pre','mad','mae','ped2')
+BASE={'caldeira':3,'garganta':3}
 def nat(q,m,i):
     """peça de natureza -> chave da arte nova"""
     R=random.Random(f'{m}{i}'); P=[p for p in q['m'] if not p.startswith(IGN)]; t=q['nat']
@@ -14,14 +15,14 @@ def nat(q,m,i):
         return f'arv:{p}:{R.choice((0,0,1,1,2,2,3,4,4))}'
     if t=='moita': p=[x for x in P if x!='musgo2'][0]; return f'moita:{p}:{R.choice((0,0,1,2) if p in("f1","f2") else (0,0,1,3))}'
     if t=='tronco': p=[x for x in P if x in('seca','cin','quei')] or ['seca']; return f'tronco:{p[0]}:{R.randrange(3)}'
-    if t=='rocha': p=[x for x in P if x!='musgo2'] or ['ped']; w=q['w']; return f'rocha:{p[0]}:{0 if w<105 else 1 if w<150 else 2}'+('*n' if m in NEV and p[0]=='ped' else '')
+    if t=='rocha': p=[x for x in P if x!='musgo2'] or ['ped']; w=q['w']; pp='@'+m if p[0]=='ped' and BASE.get(m)==3 else p[0]; return f'rocha:{pp}:{0 if w<105 else 1 if w<150 else 2}'+('*n' if m in NEV and p[0]=='ped' else '')
 def deco(m,b): return ['capim:%s:%d'%(m,k) for k in range(4)]+['flor:%s:%d'%(m,k) for k in range(4)]+['cogu:x:0','cogu:x:1','pedrinha:%s:0'%m,'pedrinha:%s:1'%m] if b==1 else ['pedrinha:%s:%d'%(m,k) for k in range(3)]+(['capim:%s:0'%m,'capim:%s:1'%m] if b==3 else [])
 def base(m):
     import chao; c=chao.chao(m); I=np.array(Image.open(D+f'n3_{m}_c.webp').convert('RGB')).astype(float); a,b=c['q']; q=I[:b,:a].reshape(-1,3); r=I[:b,a:].reshape(-1,3); return c,np.median(q,0),np.median(r,0)
 def lista():
     K=set(); T={}
     for f in sorted(glob.glob(N+'ped/*.json')):
-        m=os.path.basename(f)[:-5]; d=json.load(open(f)); conserta(m,d,json.load(open(N+f'orig/{m}.json'))); T.update({k:v for k,v in d['csm'].items() if k not in T}); c,co,cr=base(m); json.dump(dict(c=c,co=co.tolist(),cr=cr.tolist()),open(N+f'chao/{m}.json','w')); T['@'+m]=[co.tolist(),cr.tolist(),co.tolist()]
+        m=os.path.basename(f)[:-5]; d=json.load(open(f)); conserta(m,d,json.load(open(N+f'orig/{m}.json'))); T.update({k:v for k,v in d['csm'].items() if k not in T}); c,co,cr=base(m); BASE[m]=c['base']; json.dump(dict(c=c,co=co.tolist(),cr=cr.tolist()),open(N+f'chao/{m}.json','w')); T['@'+m]=[co.tolist(),cr.tolist(),co.tolist()]
         for i,q in d['ped'].items():
             if 'nat' in q: K.add(nat(q,m,i))
         K|=set(deco(m,c['base']))
@@ -49,7 +50,7 @@ def conserta(m,d,J):   # peça do json sem par na receita (o sorteio mudou): nat
             L=L or [json.load(open(f)) for f in glob.glob(N+'lib/*.json')]; Q=[v for v in L if v['id'].split('_')[0]==n]
             if Q and n not in('enfeite','congelado','casa'): v=min(Q,key=lambda v:abs(math.log(p[4]*p[5]/v['w']/v['h']))+abs(math.log(p[4]/p[5]*v['h']/v['w']))+.3*R.random()); d['ped'][i]=dict(lib=v['id'],s=round(max(.7,min(1.3,p[4]/v['w'])),3),r=[p[2],p[3],p[2]+p[4],p[3]+p[5]])
 def monta(m):
-    d=json.load(open(N+f'ped/{m}.json')); J=json.load(open(N+f'orig/{m}.json')); C=json.load(open(N+f'chao/{m}.json')); c=C['c']; ME={}
+    d=json.load(open(N+f'ped/{m}.json')); J=json.load(open(N+f'orig/{m}.json')); C=json.load(open(N+f'chao/{m}.json')); c=C['c']; BASE[m]=c['base']; ME={}
     for f in glob.glob(N+'nat/medida*.json'): ME.update(json.load(open(f)))
     W,H=J['w'],J['h']; SO=np.zeros((-(-H//3),-(-W//3)),np.uint8); IM={}; col=[]; fora=set(TIR[m]['fora']); LI={}
     def estampa(M,x,y,s=1):   # sombra M (1 px = 1 un) com canto em x,y
@@ -102,7 +103,7 @@ def monta(m):
             if B==1: k=pos_(v,K[4:8]) if no[1][j,i]>.54 and u<.46 else None; k=k and (K[4:8][int(no[2][j,i]*7.9)%4] if t<.75 else k); k=k or (K[8+(v<.4)] if no[0][j,i]>.6 and u<.02 else pos_(v,K[:4]) if u<.26+.36*no[0][j,i] else pos_(v,K[10:12]) if u>.985 else None)
             else: k=pos_(v,[q for q in K if q[:3]=='ped']) if u<.06 else pos_(v,[q for q in K if q[:3]=='cap']) if B==3 and u<.06+.12*no[0][j,i]**2 else None
             if k: de+=[ix[k],round(X),round(Y)]
-    out={k:v for k,v in J.items() if k not in('mk','tl','pecas')}; out['pecas']=n3; out['n3']=dict(b=B,q=c['q'],fo=list(range(len(FO))),z=1,dz=dz,de=de,ch=[[ix[k],round(x,1),round(y,1),s] for k,x,y,s in ch]); json.dump(out,open(D+m+'.json','w'),separators=(',',':'),ensure_ascii=False)
+    out={k:v for k,v in J.items() if k not in('mk','pecas')}   # o 'tl' fica: o jogo usa para saber que o mapa é grande (monstros, estábulo, mapa local); out['pecas']=n3; m=='caldeira' and out.__setitem__('tipoagua','lava'); out['n3']=dict(b=B,q=c['q'],fo=list(range(len(FO))),z=1,dz=dz,de=de,ch=[[ix[k],round(x,1),round(y,1),s] for k,x,y,s in ch]); json.dump(out,open(D+m+'.json','w'),separators=(',',':'),ensure_ascii=False)
     t=sum(os.path.getsize(f) for f in glob.glob(D+f'n3_{m}_*')); print(m,'folhas',[f.size for f in FO],'flores',len(de)//3,'peso',round(t/1e6,2),'MB',round(sum(f.width*f.height for f in FO)*4/1e6),'MB na memória',flush=True)
 if __name__=='__main__':
     os.makedirs(N+'chao',exist_ok=True); os.makedirs(N+'soltas',exist_ok=True)

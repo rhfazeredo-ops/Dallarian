@@ -6,7 +6,7 @@ function n3Liga(){
  const cv=document.createElement('canvas'),gl=cv.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,premultipliedAlpha:true});if(!gl)return N3={ruim:1};
  const V=`attribute vec2 a;varying vec2 p;uniform vec4 cam;void main(){p=cam.xy+(a*vec2(.5,-.5)+.5)*cam.zw;gl_Position=vec4(a,0.,1.);}`,
  F1=`precision highp float;varying vec2 p;uniform sampler2D d,c,t1,t2,ru,sh;uniform vec2 tam,qz;uniform float ba,ag,lj;
-vec3 pal(vec2 o){vec2 k=clamp(p/16.,vec2(.6),qz-.6);return texture2D(c,(k+o*qz)/(qz*2.)).rgb;}
+vec3 pal(vec2 o){vec2 k=clamp(p/16.,vec2(2.),qz-2.);return texture2D(c,(k+o*qz)/(qz*2.)).rgb;}
 void main(){vec3 D=(texture2D(d,p/tam).rgb*255.-128.)/.7;float n1=texture2D(ru,p/736.).r,n2=texture2D(ru,p/240.+.3).r;vec3 L=texture2D(ru,p/8320.+.17).rgb,T=texture2D(t1,p/410.).rgb,Q=texture2D(t2,p/410.).rgb;
  float e=D.r+(n1-.5)*26.+(n2-.5)*13.,g=D.g+(n1-.5)*12.+(n2-.5)*6.,l=D.b+(n2-.5)*2.,mata=smoothstep(.42,.62,L.r+(n1-.5)*.35);
  vec3 b=pal(vec2(0.));float dt=ba<1.5?T.r:ba<2.5?T.b:mix(Q.g,Q.b,.45);b*=1.+(dt*1.9922-1.)*(ba<1.5?1.25:1.1);

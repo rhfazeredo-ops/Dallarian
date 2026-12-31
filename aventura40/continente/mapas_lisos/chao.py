@@ -7,8 +7,10 @@ def chao(m,D='/home/claude/mundo40/'):
     def gx(px): return ((px-W/2)/54/w+.5)*nx
     def gy(py): return ((H/2-py)/54/SE/h+.5)*ny
 
-    if m in('porto','cidade','campos','ribeira'): r_,g_,b_=[N.gaussian_filter(C[...,k],2) for k in range(3)]; K=np.where((K==6)&(g_>r_*1.04)&(g_>b_*1.12),1,K); K=np.where((K==6)&(r_-b_>46)&(r_>g_*1.12),4,K); K=np.where(K==6,4,K) if m=='campos' else K   # grama pintada à mão veio como piso
-    elif m not in('caldeira','garganta'): K=np.where(K==6,4,K)   # no mapa de receita não há calçada: é areia de margem
+    if m in('porto','cidade','campos','ribeira'): r_,g_,b_=[N.gaussian_filter(C[...,k],2) for k in range(3)]; K=np.where((K==6)&(g_>r_*1.04)&(g_>b_*1.12),1,K); K=np.where((K==6)&(r_-b_>46)&((r_>g_*1.12)|(r_>195)&(m=='porto')),4,K); K=np.where(K==6,4,K) if m=='campos' else K   # grama pintada à mão veio como piso
+    else:   # no mapa de receita não há calçada: o que sobrou é o próprio chão (se for muito) ou areia de margem; terra amarelada é estrada
+        if m=='caldeira': K=np.where((K==6)&(N.gaussian_filter(C[...,0]-C[...,2],2)>40),4,K)
+        K=np.where(K==6,({'caldeira':3,'garganta':3}.get(m,2 if (K==2).sum()>(K==3).sum() else 3)) if (K==6).sum()>.25*K.size else 4,K)
     K0=K; K=K.copy(); K[Zc<-.27]=5
     def dist(M):
         if not M.any(): return np.full(M.shape,-999.,np.float32)
@@ -23,7 +25,7 @@ def chao(m,D='/home/claude/mundo40/'):
         if not g.any(): q.append(np.zeros((*XX.shape,3))+128); continue
         a=N.gaussian_filter(g.astype(np.float32),sg)+1e-5; B=np.stack([N.gaussian_filter(C[...,k]*g,sg)/a for k in range(3)],-1); f=a>.04; iy,ix=N.distance_transform_edt(~f,return_distances=False,return_indices=True); B=B[iy,ix]; q.append(np.stack([am2(B[...,k],YY,XX) for k in range(3)],-1))
     Image.fromarray(np.vstack([np.hstack(q[:2]),np.hstack(q[2:])]).clip(0,255).astype(np.uint8)).save(f'{D}n3_{m}_c.webp',quality=92,method=6)
-    bc=int(np.bincount(K[np.isin(K,(1,2,3))]).argmax()) if np.isin(K,(1,2,3)).any() else 1; return dict(w=W,h=H,base=bc,agua=bool(G[1].any()),laje=bool(G[2].any()),q=[q[0].shape[1],q[0].shape[0]])
+    bc=3 if m in('caldeira','garganta') else int(np.bincount(K[np.isin(K,(1,2,3))]).argmax()) if np.isin(K,(1,2,3)).any() else 1; return dict(w=W,h=H,base=bc,agua=bool(G[1].any()),laje=bool(G[2].any()),q=[q[0].shape[1],q[0].shape[0]])
 am2=lambda A,YY,XX:N.map_coordinates(A,[YY,XX],order=1,mode='nearest')
 if __name__=='__main__':
     for m in sys.argv[1:]: print(m,chao(m))

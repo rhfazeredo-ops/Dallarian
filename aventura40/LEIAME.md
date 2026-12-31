@@ -480,3 +480,5 @@ Pedido do dono: refazer todo o cenário (chão, água, natureza, casas, objetos)
 - **Erro que se aprendeu:** faces no mesmo plano ficam pretas (cada parte da `Peca` avança um fio); cor criada por `_mat0` tem de entrar no `CSM`, senão o tom claro/escuro sai cinza.
 - **Testes:** `n3.py mapa:fx,fy/...` (fotos), `n3t.py` (abre os 64: erro, folha faltando, preso), `confere.cjs`.
 - **Próxima etapa:** traçado de reino e vilas (portão, muralha, bairros, praça), que muda lugar de lojas e gente; monstros no estilo novo; mapa-múndi do voo; dungeons e interiores.
+- **O json do mapa liso TEM de guardar o `tl`**: o jogo usa esse campo para saber que o mapa é grande (quantidade de monstros, lugar do estábulo, zoom do mapa local). Sem ele nascem 37% dos monstros.
+- O fiscal apontou e ficou para a etapa do traçado: pontes amontoadas (velmor, joelhos, abismo, mata, tronob), árvore ou rochedo na frente de porta (orla_esmeralda, lunaria, folhaurea, rakkgor), casa ou torre em cima de estrada, casas sem neve na geada.
