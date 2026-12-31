@@ -489,3 +489,12 @@ O dono achou o reino pequeno. A Cidade Real agora ocupa o mapa inteiro (5616x583
 - **Refazer:** `EXTRAI=J python3 cidade.py` (grava `n3/orig/cidade.json`, só lugares) → `node n3/tirados.cjs` → apagar `n3/ped/cidade.json` → `EXTRAI=3 AM=4 DEN=1 bash n3/ext.sh cidade` → `python3 n3/monta.py cidade`. Se mudar o desenho sem mudar medida nem cor, apagar a arte antiga em `n3/lib/`, senão ela é reaproveitada.
 - **Gente:** `npcs` da capital têm lugar fixo (fração do mapa inteiro, `off` [0,0] e `mio` do tamanho do mapa); `bairros` (json) = onde os moradores passeiam; `postos` = guardas parados. `pedra.js` leva para a praça quem tinha casa ou volta marcada na cidade velha (`S.of.cidade2`).
 - `pedra` da `Peca` gira ao acaso: para escudo ou vitral chato usar `cil` deitado.
+
+## Moradores e guardas em low poly (31/dez/2026)
+Os 26 tipos de gente (moradores, lojistas, guardas de cada raça, vendedor ambulante) são modelos low poly lisos. Fontes em `aventura40/povo/` (trabalho em `/home/claude/povo5`; precisa de `/home/claude/lowpoly` e `corpo50/mov.pkl`).
+- **`povo.py`:** corpo único com medidas (altura, largura, braço, barriga) e peças de roupa; cada tipo é uma linha em `TIPOS`. Cada peça tem uma **classe** (pele, cab, roupa, sob...). Tipo novo = uma linha nova.
+- **Refazer:** `QUEM=dimas PARTE=0/2 python3 gera.py` (~30 s por tipo; apagar `q/<tipo>` antes) → `python3 junta.py` **sem nomes** (grava as folhas `pv_<tipo>.webp` e a tabela `povo_t.js` de todos; com nomes só regrava a folha e a tabela fica velha). Prova: `python3 ver.py dimas,rosalva`.
+- **No jogo (`povo.js`):** a folha guarda o número da cor (1 byte por ponto), não a cor. A paleta é pintada com a cor de cada personagem (`c` do `npc`, senão `CORES`), então valem todas as combinações antigas. Só os quadros usados viram imagem (420 no máximo, ~20 MB).
+- Clipes: `p` parado (4), `a` andando (8), `f` falando (6, toca enquanto o balão está aberto; guarda não tem).
+- Teste: `gente5.py cidade,porto` (foto e lista de quem ainda está no modelo velho).
+- Ainda em pixel: Elyra (raide), bichos, montarias, monstros e os outros heróis.

@@ -1,0 +1,20 @@
+// Moradores e guardas em low poly liso. A folha pv_<tipo>.png guarda o NÚMERO da cor de cada ponto; a paleta (povo_t.js) diz a classe (pele, cabelo, roupa...) e aqui
+// cada classe recebe a cor do personagem. Só os quadros que aparecem na tela viram imagem, então 60 pessoas com cores diferentes quase não pesam.
+const PVC=['pele','cab','roupa','sob','calca','bota','couro','avental','capa','aco','ouro','palha','olho','branco','madeira','boca','roupa2','cab2','escuro','osso'],PVF={couro:[124,78,50],aco:[176,184,208],ouro:[224,172,66],palha:[232,200,112],olho:[40,34,48],branco:[240,238,232],madeira:[126,84,52],boca:[170,90,80],escuro:[50,44,56],osso:[238,228,202],avental:[240,232,214],bota:[90,62,48],calca:[90,80,90],sob:[230,220,200],pele:[232,180,140],cab:[90,60,46],roupa:[120,110,120]};
+CORES.ambulante=CORES.ambulante||{pele:[228,172,130],cab:[96,68,48],roupa:[52,128,116],sob:[240,226,196],calca:[104,78,58],bota:[84,58,44],capa:[190,52,48]};
+const PVD={},PVQ=new Map();
+const pvCor=(b,c)=>{const o=CORES[b]||{},r=Object.assign({},PVF,o,c||{});r.olho=PVF.olho;if(!(c&&c.capa)&&b!=='nobre'&&b!=='guardaelfo'&&b!=='ambulante')r.capa=r.roupa.map(v=>v*.82);return PVC.map(k=>r[k]||[200,200,200])};
+const pvPal=(b,c)=>{const s=atob(PVT[b].p),C=pvCor(b,c),n=s.length/5,a=new Uint32Array(256);for(let i=1;i<n;i++){const q=C[s.charCodeAt(i*5+4)],v=j=>Math.min(255,Math.round(q[j]*s.charCodeAt(i*5+j)/195));a[i]=((s.charCodeAt(i*5+3)<<24)|(v(2)<<16)|(v(1)<<8)|v(0))>>>0}return a};
+let PVF_=Promise.resolve();   // uma folha de cada vez: abrir dez juntas daria um pico de memória no celular
+const pvFolha=b=>PVD[b]||(PVD[b]=PVF_=PVF_.catch(()=>0).then(()=>new Promise((r,j)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const h=c.getContext('2d',{willReadFrequently:true});h.drawImage(i,0,0);const d=h.getImageData(0,0,c.width,c.height).data,o=new Uint8Array(d.length/4);for(let k=0;k<o.length;k++)o[k]=d[k*4];c.width=c.height=1;r({ix:o,w:i.width})};i.onerror=()=>{delete PVD[b];j(b)};i.src='pv_'+b+'.webp'+vq})));
+// aldeões antigos da Ribeira: usam os modelos novos
+const PVA={v1:['rosalva',{roupa:[150,84,160],cab:[96,64,48]}],v2:['juvencio',{roupa:[96,132,178],cab:[150,112,72]}],v3:['rosalva',{roupa:[206,132,66],cab:[240,206,110]}]};
+{const f0=folha1;folha1=async(b,c)=>{const k=chaveCor(b,c);if(PVA[b])[b,c]=PVA[b];if(!PVT[b])return f0(b,c);if(I[k])return k;const f=await pvFolha(b);
+  // folha que ninguém mais usa sai da memória
+  const L=Object.keys(PVD);if(L.length>14){const U=new Set(Object.keys(I).map(n=>I[n]&&I[n].pv).filter(Boolean));for(const n of L)if(n!==b&&!U.has(n))delete PVD[n]}
+  I[k]={pv:b,k,f,pal:pvPal(b,c),width:1,height:1};return k}}
+// quadro pintado, guardado enquanto estiver em uso (os 420 mais recentes)
+const pvQuadro=(s,n)=>{const k=s.k+'/'+n;let c=PVQ.get(k);if(c){PVQ.delete(k);PVQ.set(k,c);return c}const q=PVT[s.pv].q[n];if(!q)return null;const[x,y,w,h]=q;c=document.createElement('canvas');c.width=w;c.height=h;const g_=c.getContext('2d'),d=g_.createImageData(w,h),a=new Uint32Array(d.data.buffer),I_=s.f.ix,W=s.f.w,P_=s.pal;for(let j=0,o=0;j<h;j++){let i=(y+j)*W+x;for(let u=0;u<w;u++)a[o++]=P_[I_[i++]]}g_.putImageData(d,0,0);PVQ.set(k,c);if(PVQ.size>420){const v=PVQ.keys().next().value,z=PVQ.get(v);z.width=z.height=0;PVQ.delete(v)}return c};
+{const K=CanvasRenderingContext2D.prototype,f=K.drawImage;K.drawImage=function(i,a,b,c,d,e,h,l,m){if(!i.pv)return f.apply(this,arguments);const col=Math.round(a/c),dir=Math.round(b/d)%8,T=PVT[i.pv],n=col<4?'p'+col:col<12?'a'+(col-4):T.f?'f'+(col-12)%6:'p'+(col%4),q=T.q[n+'_'+dir],im=pvQuadro(i,n+'_'+dir);if(!im)return;const s=l/c,S_=s/2.5,ay=CELULA(i.pv)[2],v=this.imageSmoothingEnabled;this.imageSmoothingEnabled=true;f.call(this,im,e+c/2*s+q[4]*S_,h+ay*s+q[5]*S_,q[2]*S_,q[3]*S_);this.imageSmoothingEnabled=v}}
+// passos por segundo conforme a direção: de frente e de costas o passo aparece mais curto na tela, então a perna anda mais depressa e o pé não desliza
+const PVR=[11,9.6,8,9.6,11,9.6,8,9.6];
