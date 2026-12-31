@@ -506,3 +506,11 @@ Os 26 tipos de gente (moradores, lojistas, guardas de cada raça, vendedor ambul
 - Teste: `gente5.py cidade,porto` (foto e lista de quem ainda está no modelo velho).
 - Ainda em pixel: Elyra (raide), bichos, montarias, monstros e os outros heróis.
 - **Imagem que o código lê com `getImageData` precisa de `crossOrigin='anonymous'`**: no aplicativo os arquivos vêm de outro endereço e sem isso o jogo não entra (aconteceu em 31/dez). `ferramentas/onda.sh` agora roda o `testa_apk.py` antes de publicar e não publica se algum dos 5 falhar.
+
+## Combate dinâmico e música (31/dez/2026)
+- `esquiva.js`: o herói anda enquanto ataca (golpe comum 60% da velocidade, habilidade 42%) e esquiva desde o nível 1
+  (botão `#R`, etiqueta Y, teclas C/L; recarga 1,8 s; 0,38 s invulnerável). Números no objeto `ESQ`.
+  O `#R` fica colado no B até a 4ª habilidade abrir; o "Falar/Ouvir" (`#C`) vai sempre à esquerda dele.
+- `musica.js`: passagem suave entre mapas, volume `MV`, luta comum `MCOMB` (`MCOMB2` nos mapas que já tocam a mesma faixa).
+  `final_stand` só com chefe. No iPhone o volume passa por WebAudio.
+- Testes: `cenarios/ferramentas/luta12.py` (12 heróis) e `mus5.py`.

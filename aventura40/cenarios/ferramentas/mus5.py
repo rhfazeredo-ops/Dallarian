@@ -1,0 +1,11 @@
+import sys; sys.path.insert(0,'/home/claude/t')
+from base import *
+t=T('druida','ribeira',extra=dict(lv=20,mts=['redea_castanho'],mt='redea_castanho'),porta=8851); q=lambda:t.J("JSON.stringify([id,mq,+lutaMob.toFixed(1),Object.keys(MX).map(k=>[k,+MX[k].v.toFixed(2),+MX[k].a.volume.toFixed(3),MX[k].a.paused,+MX[k].a.currentTime.toFixed(1)])])")
+t.pg.touchscreen.tap(420,60); t.W(500); print('entrou',q()); t.W(2500); print('3s',q())
+t.J("vai('campos',{})"); t.W(3300); print('troca',q()); t.W(700); print(' +.7',q()); t.W(2500); print(' fim',q())
+t.J("(()=>{const m=MB[0];P.x=m.x+30;P.y=m.y+20;m.st='caca';P.hp=P.mhp=9e9;S.teste=1})()"); t.W(1900); print('luta',q()); t.W(900); print(' +.9',q())
+t.J("(()=>{for(const m of MB){m.hp=0;m.mo=999}})()"); t.W(4000); print('ainda',q()); t.W(4500); print('acabou',q())
+t.J("mAbaixa(1)"); t.W(300); print('abaixa',q()); t.W(1500); print('volta',q())
+t.J("lutaCh=9;musica()"); t.W(1200); print('chefe',q()); t.J("lutaCh=0;musica()"); t.W(2800); print('fim chefe',q())
+print('erros',t.er[:4])
+t.fim()
