@@ -8,3 +8,6 @@
 - **Conferir:** `folha5.py nome 0-14 0,1,2,4`; `t/mob5.py mapa tipos` (dentro do jogo); `t/todos5.py 0/2` (entra em todos os mapas e lista quem ainda está no estilo velho); `t/mede5.py`.
 
 As receitas em `src/` já têm os consertos do fiscal (31/dez): NÃO rodar `prepara.py` de novo por cima delas.
+
+## Montarias e bichos de voo (31/dez/2026)
+61 montarias (`src/montarias.py`), grifo, hipogrifo e mantícora voando e no chão (`src/montaria.py`). `bash filam.sh` renderiza tudo (`filam.txt`), depois `pacote.sh`. A variável `FRE` gera `_f.png`: o que passa na frente do cavaleiro (cabeça, pescoço, patas da frente); no jogo vira a folha `<nome>_f` (colunas 11-21, linhas 0, 1 e 2 = direções 0, 1 e 7). Altura da sela continua em `mts.js`. Listra e mancha são pintadas uma vez por bicho (`pintado` em `liso.py`, guardado em `pint/`), senão mudam de lugar a cada quadro. Conferir montado: `monta5.py heroi chave,chave,grifo`.

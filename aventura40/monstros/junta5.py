@@ -1,6 +1,6 @@
 """Junta os quadros de cada monstro numa folha de índices: pv_m_<nome>.webp + t/<nome>.json. python3 junta5.py <nome> [...]; 'tabela' escreve feras_t.js e acerta CEL."""
 import sys,os,json,math,base64,numpy as np; from PIL import Image; import imagequant
-from scipy.ndimage import distance_transform_edt as Ed,median_filter,minimum_filter,maximum_filter
+from scipy.ndimage import distance_transform_edt as Ed,median_filter,binary_dilation,minimum_filter,maximum_filter
 B='/home/claude/mobs5/'; Q=B+'q/'; M='/home/claude/mundo40/'; os.makedirs(B+'t',exist_ok=True); os.chdir(B)
 NIV=(0,.5,1.); IDC=np.array([(NIV[a],NIV[b],NIV[c]) for a in range(3) for b in range(3) for c in range(3)][1:])*255
 s=open(M+'cores.js').read(); CO,_=json.JSONDecoder().raw_decode(s[s.index('{'):]); CEL,_=json.JSONDecoder().raw_decode(s[s.index('CEL=')+4:])
@@ -29,7 +29,10 @@ def junta(b):
             if not f.endswith('_m.png'): continue
             n=int(f.split('_')[0]); q,d=divmod(n,8); q=q+base if base else q if q<11 else q+4 if not g else q
             v=le(p,n,ay)
-            if v: a,m,ox,oy,e=v; cort|={(q,x) for x in e}; k=classe(m,len(J['cl'])); F[q*8+d]=(limpa(a,k),mp[k],int(round(ox)),int(round(oy)))
+            if v: a,m,ox,oy,e=v; cort|={(q,x) for x in e}; k=classe(m,len(J['cl'])); a=limpa(a,k); F[q*8+d]=(a,mp[k],int(round(ox)),int(round(oy)))
+            if v and G[b]=='m' and d in(0,1,7) and os.path.exists(f'{p}/{n}_f.png'):   # cópia só com o que passa na frente do cavaleiro
+                z=np.array(Image.open(f'{p}/{n}_f.png').convert('RGBA')); C=z.shape[0]; x0,y0=int(round(ox+C/2)),int(round(oy+ay)); z=z[y0:y0+a.shape[0],x0:x0+a.shape[1]]; w_=(z[...,0]>127)&(z[...,3]>40); w_=binary_dilation(w_)&(a[...,3]>0)
+                if w_.any(): b_=a.copy(); b_[~w_]=0; ys,xs=np.where(w_); s_=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; F[(11+q)*8+(0,1,7).index(d)]=(b_[s_],mp[k][s_],int(round(ox))+int(xs.min()),int(round(oy))+int(ys.min()))
     # caído: as mesmas trocas de direção da receita (de lado parecia em pé)
     if G[b]=='c':
         if r not in BICHO or r in('cervov','caoret','couraca','cavalosem','mastim'):
@@ -53,16 +56,19 @@ def junta(b):
         ix[s_]=T[a]
     assert len(P)<=256; im=Image.fromarray(ix,'L').convert('RGB'); npg=math.ceil(W*H/7e6); hp=math.ceil(H/npg); tam=0; [os.remove(M+f) for f in os.listdir(M) if f.startswith(f'pv_m_{b}~')]   # folha grande sai em pedaços: o celular abre um por vez
     for i in range(npg): f=M+f'pv_m_{b}'+(f'~{i}' if i else '')+'.webp'; im.crop((0,i*hp,W,min(H,i*hp+hp))).save(f,lossless=True,quality=60,method=4); tam+=os.path.getsize(f)
-    col=21 if any(k>=15*8 for k in F) else 15; q=[]
+    col=(22 if G[b]=='m' else 21) if any(k>=15*8 for k in F) or G[b]=='m' else 15; q=[]
     for k in range(col*8): f=F.get(k); q+=[*pos[id(f[0])],f[1].shape[1],f[1].shape[0],f[2],f[3]] if f else [0]*6
     t=dict(k=K,n=nomes,c=[cor[c] for c in nomes],p=base64.b64encode(np.array(P,np.uint8).tobytes()).decode(),q=q)
     if col==21: t['h']=1
+    if col==22: t['m']=1
     if npg>1: t['g']=npg
-    json.dump(t,open(f'{B}t/{b}.json','w'),separators=(',',':')); falta=[k for k in range((11 if not os.path.exists(Q+b+'_i') and G[b]!='g' else 15)*8) if k not in F]; print(b,W,H,len(P),tam//1000,'KB',npg,'fl','CORTADO %s'%sorted(cort) if cort else '','FALTA %s'%falta[:5] if falta else '',flush=True)
+    json.dump(t,open(f'{B}t/{b}.json','w'),separators=(',',':')); falta=[] if G[b]=='m' else [k for k in range((11 if not os.path.exists(Q+b+'_i') and G[b]!='g' else 15)*8) if k not in F]; print(b,W,H,len(P),tam//1000,'KB',npg,'fl','CORTADO %s'%sorted(cort) if cort else '','FALTA %s'%falta[:5] if falta else '',flush=True)
 def pe(b,PX):   # linha do pé na célula original
+    if b.startswith('mt_'): return 135
     k=b if b in PES else b.replace('_g',''); return CEL[b][2] if b in CEL else PES[k]
 PES={}
 G={}
+for l in open(B+'filam.txt'): n,c=l.strip().split('|'); G[n]='m' if 'monta' in c else 'f'
 for l in open(B+'fila.txt'):
     n,c=l.strip().split('|'); G[n]='c' if c.startswith('chefes') else 'f'
 for n in 'bandido bandida bruto arqueiro feiticeiro cultista cavaleiro capitao esqueleto mumia espantalho kobold draconato lobisomem rei rainha'.split(): G[n]=G[n+'_g']='g'

@@ -308,10 +308,11 @@ DS=(1,2,0,4) if T else range(8); FU=[FR[1],FR[4]]+([FR[-1]] if not VOO else [FR[
 for q in FU:
     [bpy.data.objects.remove(o) for o in VIV]; VIV.clear(); PR.clear(); FN(*q); solta()
     for d in DS: R.rotation_euler=(0,0,math.radians(45*d)); bpy.context.view_layer.update(); cels[d,q]=leve(sc,PX,CORES,BR,ss=SS,idm=idm,tmp=f'/tmp/f_{N}.png')
-    if not T:
+    if 0:
         esc,nov=frente(-.22)
         for d in(0,1,7): R.rotation_euler=(0,0,math.radians(45*d)); bpy.context.view_layer.update(); sc.cycles.samples=1; m=blocos(np.array(foto(sc,f'/tmp/f_{N}.png'))[...,3:].astype(float),PX,SS)[...,0].mean(-1)>127; k_=np.pad(m,1); m=m|k_[:-2,1:-1]|k_[2:,1:-1]|k_[1:-1,:-2]|k_[1:-1,2:]; z=cels[d,q].copy(); z[~m]=0; fren[d,q]=z
         [bpy.data.objects.remove(o) for o in nov]
+print('PE',round(PX/2+Z0*PP*Co(math.radians(40)))); print('OK',N,flush=True); os._exit(0)
 W_=Image.new('RGBA',(PX*len(FU),PX*len(DS))); [W_.paste(Image.fromarray(cels[d,q]),(i*PX,j*PX)) for i,q in enumerate(FU) for j,d in enumerate(DS)]
 if T: V=Image.new('RGBA',W_.size,(96,130,72,255)); V.alpha_composite(W_); V.save(f'/tmp/mm_{N}.png')
 else:
