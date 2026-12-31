@@ -11,3 +11,8 @@ As receitas em `src/` já têm os consertos do fiscal (31/dez): NÃO rodar `prep
 
 ## Montarias e bichos de voo (31/dez/2026)
 61 montarias (`src/montarias.py`), grifo, hipogrifo e mantícora voando e no chão (`src/montaria.py`). `bash filam.sh` renderiza tudo (`filam.txt`), depois `pacote.sh`. A variável `FRE` gera `_f.png`: o que passa na frente do cavaleiro (cabeça, pescoço, patas da frente); no jogo vira a folha `<nome>_f` (colunas 11-21, linhas 0, 1 e 2 = direções 0, 1 e 7). Altura da sela continua em `mts.js`. Listra e mancha são pintadas uma vez por bicho (`pintado` em `liso.py`, guardado em `pint/`), senão mudam de lugar a cada quadro. Conferir montado: `monta5.py heroi chave,chave,grifo`.
+
+## Manchas que pulavam (31/dez/2026)
+Causas: a pintura era refeita a cada quadro e o bloco do membro girava 90° no próprio eixo. Agora `pint/<nome>.json` guarda a pintura,
+`pint/<nome>_g.json` a referência de giro e `pint/<nome>_v.json` o pano. Em montaria usar `SEMPERNA=1` (manta só no tronco).
+`SO=<quadros>` refaz só alguns; depois `touch q/<nome>` e `pacote.sh` (ele olha a data da pasta).
