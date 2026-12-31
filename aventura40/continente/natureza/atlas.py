@@ -2,13 +2,11 @@
 import json,numpy as np; from PIL import Image
 J=json.load(open('q/pecas.json')); T={}; CE=40
 def monta(chave,W,arq,ql):
-    L=[(n,Image.open(f'q/{n}{"_s" if chave=="s" else ""}.png').convert('RGBA')) for n in J if chave in J[n]]; L=sorted([(n,i,i.getbbox()) for n,i in L],key=lambda t:-(t[2][3]-t[2][1])); pr=[]; Y=0; pos=[]
-    for n,i,b in L:
-        w,h=b[2]-b[0]+4,b[3]-b[1]+4
-        for p in pr:
-            if p[1]+w<=W and h<=p[2]: x,y=p[1],p[0]; p[1]+=w; break
-        else: x,y=0,Y; pr.append([Y,w,h]); Y+=h
-        pos.append((n,i,b,x+2,y+2))
+    L=[(n,Image.open(f'q/{n}{"_s" if chave=="s" else ""}.png').convert('RGBA')) for n in J if chave in J[n] and n!='am_teal']; L=sorted([(n,i,i.getbbox()) for n,i in L],key=lambda t:-(t[2][3]-t[2][1])); pos=[]
+    import rectpack; pk=rectpack.newPacker(rotation=False,pack_algo=rectpack.MaxRectsBssf); pk.add_bin(W,4096)
+    for q,(n,i,b) in enumerate(L): pk.add_rect(b[2]-b[0]+4,b[3]-b[1]+4,q)
+    pk.pack(); R=pk.rect_list(); assert len(R)==len(L),'nao coube em 4096'; Y=max(r[2]+r[4] for r in R)
+    for _,x,y,w,h,q in R: pos.append((*L[q],x+2,y+2))
     im=Image.new('RGBA',(W,Y))
     for n,i,b,x,y in pos:
         c=i.crop(b); a=np.array(c); a[a[...,3]>=246,3]=255; a[a[...,3]<6]=0; im.paste(Image.fromarray(a),(x,y)); o=J[n][chave]; w,h=c.size; d=[x,y,w,h,round(o[2]-b[0],1),round(o[3]-b[1],1)]; T.setdefault(n,{})[chave]=d

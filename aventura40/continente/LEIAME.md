@@ -18,3 +18,11 @@ Regra de plantio: nada de copa cobrindo estrada (olha 95 e 190 px acima do tronc
 
 **Desempenho (30/dez, dono disse que travava):** `mundo.js` v2 custa ~1/3 da v1. Miolo opaco das peças desenhado primeiro, da frente para trás, com profundidade (`atlas.py` recorta em células `c` = opaca e `b` = borda); malha fixa na placa; chão, sombras, ponte e ninfeias guardados numa folha com folga de 56 un e refeitos só quando a câmera anda (`guarda`); a cada quadro só a água é recalculada (`F3`). Se cair abaixo de ~48 quadros a resolução desce sozinha até 70%.
 **Câmera aprovada pelo dono: a mais próxima** (fator 1,12, ou 2,8 px por unidade em 1080 linhas). Por isso as peças saem em 2,8x. Os heróis ainda estão em 2,5x: refazer em 2,8x quando entrarem no mundo novo.
+
+## Árvores e arbustos v2 (30/dez, `natureza/copas.py`)
+O dono recusou a v1 (folhas grandes soltas e copa de brócolis) e mandou referências (que **não** entram no repo). Receita aprovada para seguir:
+- copa = 4 a 8 **nuvens de folha separadas**, com lobos menores para quebrar a silhueta; dá para ver os galhos entre elas;
+- folhas pequenas, pontudas e **caídas em telha**; cor clara no alto e escura/fria embaixo; miolo com luz macia;
+- tronco grosso, **torto e bifurcado**, raiz aberta e pinceladas compridas na casca;
+- espécies: carvalho (4), pinheiro (3), bétula (2), anciã, e destaques `am_outono`, `am_ouro`, `am_rosa` e `am_teal` (este fora do atlas, para outra região).
+- `foto.py` junta `PECAS_V2` por cima de `PECAS`; o atlas usa `rectpack` e **não pode passar de 4096**. A distância no mapa é por espécie, para a mata não tapar o herói.

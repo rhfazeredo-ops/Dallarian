@@ -202,10 +202,7 @@ def ponte(L=6.4,W=3.0):
             for k in range(4): u0,u1=k/4,(k+1)/4; tabua(m,(-L/2+.2+(L-.4)*u0,y,z+arc(u0)),(-L/2+.2+(L-.4)*u1,y,z+arc(u1)),.07,.10,MAD2,R)
     return m
 PECAS=dict(
- carv1=lambda:carvalho(1),carv2=lambda:carvalho(2,7.2,1.12,VERDE2,5),carv3=lambda:carvalho(5,9.4,.95,VERDE,7,.5),carv4=lambda:carvalho(8,6.2,1.0,VERDE3,5,.34),anciao=anciao,
- pin1=lambda:pinheiro(1),pin2=lambda:pinheiro(4,11.5,PIN,8),pin3=lambda:pinheiro(7,6.8,PIN,6),bet1=lambda:betula(2),bet2=lambda:betula(6,6.6),
  morta1=lambda:morta(1),toco1=lambda:toco(2),tronco1=lambda:tronco_caido(3),
- arb1=lambda:arbusto(1),arb2=lambda:arbusto(2,VERDE2,'baga',1.15),arb3=lambda:arbusto(3,VERDE3,'#f2f0ff',.9),arb4=lambda:arbusto(4,VERDE,'#c58be8',1.0),
  sam1=lambda:samambaia(1),sam2=lambda:samambaia(2,('#3d7a35','#94bd4a')),
  cap1=lambda:capim(1),cap2=lambda:capim(2,.34,10),cap3=lambda:capim(3,.52,17),cap4=lambda:capim(4,.40,12,('#58863a','#b0c653')),
  flo1=lambda:capim(5,.32,8,fl='#ffffff'),flo2=lambda:capim(6,.34,8,fl='#ffd84a'),flo3=lambda:capim(7,.34,8,fl='#7f9cff'),flo4=lambda:capim(8,.34,8,fl='#ee6d8f'),

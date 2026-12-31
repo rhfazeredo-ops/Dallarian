@@ -1,12 +1,24 @@
 import sys,os; sys.path[:0]=['/home/claude/lowpoly']; AQ=os.path.abspath(os.path.dirname(__file__)); cwd=os.getcwd(); os.chdir('/home/claude/lowpoly'); from cena_lp import cena,cam,C3; os.chdir(AQ); sys.path.insert(0,AQ)
-import bpy,math,json,numpy as np; from pecas import *; from PIL import Image
-ESC,KR=41.,2.8; PPM=ESC*KR
+import bpy,math,json,numpy as np; from pecas import *; from copas import *; from PIL import Image
+PECAS.update(PECAS_V2); ESC,KR=41.,2.8; PPM=ESC*KR
 def material():
     m=bpy.data.materials.new('v'); m.use_nodes=True; t=m.node_tree; b=[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0]; a=t.nodes.new('ShaderNodeVertexColor'); a.layer_name='cor'; t.links.new(a.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.85; b.inputs['Specular IOR Level'].default_value=.12; return m
 def poe(m,mt):
-    P=np.vstack(m.v); me=bpy.data.meshes.new('p'); me.from_pydata(P.tolist(),[],[list(f) for f in m.f]); at=me.color_attributes.new('cor','FLOAT_COLOR','CORNER'); n=sum(len(f) for f in m.f); c=np.ones((n,4)); i=0
+    P=np.vstack(m.v)
+    if getattr(m,'nn',None):   # vira a face que estiver de costas para a normal pintada
+        for i,(f,k) in enumerate(zip(m.f,m.nn)):
+            if k is None: continue
+            a,b,c=P[f[0]],P[f[1]],P[f[2]]; n=np.cross(b-a,c-a); q=np.mean(k,0) if isinstance(k,list) else k
+            if n@q<0: m.f[i]=f[::-1]; m.nn[i]=k[::-1] if isinstance(k,list) else k
+    me=bpy.data.meshes.new('p'); me.from_pydata(P.tolist(),[],[list(f) for f in m.f]); at=me.color_attributes.new('cor','FLOAT_COLOR','CORNER'); n=sum(len(f) for f in m.f); c=np.ones((n,4)); i=0
     for f,k in zip(m.f,m.c): c[i:i+len(f),:3]=(np.clip(k,0,255)/255)**2.2; i+=len(f)
-    at.data.foreach_set('color',c.ravel()); me.materials.append(mt); o=bpy.data.objects.new('p',me); bpy.context.scene.collection.objects.link(o); return o,P
+    at.data.foreach_set('color',c.ravel());
+    nn=getattr(m,'nn',None)
+    if nn:
+        me.update(); me.polygons.foreach_set('use_smooth',np.ones(len(m.f),bool)); fn=np.empty(len(m.f)*3); me.polygons.foreach_get('normal',fn); fn=fn.reshape(-1,3); L=[]
+        for f,k,g in zip(m.f,nn,fn): L+= [tuple(g)]*len(f) if k is None else [tuple(x) for x in k] if isinstance(k,list) else [tuple(k)]*len(f)
+        me.normals_split_custom_set(L)
+    me.materials.append(mt); o=bpy.data.objects.new('p',me); bpy.context.scene.collection.objects.link(o); return o,P
 def tudo(nomes,pasta='q'):
     os.makedirs(pasta,exist_ok=True); sc=cena(); mt=material(); sc.cycles.samples=int(os.environ.get('AM','32')); c,s=math.cos(math.radians(40)),math.sin(math.radians(40))
     pl=bpy.data.meshes.new('ch'); pl.from_pydata([(-40,-40,0),(40,-40,0),(40,40,0),(-40,40,0)],[],[(0,1,2,3)]); ch=bpy.data.objects.new('ch',pl); sc.collection.objects.link(ch); ch.is_shadow_catcher=True; BG=[n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'][0]
