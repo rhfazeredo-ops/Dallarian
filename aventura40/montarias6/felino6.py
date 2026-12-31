@@ -136,9 +136,9 @@ def listras(c,bvh):
     j=lambda a:(g.random()-.5)*2*a
     for s in(-1,1):
         # dorso e flanco: descem do espinhaco e afinam; entre elas, curtas que sobem do ventre
-        for y,a1,sl,W in((-.255,96,-.030,.0125),(-.200,120,-.020,.0125),(-.142,132,-.012,.0130),(-.082,128,-.004,.0130),(-.022,136,.004,.0130),(.038,126,.010,.0130),(.096,134,.018,.0130),(.152,122,.024,.0130),(.206,112,.034,.0125)):
+        for y,a1,sl,W in((-.255,96,-.030,.0125),(-.200,120,-.020,.0125),(-.142,132,-.012,.0130),(-.082,128,-.004,.0130),(-.022,136,.004,.0130),(.038,126,.010,.0130),(.096,112,.016,.0130),(.152,84,.020,.0130),(.206,76,.026,.0125)):
             a0=-3 if s>0 else 2; n=9; aa=np.linspace(a0,a1+j(7),n); yy=y+j(.007)+sl*np.linspace(0,1,n)+.010*np.sin(np.linspace(0,1,n)*5+j(2)); P=[c.raio((0,q,z_(.545)),(s*S(rad(a)),0,Co(rad(a))),0)[0] for a,q in zip(aa,yy)]; poe(P,W)
-        for y in(-.112,-.050,.010,.068,.126,.180):
+        for y in(-.112,-.050,.010):
             aa=np.linspace(150,96+j(8),6); P=[c.raio((0,y+j(.003)-.012*t,z_(.52)),(s*S(rad(a)),0,Co(rad(a))),0)[0] for t,a in zip(np.linspace(0,1,6),aa)]; poe(P,.0085,PON)
         # garupa: abrem em leque sobre a anca e a coxa, para tras
         for (y0,z0),(y1,z1),(y2,z2),W in(((.262,.700),(.232,.600),(.205,.520),.0125),((.318,.700),(.292,.600),(.250,.500),.0135),((.374,.690),(.360,.600),(.312,.490),.0130),((.424,.660),(.430,.580),(.385,.480),.0120)):
@@ -152,7 +152,7 @@ def listras(c,bvh):
             i=np.interp(t,Lf.T,np.arange(len(Lf.T))); k=int(min(i,len(Lf.S)-2)); h=i-k; E=Lf.S[k]*(1-h)+Lf.S[k+1]*h; N=Lf.N[k]*(1-h)+Lf.N[k+1]*h; D=Lf.D[k]; P=[]
             for u in np.linspace(0,1,n): a=rad(a0+(a1-a0)*u); o=A(s*E[5],E[0],E[1])-A(0,*D)*sobe*u; d=A(s*S(a),*(-N*Co(a))); P.append(c.raio(o,d,0,mx=.24)[0])
             poe(P,W,pf)
-        for q in(((.432,.500),(.380,.452),(.310,.438),(.262,.446),.0125),((.424,.440),(.372,.398),(.300,.384),(.236,.392),.0120),((.398,.372),(.350,.340),(.286,.334),(.236,.350),.0110)):
+        for q in(((.402,.494),(.360,.452),(.306,.436),(.258,.444),.0115),((.386,.432),(.346,.396),(.292,.382),(.236,.392),.0110),((.362,.368),(.328,.340),(.280,.332),(.236,.348),.0100)):
             Q=np.array(q[:4]); P=[c.raio((s*.10,y,z_(zz)),(s,0,0),0,mx=.2)[0] for y,zz in Q]; poe(P,q[4])
         for t,a0,a1,so,W in((3.30,-30,120,.004,.0095),(3.95,-40,115,.0,.0085),(4.6,-40,110,.0,.0075),(6.0,-60,100,.0,.0070),(6.7,-60,95,.0,.0065)): anel(L,t,a0,a1,so,W)
         for t,a0,a1,so,W in((.62,30,140,.016,.0110),(1.15,10,135,.012,.0110),(1.75,-20,128,.010,.0100),(2.45,-30,122,.004,.0090),(3.15,-35,118,.0,.0080),(3.85,-40,112,.0,.0070)): anel(LFr,t,a0,a1,so,W)
@@ -179,9 +179,9 @@ def camadas(c,bvh):
     ax=lambda P:np.abs(P[:,0]); tr=VOL[0]; pe=VOL[1]; cb=lambda P:((P[:,1:]-HC)@_f/HK,(P[:,1:]-HC)@_u/HK,ax(P)/HK)
     def bola(P,x,a,b,r,e=(1,1,1)): A_,B_,X=cb(P); return r-np.sqrt(((X-x)/e[0])**2+((A_-a)/e[1])**2+((B_-b)/e[2])**2)
     def tronco(P,q):
-        zb=np.interp(P[:,1],[-.43,-.36,-.16,.10,.22,.33,.45],[z_(v) for v in(.50,.44,.400,.436,.475,.48,.48)]); v=zb+q-P[:,2]; v=np.where(P[:,1]>.20,np.minimum(v,(.060+q-ax(P))),v); v=np.where(P[:,1]<-.175,np.minimum(v,(.080+q-ax(P))),v); return np.where(P[:,2]<z_(.33),-1,v)
+        zb=np.interp(P[:,1],[-.43,-.36,-.16,.10,.22,.33,.45],[z_(v) for v in(.50,.44,.400,.436,.475,.48,.48)]); v=zb+q-P[:,2]; v=np.where(P[:,1]>-.02,np.minimum(v,np.interp(P[:,1],[-.02,.10],[.150,.052])+q*.5-ax(P)),v); v=np.where(P[:,1]<-.175,np.minimum(v,(.080+q-ax(P))),v); return np.where(P[:,2]<z_(.33),-1,v)
     def perna(P,q):
-        x=np.where(P[:,1]<0,XF,XT); return np.where(P[:,2]<z_(.50),(x-.030+q)-ax(P)-.45*np.maximum(0,P[:,2]-z_(.34)),-1)
+        x=np.where(P[:,1]<0,XF,XT); tr_=P[:,1]>0; return np.where(P[:,2]<z_(.50),(x-np.where(tr_,.042,.030)+q*np.where(tr_,.6,1))-ax(P)-np.where(tr_,.9,.45)*np.maximum(0,P[:,2]-z_(.30 if 1 else 0)-np.where(tr_,0,z_(.04))),-1)
     def garganta(P,q):   # embaixo do pescoco e frente do peito
         I,h=pe.acha(P); t=pe.T[I]+h/4; L=pe.S[I]; v=((P[:,1:]-L[:,:2])*pe.N[I]).sum(1); r=np.where(t<.4,-1,np.where(P[:,1]<-.28,-v/L[:,3]*.10-.050+q,-1)); r=np.where(cb(P)[0]>-.02,-1,r); peito=np.where((P[:,1]<-.30)&(P[:,2]<z_(.60)),(.062+q-ax(P)),-1); return np.maximum(r,peito)
     def rosto(P,q):
@@ -374,9 +374,9 @@ def cauda(p):
     c0=V.mean(0); f=F[8*5]; F=F if np.dot(np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]]),(V[list(f)].mean(0)-c0)*A(1,1,0))>0 else [f[::-1] for f in F]
     a,b=p.poe(V,F,C,{'cauda':1.}); p.cau=dict(mio=(a,b),mec=[])
     if LEAO:
-        for cam,(m,t0,t1,wd,rr) in enumerate(((6,.76,1.24,.042,.030),(6,.84,1.14,.040,.042))):
+        for cam,(m,t0,t1,wd,rr) in enumerate(((6,.76,1.34,.040,.028),(6,.82,1.16,.036,.038))):
             for i in range(m):
-                a_=TAU*(i+.5*cam)/m; ns=5; t=np.linspace(t0,t1,ns); pr=np.interp(np.linspace(0,1,ns),(0,.4,.75,1),(.7,1.5,1.3,.25))*rr; Q=np.stack([t,S(a_)*pr,Co(a_)*pr],1); Kk,F=mecha(wd,.016,ns,(.7,1.,1.,.75,.15)); P=CAU0+np.stack([Q[:,1],Q[:,2],-LC*Q[:,0]],1); l=A(Co(a_),-S(a_),0); d=A(S(a_),Co(a_),0); a,b=p.poe(veste(Kk,P,np.tile(l,(ns,1)),np.tile(d,(ns,1))),F,'crina2' if cam==0 else ('crina','crina2')[i%2],{'cauda':1.},[1.,.95,1.04][i%3]); p.cau['mec'].append(dict(a=a,b=b,K=Kk,Q=Q,l=l,d=d))
+                a_=TAU*(i+.5*cam)/m; ns=5; t=np.linspace(t0,t1,ns); pr=np.interp(np.linspace(0,1,ns),(0,.32,.65,1),(.7,1.45,.95,.04))*rr; Q=np.stack([t,S(a_)*pr,Co(a_)*pr],1); Kk,F=mecha(wd,.016,ns,(.7,1.,.86,.48,.04)); P=CAU0+np.stack([Q[:,1],Q[:,2],-LC*Q[:,0]],1); l=A(Co(a_),-S(a_),0); d=A(S(a_),Co(a_),0); a,b=p.poe(veste(Kk,P,np.tile(l,(ns,1)),np.tile(d,(ns,1))),F,'crina2' if cam==0 else ('crina','crina2')[i%2],{'cauda':1.},[1.,.95,1.04][i%3]); p.cau['mec'].append(dict(a=a,b=b,K=Kk,Q=Q,l=l,d=d))
 # ================================================================= MOVIMENTO
 VEL=1.64      # chao por ciclo, igual ao do cavalo
 # galope de felino: esticado no ar (0-.16), dianteiras (.16-.48), recolhido no ar (.48-.65), traseiras (.65-.96)
