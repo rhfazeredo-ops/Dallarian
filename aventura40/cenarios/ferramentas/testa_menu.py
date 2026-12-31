@@ -14,8 +14,8 @@ try:
     for i,n in enumerate(['Talentos','História','Coleção','Conquistas','Missões']):
         f.locator('.tl',has_text=n).tap(); pg.wait_for_timeout(500); s('t'+str(i))
         if n=='História': f.locator('.abs button').nth(1).tap(); pg.wait_for_timeout(300); s('t1b'); f.locator('.abs button').nth(2).tap(); pg.wait_for_timeout(300)
-        if n=='Coleção': f.locator('.abs button').nth(1).tap(); pg.wait_for_timeout(1800); s('t2b'); f.locator('.mo').nth(3).tap(); pg.wait_for_timeout(200)
+        if n=='Coleção': f.locator('.abs button').nth(1).tap(); pg.wait_for_timeout(1800); s('t2b');
         f.locator('.vt').tap(); pg.wait_for_timeout(250)
-    f.locator('.tl',has_text='Mapa').tap(); pg.wait_for_timeout(500); s('mapa'); f.locator('#fx').tap(); f.locator('#bb').tap(); pg.wait_for_timeout(400); s('bolsa'); f.locator('.jh button').last.tap(); f.locator('#mm').tap(); pg.wait_for_timeout(300); print('mapa',f.evaluate("document.getElementById('mapa').style.display")); f.locator('#fx').tap()
+    f.locator('.tl',has_text='Mapa').tap(); pg.wait_for_timeout(500); s('mapa'); f.locator('#fx').tap(); f.locator('#bb').tap(); pg.wait_for_timeout(400); s('bolsa'); f.locator('.jh button').last.tap(); f.locator('#mm').tap(); pg.wait_for_timeout(300); print('mapa',f.evaluate("document.getElementById('mapa').style.display")); s('mini')
     print('conq',f.evaluate("[Object.keys(JOGO.S.conq),JOGO.S.st]"),'erros',er); b.close()
 finally: sv.kill()
