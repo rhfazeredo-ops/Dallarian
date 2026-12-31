@@ -48,6 +48,9 @@ O jogo atual (`aventura/`) continua no ar até esta ficar melhor. Estilo, herói
 - Quem trabalha dentro de cada casa está em `DE`, no `converte.cjs`. Toda vila tem taberneiro, poções, artefatos simples e artefatos raros.
 - Falta: os outros 8 heróis, idiomas, reputação.
 
+## Monstros low poly (31/dez/2026)
+Todos os monstros, chefes e bichos do campo estão no estilo liso: ver `aventura40/monstros/LEIAME.md`. Nome e barra de vida usam a altura real (`pmAlto`).
+
 ## Paladino: habilidades e talentos (`habil.js`)
 - `HAB` = 7 habilidades (nível, recarga, mana, alcance, ícone). Golpe 1, Terra Santa 1, Escudo 3, Martelo Sagrado 5, Luz Curadora 8, Investida do Leão 12, Avatar da Luz 20.
 - `TAL` = 3 árvores (Proteção, Retribuição, Sagrado), 5 linhas; `LINHA` = pontos exigidos para abrir cada linha. 1 ponto por nível a partir do 2, máximo 39. `tl('id')` = nível do talento; os efeitos estão em `habil.js` e `motor.js`.

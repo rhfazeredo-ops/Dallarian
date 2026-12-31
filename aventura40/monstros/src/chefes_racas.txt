@@ -1,0 +1,62 @@
+def capa(q,f,l0,l1,zb,ms,y0):   # capa em pregas: ombro e cintura presos ao tronco, barra balança
+    n=9; A=q.g(0,y0,1.44); B=q.g(0,y0+.12,1.05); bx=.05*S(f*TAU); lx=.05*Co(f*TAU)
+    def L(u,k):
+        pr=.03*(1 if k%2 else -1); y=-.07*u*u
+        return [A+V3(u*l0,y+pr*.3,0),B+V3(u*(l0*.7+l1*.3),y+pr,0),V3(B.x*.6+u*(l0*.3+l1*.7)+lx*.5,B.y+.13+bx*.6+y+pr,.7),V3(B.x*.3+u*l1+lx,B.y+.27+bx+y+pr*1.4,zb+.07*(k%3)/2)]
+    K=[L(k/n*2-1,k) for k in range(n+1)]
+    for k in range(n): a,b=K[k],K[k+1]; poli([a[0],b[0],b[1],a[1],b[2],a[2],b[3],a[3]],[(0,1,2,3),(3,2,4,5),(5,4,6,7)],ms[k%2],75+k%2)
+def orelhas(c,m,l=.26): [C(c+V3(s*.11,.01,.0),c+V3(s*(.11+l),.09,.1),.045,.004,m,7) for s in(-1,1)]
+def rosto(c,m='pele'): eli(c,(.115,.125,.145),m); eli(c+V3(0,-.045,-.085),(.082,.08,.07),m)
+def faces(c,m,b): E(c+V3(0,-.135,-.015),(.02,.03,.032),m); [E(c+V3(s*.048,-.118,.052),(.044,.018,.012),b,(0,s*.3,0)) for s in(-1,1)]; olhos(c,.047,-.118,.02,.022)
+def perjuro(f,mo):   # Duque Aldemar, o Perjuro: cavaleiro de coroa, capa azul rasgada e montante
+    q=hum(f,mo,DUAS,1.22,0,1.12,1.18,'ferro','ferro','ferro','ferro2'); c=q.c; rosto(c); funde(None); faces(c,'pele','barba')
+    for r_ in range(3): [tufo(c+V3(S(a)*.1,-.095+.02*r_,-.07-.03*r_),V3(S(a)*.3,-.25,-1),.2+.07*r_,.045,'barba',50+r_,.05) for a in[(k-(4-r_)/2)*.42 for k in range(5-r_)]]
+    E(c+V3(0,.03,.045),(.14,.145,.125),'ferro2'); C(c+V3(0,.0,.07),c+V3(0,.0,.13),.152,.158,'ouro',14); [C(c+V3(S(a)*.145,Co(a)*.145,.12),c+V3(S(a)*.17,Co(a)*.17,.25+(.07 if k%2==0 else 0)),.036,.004,'ouro',5) for k,a in enumerate(j*TAU/8+math.pi for j in range(8))]; E(c+V3(0,-.155,.1),(.026,.02,.03),'pano')
+    [tufo(c+V3(S(a)*.12,.08,-.02),V3(S(a)*.4,.4,-1),.34,.06,'barba',60+k%2,.1) for k,a in enumerate((-1.2,-.6,0,.6,1.2))]
+    E(q.g(0,-.05,1.3),(.3,.23,.2),'ferro2'); E(q.g(0,-.04,1.08),(.26,.21,.14),'ferro'); fio([q.g(0,-.275,1.46),q.g(0,-.285,1.1)],.022,'ouro',5); [fio([q.g(s*.22,-.2,1.44),q.g(s*.1,-.275,1.24)],.018,'ouro',5) for s in(-1,1)]; gola(q,'ouro',.2)
+    ombreira(q,'ferro2','ouro',.2,2); cinto(q,'couro','ouro',1.26,.86); [pena(q.g(S(a)*.26,Co(a)*.21,.84),V3(S(a)*.34,Co(a)*.34,-1),.42,.125,V3(S(a),Co(a),.2),'capa' if k%2 else 'ferro',40+k%2) for k,a in enumerate(j*TAU/10 for j in range(10))]; faixa_([q.g(0,-.27,.84),V3(0,-.33,.55),V3(0,-.37,.2)],.13,'capa'); faixa_([q.g(0,-.285,.84),V3(0,-.345,.55),V3(0,-.385,.24)],.04,'ouro',g=71)
+    for i in(0,1): C(q.h[i].lerp(q.el[i],.12),q.h[i].lerp(q.el[i],.62),.1,.13,'ferro2',9); C(q.h[i].lerp(q.el[i],.56),q.h[i].lerp(q.el[i],.64),.14,.14,'ouro',9); E(q.pe[i][1]+V3(0,-.07,0),(.1,.07,.12),'ouro')
+    capa(q,f,.33,.52,.24,('capa','capa2'),.26)
+    d=q.dv(q.p['wd']); s=V3(1,0,0); h=q.h[0]; C(h-d*.26,h+d*.3,.032,.032,'couro',7); E(h-d*.3,(.055,)*3,'ouro'); g0=h+d*.32; C(g0-s*.24,g0+s*.24,.04,.04,'ouro',7); [E(g0+s*z*.25,(.05,)*3,'pano') for z in(-1,1)]; e=s.cross(d).normalized(); V=[]; F=[]
+    for u,w in((.0,.085),(.5,.08),(.85,.07),(1.02,.0)): b=g0+d*u*.94; V+=[b-s*w,b+e*.026,b+s*w,b-e*.026]
+    [F.extend([(4*j+a,4*j+(a+1)%4,4*j+4+(a+1)%4,4*j+4+a) for a in range(4)]) for j in range(3)]; poli(V,F,'lamina',47); [fio([g0+d*.06+e*z*.028,g0+d*.7+e*z*.026],.02,'fogo',5) for z in(-1,1)]
+def eclipsada(f,mo):   # Ilthariel, a Lua Eclipsada: sacerdotisa elfa lunar, cajado de lua crescente e halo
+    q=hum(f,mo,CAJ,.84,0,0,.74,'pele','pele',pz=.8); c=q.c+V3(0,-.02,.0); [eli(q.g(s*.085,-.1,1.34),(.088,.08,.08),'pele') for s in(-1,1)]; rosto(c); cap(q.g(0,0,1.4),c,.062,.055,'pele'); funde(None); faces(c,'pele','cab2'); orelhas(c,'pele',.3)
+    E(c+V3(0,.045,.045),(.145,.14,.145),'cab'); [tufo(c+V3(S(a)*.12,.03+.05*Co(a),.04),V3(S(a)*.5,.25,-1),.62+.1*(k%2),.075,'cab' if k%2 else 'cab2',50+k%3,.02) for k,a in enumerate((-1.9,-1.4,-.9,-.45,0,.45,.9,1.4,1.9))]; [tufo(c+V3(s*.1,-.08,.05),V3(s*.22,-.1,-1),.46,.045,'cab',54,.0) for s in(-1,1)]
+    fio([c+V3(S(a)*.142,-Co(a)*.14,.075) for a in[-1.2+k*.3 for k in range(9)]],.014,'prata',4); C(c+V3(0,-.14,.07),c+V3(0,-.15,.19),.03,.004,'fogo2',5)
+    [E(q.g(s*.085,-.155,1.33),(.092,.055,.074),'prata') for s in(-1,1)]; E(q.g(0,.0,1.12),(.16,.135,.16),'manto'); saia(q.qd,1.0,.04,.17,.52,'manto','manto2',f,22,80,.0,.88); cinto(q,'prata','fogo',.8,.98); faixa_([q.g(0,-.2,.97),V3(0,-.38,.55),V3(0,-.49,.08)],.1,'pano'); [faixa_([q.g(s*.09,-.195,.97),V3(s*.12,-.385,.55),V3(s*.15,-.49,.1)],.022,'prata',g=72) for s in(-1,1)]; Q=lambda a,z=.05,r=.525: Vector(q.qd)+V3(S(a)*r*(1+.07*S(a*5+f*TAU)),Co(a)*r*.88*(1+.07*S(a*5+f*TAU)),z); [C(Q(a),Q(a+TAU/22),.022,.022,'prata',5) for a in[k*TAU/22 for k in range(22)]]; poli([Q(k*TAU/22,.07,.5) for k in range(22)],[tuple(range(22))],'manto2',82)
+    bx=.06*S(f*TAU); [faixa_([q.sh[i]+V3(0,.05,.05),q.sh[i]+V3(s*.12,.32+bx,-.25),q.sh[i]+V3(s*.2,.52+bx,-.75),q.sh[i]+V3(s*.22,.62+bx*1.5,-1.12)],.15,'pano',(0,1,.2),90+i) for i,s in enumerate((-1,1))]
+    for i,s in enumerate((-1,1)): d=(q.h[i]-q.el[i]).normalized(); C(q.el[i],q.h[i]-d*.06,.07,.16,'manto',11); C(q.h[i]-d*.08,q.h[i]-d*.04,.165,.165,'prata',11); E(q.sh[i]+V3(s*.02,0,.04),(.1,.1,.07),'prata')
+    for a in[-2.1+k*.35 for k in range(13)]: C(c+V3(S(a)*.36,.16,.02+Co(a)*.36),c+V3(S(a+.35)*.36,.16,.02+Co(a+.35)*.36),.024,.024,'prata',5)
+    for k in range(5): a=(k-2)*.62; E(c+V3(S(a)*.4,.15,.02+Co(a)*.4),(.05,.035,.05) if k==2 else (.036,.03,.036),'fogo2' if k==2 else 'fogo')
+    d=q.dv(q.p['wd']); t_=cabo(q.h[0],d,.9,.66,.026,'pau'); s=V3(1,0,0) if abs(d.x)<.8 else V3(0,1,0); P=[(t_+d*.24-d*.26*Co(a)+s*.26*S(a),.012+.045*max(0,1-abs(a)/2.6)) for a in[-2.5+k*.5 for k in range(11)]]; o=t_+d*.24; [C(P[k][0],P[k+1][0],P[k][1],P[k+1][1],'prata',7) for k in range(10)]; E(o+d*.04,(.085+.03*q.p['ab'],)*3,'fogo'); E(o+d*.04+V3(0,-.05,.03),(.045,)*3,'fogo2')
+    for k in range(4): a=k*TAU/4+f*TAU; r=.62+.1*q.p['ab']; lasca(V3(S(a)*r,Co(a)*r,.98),V3(S(a)*r,Co(a)*r,1.18),.04,'fogo2',4)
+    if mo in('mag','bate'): chama(q.h[1]+V3(0,-.03,.05),.2+.24*q.p['ab'],.08,'fogo','fogo2',f+.3)
+def regente(f,mo):   # Solvarel, o Regente do Meio-Dia: elfo do sol, duas lâminas e disco solar nas costas
+    q=hum(f,mo,LAM,1.06,0,1.02,.98,'ouro','branco','branco','ouro2'); c=q.c; rosto(c); funde(None); faces(c,'pele','cab2'); orelhas(c,'pele',.32)
+    E(c+V3(0,.045,.045),(.143,.14,.14),'cab'); [tufo(c+V3(S(a)*.12,.05+.04*Co(a),.03),V3(S(a)*.45,.35,-1),.46+.08*(k%2),.07,'cab' if k%2 else 'cab2',50+k%3,.02) for k,a in enumerate((-1.8,-1.2,-.6,0,.6,1.2,1.8))]; C(c+V3(0,.0,.08),c+V3(0,.0,.12),.15,.155,'ouro',14); [C(c+V3(S(a)*.14,-Co(a)*.14,.11),c+V3(S(a)*.2,-Co(a)*.17,.34-.09*abs(a)),.034,.003,'ouro',5) for a in(-1.1,-.55,0,.55,1.1)]; E(c+V3(0,-.155,.1),(.024,.018,.028),'fogo')
+    E(q.g(0,-.045,1.3),(.265,.205,.19),'ouro'); E(q.g(0,-.03,1.09),(.22,.18,.13),'pano'); E(q.g(0,-.235,1.32),(.075,.035,.075),'fogo2'); [C(q.g(S(a)*.08,-.235,1.32+Co(a)*.08),q.g(S(a)*.17,-.225,1.32+Co(a)*.17),.022,.003,'ouro2',4) for a in[k*TAU/8 for k in range(8)]]; gola(q,'ouro2',.17)
+    for i,s in enumerate((-1,1)):
+        o=q.sh[i]+V3(s*.04,0,.05); E(o,(.17,.16,.12),'ouro'); [pena(o+V3(s*.05,(k-1)*.09,.02),V3(s*1,(k-1)*.55,.55-.2*abs(k-1)),.3,.06,V3(0,0,1),'ouro' if k==1 else 'ouro2',36+k) for k in range(3)]; C(q.h[i].lerp(q.el[i],.12),q.h[i].lerp(q.el[i],.6),.085,.11,'ouro',9); E(q.pe[i][1]+V3(0,-.06,0),(.09,.07,.12),'ouro')
+    cinto(q,'ouro2','fogo',1.08,.86); [pena(q.g(S(a)*.22,Co(a)*.18,.84),V3(S(a)*.3,Co(a)*.3,-1),.52,.12,V3(S(a),Co(a),.2),'pano' if k%2 else 'pano2',40+k%2) for k,a in enumerate(j*TAU/10 for j in range(10))]; faixa_([q.g(0,-.23,.84),V3(0,-.3,.5),V3(0,-.34,.16)],.1,'branco'); faixa_([q.g(0,-.245,.84),V3(0,-.315,.5),V3(0,-.355,.2)],.04,'ouro',g=71)
+    capa(q,f,.28,.48,.2,('pano','pano2'),.2)
+    o=c+V3(0,.36,.08); R3=lambda a,r: o+V3(S(a)*r*.93,S(a)*r*.36,Co(a)*r)
+    for k in range(16):
+        a=k*TAU/16; b=(k+1)*TAU/16; C(R3(a,.38),R3(b,.38),.03,.03,'ouro',5)
+        if k%2==0: C(R3(a,.4),R3(a,.6+.04*S(f*TAU+k)),.05,.003,'fogo' if k%4 else 'ouro',5)
+    for i,k in((0,'wd'),(1,'wl')):
+        d=q.dv(q.p[k]); n=V3(1,0,0).cross(d); n=n.normalized() if n.length>.3 else V3(0,0,1).cross(d).normalized(); r=d.cross(n).normalized(); h=q.h[i]; C(h-d*.15,h+d*.1,.03,.03,'couro',7); E(h-d*.17,(.045,)*3,'ouro'); C(h+d*.1-n*.15,h+d*.1+n*.15,.036,.036,'ouro',7); V=[]; F=[]
+        for u,wn,wp in((.12,.05,.05),(.4,.055,.075),(.68,.02,.1),(.9,-.06,.1),(1.08,-.17,.17)): V+=[h+d*u-n*wn,h+d*u+n*(wp-wn)/2+r*.026,h+d*u+n*wp,h+d*u+n*(wp-wn)/2-r*.026]
+        [F.extend([(4*j+a,4*j+(a+1)%4,4*j+4+(a+1)%4,4*j+4+a) for a in range(4)]) for j in range(4)]; poli(V,F,'fogo',47+i); fio([h+d*u+n*w for u,w in((.14,.0),(.4,.01),(.68,.04),(.92,.08))],.032,'fogo2',4)
+def quebracla(f,mo):   # Gorvash Quebra-Clãs: chefe orc, machadão de duas folhas, caveiras nos ombros
+    q=hum(f,mo,DUAS,1.42,.02,1.22,1.42,'pele','pele','couro','couro2'); c=q.c+V3(0,-.03,.0); rosto(c); eli(c+V3(0,-.06,-.1),(.115,.09,.075),'pele'); cap(q.g(0,.04,1.42),c+V3(0,.02,-.03),.15,.12,'pele'); [eli(q.g(s*.14,-.13,1.36),(.17,.11,.12),'pele') for s in(-1,1)]; [eli(q.g(s*.06,-.17,z),(.06,.05,.045),'pele') for s in(-1,1) for z in(1.16,1.06,.96)]; [eli(q.sh[i].lerp(q.el[i],.45),(.155,.15,.15),'pele') for i in(0,1)]
+    def pin(p,n,tg): tg=tg.astype('<U8').copy(); e=(tg=='pele')|(tg=='claro'); tg[e]='pele'; tg[e&(np.sin(p[:,2]*30+np.sin(p[:,0]*22)*1.4)>.72)&(p[:,2]>1.05)&(p[:,0]>.3)]='tinta'; return tg
+    M.setdefault('claro',M['pele']); funde(pin); faces(c,'pele','cab'); orelhas(c,'pele',.2); [C(c+V3(s*.055,-.15,-.12),c+V3(s*.075,-.175,-.0),.026,.003,'dente',6) for s in(-1,1)]; E(c+V3(0,-.152,-.095),(.07,.02,.014),'pele2')
+    [tufo(c+V3(0,-.06+.05*k,.12+.02*(1-abs(k-1.5)/1.5)),V3(0,.35+.12*k,1-.22*k),.34,.06,'cab',50+k%2,.25) for k in range(5)]; [tufo(c+V3(0,.13,.02-.05*k),V3(.1*S(f*TAU+k),.7,-.6),.36,.055,'cab',52+k%2,.2) for k in range(3)]; C(c+V3(0,.1,.05),c+V3(0,.17,.03),.06,.05,'osso',8)
+    for i,s in enumerate((-1,1)):
+        o=q.sh[i]+V3(s*.06,-.01,.08); [pena(o+V3(s*.02,S(a)*.1,-.02),V3(s*.7,S(a)*.8,-.75),.3,.08,V3(s,S(a),.3),'pelo',32+k%2,.1) for k,a in enumerate((-1.3,-.65,0,.65,1.3))]; E(o+V3(0,0,.03),(.19,.18,.13),'osso'); E(o+V3(s*.03,-.14,-.03),(.1,.07,.07),'osso2'); [E(o+V3(s*.03+z*.06,-.17,.05),(.04,.03,.042),'cab') for z in(-1,1)]; [C(o+V3(s*.12,y,.05),o+V3(s*.36,y*1.5,.24+.04*(y<0)),.055,.004,'osso2',7) for y in(-.07,.07)]; C(q.h[i].lerp(q.el[i],.12),q.h[i].lerp(q.el[i],.66),.12,.155,'ferro',9); [C(q.h[i].lerp(q.el[i],u)+V3(s*.1,-.06,.03),q.h[i].lerp(q.el[i],u)+V3(s*.24,-.12,.08),.035,.0035,'ferro2',5) for u in(.28,.5)]
+    fio([q.g(-.34,-.1,1.46),q.g(-.05,-.3,1.22),q.g(.3,-.2,.96)],.05,'couro',5); E(q.g(-.05,-.31,1.22),(.075,.04,.075),'ferro2'); cinto(q,'couro2','osso',1.46,.86); E(q.g(0,-.36,.85),(.085,.06,.09),'osso'); [E(q.g(s*.033,-.415,.86),(.024,.016,.026),'cab') for s in(-1,1)]
+    [pena(q.g(S(a)*.3,Co(a)*.24,.85),V3(S(a)*.32,Co(a)*.32,-1),.46-.1*(k%2),.13,V3(S(a),Co(a),.2),('ver','pelo','couro')[k%3],40+k%2) for k,a in enumerate(j*TAU/12 for j in range(12))]; [C(q.pe[i][0]+V3(0,0,.1),q.pe[i][0]+V3(0,0,.28),.12,.15,'pelo',9) for i in range(len(q.pe))]
+    d=q.dv(q.p['wd']); t_=cabo(q.h[0],d,.55,.6 if mo=='mag' else .78,.036,'couro2'); e=(V3(1,0,0).cross(d)).normalized(); e=(e*Co(.75)+d.cross(e).normalized()*S(.75)).normalized(); r=d.cross(e).normalized(); E(t_,(.08,.08,.08),'ferro'); C(t_,t_+d*.3,.045,.003,'osso',6); E(q.h[0]-d*.57,(.06,)*3,'osso')
+    for z in(-1,1):
+        L_=[(.05,-.1),(.05,.12),(.32,.34),(.42,.12),(.44,-.08),(.36,-.32),(.18,-.2)]; V=[t_+e*z*x+d*y+r*b*.035*(1 if x<.2 else .3) for b in(1,-1) for x,y in L_]; n=len(L_); poli(V,[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],'ferro',44+z); fio([t_+e*z*x+d*y for x,y in((.33,.35),(.44,.13),(.46,-.08),(.37,-.33))],.026,'lamina',5)

@@ -1,0 +1,74 @@
+"""Foto lisa dos monstros: entra no lugar de pix.leve. Cada cor do modelo (pelo, claro, olho...) vira uma CLASSE cinza; o jogo pinta depois (povo.js).
+SAI=<pasta> guarda <n>.png (cinza) e <n>_m.png (classe), n = quadro*8+direção na ordem da receita."""
+import bpy,math,os,sys,json,numpy as np
+from mathutils import Vector,Matrix
+KR=float(os.environ.get('KR','0')); AM=int(os.environ.get('AM','10')); SAI=os.environ.get('SAI','/tmp/mob5'); SO=os.environ.get('SO'); SO={int(x) for x in SO.split(',')} if SO else None
+NIV=(0,.5,1.); IDC=[(NIV[a],NIV[b],NIV[c]) for a in range(3) for b in range(3) for c in range(3)][1:]
+E_={'n':0,'mt':{},'cl':[]}
+LUZ={'olho','fogo','fogo2','lava','lava2','raio','luz','gema','brilho','veneno','ciano','vela','olho2'}
+def grupo():
+    if 'pas' in bpy.data.node_groups: return bpy.data.node_groups['pas']
+    g=bpy.data.node_groups.new('pas','ShaderNodeTree'); g.interface.new_socket('v',in_out='OUTPUT',socket_type='NodeSocketFloat'); v=g.nodes.new('ShaderNodeValue'); v.name='V'; o=g.nodes.new('NodeGroupOutput'); g.links.new(v.outputs[0],o.inputs[0]); return g
+def classe(n):
+    if n in E_['mt']: return E_['mt'][n]
+    i=len(E_['cl']); E_['cl'].append(n); assert i<26,('classes demais',E_['cl']); m=bpy.data.materials.new('k_'+n); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); L=t.links
+    out=t.nodes.new('ShaderNodeOutputMaterial'); mx=t.nodes.new('ShaderNodeMixShader'); gr=t.nodes.new('ShaderNodeGroup'); gr.node_tree=grupo(); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*[q**2.2 if q!=1 else 1. for q in IDC[i]],1)
+    if n in LUZ: b=t.nodes.new('ShaderNodeEmission'); b.inputs[0].default_value=(.62,.62,.62,1)
+    else:
+        b=t.nodes.new('ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value=.85; b.inputs['Specular IOR Level'].default_value=.15
+        ge=t.nodes.new('ShaderNodeNewGeometry'); sp=t.nodes.new('ShaderNodeSeparateXYZ'); mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=0; mr.inputs[2].default_value=E_.get('alto',1.); mr.inputs[3].default_value=.66; mr.inputs[4].default_value=1.12; oi=t.nodes.new('ShaderNodeObjectInfo'); m2=t.nodes.new('ShaderNodeMapRange'); m2.inputs[3].default_value=.93; m2.inputs[4].default_value=1.05; mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; m3=t.nodes.new('ShaderNodeMath'); m3.operation='MULTIPLY'; m3.inputs[1].default_value=.612
+        L.new(ge.outputs['Position'],sp.inputs[0]); L.new(sp.outputs[2],mr.inputs[0]); L.new(oi.outputs['Random'],m2.inputs[0]); L.new(mr.outputs[0],mu.inputs[0]); L.new(m2.outputs[0],mu.inputs[1]); L.new(mu.outputs[0],m3.inputs[0]); L.new(m3.outputs[0],b.inputs['Base Color'])
+    L.new(gr.outputs[0],mx.inputs[0]); L.new(b.outputs[0],mx.inputs[1]); L.new(e.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],out.inputs[0]); E_['mt'][n]=m; return m
+def nome(m,inv): return inv.get(m.name,m.name[2:] if m.name.startswith('k_') else m.name.split('.')[0])
+def luzes(sc):
+    if E_.get('lz'): return
+    E_['lz']=1; l=sc.objects['sol']; l.data.energy=3.0; l.data.angle=float(os.environ.get('AN','.03')); l.data.color=(1,.95,.86); l.rotation_euler=(math.radians(42),math.radians(-30),0)
+    k=bpy.data.objects.new('ct',bpy.data.lights.new('ct','SUN')); k.data.energy=1.1; k.data.color=(.55,.70,1); sc.collection.objects.link(k); k.rotation_euler=(math.radians(-60),math.radians(35),0); sc.cycles.max_bounces=int(os.environ.get('MB','0'))
+    sc.cycles.use_denoising=False; sc.render.film_transparent=True; sc.render.use_persistent_data=bool(int(os.environ.get('PD','1')))
+def leve5(sc,PX,CORES=None,BR=(),ss=4,idm=None,tmp=None,**k):
+    G=sys.modules['__main__'].__dict__; n=E_['n']; E_['n']+=1; vazio=np.zeros((PX,PX,4),np.uint8)
+    if SO is not None and n not in SO: return vazio
+    global KR; KR=KR or (2.5 if PX<=176 else 2.2)
+    f=f'{SAI}/{n}'
+    if os.path.exists(f+'_m.png') and SO is None: return vazio
+    os.makedirs(SAI,exist_ok=True); luzes(sc); inv={}; [inv.__setitem__(m.name,q) for q,m in G.get('M',{}).items() if m.name not in inv or q in G.get('CR',{}) and inv[m.name] not in G.get('CR',{})]
+    vl=bpy.context.view_layer; vl.material_override=None; vl.update(); cam=sc.camera; MI=np.array(cam.matrix_world.inverted()); lado=cam.data.ortho_scale; Q=[]; zz=0
+    ob=[o for o in sc.objects if o.type=='MESH' and not o.hide_render]
+    dg=bpy.context.evaluated_depsgraph_get()
+    for o in ob:
+        ev=o.evaluated_get(dg); me=ev.to_mesh(); v=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',v); ev.to_mesh_clear(); v=v.reshape(-1,3); w=np.array(o.matrix_world); p=v@w[:3,:3].T+w[:3,3]; Q.append((p@MI[:3,:3].T+MI[:3,3])[:,:2]); zz=max(zz,p[:,2].max()) if len(p) else zz
+    if 'alto' not in E_: E_['alto']=max(.5,zz*1.0)
+    for o in ob:
+        for s in o.material_slots:
+            if s.material and not s.material.name.startswith('k_'): s.material=classe(nome(s.material,inv))
+    Q=np.vstack(Q)/lado+.5; a,b=np.clip(Q.min(0)-.012,0,1),np.clip(Q.max(0)+.012,0,1); r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_min_y=map(float,a); r.border_max_x,r.border_max_y=map(float,b)
+    r.resolution_x=r.resolution_y=round(PX*KR); V=grupo().nodes['V'].outputs[0]; cy=sc.cycles; cy.pixel_filter_type='BLACKMAN_HARRIS'
+    V.default_value=0.; cy.samples=AM; cy.filter_width=1.4; r.filepath=f+'.png'; bpy.ops.render.render(write_still=True); V.default_value=1.; cy.samples=1; cy.filter_width=.01; r.filepath=f+'_m.png'; bpy.ops.render.render(write_still=True); V.default_value=0.
+    json.dump(dict(cl=E_['cl'],cor={q:list(c) for q,c in G.get('CR',{}).items()} or {q:list(map(int,c)) for q,c in zip(G.get('M',{}),CORES or [])},PX=PX,KR=KR),open(SAI+'/cl.json','w')); return vazio
+# ---- volumes "fundidos" viram blocos facetados que se cruzam (mesma malha em todo quadro: as faces não tremem)
+def bloco(q,seg=8,inc=1.04,fino=0):
+    t=q[0]
+    if t=='c':
+        a,b,ra,rb=q[1],q[2],q[3]*inc,q[4]*inc; d=b-a; L=np.linalg.norm(d); d=d/L if L>1e-6 else np.array((0,0,1.)); R=[(-ra*.90,ra*.42),(-ra*.50,ra*.86)]; m=max(1,fino); R+=[(L*i/m,ra+(rb-ra)*i/m) for i in range(m+1)]+[(L+rb*.50,rb*.86),(L+rb*.90,rb*.42)]; c0=a
+        X=np.cross(d,(0,0,1.) if abs(d[2])<.9 else (0,1.,0)); X/=np.linalg.norm(X); Y=np.cross(d,X); P=[c0+d*h+(X*math.cos(s)+Y*math.sin(s))*r for h,r in R for s in[(j+.5)*math.tau/seg for j in range(seg)]]; nr=len(R)
+    else:
+        c,e=q[1],q[2]*inc; R=[(-.93,.36),(-.60,.80),(0,1.),(.60,.80),(.93,.36)] if not fino else [(math.sin(u),math.cos(u)) for u in np.linspace(-1.35,1.35,fino+3)]; P=[c+e*np.array((math.cos(s)*r,math.sin(s)*r,h)) for h,r in R for s in[(j+.5)*math.tau/seg for j in range(seg)]]; nr=len(R)
+    F=[(i*seg+j,i*seg+(j+1)%seg,(i+1)*seg+(j+1)%seg,(i+1)*seg+j) for i in range(nr-1) for j in range(seg)]+[tuple(range(seg))[::-1],tuple((nr-1)*seg+j for j in range(seg))]
+    return np.array(P),F
+def funde5(G,pinta,capas):
+    PR=G['PR']; tags=[]; C_=[]; N_=[]; T_=[]; ML=[]
+    for q in PR:
+        P,F=bloco(q,8 if q[0]=='c' and max(q[3],q[4])>.05 or q[0]=='e' else 6); c=np.array([P[list(f)].mean(0) for f in F]); n=np.array([np.cross(P[f[1]]-P[f[0]],P[f[2]]-P[f[0]]) for f in F]); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9); m=P.mean(0); s=np.sign(((c-m)*n).sum(1)); n=n*np.where(s==0,1,s)[:,None]; ML.append((P,F,len(C_))); C_+=list(c); N_+=list(n); T_+=[q[5]]*len(F)
+    C_,N_,T_=np.array(C_),np.array(N_),np.array(T_); ms=np.array(pinta(C_,N_,T_)) if pinta else T_
+    def poe(P,F,ms):
+        me=bpy.data.meshes.new('corpo'); me.from_pydata([tuple(map(float,p)) for p in P],[],F); us=sorted(set(ms)); [me.materials.append(G['M'][u]) for u in us]; me.polygons.foreach_set('material_index',[us.index(m) for m in ms]); me.update(); o=bpy.data.objects.new('corpo',me); G['sc'].collection.objects.link(o); o.parent=G['R']; G['VIV'].append(o)
+    for P,F,k in ML: poe(P,F,[str(m) for m in ms[k:k+len(F)]])
+    for m,fo,reg in capas:
+        for q in PR:
+            P,F=bloco(q,10,1.04,7); c=np.array([P[list(f)].mean(0) for f in F]); ok=reg(c)<0; F2=[f for f,o in zip(F,ok) if o]
+            if not F2: continue
+            ce=(q[1]+q[2])/2 if q[0]=='c' else q[1]
+            if q[0]=='c': d=q[2]-q[1]; h=np.clip(((P-q[1])@d)/max(d@d,1e-9),0,1); w=P-q[1]-h[:,None]*d
+            else: w=P-q[1]
+            P2=P+w/np.maximum(np.linalg.norm(w,axis=1,keepdims=True),1e-6)*(fo+.004); us=sorted({i for f in F2 for i in f}); mp={i:j for j,i in enumerate(us)}; poe(P2[us],[tuple(mp[i] for i in f) for f in F2],[m]*len(F2))
+    PR.clear()

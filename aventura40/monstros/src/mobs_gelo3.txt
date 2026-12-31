@@ -1,0 +1,117 @@
+# Monstros da parte 3 de Morgélia (Lago Sem Fundo, Penhascos das Serpes, Oficina do Costureiro). python3 chefes.py <nome> mob
+CB.update(
+ lanterneiro=dict(pele=(62,92,120),pele2=(42,66,94),claro=(150,176,184),boca=(120,44,66),boca2=(60,24,42),dente=(240,236,214),nad=(96,140,170),nad2=(66,104,140),olho=(200,240,250),vara=(74,104,130),fogo=(120,240,255),fogo2=(238,255,255),garra=(34,40,56)),
+ carangelo=dict(casco=(94,116,168),casco2=(66,84,132),claro=(176,196,226),gelo=(130,200,248),gelo2=(224,244,255),perna=(120,96,128),perna2=(88,70,102),ponta=(222,206,196),garra=(196,86,82),garra2=(150,58,66),olho=(255,214,90),preto_=(28,24,40)),
+ mergulha=dict(lona=(150,134,108),lona2=(116,102,86),cobre=(200,124,64),cobre2=(150,88,50),ferro=(82,88,106),bota=(58,56,70),couro=(92,64,54),vidro=(120,232,220),gelo=(126,196,246),lamina=(190,204,222),pau=(110,80,62),olho=(210,255,250),mang=(66,72,92),alga=(70,130,104)),
+ serpeo=dict(osso=(226,222,206),osso2=(178,176,176),asa=(120,124,148),membr=(74,98,150),chifre=(196,190,180),gelo=(120,190,246),olho=(120,232,255),fogo=(110,206,255),fogo2=(232,252,255),dente=(250,246,232),garra=(70,70,90)),
+ filhote=dict(pelo=(112,150,190),claro=(212,226,234),pelo2=(80,112,158),casca=(238,234,222),casca2=(190,196,210),asa=(90,122,170),membr=(150,184,220),chifre=(232,222,196),olho=(255,206,80),pata=(86,112,150),garra=(50,52,72),boca=(200,86,110)),
+ domador=dict(ferro=(70,78,100),ferro2=(116,126,152),casaco=(88,52,66),casaco2=(64,38,52),pelo=(206,210,224),pelo2=(160,166,186),couro=(104,74,58),bota=(48,44,56),osso=(230,222,198),lamina=(180,206,232),olho=(120,226,255),ouro=(176,156,110),pau=(96,76,68)),
+ aprendiz=dict(manto=(62,60,74),manto2=(44,44,58),avental=(196,188,164),avental2=(150,146,124),couro=(110,72,54),masc=(214,184,120),masc2=(158,124,76),chapeu=(46,42,54),vidro=(150,200,200),veneno=(140,240,96),olho=(196,255,120),ferro=(120,128,146),ouro=(206,160,86),luva=(84,62,54)),
+ caoret=dict(pelo=(134,110,104),pelo2=(96,78,84),claro=(192,166,156),pele3=(122,136,160),linha=(48,34,48),ferro=(120,128,146),ferro2=(172,180,200),olho=(180,255,110),veneno=(140,240,96),dente=(244,238,216),pata=(86,70,76),garra=(46,42,56),nariz=(40,34,44),boca=(140,50,70)),
+ pernalta=dict(pele=(168,164,172),pele2=(186,140,146),pele3=(120,132,156),linha=(50,36,52),pano=(92,58,72),pano2=(68,44,58),couro=(100,70,58),pau=(124,94,72),ferro=(100,108,128),lamina=(186,196,214),olho=(190,255,110),veneno=(140,240,96),botao=(230,206,120)))
+CB['mestre']=dict(CB['domador'],casaco=(52,40,86),casaco2=(36,28,62),pelo=(70,72,92),pelo2=(50,52,70),olho=(255,120,90),ouro=(226,180,96),lamina=(230,120,90))
+CB['lanternao']=dict(CB['lanterneiro'],pele=(70,64,108),pele2=(48,42,82),nad=(140,96,160),nad2=(104,68,130),fogo=(255,206,90),fogo2=(255,248,206),vara=(104,84,130))
+PXS.update(mestre=272,lanterneiro=176,lanternao=352,carangelo=208,mergulha=176,serpeo=256,filhote=136,domador=184,aprendiz=168,caoret=176,pernalta=208); Z2.update(mestre=.98,lanterneiro=.55,lanternao=1.1,carangelo=.42,mergulha=.65,serpeo=.95,filhote=.42,domador=.65,aprendiz=.65,caoret=.45,pernalta=.8)
+#---MODELOS
+GELO.update(mestre=1.16,lanterneiro=.95,lanternao=2.0,carangelo=1.12,mergulha=.78,serpeo=1.12,filhote=.86,domador=.76,aprendiz=.74,caoret=1.12,pernalta=.8)
+BICHO2=BICHO2+('lanterneiro','lanternao','carangelo','serpeo','filhote','caoret')
+def lanterneiro(f,mo):   # peixe das profundezas que aprendeu a andar
+    i4=min(3,int(f*3.99)); m=(.08,.16,-.34,-.18)[i4] if mo=='bate' else 0; ab=(.1,.2,.28,.06)[i4] if mo=='bate' else .06+.03*S(f*TAU); b=.05*abs(S(f*TAU)) if mo=='corre' else 0; ti=.05*S(f*TAU) if mo=='corre' else 0; c=lambda x,y,z:V3(x+ti*(z-.3),y+m,z+b)
+    eli(c(0,.06,.62),(.31,.4,.32),'pele'); eli(c(0,.42,.6),(.18,.26,.19),'pele'); cap(c(0,.5,.6),c(.06*S(f*TAU),.78,.66),.11,.05,'pele'); eli(c(0,-.16,.42-ab*.55),(.27,.27,.13),'claro'); eli(c(0,-.12,.72+ab*.2),(.29,.28,.2),'pele')
+    for i,s in enumerate((-1,1)):
+        ph=(f+(.5 if i else 0))%1; y=.06+(-.17*Co(ph*TAU) if mo=='corre' else 0); al=max(0,S(ph*TAU))*.13 if mo=='corre' else 0; a=c(s*.2,.12,.42); p=V3(s*.25,y+(m*.4),.05+al); k=ik(a,p,.24,.24,-1); cap(a,k,.09,.065,'pele'); cap(k,p,.06,.045,'pele'); eli(p+V3(0,-.07,-.01),(.075,.12,.03),'pele'); [C(p+V3(q*.05,-.15,-.01),p+V3(q*.075,-.23,-.03),.02,.003,'garra',5) for q in(-1,0,1)]
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='pele'; t[e&(np.sin(p[:,0]*17+p[:,1]*6)*np.sin(p[:,1]*15+p[:,2]*7)>.5)]='pele2'; t[e&(p[:,2]<.5)&(n[:,2]<-.1)]='claro'; return t
+    funde(pin,.05,.02); E(c(0,-.24,.53-ab*.1),(.235,.2,.1+ab*.36),'boca2'); E(c(0,-.2,.47-ab*.42),(.16,.17,.05),'boca')
+    for k in range(9): a=(k-4)*.33; x,y=S(a)*.25,-.17-.25*Co(a)*.95; C(c(x,y,.63+ab*.2),c(x*.94,y+.02,.63+ab*.2-(.15 if k%2 else .1)),.024,.002,'dente',5); C(c(x*.95,y,.44-ab*.5),c(x*.9,y+.02,.44-ab*.5+(.16 if k%2==0 else .1)),.023,.002,'dente',5)
+    [(E(c(s*.22,-.2,.83+ab*.2),(.062,.06,.066),'olho'),E(c(s*.235,-.255,.835+ab*.2),(.026,.018,.034),'garra')) for s in(-1,1)]
+    P=[c(0,-.1,.92),c(0,-.2,1.12),c(.03*S(f*TAU),-.42,1.2),c(.05*S(f*TAU),-.6,1.08)]; fio(P,.017,'vara',5); l=P[3]-V3(0,0,.05); E(l,(.075,)*3,'fogo'); E(l+V3(0,-.03,.01),(.045,)*3,'fogo2')
+    for k in range(6): pena(c(0,-.02+.11*k,.93-.03*k),V3(0,.5,1),.2-.018*k,.05,V3(1,0,0),'nad' if k%2 else 'nad2',20+k%2)
+    for s in(-1,1): [pena(c(s*.28,.1+.05*k,.62-.05*k),V3(s*1,.5+.2*k,.3-.35*k+.2*S(f*TAU)),.26,.06,V3(0,-.3,1),'nad' if k%2 else 'nad2',24+k%2) for k in range(4)]
+    [pena(c(.06*S(f*TAU),.74,.66),V3(.2*S(f*TAU),.8,z),.3,.07,V3(1,0,0),'nad' if k%2 else 'nad2',28+k%2) for k,z in enumerate((.9,.4,-.1,-.6))]
+def lanternao(f,mo): lanterneiro(f,mo)
+def carangelo(f,mo):   # caranguejo com um iceberg nas costas
+    i4=min(3,int(f*3.99)); er=(.3,.8,.0,.0)[i4] if mo=='bate' else 0; m=(.04,.1,-.24,-.12)[i4] if mo=='bate' else 0; z=.33+.025*abs(S(f*TAU*2))*(mo=='corre'); c=lambda x,y,q:V3(x,y+m,q)
+    eli(c(0,.04,z),(.42,.31,.17),'casco'); eli(c(0,-.12,z-.03),(.32,.2,.11),'claro'); eli(c(0,.14,z+.07),(.33,.24,.14),'casco')
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='casco'; t[e&(np.sin(p[:,0]*13)*np.sin(p[:,1]*17+p[:,2]*5)>.4)]='casco2'; return t
+    funde(pin,.06,.02); [C(c(x,-.27+abs(x)*.35,z+.05),c(x*1.12,-.38+abs(x)*.4,z+.09),.035,.004,'claro',5) for x in(-.34,-.2,-.07,.07,.2,.34)]
+    for s in(-1,1): fio([c(s*.09,-.24,z+.06),c(s*.11,-.3,z+.22)],.022,'perna',5); E(c(s*.11,-.31,z+.25),(.046,)*3,'olho'); E(c(s*.115,-.345,z+.255),(.02,.016,.032),'preto_')
+    for k,(x,y,l,r) in enumerate(((0,.12,.62,.15),(-.17,.2,.42,.12),(.18,.16,.46,.12),(-.09,.0,.34,.1),(.1,.32,.36,.1),(-.27,.06,.24,.08),(.28,.02,.22,.08),(-.02,.36,.26,.09))): lasca(c(x*.9,y,z+.1),c(x*1.35,y+.05,z+.12+l),r,'gelo' if k%3 else 'gelo2',5)
+    for i in range(3):
+        for s in(-1,1):
+            ph=(f+(i%2)*.5+(.5 if s>0 else 0))%1; mv=mo=='corre'; by=-.08+i*.2; y=by+(-.11*Co(ph*TAU) if mv else 0); al=max(0,S(ph*TAU))*.13 if mv else 0; o=c(s*.34,-.02+i*.13,z-.03); p=V3(s*(.78-.05*i),y+.05,al); k=o.lerp(p,.5)+V3(s*.03,0,.24); C(o,k,.055,.048,'perna',7); E(k,(.05,)*3,'perna2'); C(k,k.lerp(p,.55),.045,.034,'perna2',6); C(k.lerp(p,.55),p,.034,.004,'ponta',6)
+    for s,g_ in((-1,1.35),(1,.95)):   # pinças
+        e=er if s<0 else er*.5; o=c(s*.32,-.18,z); co_=o+V3(s*.24,-.12,.08+e*.3); h=co_+V3(-s*.12,-.26+(m*.6 if m<0 else 0),.04+e*.55); C(o,co_,.06,.055,'garra2',7); E(co_,(.065,)*3,'garra'); C(co_,h,.05,.07*g_,'garra2',7); E(h+V3(0,-.05,0),(.095*g_,.13*g_,.075*g_),'garra'); a=.05+.1*(mo=='bate' and i4<2); C(h+V3(s*.03,-.14*g_,.0),h+V3(s*(.05+a)*g_,-.34*g_,.02),.055*g_,.006,'garra',6); C(h+V3(-s*.04,-.13*g_,-.0),h+V3(-s*(.02+a)*g_,-.31*g_,.0),.042*g_,.006,'ponta',6)
+def mergulha(f,mo):   # mergulhador de escafandro que nunca subiu
+    q=hum(f,mo,LAN,1.12,.03,1.12,1.12,'lona','lona','lona2','bota'); PR[:]=[p for p in PR if p[5]!='claro']; c=q.c+V3(0,.02,-.02); funde(lambda p,n,t: np.where((t=='lona')&(np.sin(p[:,2]*36)>.86),'lona2',t),.05,.02)
+    E(c,(.205,.205,.215),'cobre'); C(q.g(0,0,1.42),q.g(0,0,1.52),.26,.2,'cobre2',14); [E(q.g(S(a)*.235,Co(a)*.2,1.47),(.022,)*3,'ouro' if 'ouro' in M else 'cobre') for a in[k*TAU/8 for k in range(8)]]
+    for d,r in((V3(0,-1,.12),.115),(V3(-1,-.25,.1),.075),(V3(1,-.25,.1),.075)): d=d.normalized(); o=c+d*.17; C(o,o+d*.06,r,r,'cobre2',12); C(o+d*.045,o+d*.066,r*.76,r*.76,'vidro',12)
+    [C(c+V3(x,-.255,-.06),c+V3(x,-.255,.11),.009,.009,'ferro',4) for x in(-.035,.035)]; E(c+V3(0,.02,.21),(.05,.05,.03),'cobre2')
+    P=[c+V3(.08,.17,.08),c+V3(.2,.34,.12),c+V3(.26+.04*S(f*TAU),.44,-.2),c+V3(.2,.42,-.5+.03*S(f*TAU))]; fio(P,.03,'mang',6); E(P[3],(.04,.04,.03),'ferro')
+    E(q.g(0,-.2,1.2),(.17,.06,.13),'ferro'); fio([q.g(-.2,-.12,1.44),q.g(-.12,-.23,1.25)],.022,'couro',5); fio([q.g(.2,-.12,1.44),q.g(.12,-.23,1.25)],.022,'couro',5); cinto(q,'couro','ferro',1.18,.84,.03); [C(q.g(x,-.26,.8),q.g(x,-.26,.7),.045,.05,'ferro',6) for x in(-.17,-.08,.08,.17)]
+    for b,k in q.pe: C(b+V3(0,-.03,.0),b+V3(0,-.03,.09),.13,.115,'bota',10); C(b+V3(0,0,.1),b+V3(0,0,.2),.12,.13,'couro',9)
+    [bracadeira(q,i,'lona2','cobre2',1.0) for i in(0,1)]; [lasca(q.sh[i]+V3(s*.02,.04,.04),q.sh[i]+V3(s*.16,.1,.24),.06,'gelo',5) for i,s in enumerate((-1,1))]; [tufo(q.g(x,-.12,1.44),V3(x,-.3,-1),.3,.03,'alga',55,.05) for x in(-.24,.05,.2)]
+    d=q.dv(q.p['wd']); h=q.h[0]; t=cabo(h,d,.6,.75,.03,'pau'); s=vira(d); C(t-s*.14,t+s*.14,.024,.024,'ferro',6); [C(t+s*x,t+s*x+d*.3,.024,.004,'lamina',5) for x in(-.13,0,.13)]
+def serpeo(f,mo):   # serpe só de osso, com gelo no lugar da carne
+    mo='para' if MORTO else mo; i4=min(3,int(f*3.99)); m=(.08,.2,-.34,-.18)[i4] if mo=='bate' else 0; z=.86+.06*S(f*TAU+1.1); 
+    if mo=='para': z=.24
+    c=lambda x,y,q:V3(x,y+(m if y<.1 else m*.4),q+max(0,m)*.5*(y<.1)); P=[c(0,-.34+.13*k,z+.05*S(k*.9)) for k in range(7)]
+    for k in range(6): E(P[k],(.055,.06,.055),'osso' if k%2 else 'osso2'); C(P[k],P[k+1],.036,.036,'osso2',6); lasca(P[k]+V3(0,0,.03),P[k]+V3(0,.06,.17+.03*(k%2)),.035,'gelo',4)
+    for k in range(5): y=-.3+.13*k; r=.17-.014*abs(k-1.5); [fio([c(s*.03,y,z+.02),c(s*r,y-.02,z-.05),c(s*r*.95,y-.03,z-.17),c(s*.03,y-.05,z-.25)],.02,'osso',5) for s in(-1,1)]
+    E(c(0,-.12,z-.09),(.075,.13,.08),'fogo'); E(c(0,-.16,z-.09),(.045,.07,.05),'fogo2')
+    n=[P[0],c(0,-.5,z+.16),c(0,-.62,z+.34-(.26 if m<0 else 0)),c(0,-.74,z+.4-(.36 if m<0 else 0))]; [C(n[k],n[k+1],.042,.036,'osso2',6) for k in range(3)]; [E(p,(.052,.05,.052),'osso') for p in n[1:3]]; [lasca(p,p+V3(0,.09,.13),.028,'gelo',4) for p in n[1:3]]
+    h=n[3]; E(h,(.09,.12,.085),'osso'); C(h+V3(0,-.06,-.01),h+V3(0,-.36,-.06),.07,.03,'osso',7); ab=.12 if mo=='bate' else .03; C(h+V3(0,-.03,-.06),h+V3(0,-.3,-.09-ab),.042,.018,'osso2',6); [C(h+V3(s*.04,y,-.06),h+V3(s*.042,y-.01,-.12),.013,.002,'dente',4) for s in(-1,1) for y in(-.32,-.25,-.18)]; [E(h+V3(s*.062,-.07,.025),(.03,.034,.03),'olho') for s in(-1,1)]; [(C(h+V3(s*.05,.05,.05),h+V3(s*.14,.22,.13),.036,.022,'chifre',6),C(h+V3(s*.14,.22,.13),h+V3(s*.17,.38,.08),.022,.003,'chifre',6)) for s in(-1,1)]
+    T=[P[6]]; [T.append(T[-1]+V3(.05*S(f*TAU-k*.8),.115,-.03+.012*k)) for k in range(6)]; [C(T[k],T[k+1],.036-.004*k,.032-.004*k,'osso2',5) for k in range(6)]; [E(T[k],(.044-.004*k,)*3,'osso') for k in range(1,6)]; [lasca(T[6],T[6]+V3(x,.2,.02),.05,'gelo',4) for x in(-.09,0,.09)]
+    ff=f if mo=='corre' else (.3 if m>0 else .55 if m<0 else .9)
+    [asa_voo(c,c(s*.08,-.22,z+.07),s,ff,'couro',.98) for s in(-1,1)] if mo!='para' else [asa_fechada(c,z,.32,.12,s,'couro',1.1) for s in(-1,1)]
+    for s in(-1,1): a=c(s*.07,.22,z-.04); k=a+V3(s*.05,.02,-.2); b=k+V3(0,-.1-(.2 if m<0 else 0),-.12); C(a,k,.034,.026,'osso',5); C(k,b,.026,.02,'osso2',5); [C(b,b+V3(q*.05,-.08,-.06),.018,.003,'garra',5) for q in(-1,0,1)]
+def filhote(f,mo):   # recém-saído do ovo: ainda usa a casca como chapéu
+    i4=min(3,int(f*3.99)); m=(.06,.1,-.26,-.14)[i4] if mo=='bate' else 0; ab=(.05,.1,.12,.02)[i4] if mo=='bate' else .0; b=.05*abs(S(f*TAU)) if mo=='corre' else 0; ti=.06*S(f*TAU) if mo=='corre' else 0; c=lambda x,y,z:V3(x+ti*(z-.2)*.6,y+m,z+b)
+    eli(c(0,.06,.34),(.17,.21,.17),'pelo'); cap(c(0,-.04,.4),c(0,-.14,.6),.11,.1,'pelo'); h=c(0,-.18,.68); eli(h,(.165,.165,.15),'pelo'); cap(h+V3(0,-.08,-.03),h+V3(0,-.25,-.05),.085,.06,'claro'); T=[c(0,.2,.34),c(.05*S(f*TAU),.38,.27),c(.09*S(f*TAU-1),.54,.3)]; cap(T[0],T[1],.09,.055,'pelo'); cap(T[1],T[2],.055,.025,'pelo')
+    for i,s in enumerate((-1,1)):
+        ph=(f+(.5 if i else 0))%1; y=.04+(-.17*Co(ph*TAU) if mo=='corre' else 0); al=max(0,S(ph*TAU))*.1 if mo=='corre' else 0; a=c(s*.1,.08,.28); p=V3(s*.12,y+m*.4,.04+al); cap(a,ik(a,p,.15,.15,-1),.075,.05,'pelo'); cap(ik(a,p,.15,.15,-1),p,.045,.035,'pata'); eli(p+V3(0,-.045,0),(.055,.085,.03),'pata'); [C(p+V3(q*.035,-.1,0),p+V3(q*.05,-.16,-.02),.015,.002,'garra',4) for q in(-1,0,1)]
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='pelo'; t[e&(n[:,1]<-.3)&(p[:,2]<.56)&(np.abs(p[:,0])<.12)]='claro'; t[e&(np.sin(p[:,0]*24)*np.sin(p[:,1]*21+p[:,2]*12)>.55)]='pelo2'; return t
+    funde(pin,.04,.016); [(E(h+V3(s*.09,-.115,.03),(.044,.042,.055),'olho'),E(h+V3(s*.098,-.155,.03),(.014,.012,.036),'garra')) for s in(-1,1)]; ab and E(h+V3(0,-.2,-.1),(.05,.08,.03+ab*.2),'boca'); [E(h+V3(s*.03,-.31,-.03),(.01,)*3,'garra') for s in(-1,1)]
+    # casca do ovo na cabeça, com a borda quebrada
+    u=h+V3(0,.065,.1); n=12; V=[]; F=[]
+    for j,(r,z) in enumerate(((.142,0),(.13,.07),(.085,.13),(.0,.155))):
+        for k in range(n): a=k*TAU/n; V.append(u+V3(S(a)*r,Co(a)*r,z-(.05*(k%2) if j==0 else 0)))
+    [F.append((j*n+k,j*n+(k+1)%n,(j+1)*n+(k+1)%n,(j+1)*n+k)) for j in range(3) for k in range(n)]; poli(V,F,'casca',47); [E(u+V3(S(a)*.115,Co(a)*.115,.06),(.017,.017,.014),'casca2') for a in(.5,2.4,4.2,5.4)]
+    [C(h+V3(s*.13,.06,.02),h+V3(s*.21,.13,.1),.03,.003,'chifre',5) for s in(-1,1)]; [lasca(c(0,.0+.08*k,.5-.05*k),c(0,.05+.08*k,.62-.06*k),.026,'pelo2',4) for k in range(4)]
+    ba=.25+.4*abs(S(f*TAU)) if mo!='para' else .1
+    for s in(-1,1): o=c(s*.13,.02,.44); p=o+V3(s*.24,.06,.1+ba*.25); e=o+V3(s*.3,.16,-.06+ba*.2); g=o+V3(s*.1,.2,-.06); C(o,p,.024,.016,'asa',5); C(p,e,.014,.004,'asa',4); C(p,g,.012,.004,'asa',4); poli([o,p,e,p.lerp(g,.6)+V3(s*.03,.02,0),g],[(0,1,2,3,4)],'membr',30)
+def domador(f,mo):   # domador de serpes do rei
+    q=hum(f,mo,LAN,1.06,0,1.0,1.02,'casaco','casaco','ferro','bota'); c=q.c; funde(None); E(c+V3(0,.0,.02),(.15,.155,.165),'ferro'); C(c+V3(0,-.03,-.15),c+V3(0,-.04,.0),.105,.14,'ferro2',10); [E(c+V3(s*.05,-.145,.01),(.042,.022,.022),'olho') for s in(-1,1)]; C(c+V3(0,-.1,.05),c+V3(0,-.24,.0),.05,.006,'ferro2',5)
+    for s in(-1,1): P=[c+V3(s*.12,.02,.08),c+V3(s*.24,.1,.2),c+V3(s*.26,.26,.24)]; C(P[0],P[1],.042,.03,'osso',6); C(P[1],P[2],.03,.003,'osso',6)
+    [pena(c+V3(0,.02+.05*k,.17-.015*k),V3(0,.75,1-.2*k),.26,.05,V3(1,0,0),'pelo' if k%2 else 'pelo2',34+k%2,.25) for k in range(4)]
+    pelego(q,'pelo','pelo2',.38,.2,14,1.42,30,.8); cinto(q,'couro','ouro',1.1,.86); saia(V3(0,0,0),.9,.24,.25,.42,'casaco','casaco2',f,16,80,.5,.95); [E(q.g(s*.14,-.17,1.3),(.12,.05,.13),'ferro') for s in(-1,1)]; fio([q.g(-.22,-.16,1.4),q.g(.1,-.24,1.1),q.g(.2,-.19,.9)],.022,'couro',5); [bracadeira(q,i,'couro','ferro2',1.05) for i in(0,1)]; botas(q,'bota','ferro2')
+    o=q.g(.27,-.1,.84); [C(o+V3(0,S(a)*.09,Co(a)*.09),o+V3(0,S(a+.7)*.09,Co(a+.7)*.09),.022,.022,'couro',5) for a in[k*.7 for k in range(9)]]; [C(q.g(x,-.25,1.02),q.g(x,-.28,.92),.02,.003,'osso',5) for x in(-.1,-.03,.04)]
+    d=q.dv(q.p['wd']); h=q.h[0]; t=cabo(h,d,.6,.72,.03,'pau'); s=vira(d); n=d.cross(s).normalized(); n=n if n.z>0 else -n; lasca(t-d*.02,t+d*.34,.05,'lamina',4); G=[t,t+n*.12+d*.06,t+n*.2-d*.04,t+n*.17-d*.17]; [C(G[k],G[k+1],.03-.007*k,.024-.007*k if k<2 else .002,'lamina',5) for k in range(3)]; E(t,(.045,)*3,'ferro'); [tufo(t-d*.06,V3(S(a)*.5,Co(a)*.5,-1),.2,.03,'pelo',57,.1) for a in(0,2.1,4.2)]
+def aprendiz(f,mo):   # aprendiz do Costureiro: máscara de bico, avental e uma seringa do tamanho do braço
+    q=hum(f,mo,CAJ,.98,0,.95,.95,'manto','manto','manto2','luva'); c=q.c+V3(0,-.01,0); funde(None); E(c,(.135,.14,.155),'masc'); C(c+V3(0,-.09,-.01),c+V3(0,-.24,-.05),.085,.05,'masc',8); C(c+V3(0,-.23,-.045),c+V3(0,-.4,-.13),.052,.006,'masc2',7); [(C(c+V3(s*.058,-.1,.035),c+V3(s*.066,-.155,.04),.05,.046,'ouro',10),C(c+V3(s*.066,-.15,.04),c+V3(s*.068,-.162,.04),.034,.034,'olho',10)) for s in(-1,1)]; fio([c+V3(-.13,.0,-.03),c+V3(0,.14,-.02),c+V3(.13,.0,-.03)],.02,'couro',5)
+    C(c+V3(0,.05,.1),c+V3(0,.055,.125),.26,.25,'chapeu',16); C(c+V3(0,.055,.12),c+V3(0,.07,.27),.145,.13,'chapeu',12); C(c+V3(0,.055,.125),c+V3(0,.058,.155),.152,.15,'couro',12)
+    saia(V3(0,0,0),.92,.16,.23,.42,'manto','manto2',f,18,80,.0,.9); E(q.g(0,.0,1.46),(.16,.14,.05),'manto2'); poli([q.g(-.15,-.185,1.36),q.g(.15,-.185,1.36),q.g(.19,-.21,.92),V3(.24,-.4,.36),V3(-.24,-.4,.36),q.g(-.19,-.21,.92)],[(0,1,2,5),(5,2,3,4)],'avental',47); [E(p,(r,.02,r),'veneno') for p,r in((q.g(-.06,-.2,1.12),.035),(V3(.1,-.36,.6),.045),(V3(-.08,-.39,.45),.03))]; [E(p,(r,.018,r*1.3),'avental2') for p,r in((q.g(.08,-.2,1.2),.04),(V3(-.12,-.34,.66),.05))]; cinto(q,'couro','ouro',1.04,.88); [C(q.g(x,-.24,.86),q.g(x,-.25,.76),.02,.02,'vidro',6) for x in(-.13,-.08,.1)]
+    o=q.g(0,.26,1.2); C(o-V3(0,0,.2),o+V3(0,0,.2),.13,.13,'vidro',12); C(o-V3(0,0,.17),o+V3(0,0,.06),.118,.118,'veneno',12); [C(o+V3(0,0,z),o+V3(0,0,z+.04),.14,.14,'ferro',12) for z in(-.22,.18)]; fio([o+V3(-.06,0,.22),q.sh[0]+V3(-.02,.1,.16),q.el[0]+V3(-.02,.04,.05),q.h[0]],.022,'veneno',5); [bracadeira(q,i,'luva','couro',.95) for i in(0,1)]
+    d=q.dv(q.p['wd']) if mo=='bate' else V3(-.05,-.5,1).normalized(); h=q.h[0]; C(h-d*.3,h-d*.27,.07,.07,'ferro',8); C(h-d*.28,h-d*.05,.02,.02,'ferro',6); C(h-d*.06,h+d*.34,.066,.066,'vidro',10); C(h-d*.02,h+d*.26,.055,.055,'veneno',10); [C(h+d*z,h+d*(z+.035),.078,.078,'ouro',10) for z in(-.07,.33)]; C(h+d*.36,h+d*.44,.04,.02,'ferro',7); C(h+d*.44,h+d*.78,.026,.008,'ferro',5)
+def caoret(f,mo):   # cão feito de vários cães
+    i4=min(3,int(f*3.99)); m=(.06,.16,-.26,-.14)[i4] if mo=='bate' else 0; b,ti=passo(f,'corre') if mo=='corre' else (0,0); H,L,W=.42,.36,.15; c=lambda x,y,z:V3(x,y+(m*.6 if m<0 else 0),z+b)
+    tronco(c,H,L,W,1.22,.86); pernas(f,'corre' if mo=='corre' else 'para',c,H,L,W,'pata',(.095,.07,.05,.052),(.115,.07,.048,.052),.7,('pelo','pelo')); h=c(0,-L-.26+(m*.32 if m<0 else 0),H+.2+max(0,m)*.8+(m*.2 if m<0 else 0)); cap(c(0,-L*.8,H+.06),h,.15,.12,'pelo'); eli(h,(.13,.13,.12),'pele3'); ab=.1 if mo=='bate' else .03; cap(h+V3(0,-.06,-.01),h+V3(0,-.25,-.04),.085,.06,'pele3'); cap(h+V3(0,-.04,-.08),h+V3(0,-.22,-.1-ab),.052,.036,'claro'); P=[c(0,L*.95,H+.08)]; [P.append(P[-1]+V3(.06*S(f*TAU-k),.09,.06-.04*k)) for k in range(3)]; [cap(P[k],P[k+1],.032-.007*k,.025-.007*k,'claro') for k in range(3)]
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='pelo'; t[e&(p[:,1]>.12)]='claro'; t[e&(p[:,1]>-.12)&(p[:,1]<.12)&(p[:,0]>.0)]='pele3'; e=t=='pelo'; t[e&(np.sin(p[:,0]*28+p[:,2]*9)*np.sin(p[:,1]*24)>.5)]='pelo2'; return t
+    funde(pin,.045,.018); E(h+V3(-.066,-.1,.045),(.036,.034,.036),'olho'); E(h+V3(.066,-.11,.045),(.034,.02,.034),'linha'); E(h+V3(0,-.31,-.02),(.034,.026,.028),'nariz'); [C(h+V3(s*.045,y,-.075),h+V3(s*.045,y,-.13),.013,.002,'dente',4) for s in(-1,1) for y in(-.28,-.21,-.14)]; ab>.05 and E(h+V3(0,-.16,-.09),(.05,.09,.03),'boca')
+    C(h+V3(-.08,.02,.08),h+V3(-.13,.05,.25),.055,.004,'pelo2',6); C(h+V3(.08,.02,.08),h+V3(.17,.03,.13),.05,.02,'claro',6)
+    def cost(P): P=[Vector(p) for p in P]; fio(P,.011,'linha',4); [[C(x.lerp(y,t)-V3(0,.045,0),x.lerp(y,t)+V3(0,.045,0),.01,.01,'linha',4) for t in(.2,.6)] for x,y in zip(P,P[1:])]
+    for y in(-.12,.12): cost([c(S(a)*W*1.12,y,H+Co(a)*W*1.14) for a in(-1.9,-1.2,-.5,.2,.9,1.6)])
+    [C(c(x,-.02,H+W*.9),c(x*1.3,.0,H+W+.18),.02,.02,'ferro',6) for x in(-.05,.05)]; [E(c(x*1.3,.0,H+W+.19),(.032,.032,.024),'veneno') for x in(-.05,.05)]; C(c(0,-L*.86,H-.0),c(0,-L*1.02,H+.12),.175,.16,'ferro',12); [C(c(S(a)*.17,-L*.95,H+.06+Co(a)*.16),c(S(a)*.27,-L*.98,H+.06+Co(a)*.26),.026,.003,'ferro2',5) for a in[k*TAU/7 for k in range(7)]]
+def pernalta(f,mo):   # comprido demais: pernas e braços emendados, mãos de serra
+    A=dict(anda=P_(hr=(-.5,-.3,1.0),hl=(.5,-.3,1.0),wd=(-.1,-1,-.25),wl=(.1,-1,-.25)),bate=[(0,P_(hr=(-.5,.0,1.8),hl=(.44,-.3,1.3),wd=(-.2,-.2,1),wl=(.1,-1,.2),tw=.25)),(.34,P_(hr=(-.42,.1,2.1),hl=(.4,-.35,1.5),wd=(-.1,.4,1),wl=(0,-1,.4),tw=.4,le=-.12)),(.67,P_(hr=(-.05,-.85,1.0),hl=(.42,-.1,1.7),wd=(.25,-1,-.35),wl=(.2,.0,1),tw=-.3,le=.3)),(1,P_(hr=(.0,-.75,.8),hl=(.1,-.8,1.1),wd=(.3,-1,-.5),wl=(-.2,-1,-.3),tw=-.1,le=.32))],mag=CAJ['mag'])
+    q=hum(f,mo,A,.82,0,.72,.68,'pele','pele3','pano','pau',pz=1.08); ib=[k for k,p in enumerate(PR) if p[5]=='pele3'][4:8]; [PR.__setitem__(k,PR[k][:5]+('pele2',)) for k in ib]; c=q.g(.03,-.12,1.98); cap(q.g(0,.0,1.62),c,.065,.06,'pele3'); eli(c,(.12,.125,.16),'pele')
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='pele'; t[e&(p[:,0]>.08)&(p[:,2]<1.5)&(p[:,2]>1.1)]='pele2'; return t
+    funde(pin,.04,.019); E(c+V3(-.045,-.115,.03),(.034,.026,.036),'olho'); C(c+V3(.05,-.11,.03),c+V3(.055,-.135,.03),.036,.036,'botao',9); [C(c+V3(.05+x,-.138,.03+z),c+V3(.05+x,-.142,.03+z),.007,.007,'linha',4) for x in(-.012,.016) for z in(-.012,.012)]; fio([c+V3(-.08,-.1,-.05),c+V3(-.02,-.125,-.07),c+V3(.07,-.1,-.045)],.011,'linha',4); [C(c+V3(x,-.128,-.09),c+V3(x,-.128,-.035),.008,.008,'linha',4) for x in(-.05,-.01,.03)]
+    C(c+V3(-.02,.02,.13),c+V3(-.02,.03,.16),.17,.16,'pano',12); C(c+V3(-.02,.03,.15),c+V3(-.04,.06,.38),.11,.1,'pano2',10); [tufo(c+V3(x,.08,.05),V3(x*3,.6,-1),.2,.03,'linha',55,.05) for x in(-.08,0,.08)]
+    def cost(P): P=[Vector(p) for p in P]; fio(P,.012,'linha',4); [[C(x.lerp(y,t)-V3(.05,0,0),x.lerp(y,t)+V3(.05,0,0),.011,.011,'linha',4) for t in(.2,.7)] for x,y in zip(P,P[1:])]
+    cost([q.g(.04,-.17,1.58),q.g(.07,-.175,1.42),q.g(.03,-.17,1.26)]); saia(V3(0,0,0),1.16,.62,.19,.27,'pano','pano2',f,12,80,.0,.95); cinto(q,'couro','botao',.86,1.14); fio([q.g(-.18,-.1,1.6),q.g(0,-.19,1.4),q.g(.17,-.14,1.2)],.02,'couro',5)
+    for b,k in q.pe: C(b+V3(0,0,-.04),b+V3(0,0,.4),.045,.06,'pau',7); [C(b+V3(0,0,z),b+V3(0,0,z+.04),.07,.07,'ferro',8) for z in(.08,.34)]; E(k,(.075,)*3,'couro')
+    for i,w in((0,'wd'),(1,'wl')):
+        d=q.dv(q.p[w]); h=q.h[i]; C(h-d*.08,h+d*.1,.05,.05,'ferro',7); s=vira(d); n=d.cross(s).normalized(); n=n if n.z<0 else -n; g=h+d*.08; V=[]; m_=7
+        for k in range(m_+1): u=k/m_; V+=[g+d*(.5*u)-n*.035+s*o for o in(-.028,.028)]+[g+d*(.5*u)+n*(.07-.03*u+(.04 if k%2 else 0))+s*o for o in(-.02,.02)]
+        poli(V,[t for k in range(m_) for t in((4*k,4*k+4,4*k+6,4*k+2),(4*k+1,4*k+3,4*k+7,4*k+5))],'lamina',47); [C(q.el[i].lerp(h,u)-V3(.05,0,0),q.el[i].lerp(h,u)+V3(.05,0,0),.012,.012,'linha',4) for u in(.2,.35,.5)]
+def mestre(f,mo): domador(f,mo)

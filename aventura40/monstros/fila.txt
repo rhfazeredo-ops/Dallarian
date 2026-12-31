@@ -1,0 +1,300 @@
+afogado_i|chefes.py afogado mob idle
+afogado|chefes.py afogado mob
+ajoelhado_i|chefes.py ajoelhado mob idle
+ajoelhado|chefes.py ajoelhado mob
+alfaiate_i|chefes.py alfaiate mob idle
+alfaiate|chefes.py alfaiate mob
+aprendiz_i|chefes.py aprendiz mob idle
+aprendiz|chefes.py aprendiz mob
+aranha_g_i|fera.py aranha g idle
+aranha_g|fera.py aranha g
+aranha_i|fera.py aranha idle
+aranha|fera.py aranha
+arpoeiro_i|chefes.py arpoeiro mob idle
+arpoeiro|chefes.py arpoeiro mob
+avalanche_i|chefes.py avalanche mob idle
+avalanche|chefes.py avalanche mob
+besouro_g_i|fera.py besouro g idle
+besouro_g|fera.py besouro g
+besouro_i|fera.py besouro idle
+besouro|fera.py besouro
+besteira_i|chefes.py besteira mob idle
+besteira|chefes.py besteira mob
+bobo_i|chefes.py bobo mob idle
+bobo|chefes.py bobo mob
+canta_i|chefes.py canta mob idle
+canta|chefes.py canta mob
+caoret_i|chefes.py caoret mob idle
+caoret|chefes.py caoret mob
+carangelo_i|chefes.py carangelo mob idle
+carangelo|chefes.py carangelo mob
+caranguejo_g_i|fera.py caranguejo g idle
+caranguejo_g|fera.py caranguejo g
+caranguejo_i|fera.py caranguejo idle
+caranguejo|fera.py caranguejo
+carcereiro_i|chefes.py carcereiro mob idle
+carcereiro|chefes.py carcereiro mob
+cavalosem_i|chefes.py cavalosem mob idle
+cavalosem|chefes.py cavalosem mob
+cavgeada_i|chefes.py cavgeada mob idle
+cavgeada|chefes.py cavgeada mob
+ceifa_i|chefes.py ceifa mob idle
+ceifa|chefes.py ceifa mob
+cervo_g_i|fera.py cervo g idle
+cervo_g|fera.py cervo g
+cervo_i|fera.py cervo idle
+cervov_i|chefes.py cervov mob idle
+cervov|chefes.py cervov mob
+cervo|fera.py cervo
+ch_aldric_i|chefes.py aldric idle
+ch_aldric|chefes.py aldric
+ch_aracna_i|chefes.py aracna idle
+ch_aracna|chefes.py aracna
+ch_coroa__i|chefes.py coroa_ idle
+ch_coroa_|chefes.py coroa_
+ch_eclipsada_i|chefes.py eclipsada idle
+ch_eclipsada|chefes.py eclipsada
+ch_elyra_i|chefes.py elyra idle
+ch_elyra|chefes.py elyra
+ch_esporo_i|chefes.py esporo idle
+ch_esporo|chefes.py esporo
+ch_grosk_i|chefes.py grosk idle
+ch_grosk|chefes.py grosk
+ch_guardia_i|chefes.py guardia idle
+ch_guardia|chefes.py guardia
+ch_homem_i|chefes.py homem idle
+ch_homem|chefes.py homem
+ch_hroth_i|chefes.py hroth idle
+ch_hroth|chefes.py hroth
+ch_ignarok_i|chefes.py ignarok idle
+ch_ignarok|chefes.py ignarok
+ch_ignaroth_i|chefes.py ignaroth idle
+ch_ignaroth|chefes.py ignaroth
+ch_inverno_i|chefes.py inverno idle
+ch_inverno|chefes.py inverno
+ch_isaldra_i|chefes.py isaldra idle
+ch_isaldra|chefes.py isaldra
+ch_maelor_i|chefes.py maelor idle
+ch_maelor|chefes.py maelor
+ch_malvek_i|chefes.py malvek idle
+ch_malvek|chefes.py malvek
+ch_mare_i|chefes.py mare idle
+ch_mare|chefes.py mare
+ch_morvane_i|chefes.py morvane idle
+ch_morvane|chefes.py morvane
+ch_morwenna_i|chefes.py morwenna idle
+ch_morwenna|chefes.py morwenna
+ch_najtess_i|chefes.py najtess idle
+ch_najtess|chefes.py najtess
+ch_nyxaros_i|chefes.py nyxaros idle
+ch_nyxaros|chefes.py nyxaros
+ch_perjuro_i|chefes.py perjuro idle
+ch_perjuro|chefes.py perjuro
+ch_quebracla_i|chefes.py quebracla idle
+ch_quebracla|chefes.py quebracla
+ch_regente_i|chefes.py regente idle
+ch_regente|chefes.py regente
+ch_remendo_i|chefes.py remendo idle
+ch_remendo|chefes.py remendo
+ch_sahrek_i|chefes.py sahrek idle
+ch_sahrek|chefes.py sahrek
+ch_syrith_i|chefes.py syrith idle
+ch_syrith|chefes.py syrith
+ch_tirano_i|chefes.py tirano idle
+ch_tirano|chefes.py tirano
+ch_ulfgrim_i|chefes.py ulfgrim idle
+ch_ulfgrim|chefes.py ulfgrim
+ch_urgoth_i|chefes.py urgoth idle
+ch_urgoth|chefes.py urgoth
+ch_vharen2_i|chefes.py vharen2 idle
+ch_vharen2|chefes.py vharen2
+ch_vharen3_i|chefes.py vharen3 idle
+ch_vharen3|chefes.py vharen3
+ch_vharen_i|chefes.py vharen idle
+ch_vharen|chefes.py vharen
+ch_vorgath_i|chefes.py vorgath idle
+ch_vorgath|chefes.py vorgath
+ch_vyrmira_i|chefes.py vyrmira idle
+ch_vyrmira|chefes.py vyrmira
+ch_ysmere_i|chefes.py ysmere idle
+ch_ysmere|chefes.py ysmere
+cobrador_i|chefes.py cobrador mob idle
+cobrador|chefes.py cobrador mob
+cochicho_i|chefes.py cochicho mob idle
+cochicho|chefes.py cochicho mob
+coelho_i|fera.py coelho idle
+coelho|fera.py coelho
+corista_i|chefes.py corista mob idle
+corista|chefes.py corista mob
+cortesa_i|chefes.py cortesa mob idle
+cortesa|chefes.py cortesa mob
+corvorei_i|chefes.py corvorei mob idle
+corvorei|chefes.py corvorei mob
+costurado_i|chefes.py costurado mob idle
+costurado|chefes.py costurado mob
+couraca_i|chefes.py couraca mob idle
+couraca|chefes.py couraca mob
+domador_i|chefes.py domador mob idle
+domador|chefes.py domador mob
+draco_g_i|fera.py draco g idle
+draco_g|fera.py draco g
+draco_i|fera.py draco idle
+draco|fera.py draco
+dragao_g_i|fera.py dragao g idle
+dragao_g|fera.py dragao g
+driade_i|chefes.py driade mob idle
+driade|chefes.py driade mob
+elemental_g_i|fera.py elemental g idle
+elemental_g|fera.py elemental g
+elemental_i|fera.py elemental idle
+elemental|fera.py elemental
+enguia_g_i|fera.py enguia g idle
+enguia_g|fera.py enguia g
+enguia_i|fera.py enguia idle
+enguia|fera.py enguia
+escorpiao_g_i|fera.py escorpiao g idle
+escorpiao_g|fera.py escorpiao g
+escorpiao_i|fera.py escorpiao idle
+escorpiao|fera.py escorpiao
+espadas_i|chefes.py espadas mob idle
+espadas|chefes.py espadas mob
+espectro_g_i|fera.py espectro g idle
+espectro_g|fera.py espectro g
+espectro_i|fera.py espectro idle
+espectro|fera.py espectro
+estatuav_i|chefes.py estatuav mob idle
+estatuav|chefes.py estatuav mob
+fiandeira_i|chefes.py fiandeira mob idle
+fiandeira|chefes.py fiandeira mob
+filhote_i|chefes.py filhote mob idle
+filhote|chefes.py filhote mob
+fundidor_i|chefes.py fundidor mob idle
+fundidor|chefes.py fundidor mob
+fungo_g_i|fera.py fungo g idle
+fungo_g|fera.py fungo g
+fungo_i|fera.py fungo idle
+fungo|fera.py fungo
+gargula_i|chefes.py gargula mob idle
+gargulao_i|chefes.py gargulao mob idle
+gargulao|chefes.py gargulao mob
+gargula|chefes.py gargula mob
+golem_g_i|fera.py golem g idle
+golem_g|fera.py golem g
+golem_i|fera.py golem idle
+golemau_i|chefes.py golemau mob idle
+golemau|chefes.py golemau mob
+golem|fera.py golem
+guardareal_i|chefes.py guardareal mob idle
+guardareal|chefes.py guardareal mob
+guardavel_i|chefes.py guardavel mob idle
+guardavel|chefes.py guardavel mob
+hidra_g_i|fera.py hidra g idle
+hidra_g|fera.py hidra g
+hidra|fera.py hidra
+hiena_i|fera.py hiena idle
+hiena|fera.py hiena
+irmagelo_i|chefes.py irmagelo mob idle
+irmagelo|chefes.py irmagelo mob
+javali_g_i|fera.py javali g idle
+javali_g|fera.py javali g
+javali_i|fera.py javali idle
+javali|fera.py javali
+joelhado_i|chefes.py joelhado mob idle
+joelhado|chefes.py joelhado mob
+jurado_i|chefes.py jurado mob idle
+jurado|chefes.py jurado mob
+lagarto_g_i|fera.py lagarto g idle
+lagarto_g|fera.py lagarto g
+lagarto_i|fera.py lagarto idle
+lagarto|fera.py lagarto
+lamento_i|chefes.py lamento mob idle
+lamento|chefes.py lamento mob
+lanternao_i|chefes.py lanternao mob idle
+lanternao|chefes.py lanternao mob
+lanterneiro_i|chefes.py lanterneiro mob idle
+lanterneiro|chefes.py lanterneiro mob
+leito_i|chefes.py leito mob idle
+leito|chefes.py leito mob
+lobo_g_i|fera.py lobo g idle
+lobo_g|fera.py lobo g
+lobo_i|fera.py lobo idle
+lobop_i|chefes.py lobop mob idle
+lobop|chefes.py lobop mob
+lobo|fera.py lobo
+lodo_g_i|fera.py lodo g idle
+lodo_g|fera.py lodo g
+lodo_i|fera.py lodo idle
+lodo|fera.py lodo
+mamute_i|chefes.py mamute mob idle
+mamute|chefes.py mamute mob
+mastim_i|chefes.py mastim mob idle
+mastim|chefes.py mastim mob
+medusa_i|chefes.py medusa mob idle
+medusa|chefes.py medusa mob
+medusona_i|chefes.py medusona mob idle
+medusona|chefes.py medusona mob
+mergulha_i|chefes.py mergulha mob idle
+mergulha|chefes.py mergulha mob
+mestre_i|chefes.py mestre mob idle
+mestre|chefes.py mestre mob
+morsa_i|chefes.py morsa mob idle
+morsa|chefes.py morsa mob
+muralha_i|chefes.py muralha mob idle
+muralha|chefes.py muralha mob
+naga_g_i|fera.py naga g idle
+naga_g|fera.py naga g
+naga_i|fera.py naga idle
+naga|fera.py naga
+olhao_g_i|fera.py olhao g idle
+olhao_g|fera.py olhao g
+olhao|fera.py olhao
+ovado_i|chefes.py ovado mob idle
+ovado|chefes.py ovado mob
+ovo_i|fera.py ovo idle
+ovo|fera.py ovo
+pantera_g_i|fera.py pantera g idle
+pantera_g|fera.py pantera g
+pantera_i|fera.py pantera idle
+pantera|fera.py pantera
+penitente_i|chefes.py penitente mob idle
+penitente|chefes.py penitente mob
+peregrino_i|chefes.py peregrino mob idle
+peregrino|chefes.py peregrino mob
+pernalta_i|chefes.py pernalta mob idle
+pernalta|chefes.py pernalta mob
+planta_g_i|fera.py planta g idle
+planta_g|fera.py planta g
+planta_i|fera.py planta idle
+planta|fera.py planta
+raposa_i|fera.py raposa idle
+raposa|fera.py raposa
+reflexo_i|chefes.py reflexo mob idle
+reflexo|chefes.py reflexo mob
+seringa_i|chefes.py seringa mob idle
+seringa|chefes.py seringa mob
+serpente_g_i|fera.py serpente g idle
+serpente_g|fera.py serpente g
+serpente_i|fera.py serpente idle
+serpente|fera.py serpente
+serpeo_i|chefes.py serpeo mob idle
+serpeo|chefes.py serpeo mob
+sineiro_i|chefes.py sineiro mob idle
+sineiro|chefes.py sineiro mob
+skarnf_i|chefes.py skarnf mob idle
+skarnf|chefes.py skarnf mob
+skarnx_i|chefes.py skarnx mob idle
+skarnx|chefes.py skarnx mob
+titan_i|chefes.py titan mob idle
+titan|chefes.py titan mob
+ursop_i|chefes.py ursop mob idle
+ursop|chefes.py ursop mob
+valete_i|chefes.py valete mob idle
+valete|chefes.py valete mob
+verme_i|chefes.py verme mob idle
+verme|chefes.py verme mob
+yeti_g_i|fera.py yeti g idle
+yeti_g|fera.py yeti g
+yeti|fera.py yeti
+hidra_i|fera.py hidra idle
+olhao_i|fera.py olhao idle
+yeti_i|fera.py yeti idle
