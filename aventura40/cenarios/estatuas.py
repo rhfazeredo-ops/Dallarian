@@ -44,6 +44,50 @@ LUZ_=mat('luaz',(214,232,255))
 def orbe(s,x,y,z,c,r=.13): s.pedra(x,y,z,(r,r,r),c,.02,2)
 Z=[]
 def fim(s,n,x,y): s.fecha('E_'+n,y); Z.append((n,x,y))
+# ---- 30/dez/2026: figuras lisas (heróis low poly em pedra), manto com dobras e asas novas
+def corpo5(s,arq,x,y,z,e,pd,fora=(),gira=0,ouro=1,luz=None,so=None):
+    d=np.load('estatuas_malha/lp_'+arq+'.npz'); V=d['V'].copy(); c,q=math.cos(gira),math.sin(gira); V=np.stack([V[:,0]*c-V[:,1]*q,V[:,0]*q+V[:,1]*c,V[:,2]],1)*e+np.array([x,y,z]); ms=PEDR[pd]; b=len(s.v); s.v+=[tuple(map(float,p)) for p in V]
+    for f,k,g in zip(d['F'],d['C'],d['G']):
+        if g in fora or any(g.startswith(q) for q in fora) or so and g not in so: continue
+        L=float(k@np.array([.3,.59,.11])); sat=(k.max()-k.min())/(k.max()+1e-6); au=sat>.55 and k[0]>.55 and k[1]>.38 and k[2]<.45 and g[:3] not in('cab','ros','mao','ore','olh','bra'); az=k[2]>k[0]*1.8 and k[2]>.55 and k[1]>.5
+        m=OU if au and ouro else luz if az and luz else ms[0 if L<.24 else 1 if L<.50 else 2]; m in s.M or s.M.append(m); f=[int(t) for t in f if t>=0]; s.f.append(tuple(b+t for t in f)); s.m.append(s.M.index(m)); s.i.append((0,0,0)); s.u.append(None)
+def manto5(s,x,y,z0,z1,r0,r1,pd,n=30,k=9,ab=.32):   # saia de pedra com dobras fundas, aberta na frente do chão
+    ms=PEDR[pd]; H=9; P=[]
+    for j in range(H+1):
+        t=j/H; z=z1+(z0-z1)*t; r=r1+(r0-r1)*t**.8
+        for i in range(n): a=i*math.tau/n; q=r*(1+ab*t*(.5*math.cos(a*k)+.18*math.cos(a*k*2+1)))+.02*t; P.append((x+math.cos(a)*q*1.06,y+math.sin(a)*q*.86-.05*t,z))
+    for j in range(H):
+        for i in range(n):
+            a=(i+.5)*math.tau/n; d=math.cos(a*k); m=ms[2] if d>.25 else ms[1] if d>-.45 else ms[0]; s.add([P[j*n+i],P[j*n+(i+1)%n],P[(j+1)*n+(i+1)%n],P[(j+1)*n+i]],[(0,3,2,1)],m)
+def pena5(s,p,d,L,w,m,m2,n):   # pena larga com ponta redonda e quilha
+    p,d=Vector(p),Vector(d).normalized(); n=Vector(n).normalized(); l=d.cross(n).normalized(); q=n*(w*.32); A=[(-.34,.0),(-.52,.35),(-.50,.72),(-.30,.93),(0,1.0),(.30,.93),(.50,.72),(.52,.35),(.34,.0)]; V=[p+l*w*a+d*L*b for a,b in A]+[p+q,p+d*L*.5+q*1.25,p+d*L*.9+q*.7]; s.add(V,[(0,1,10,9),(1,2,10),(2,3,11,10),(3,4,11)],m).add(V,[(8,9,10,7),(7,10,6),(6,10,11,5),(5,11,4)],m2)
+def asas5(s,x,y,z,e,pd,ouro=1,ab=1.0):   # asa erguida: braço sobe em arco e as penas compridas caem em leque
+    ms=PEDR[pd]
+    for l in(-1,1):
+        arc_=lambda t:Vector((x+l*(.10+1.02*t*ab)*e,y+.10+.20*t,z+(1.05*math.sin(min(1,t*1.12)*math.pi*.56)+.05)*e))
+        for fila,(n,L,w,dy,t0,ma,mb) in enumerate(((11,1.55,.175,.10,.04,ms[1],ms[0]),(10,1.02,.165,.03,.02,ms[2],ms[1]),(9,.60,.15,-.04,.0,ms[2],ms[2]))):
+            for k in range(n):
+                t=t0+(1-t0)*k/(n-1); p=arc_(t); a=-math.pi/2+(-.10+1.02*t**1.6); LL=L*e*(.62+.46*math.sin(min(1,t*1.05)*math.pi*.62)); pena5(s,(p.x,p.y+dy,p.z+.02),(l*math.cos(a),.10,math.sin(a)),LL,w*e,ma if l<0 else mb,mb if l<0 else ma,(-l*.22,-1,.18))
+        Q=[arc_(k/10) for k in range(11)]
+        for i,(a,b) in enumerate(zip(Q,Q[1:])): s.linha([(a.x,a.y-.09,a.z+.02),(b.x,b.y-.09,b.z+.02)],(.10-.005*i)*e,ms[2],8)
+        if ouro: [s.linha([(a.x,a.y-.165,a.z+.03),(b.x,b.y-.165,b.z+.03)],.028*e,OU,6) for a,b in zip(Q,Q[1:])]; s.pedra(Q[-1].x,Q[-1].y-.08,Q[-1].z+.03,(.11*e,.09*e,.11*e),OU,.02,2)
+def base5(s,x,y,pd,w=1.75,h=.86,ouro=1):   # pedestal oitavado em três degraus, com placa
+    ms=PEDR[pd]; T=math.pi/8; r=w/2; s.cil(x,y,0,r*1.16,.14,ms[0],r*1.12,8,rz=T).cil(x,y,.14,r*1.0,.14,ms[1],r*.96,8,rz=T).cil(x,y,.28,r*.80,h-.46,ms[1],r*.76,8,rz=T).cil(x,y,h-.20,r*.80,.08,OU if ouro else ms[0],r*.90,8,rz=T).cil(x,y,h-.12,r*.94,.12,ms[2],r*.90,8,rz=T)
+    yf=y-r*.76; s.cx(x,yf+.0,.28+(h-.46)/2,r*.50,.05,(h-.46)*.62,OU if ouro else ms[0]).cx(x,yf-.03,.28+(h-.46)/2,r*.42,.05,(h-.46)*.42,ms[0]); return h
+def halo5(s,x,y,z,r,m): Q=[(x+math.cos(k*math.tau/20)*r,y+math.sin(k*math.tau/20)*r*.8,z+math.sin(k*math.tau/20)*r*.35) for k in range(21)]; s.linha(Q,.035,m,7)
+def anjo5(n,x,y,pd,tipo):
+    s=Peca(); h=base5(s,x,y,pd,ouro=tipo!='orc'); e=1.16; z=h-.02; ms=PEDR[pd]
+    if tipo=='orc': ex_orc(s,x,y,h); corpo(s,'thr',x,y,z,.95,pd,luz=LZV,ouro=0)
+    else:
+        asas5(s,x,y+.18,z+1.42*e,1.06,pd); f=('escudo','capa') if tipo!='sol' else ('capa',); f+=() if tipo!='luz' else ('orelha',)
+        if tipo!='sol': f+=('perna','pe_','bota','saia','joelheira','quadril','canela','coxa'); manto5(s,x,y,z,z+.98*e,.56,.17,pd); s.cil(x,y+.01,z+.93*e,.20,.09,OU,.19,14)
+        corpo5(s,'lya',x,y,z,e,pd,f,luz=LZA if tipo!='sol' else LZO); zc=z+1.72*e
+        if tipo=='luz': halo5(s,x,y+.06,zc+.24,.27,OUC)
+        if tipo=='lua': c=(x,y+.02,zc+.62); n_=18; P=[math.radians(-215+k*250/n_) for k in range(n_+1)]; R_l=lambda q:.66-.26*math.sin(math.pi*(q-P[0])/(P[-1]-P[0])); [s.add([(c[0]+math.cos(q)*r,c[1]+w,c[2]+math.sin(q)*r) for w in(0,.11) for q,r in((a,R_l(a)),(a,.66),(b,.66),(b,R_l(b)))],[(0,1,2,3),(1,5,6,2),(0,3,7,4)],LUZ_) for a,b in zip(P,P[1:])]; orbe(s,c[0],c[1],c[2]+.44,LZA,.14)
+        if tipo=='sol':
+            c=(x,y+.40,zc-.10); s.cil(c[0],c[1]+.06,c[2],.56,.08,OU,.56,24,rx=math.pi/2)
+            for k in range(20): a=k*math.tau/20; L=1.04 if k%2==0 else .82; s.add([(c[0]+math.cos(a-.11)*.54,c[1],c[2]+math.sin(a-.11)*.54),(c[0]+math.cos(a+.11)*.54,c[1],c[2]+math.sin(a+.11)*.54),(c[0]+math.cos(a)*L,c[1]-.02,c[2]+math.sin(a)*L)],[(0,1,2)],OUC)
+    musgo(s,x,y,1.5,4) if tipo in('luz','orc') else None; fim(s,n,x,y)
 def anjo_(n,x,y,arq,pd,extra=None,e=.86,**k):
     s=Peca(); h=base(s,x,y,pd); extra and extra(s,x,y,h); corpo(s,arq,x,y,h-.02,e,pd,**k); musgo(s,x,y,1.4,4); fim(s,n,x,y)
 def ex_luz(s,x,y,h): asas(s,x,y+.1,h+1.22,.95,'marmore',ouro=1); s.linha([(x+math.cos(a)*.3,y+.05,h+2.02+math.sin(a)*.09) for a in[k*math.tau/14 for k in range(15)]],.035,OUC,6)
@@ -59,9 +103,10 @@ def ex_orc(s,x,y,h):   # asas de osso e presas do ancestral
     for l in(-1,1):
         for k in range(4): a=1.2-.42*k; L=1.35-.16*k; P=[(x+l*(.2+math.cos(a)*L*t),y+.35,h+1.05+math.sin(a)*L*t-(.35*t*t if k>1 else 0)) for t in(0,.35,.7,1)]; [s.linha([p,q],.085-.022*i,OSSO,7) for i,(p,q) in enumerate(zip(P,P[1:]))]
         s.linha([(x+l*.75,y-.45,.1),(x+l*.98,y-.5,.45),(x+l*.86,y-.55,.85)],.09,OSSO,7)
-anjo_('anjo',-10.5,5.2,'aur','marmore',ex_luz,luz=LZA); anjo_('anjo_lua',-6.3,5.2,'lun','lua',ex_lua,luz=LZA); anjo_('anjo_sol',-2.1,5.2,'lyae','sol',ex_sol,luz=LZO); anjo_('anjo_orc',2.3,5.2,'thr','orc',ex_orc,luz=LZV,ouro=0)
+anjo5('anjo',-10.0,5.0,'marmore','luz'); anjo5('anjo_lua',-5.2,5.0,'lua','lua'); anjo5('anjo_sol',-.4,5.0,'sol','sol'); anjo5('anjo_orc',4.0,5.0,'orc','orc')
 def guard(n,x,y,arq,pd,**k): s=Peca(); h=base(s,x,y,pd,1.35,.6,ouro=k.pop('fr',1)); corpo(s,arq,x,y,h-.02,k.pop('e',.82),pd,**k); musgo(s,x,y,1.2,3) if pd=='marmore' else None; fim(s,n,x,y)
-guard('guarda',6.6,5.2,'pal','marmore',luz=LZA); guard('guarda_gelo',10.4,5.2,'pal','gelo',luz=LZA)
+def guard5(n,x,y,pd): s=Peca(); h=base5(s,x,y,pd,1.5,.7); corpo5(s,'dal',x,y,h-.02,1.06,pd,('capa',),luz=LZA); fim(s,n,x,y)
+guard5('guarda',7.6,5.2,'marmore'); guard5('guarda_gelo',11.0,5.2,'gelo')
 # tumba: guardião com cabeça de chacal
 x,y=-10.4,-1.4; s=Peca(); h=base(s,x,y,'areia',1.3,.55); corpo(s,'lyae','','','') if 0 else corpo(s,'pal3',x,y,h-.02,.8,'areia',luz=LZO,corta=1.52) if os.path.exists('/tmp/est/pal3.npz') else None; A=PEDR['areia']; q=h+1.36
 s.cil(x,y,q-.16,.15,.3,A[1],.13,10).pedra(x,y+.02,q+.24,(.2,.22,.2),A[2],.03).linha([(x,y-.08,q+.22),(x,y-.42,q+.12)],.1,A[2],8).pedra(x,y-.44,q+.12,(.07,.06,.06),A[0],.03)

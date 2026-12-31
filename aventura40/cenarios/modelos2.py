@@ -2,10 +2,18 @@
 import nat,kit,cen,random as R_
 from cen import *
 from nat import *
+RAPIDO={'arvore','pinheiro','moita','rocha','morta','tufos'} if cen.EXT_ else set()
 def novo(velha,estilo=0):
     """estilo 0: desenha peças próprias; 1: função que recebe a Peca já aberta"""
     def deco(des):
         def f(*a,**k):
+            if RAPIDO and des.__name__ in RAPIDO:   # mapa novo: natureza vem pronta (nat5.py), aqui só o lugar dela
+                ant=Peca.CAP; Peca.CAP=[]
+                try: velha(*a,**k)
+                finally: cap=Peca.CAP; Peca.CAP=ant
+                f.cap=cap
+                for nome,y,s_ in cap: s_.fecha(nome,y) if y is not None else None
+                return
             est0=None
             if estilo: velha(Peca(),*a[1:],**k)
             else:

@@ -466,3 +466,17 @@ Dallarian (`pal0`) e Lyandra (`lya0`) iniciais são modelos low poly lisos. As o
 - `cores.py` não copia mais `pal0`/`lya0` da pasta antiga.
 - `S.lpv`: marca que o modelo novo já foi mostrado uma vez para quem usava outra roupa.
 - Testes: `testes/lp.py paladino 10,11,1,2,3,4,5,6 <direção>` e `testes/lp2.py paladino` (parado, corrida, montaria, morte, espírito, sentado).
+
+
+## Mapas lisos, "n3" (30/dez/2026): os 64 mapas do continente no estilo novo
+Pedido do dono: refazer todo o cenário (chão, água, natureza, casas, objetos) sem mexer em monstros, dungeons, interiores, missões e personagens. **Colisão, portas, saídas, luzes e lugares são os mesmos**: só a arte mudou.
+- **Por que não é mais uma foto do mapa:** o jogo amplia o mapa 2,5x no celular; foto lisa sairia borrada. Agora o chão é desenhado pela placa de vídeo (`chao3.js`, WebGL num canvas à parte que é copiado para o canvas do jogo) e as peças são folhas em 2,5x. Baixa 90 MB no total em vez de 262 MB.
+- **Arquivos de cada mapa:** `n3_<m>_d.png` (distâncias: R terra/estrada, G água, B calçada; 128 = beirada), `_c.webp` (cores em 4 quadros: base, estrada, água, calçada), `_s.webp` (sombras, 3 un por ponto), `_z.webp` (flores, capim, pontes e o que fica deitado), `_0.webp`... (peças). No json: `n3:{b,q,fo,dz,de,ch}`; em `pecas`, `p[8]` = folha e `p[9]` = escala.
+- **Folhas avulsas** (templos, estátuas, bancas, estábulos, soltos, placas, tesouro, pistas): `<folha>_h.webp` em 2,5x (`N3H` no `motor.js`), com o desenho e as medidas de sempre.
+- **Refazer** (fontes em `continente/mapas_lisos/`, trabalho em `mundo40/n3/`): `node n3/tirados.cjs` → `bash n3/tudo.sh` (roda a receita antiga com `EXTRAI=3`: não fotografa o mapa, casa cada peça do json com o objeto 3D e fotografa só o que falta em `n3/lib/`) → `python3 n3/monta.py lista` → `PARTE=0/1 python3 mundo_lp/nat5.py` (natureza na paleta de cada região) → `python3 n3/monta.py <mapa>`. Folhas avulsas: script antigo com `EXTRAI=4` e depois `n3/soltas.py`. Um mapa só: apagar `n3/ped/<m>.json` e repetir.
+- `n3/orig/` guarda o json de antes: é a entrada do `monta.py`. **Nunca apagar.** Memória: 2 Blender por vez; `AM=4 DEN=1` (poucas amostras + limpeza de ruído) é 4x mais rápido e mais limpo.
+- **`modelos5.py` = arquitetura dos povos:** lunares (telhado que voa, lua, prata), solares (mármore, torre fina, ouro, sol), Gor (tora, couro, presas), deserto (barro, cúpula, azulejo), porto (cal, telha turquesa, cumeeira de proa). Torre de vigia também muda por povo (`GORM`, `LUAM`, `SOLM`, `DESM`, `NEVM`). Inspiração em MMO, desenho próprio.
+- **Estátuas:** corpo dos heróis low poly (`exporta_lp.py` → `estatuas_malha/lp_*.npz`), manto `manto5`, asas `asas5`.
+- **Erro que se aprendeu:** faces no mesmo plano ficam pretas (cada parte da `Peca` avança um fio); cor criada por `_mat0` tem de entrar no `CSM`, senão o tom claro/escuro sai cinza.
+- **Testes:** `n3.py mapa:fx,fy/...` (fotos), `n3t.py` (abre os 64: erro, folha faltando, preso), `confere.cjs`.
+- **Próxima etapa:** traçado de reino e vilas (portão, muralha, bairros, praça), que muda lugar de lojas e gente; monstros no estilo novo; mapa-múndi do voo; dungeons e interiores.

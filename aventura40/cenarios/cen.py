@@ -14,8 +14,10 @@ camera(sc,IW/PP,(0,CY,0),IW,elev=40); sc.render.resolution_x=IW*SS; sc.render.re
 lin=lambda c:tuple((v/255)**2.2 for v in c)
 def fbm(x,y,s,z=0): return noise.fractal(Vector((x*s,y*s,z)),1,2,4)
 import re
-CSM={}   # tons de cada material (o modelo novo tira daqui o claro e o escuro)
-_mat0=mat
+EXT_=os.environ.get('EXTRAI'); CSM={}   # tons de cada material (o modelo novo tira daqui o claro e o escuro)
+_mat1=mat
+def _mat0(nome,cor,emit=0,metal=0):   # toda cor lisa entra na tabela de tons (sem isso o claro/escuro dela saía cinza)
+    m=_mat1(nome,cor,emit,metal); EXT_ and CSM.setdefault(m.name,[tuple(v*.8 for v in cor),tuple(cor),tuple(min(255,v*1.18) for v in cor)]); return m
 def tipo_(n):
     n=n.lower()
     if n.startswith('brasa'): return 'liso'
@@ -74,6 +76,8 @@ def matr(nome,cs,esc=3,det=2,tipo=None):
     if esc_ is not None:
         x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; t.links.new(esc_.k,x.inputs[0]); t.links.new(out,x.inputs[6]); x.inputs[7].default_value=(*lin_((186,128,96) if k=='reboco' else tuple(v_*e2 for v_ in T[1])),1); out=x.outputs[2]
         if k=='reboco': x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; t.links.new(tij.k,x.inputs[0]); t.links.new(out,x.inputs[6]); x.inputs[7].default_value=(*lin_((140,92,78)),1); out=x.outputs[2]
+    if os.environ.get('EXTRAI') and k in('pedra','folha','liso','neve'):
+        x=t.nodes.new('ShaderNodeMix'); x.data_type='RGBA'; t.links.new(((w>.36)*-.62+.80).k,x.inputs[0]) if k=='pedra' else setattr(x.inputs[0],'default_value',.55); t.links.new(out,x.inputs[6]); x.inputs[7].default_value=(*lin_(T[2]),1); out=x.outputs[2]
     t.links.new(out,b.inputs['Base Color']); return m
 lin_=lambda c:tuple((max(0,v)/255)**2.2 for v in c)
 def mat(nome,cor,emit=0,metal=0):   # cor lisa; madeira e ferro ganham textura
@@ -84,12 +88,13 @@ def tom(m,k):   # material liso com um tom do material dado: -2 fundo .. 2 aceso
     n=m.name+'~%d'%k
     if n in bpy.data.materials: return bpy.data.materials[n]
     return _mat0(n,tuple(int(v) for v in tons_(CSM.get(m.name,[(90,90,90)]*3))[k+2]))
+# mapa novo: cada parte um fio de cabelo à frente da anterior (faces no mesmo plano ficavam pretas)
 OC=[]; COL=[]; BR=[]; PORTAS=[]
 class Peca:
     """junta caixas, cilindros e pedras numa malha só; cada parte ganha cor de identificação própria (vira linha de contorno)"""
     def __init__(s): s.v=[]; s.f=[]; s.m=[]; s.i=[]; s.M=[]; s.u=[]; s.c=None
     def add(s,vs,fs,m,mt=None,uv=None):
-        b=len(s.v); s.v+=[tuple(mt@Vector(p)) if mt else tuple(p) for p in vs]; m not in s.M and s.M.append(m); k=s.M.index(m); c=(random.random(),random.random(),random.random()); c=s.c or c; s.f+=[tuple(b+q for q in f) for f in fs]; s.m+=[k]*len(fs); s.i+=[c]*len(fs); s.u+=uv if uv else [None]*len(fs); return s
+        b=len(s.v); s.k=getattr(s,'k',0)+1; o_=min(s.k,110)*.0005 if EXT_ else 0; s.v+=[(q[0],q[1]-.766*o_,q[2]+.643*o_) for q in((mt@Vector(p) if mt else p) for p in vs)]; m not in s.M and s.M.append(m); k=s.M.index(m); c=(random.random(),random.random(),random.random()); c=s.c or c; s.f+=[tuple(b+q for q in f) for f in fs]; s.m+=[k]*len(fs); s.i+=[c]*len(fs); s.u+=uv if uv else [None]*len(fs); return s
     def tr(s,x,y,z,rx=0,ry=0,rz=0): return Matrix.Translation((x,y,z))@Matrix.Rotation(rz,4,'Z')@Matrix.Rotation(ry,4,'Y')@Matrix.Rotation(rx,4,'X')
     def cx(s,x,y,z,a,b,c,m,rx=0,ry=0,rz=0):
         d=(a,b,c); a/=2;b/=2;c/=2; h=min(d); g=min(.045,h*.2)*Peca.QUINA if h>=.075 else 0; pe_=m.get('tipo') in('pedra','tijolo','reboco') and not(rx or ry); mt=s.tr(x,y,z,rx,ry,rz)
@@ -195,6 +200,7 @@ def chao(f,solo=None):
         m=(K_==q).astype(np.float32)
         if m.sum()<50: continue
         g=N.gaussian_filter(m,4)+1e-4; M_=np.stack([N.gaussian_filter(C[...,k]*m,4)/g for k in range(3)],-1); kk=dict({1:.76,2:.6,3:.72,4:.62})[q]; C=np.where(m[...,None]>0,C*(1-kk)+M_*kk,C)
+    globals()['CHAO']=(C.copy(),K_.copy(),Zc.copy(),w,h)
     me=bpy.data.meshes.new('chao'); me.from_pydata(v,[],[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]); a=me.color_attributes.new('cor','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.dstack([(np.maximum(C,0)/255)**2.2,np.ones(C.shape[:2])]).astype(np.float32).ravel()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     a=me.attributes.new('cls','FLOAT','FACE'); a.data.foreach_set('value',K_[:-1,:-1].astype(np.float32).ravel())
     m=_mat0('chao',(90,130,70)); t=m.node_tree; q=t.nodes.new('ShaderNodeVertexColor'); q.layer_name='cor'; t.links.new(q.outputs[0],[n for n in t.nodes if n.type=='BSDF_PRINCIPLED'][0].inputs['Base Color']); me.materials.append(m); o=bpy.data.objects.new('chao',me); o.pass_index=1; sc.collection.objects.link(o); return o
@@ -296,6 +302,7 @@ def pp(L): return [[PX_(q[0]),PY_(q[1]),*q[2:]] for q in L]
 def saida(x0,y0,x1,y1,para,ex=0,ey=0,d=0,msg=''): return dict(r=[PX_(x0),PY_(y1),PX_(x1),PY_(y0)],para=para,x=ex,y=ey,d=d,msg=msg)
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
     if ANEL: import anel,kit,modelos4; K=dict(vars(kit)); K.update(M4=modelos4,mesa0=kit.mesa); anel.enche(K); anda=anel.anda2(anda); extra=anel.muda(extra)
+    if os.environ.get('EXTRAI'): import extrai; return extrai.sai(nm,extra)   # mapa novo (n3): guarda o chão e as peças, sem fotografar nada
     if 'r' in sys.argv: q=np.array(Image.open(f'{SAI}{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
     elif IW*IH>9e6: q=em_ladrilhos(nm,vivas,n); Image.fromarray(q).save(f'{SAI}{nm}_fundo.png')
     else: A,LZ,I=fotos(sc,IW,SS,idm(),f'/tmp/{nm}.png'); q=pintar(A,LZ,I,vivas,n); Image.fromarray(q).save(f'{SAI}{nm}_fundo.png')

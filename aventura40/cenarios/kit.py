@@ -118,3 +118,6 @@ def piramide(x,y):
 from modelos2 import *
 from modelos3 import *
 from modelos4 import *
+
+import os as _o5
+if _o5.environ.get('EXTRAI'): from modelos5 import casa_elfa,casa_barro,torre_vigia
