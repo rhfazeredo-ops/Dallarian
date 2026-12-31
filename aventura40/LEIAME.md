@@ -498,3 +498,4 @@ Os 26 tipos de gente (moradores, lojistas, guardas de cada raça, vendedor ambul
 - Clipes: `p` parado (4), `a` andando (8), `f` falando (6, toca enquanto o balão está aberto; guarda não tem).
 - Teste: `gente5.py cidade,porto` (foto e lista de quem ainda está no modelo velho).
 - Ainda em pixel: Elyra (raide), bichos, montarias, monstros e os outros heróis.
+- **Imagem que o código lê com `getImageData` precisa de `crossOrigin='anonymous'`**: no aplicativo os arquivos vêm de outro endereço e sem isso o jogo não entra (aconteceu em 31/dez). `ferramentas/onda.sh` agora roda o `testa_apk.py` antes de publicar e não publica se algum dos 5 falhar.
