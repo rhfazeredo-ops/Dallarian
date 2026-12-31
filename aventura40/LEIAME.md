@@ -74,6 +74,10 @@ Todos os monstros, chefes e bichos do campo estão no estilo liso: ver `aventura
 - **Lunara (druida, `lunara.js`):** ataque de longe (`tiroBase`, tiros em `FLE`), Brotar (`PLA`), Clarão, Raízes (`RZ`), Casca, Passo do Cervo, Lua Cheia (`LUAR_`). Começa em Lunária, save `pa40_save_druida`. Modelo em `ferramentas/lunara.txt` (corpo, cajado, poses). Herói novo: entrada em `HEROIS` (`dados.js`), arquivo próprio como este, `ok: 1` no `front.js`. `FORA` = não é o paladino.
 - **ANTES DE PUBLICAR, rodar `ferramentas/testa_apk.py`:** imita o APK (lançador num endereço, arquivos em outro). As imagens precisam de `crossOrigin="anonymous"`, senão o `getImageData` da troca de cores é bloqueado e o jogo não abre no celular.
 
+## HUD "WoW com Zelda" (31/dez/2026) — `hud2.css`
+- Pedido do dono: mistura de WoW (metal dourado, joias, cores de raridade) com Zelda (tela limpa). `mundo40/hud2.css` carrega depois do estilo do `jogo.html`; molduras lisas em `img/tela2/*.svg`. Mudança de visual vai no `hud2.css`.
+- Bolsa em 3 partes: herói com os 6 artefatos em volta, itens, detalhe. Menu: Missões, Mapa e Talentos maiores. Poções maiores (`botoesHab`).
+
 ## HUD e menu (dez/2026) — `menu.js`, `perg.js`
 
 - Pedido do dono: "praticamente como estava antes, só que mais bonita". Retrato com nível, vida e mana à esquerda; minimapa com o nome do lugar à direita e, ao lado, os 3 tracinhos (menu) e a bolsa; alvo no alto; missões sob o retrato; XP embaixo.
