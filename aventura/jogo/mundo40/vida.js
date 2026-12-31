@@ -24,7 +24,7 @@ function vidaPares(np,R,n,D_,us,vila){const rc=M.int?(B.mapa[S.volta&&S.volta.m]
  if(!vila){np.forEach((p,i)=>{if(G[i]&&!B.loj[p.k]&&!G[i].v&&!G[i].mt&&!p.r)p.r=46});return}
  // vendedores, estábulos e pontos de voo sempre têm freguês; o resto se junta de dois em dois, e quem sobra passeia
  const L=[];for(let i=0;i<N0;i++){if(!G[i])continue;const t=G[i].v?'voo':G[i].mt?'montaria':tipoLoja(np[i].k);if(t){const j=novo(np[i],sd++);if(j>=0)casa(j,i,t)}else L.push(i)}
- let c=0;while(L.length>1&&c<Math.ceil(L.length/3)+c){const a=L.shift();let k=0,md=1e9;L.forEach((b,q)=>{const d=Math.hypot(np[a].x-np[b].x,np[a].y-np[b].y);if(d<md){md=d;k=q}});const q=pos(np[a]);if(q){const b=L.splice(k,1)[0];[np[b].x,np[b].y]=q;casa(a,b,rc);c++}else np[a].r=130;if(L.length<=2)break}
+ let c=0;while(L.length>1&&c<Math.ceil(L.length/3)+c){const a=L.shift();let k=0,md=1e9;L.forEach((b,q)=>{const d=Math.hypot(np[a].x-np[b].x,np[a].y-np[b].y);if(d<md){md=d;k=q}});if(M.bairros&&md>420){np[a].r=70;continue}const q=pos(np[a]);if(q){const b=L.splice(k,1)[0];[np[b].x,np[b].y]=q;casa(a,b,rc);c++}else np[a].r=130;if(L.length<=2)break}
  for(const i of L)np[i].r=130;
  // dois moradores proseando na praça
  const m=[];np.forEach((p,i)=>{if(p.k&&p.k.startsWith('_m')&&p.r)m.push(i)});if(m.length>4){const a=m[0],q=pos(np[a]);if(q){[np[m[1]].x,np[m[1]].y]=q;casa(a,m[1],rc)}}}
@@ -33,7 +33,7 @@ const tipoLoja=k=>{const l=B.loj[k];if(!l||!l.length)return'';return/^pocao/.tes
 const reto=(x,y,X,Y)=>{const d=Math.hypot(X-x,Y-y),n=Math.ceil(d/10);for(let i=1;i<=n;i++){const a=x+(X-x)*i/n,b=y+(Y-y)*i/n;if(!livre(a,b)||!livre(a,b-6))return false}return true};
 function vidaNpc(n,dt){if(n.pr!==undefined&&NP[n.pr]){const o=NP[n.pr];n.d=dirDe(o.x-n.x,o.y-n.y);n.an=0;return}
  if(!n.r)return;if(n.k[0]!=='_'&&dist(n,P)<64){n.an=0;n.d=dirDe(P.x-n.x,P.y-n.y);return}
- if(n.gx===undefined){n.an=0;n.w-=dt;if(n.w>0)return;n.w=.25;for(let t=0;t<14;t++){const a=rnd(0,TAU),q=rnd(.35,1)*n.r,X=n.ox+Math.cos(a)*q,Y=n.oy+Math.sin(a)*q*.75;if(Math.hypot(X-n.x,Y-n.y)>34&&reto(n.x,n.y,X,Y)){n.gx=X;n.gy=Y;n.w=0;break}}return}
+ if(n.gx===undefined){n.an=0;n.w-=dt;if(n.w>0)return;n.w=.25;for(let t=0;t<14;t++){const a=rnd(0,TAU),q=rnd(.35,1)*n.r,X=n.ox+Math.cos(a)*q,Y=n.oy+Math.sin(a)*q*.75;if(Math.hypot(X-n.x,Y-n.y)>34&&reto(n.x,n.y,X,Y)&&!(M.bairros&&escondido(X,Y))){n.gx=X;n.gy=Y;n.w=0;break}}return}
  const q=Math.hypot(n.gx-n.x,n.gy-n.y);if(q<3||dist(n,P)<20){n.gx=undefined;n.w=0;return}const a=(n.gx-n.x)/q*42*dt,b=(n.gy-n.y)/q*42*dt;if(livre(n.x+a,n.y+b)){n.x+=a;n.y+=b;n.d=dirDe(a,b);n.an=1}else n.gx=undefined}
 // ---------- balões ----------
 function vidaUpd(dt){let ab=0;for(const n of NP)if(n.bal)ab++;NP.forEach((n,i)=>{if(n.pr===undefined||n.ini!==0)return;const o=NP[n.pr];if(!o)return;const perto_=dist(n,P)<300;if(!n.pz){n.esp=(n.esp===undefined?rnd(.4,5):n.esp)-dt;if(n.esp>0||!perto_||conv||ab>3)return;const L=PROSA[n.tp]||PROSA[''];let q;do q=Math.floor(rnd(0,L.length));while(L.length>1&&q===n.uq);n.uq=q;n.pz=L[q];n.pi=-1;n.pt=0}

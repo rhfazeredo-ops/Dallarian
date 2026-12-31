@@ -479,6 +479,13 @@ Pedido do dono: refazer todo o cenário (chão, água, natureza, casas, objetos)
 - **Estátuas:** corpo dos heróis low poly (`exporta_lp.py` → `estatuas_malha/lp_*.npz`), manto `manto5`, asas `asas5`.
 - **Erro que se aprendeu:** faces no mesmo plano ficam pretas (cada parte da `Peca` avança um fio); cor criada por `_mat0` tem de entrar no `CSM`, senão o tom claro/escuro sai cinza.
 - **Testes:** `n3.py mapa:fx,fy/...` (fotos), `n3t.py` (abre os 64: erro, folha faltando, preso), `confere.cjs`.
-- **Próxima etapa:** traçado de reino e vilas (portão, muralha, bairros, praça), que muda lugar de lojas e gente; monstros no estilo novo; mapa-múndi do voo; dungeons e interiores.
+- **Próxima etapa:** traçado das 9 vilas (a capital já foi, ver o fim deste arquivo); monstros no estilo novo; mapa-múndi do voo; dungeons e interiores.
 - **O json do mapa liso TEM de guardar o `tl`**: o jogo usa esse campo para saber que o mapa é grande (quantidade de monstros, lugar do estábulo, zoom do mapa local). Sem ele nascem 37% dos monstros.
 - O fiscal apontou e ficou para a etapa do traçado: pontes amontoadas (velmor, joelhos, abismo, mata, tronob), árvore ou rochedo na frente de porta (orla_esmeralda, lunaria, folhaurea, rakkgor), casa ou torre em cima de estrada, casas sem neve na geada.
+
+## Capital nova (31/dez/2026): traçado do zero
+O dono achou o reino pequeno. A Cidade Real agora ocupa o mapa inteiro (5616x5832): rio e ponte com quatro estátuas, portão sul, bairro do comércio, praça do rei, canal com três pontes, largo da catedral, palácio no fundo da avenida, bairro militar, portões norte, leste e oeste.
+- **`cidade.py` é receita própria, sem `anel.py`.** `rep(chave,função,x,y)` repete a peça pronta em outro lugar com a mesma arte: é o que segura a memória (160 MB; não passar disso). Peça que se repete não pode ter nome de `VAR` do `pecas_n3.py` ('muro' virava outro muro qualquer): por isso 'muralha' e 'muralhav'.
+- **Refazer:** `EXTRAI=J python3 cidade.py` (grava `n3/orig/cidade.json`, só lugares) → `node n3/tirados.cjs` → apagar `n3/ped/cidade.json` → `EXTRAI=3 AM=4 DEN=1 bash n3/ext.sh cidade` → `python3 n3/monta.py cidade`. Se mudar o desenho sem mudar medida nem cor, apagar a arte antiga em `n3/lib/`, senão ela é reaproveitada.
+- **Gente:** `npcs` da capital têm lugar fixo (fração do mapa inteiro, `off` [0,0] e `mio` do tamanho do mapa); `bairros` (json) = onde os moradores passeiam; `postos` = guardas parados. `pedra.js` leva para a praça quem tinha casa ou volta marcada na cidade velha (`S.of.cidade2`).
+- `pedra` da `Peca` gira ao acaso: para escudo ou vitral chato usar `cil` deitado.

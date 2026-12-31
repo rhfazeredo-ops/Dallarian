@@ -12,7 +12,7 @@ const TEMPLO={ribeira:['hum','Templo da Luz','novo',-1,513,651,['lia','irma_cele
  cidade:['','Catedral do Sol','catedral',0,0,0,['elena','fenwick']]};
 // vendedor de artefatos simples: [cor da barraca, x, y da frente, nome, título, fala, corpo, cores]
 const BARRACA={ribeira:['hum',1503,689,'Clarissa','Artefatos de Iniciante','Primeira aventura? Leve um destes. Barato, honesto e já salvou muita gente.','dama',{roupa:[84,130,80],cab:[196,84,48]}],
- cidade:['hum',854,1142,'Anselmo','Artefatos de Iniciante','Nem todo herói começa rico. Aqui o preço cabe na sua bolsa.','zeca',{roupa:[70,112,176],cab:[66,46,42]}],
+ cidade:['hum',2257,3242,'Anselmo','Artefatos de Iniciante','Nem todo herói começa rico. Aqui o preço cabe na sua bolsa.','zeca',{roupa:[70,112,176],cab:[66,46,42]}],
  porto:['mar',1372,838,'Jurema','Artefatos de Iniciante','Tudo limpo do sal e pronto para usar. Coisa simples, coisa boa.','rosalva',{roupa:[70,130,130],cab:[44,36,48]}],
  lunaria:['lua',830,960,'Miraele','Artefatos de Aprendiz','Toda jornada começa pequena, como a lua nova.','elfa',{pele:[206,190,232],cab:[120,150,230],roupa:[70,110,160],sob:[206,214,240],calca:[70,64,120],capa:[84,70,150]}],
  folhaurea:['sol',830,930,'Tharion','Artefatos de Aprendiz','Peças de aprendiz, polidas ao meio-dia. Comece por aqui.','elfo',{cab:[214,120,60],roupa:[204,74,60]}],
@@ -49,5 +49,5 @@ function vilasNovas(n,np,us){desloca(n);if(!M.v0){M.v0=1;const T=TEMPLO[n],dentr
  for(const a of M.abr||[])abre_(a[1],a[2],20,14);const T=TEMPLO[n],R=BARRACA[n];if(T&&T[0]){fecha_(T[4],T[5]-74,o_(T[0]),66);abre_(T[4],T[5]-6,30,12);if(T[0]==='gel')for(const l of[-73,73])fecha_(T[4]+l,T[5]-8,15,14);us.push([T[4],T[5]+4],[T[4]-60,T[5]+10],[T[4]+60,T[5]+10])}
  if(R){const[c,x,y]=R,o=BANCS[c],k='art_'+n;M.pecas=M.pecas.filter(p=>p[7]!=='bancaart');M.pecas.push(pecaV(o,x,y,y-12,'bancaart','bancas'));fecha_(x,y-28,82,34);const vx=x-112,vy=y-4;abre_(vx,vy,14,10);us.push([x,y-20],[x-60,y-10],[x+60,y-10],[vx,vy],[x,y+34],[vx,vy+30]);np.push({k,x:vx,y:vy,r:0,ne:1})}}
 // mapas sem estátua desenhada no chão: lugar fixo e livre
-const ANJOF={ribeira:[616,915],cidade:[1531,1260],porto:[2608,949]};
+const ANJOF={ribeira:[616,915],cidade:[3283,3916],porto:[2608,949]};
 const o_=t=>Math.round(TEMPS[t][1]/2-14);

@@ -103,7 +103,7 @@ def monta(m):
             if B==1: k=pos_(v,K[4:8]) if no[1][j,i]>.54 and u<.46 else None; k=k and (K[4:8][int(no[2][j,i]*7.9)%4] if t<.75 else k); k=k or (K[8+(v<.4)] if no[0][j,i]>.6 and u<.02 else pos_(v,K[:4]) if u<.26+.36*no[0][j,i] else pos_(v,K[10:12]) if u>.985 else None)
             else: k=pos_(v,[q for q in K if q[:3]=='ped']) if u<.06 else pos_(v,[q for q in K if q[:3]=='cap']) if B==3 and u<.06+.12*no[0][j,i]**2 else None
             if k: de+=[ix[k],round(X),round(Y)]
-    out={k:v for k,v in J.items() if k not in('mk','pecas')}   # o 'tl' fica: o jogo usa para saber que o mapa é grande (monstros, estábulo, mapa local); out['pecas']=n3; m=='caldeira' and out.__setitem__('tipoagua','lava'); out['n3']=dict(b=B,q=c['q'],fo=list(range(len(FO))),z=1,dz=dz,de=de,ch=[[ix[k],round(x,1),round(y,1),s] for k,x,y,s in ch]); json.dump(out,open(D+m+'.json','w'),separators=(',',':'),ensure_ascii=False)
+    out={k:v for k,v in J.items() if k not in('mk','pecas')}; out['pecas']=n3; m=='caldeira' and out.__setitem__('tipoagua','lava'); out['n3']=dict(b=B,q=c['q'],fo=list(range(len(FO))),z=1,dz=dz,de=de,ch=[[ix[k],round(x,1),round(y,1),s] for k,x,y,s in ch]); json.dump(out,open(D+m+'.json','w'),separators=(',',':'),ensure_ascii=False)
     t=sum(os.path.getsize(f) for f in glob.glob(D+f'n3_{m}_*')); print(m,'folhas',[f.size for f in FO],'flores',len(de)//3,'peso',round(t/1e6,2),'MB',round(sum(f.width*f.height for f in FO)*4/1e6),'MB na memória',flush=True)
 if __name__=='__main__':
     os.makedirs(N+'chao',exist_ok=True); os.makedirs(N+'soltas',exist_ok=True)

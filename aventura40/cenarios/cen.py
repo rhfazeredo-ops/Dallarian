@@ -300,8 +300,22 @@ PX_=lambda x:round(x*PP+IW/2)
 PY_=lambda y:round(IH/2-(y-CY)*PP*SE)
 def pp(L): return [[PX_(q[0]),PY_(q[1]),*q[2:]] for q in L]
 def saida(x0,y0,x1,y1,para,ex=0,ey=0,d=0,msg=''): return dict(r=[PX_(x0),PY_(y1),PX_(x1),PY_(y0)],para=para,x=ex,y=ey,d=d,msg=msg)
+def so_json(nm,anda,inicio,agua,extra):   # mapa novo feito do zero: grava n3/orig/<mapa>.json só com lugares (sem foto)
+    px=lambda x:x*PP+IW/2; py=lambda y:IH/2-(y-CY)*PP*SE; inf=[]; ru=extra.pop('_rua',None)
+    for o,y in OC:
+        me=o.data; v=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',v); v=v.reshape(-1,3); M4=np.array(o.matrix_world); v=v@M4[:3,:3].T+M4[:3,3]; X=v[:,0]*PP+IW/2; Y=IH/2-((v[:,1]-CY)*SE+v[:,2]*CO)*PP
+        x0,x1,y0,y1=[int(k) for k in(max(0,np.floor(X.min())-1),min(IW,np.ceil(X.max())+2),max(0,np.floor(Y.min())-1),min(IH,np.ceil(Y.max())+2))]
+        if x1-x0<2 or y1-y0<2: continue
+        inf.append([0,0,x0,y0,x1-x0,y1-y0,round(py(y)),o.name.split('.')[0]])
+    g=8; gw,gh=IW//g,IH//g; r=float(os.environ.get('RAIO','.17')); XX=((np.arange(gw)+.5)*g-IW/2)/PP; YY=CY-((np.arange(gh)+.5)*g-IH/2)/PP/SE; ma=np.array([[bool(anda(X,Y)) for X in XX] for Y in YY]); GX,GY=np.meshgrid(XX,YY)
+    for k in COL: ma&=~((np.hypot(GX-k[1],GY-k[2])<=k[3]+r) if k[0]=='c' else ((k[1]-r<GX)&(GX<k[3]+r)&(k[2]-r<GY)&(GY<k[4]+r)))
+    si=(int(px(inicio[0])//g),int(py(inicio[1])//g)); lb,_=N.label(ma); assert lb[si[1],si[0]],'início bloqueado'; ma=(lb==lb[si[1],si[0]]).astype(np.uint8)
+    if ru: w=IW//32; extra.update(ruaw=w,rua=''.join('1' if ru((i*32+16-IW/2)/PP,CY-(j*32+16-IH/2)/PP/SE) else '0' for j in range(IH//32) for i in range(w)))
+    json.dump(dict(w=IW,h=IH,g=g,gw=gw,mask=''.join(map(str,ma.ravel())),pecas=inf,luz=[[round(px(x)),round(py(y)-z*PP*CO),t] for x,y,z,t in BR],portas=[[round(px(x)),round(py(y)),t] for x,y,t in PORTAS],agua=[[round(px(x)),round(py(y)-z*PP*CO)] for x,y,z in agua],inicio=[round(px(inicio[0])),round(py(inicio[1]))],**extra),open(f'n3/orig/{nm}.json','w')); Image.fromarray(ma*255).save(f'/tmp/mask_{nm}.png'); print('JSON',nm,len(inf),'livre',round(ma.mean(),2))
 def fecha(nm,anda,vivas,inicio,n=52,agua=(),**extra):
     if ANEL: import anel,kit,modelos4; K=dict(vars(kit)); K.update(M4=modelos4,mesa0=kit.mesa); anel.enche(K); anda=anel.anda2(anda); extra=anel.muda(extra)
+    if os.environ.get('EXTRAI')=='J': return so_json(nm,anda,inicio,agua,extra)
+    extra.pop('_rua',0)
     if os.environ.get('EXTRAI'): import extrai; return extrai.sai(nm,extra)   # mapa novo (n3): guarda o chão e as peças, sem fotografar nada
     if 'r' in sys.argv: q=np.array(Image.open(f'{SAI}{nm}_fundo.png').convert('RGB'))   # refaz só os recortes
     elif IW*IH>9e6: q=em_ladrilhos(nm,vivas,n); Image.fromarray(q).save(f'{SAI}{nm}_fundo.png')
