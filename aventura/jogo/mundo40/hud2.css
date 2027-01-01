@@ -34,3 +34,7 @@
 .jan button.li{padding:1px 6px;min-height:54px}.li b,.li.cq b{line-height:1.2}
 @media(max-width:760px){.dl_{flex-basis:182px}.dl_ .hr_{left:34px;right:34px}.jan .dl_ .sl{width:46px;height:46px}.bag_ .bd{flex-basis:196px}.dl_ .st_{gap:7px;font-size:12px}.tls .tl b{font-size:14.5px}.tls .tl:is(.g1,.g2,.g3) b{font-size:21px}}
 @media(max-width:760px){.jan .dl_ button.sl{padding:1px}}
+/* ícones em 3D (jan/2027): lisos, sem moldura própria */
+.ic.n3,.mo_o,.mo_p,.mo_b,.cdo,.jan .vt img{image-rendering:auto!important}.ic.n3{filter:drop-shadow(0 2px 2px #0008)}.mo_o,.mo_p,.mo_b{min-width:15px;min-height:15px;vertical-align:-.2em}.cdo{width:22px}.jan .vt img{height:26px}
+@media(max-width:760px){.tls .tl:not(.g1,.g2,.g3) .ic.n3{zoom:.74}.jan .tls .tl:not(.g1,.g2,.g3){gap:2px}.tls .tl:not(.g1,.g2,.g3) b{font-size:13px;white-space:nowrap}.jan .tls .tl:not(.g1,.g2,.g3) small{font-size:10.5px;line-height:1.1}}
+#E .ic.n3{margin:auto}.sl .ic.n3{transform:translate(-2px,-3px)}

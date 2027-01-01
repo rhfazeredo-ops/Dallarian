@@ -68,7 +68,7 @@ function desHabAr(){if(P.esc&&!P.fan){const e=P.esc;if(e.t>1.2||Math.floor(gt*10
  for(const e of EFX)if(!e.chao)quadroFx(e.n,Math.floor(e.t*e.fps),e.x,e.y-e.z);
  for(const m of MB)if(m.at>0&&m.hp>0)for(let i=0;i<3;i++){const a=gt*5+i*TAU/3;quadroFx('estrela',0,m.x+Math.cos(a)*13,m.y-(m.B.g?84:46)+Math.sin(a)*4)}}
 // ---------- botões ----------
-const BH=[];const icoH=(i,s)=>{const[f,k,n]=i,e=document.createElement('i');e.className='ic';e.style.cssText=`width:${s}px;height:${s}px;background-image:url(../img/${f}.png${vq});background-size:${n*s}px ${s}px;background-position:-${k*s}px 0`;return e};
+const BH=[];const icoH=ic3E;
 function botoesHab(){const H=$('hb');H.innerHTML='';BH.length=0;const L=[1,2,3,4,5,6].filter(sabe),pos=(b,r,a,s)=>{const x=62+r*Math.cos(a*Math.PI/180),y=62+r*Math.sin(a*Math.PI/180);b.style.cssText+=`width:${s}px;height:${s}px;right:${x-s/2}px;bottom:${y-s/2}px`};
  const faz=(i,s)=>{const b=document.createElement('button');b.setAttribute('aria-label',HAB[i].n);b.append(icoH(HAB[i].ic,s-6));const u=document.createElement('u'),e=document.createElement('em');b.append(u,e);H.append(b);BH[i]={b,u,e,s:'',f:null};return b};
  const A=faz(0,88);A.id='A';pos(A,0,0,88);A.addEventListener('pointerdown',e=>{e.preventDefault();segA=true;golpe(0)});for(const v of['pointerup','pointercancel','pointerleave'])A.addEventListener(v,()=>segA=false);A.append(el('s','','A'));
