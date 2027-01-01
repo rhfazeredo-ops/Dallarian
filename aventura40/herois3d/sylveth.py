@@ -5,7 +5,7 @@ from lunara import *
 from kazhra import estrela as estr
 import kazhra as K
 RACA=dict(ELFA,bus=.72,cab=1.13,om=-.006,qd=.020,mao=1.05,pe=.98,per=1.13,m=.76,cin=.83,pes=.76)
-PELE=dict(pele=(226,192,238),pele2=(182,138,206),labio=(206,92,128),risco=(104,52,98),iris=(226,255,255),cilio=(44,34,72),sobr=(70,128,196),estrelinha=(112,116,226),cabelo=(214,226,255),mecha=(170,188,242),azulc=(116,176,246),fundo=(104,124,204),
+PELE=dict(pele=(226,192,238),pele2=(182,138,206),labio=(206,92,128),risco=(104,52,98),iris=(226,255,255),cilio=(44,34,72),sobr=(70,128,196),estrelinha=(112,116,226),cabelo=(200,216,255),mecha=(166,186,246),topo2=(180,199,252),topo3=(160,194,250),azulc=(116,176,246),fundo=(104,124,204),
  prata=(206,208,228),prata2=(150,156,190),gelo=(112,190,248),gelo2=(190,230,255),luz=(150,226,255),linho=(232,228,244),sola=(48,44,62))
 MT=dict(prata=.55,prata2=.5,metal=.8); BR=dict(iris=.95,luz=.7)
 J=juntas(RACA); ZS=1.145; ZP=-1.15; Z3=J['spine_03'][2]; ZN=J['neck_01'][2]; W1={'spine_03':1.}; PV_={'pelvis':1.}
@@ -26,7 +26,7 @@ def beira(g,*a,**k):
 TT=lambda i,j,a=1.05,b=.93:a if (i+j)%2 else b
 class GS(GL):
     """cabelo e rosto nao levam a sombra pintada forte"""
-    def sombra(s,n=40,**k): super().sombra(n,**k); m=np.array([c in('cabelo','mecha','azulc','pele') for c in s.C]); s.T=np.where(m,np.maximum(s.T,.80),s.T); b=np.array([c in('branco','branco2','pelo','pelo2','creme','pena','pena2','lilas','lilasC','lilas2') for c in s.C]); s.T=np.where(b,np.maximum(s.T,.84),s.T)
+    def sombra(s,n=40,**k): super().sombra(n,**k); m=np.array([c in('cabelo','mecha','topo2','topo3','azulc','pele') for c in s.C]); s.T=np.where(m,np.maximum(s.T,.80),s.T); b=np.array([c in('branco','branco2','pelo','pelo2','creme','pena','pena2','lilas','lilasC','lilas2') for c in s.C]); s.T=np.where(b,np.maximum(s.T,.84),s.T)
 def cor(**k): return dict(BASE,**{**PELE,**k})
 def corpo_s(cortes,classe):
     """classe(x,y,z,p): p = A antebraco, B braco, T tronco, P perna"""
@@ -54,29 +54,34 @@ def rosto(g,brinco=1):
 # ================================================= cabelo
 PF=(.50,1.,1.08,1.,1.,.85,.28); COST=lambda P:N._desce(P,'costas')
 def calota(c): c.calota('mecha',lambda C:(C[:,2]>.162+.30*np.maximum(0,-C[:,1]-.03)-.30*np.maximum(0,np.abs(C[:,0])-.030))|((C[:,1]>.030)&(C[:,2]>.045))|((C[:,1]>-.028)&(C[:,2]>.112)),.006,.80)
+def onda(P,amp=.010,fase=0.,voltas=1.5,n=None,ini=.10):
+    """mecha ondulada: a linha serpenteia para os lados, rente a cabeca"""
+    P=np.asarray(P,float); Q,_=curva(P,6); n=n or len(P)*2; Q=Q[np.linspace(0,len(Q)-1,n).round().astype(int)]; t=np.linspace(0,1,n); d=np.gradient(Q,axis=0); L=np.cross(d,Q-A(0,.01,.09)); L/=np.maximum(np.linalg.norm(L,axis=1,keepdims=True),1e-9); return Q+L*(amp*np.sin(TAU*voltas*t+fase)*sm(t/ini)*(1-.25*t))[:,None]
+def mecha_(c,P,w,e,cl,amp=.010,fase=0.,voltas=1.4,n=None,pf=(.45,1.,1.1,.95,1.08,.85,.35),W=None,t=1.05): Q=onda(P,amp,fase,voltas); c.fio(Q,w,e,cl,n=n or len(P)*2+1,perfil=pf,W=W,topo=t)
 def moldura(c,off=.05,comp=1.,dir_=1):
-    """topete: nasce na risca (lado esquerdo dela), passa por cima da testa e desce do lado direito; igual em todas as roupas"""
-    R=.030; f=lambda P,w,e,cl,n=10,pf=PF,W=None,t=1.10:c.fio(P,w,e,cl,n=n,perfil=pf,W=W,topo=t)
-    P=N._tras(c,[(R,-.072,.214),(R-.022,-.112,.240),(-.038,-.116,.222),(-.080,-.090,.174),(-.098,-.060,.112),(-.114,-.044,.052),(-.098,-.040,-.005),(-.120,.02,-.060),(-.108,.05,-.130)],off); f(P if dir_ else P[:6],.029,.022,'cabelo',14,(.40,.95,1.1,1.05,.95,.85,.3),COST(P))
-    f([(R,-.050,.232),(R-.030,-.092,.262),(-.060,-.086,.240),(-.100,-.050,.180),(-.114,-.018,.110),(-.116,.006,.06)],.024,.022,'azulc',10,(.45,1.,1.05,1.,.9,.5))
-    f([(R,-.024,.244),(R-.036,-.058,.272),(-.070,-.046,.246),(-.110,-.010,.180),(-.120,.022,.110)],.036,.024,'cabelo',9,(.45,1.,1.1,1.,.8))
-    f([(R,-.072,.212),(.054,-.096,.196),(.080,-.070,.158),(.094,-.034,.126),(.100,.010,.098),(.104,.045,.06)],.021,.018,'cabelo',10,(.5,1.,1.05,1.,.9,.5)); f([(R,-.046,.232),(.064,-.066,.226),(.096,-.030,.178),(.106,.020,.130),(.104,.050,.085)],.030,.020,'mecha',9,(.5,1.,1.05,1.,.7))
-    for x,y in((.050,.014),(-.036,.012)): f([(R*.8,-.006,.250),(x,y,.262),(x*1.9,.050,.215),(x*2.1,.072,.140)],.040,.022,('cabelo','mecha')[x>0],8,(.5,1.,1.05,1.,.8))
+    """topete ondulado: nasce na risca (lado esquerdo dela); mechas de comprimentos diferentes que se cruzam, a mais clara por cima da testa"""
+    R=.030; f=lambda P,w,e,cl,a=.010,fs=0.,v=1.4,**k:mecha_(c,P,w,e,cl,a,fs,v,**k)
+    P=N._tras(c,[(R,-.072,.216),(R-.024,-.112,.244),(-.038,-.118,.224),(-.082,-.092,.172),(-.096,-.062,.112),(-.116,-.044,.052),(-.096,-.040,-.005),(-.122,.02,-.060),(-.108,.05,-.130)],off); f(P if dir_ else P[:6],.029,.024,'cabelo',.007,.6,2. if dir_ else 1.2,n=17 if dir_ else 12,pf=(.40,.95,1.1,1.,1.08,.85,.3),W=COST(P))
+    f([(R-.004,-.060,.232),(R-.030,-.096,.264),(-.058,-.094,.240),(-.094,-.062,.186),(-.112,-.030,.120),(-.110,.0,.060)],.021,.026,'topo2',.011,2.4)
+    f([(R-.010,-.034,.246),(R-.046,-.064,.276),(-.078,-.056,.236),(-.112,-.018,.168),(-.120,.016,.095)],.030,.026,'cabelo',.013,.2); f([(-.030,-.086,.264),(-.070,-.082,.228),(-.100,-.050,.166),(-.118,-.020,.110)],.012,.030,'topo3',.010,1.2)
+    f([(R,-.072,.214),(.054,-.098,.198),(.082,-.072,.158),(.092,-.034,.122),(.104,.010,.092),(.102,.045,.05)],.021,.020,'cabelo',.008,3.4); f([(R+.004,-.050,.234),(.066,-.070,.228),(.098,-.034,.178),(.104,.016,.126),(.110,.048,.075)],.028,.023,'topo2',.012,.8)
+    f([(R-.004,-.012,.254),(.056,-.018,.268),(.094,.014,.214),(.108,.046,.140)],.030,.027,'cabelo',.014,2.8); f([(.020,.010,.258),(.052,.034,.262),(.078,.070,.205),(.096,.082,.120)],.026,.024,'topo2',.014,.4)
+    f([(.018,-.020,.256),(-.034,-.020,.278),(-.080,.008,.226),(-.106,.040,.140)],.030,.026,'topo2',.014,1.8); f([(.014,.008,.258),(-.022,.036,.272),(-.060,.070,.212),(-.086,.086,.120)],.029,.026,'cabelo',.014,3.9); f([(.006,-.040,.268),(-.010,.014,.282),(.010,.066,.256),(-.008,.108,.190)],.024,.022,'cabelo',.013,1.,1.2)
 def solto(c,off=.05,comp=1.,vol=1.,cheio=1,topo=1):
     """ondas largas ate o quadril"""
-    f=lambda P,w,cl,n=None:c.fio(P,w,.030,cl,n=n or len(P)*2-2,perfil=(.5,1.,1.06,1.,1.,.92,.50),W=COST(P),topo=1.10)
+    f=lambda P,w,cl,n=None:c.fio(P,w,.030,cl,n=n or len(P)*2-2,perfil=(.5,1.,1.06,1.,1.,.92,.50),W=COST(P),topo=1.06)
     z_=lambda z:.06+(z-.06)*comp if z<.06 else z
     for s in(-1,1):
         L=(([(.050,.030,.250),(.110,.066,.160),(.118,.084,.060),(.104,.10,-.040),(.150*vol,.11,-.140),(.122*vol,.12,-.240),(.168*vol,.13,-.350),(.140*vol,.14,-.450),(.170*vol,.16,-.520)],.046,'cabelo'),([(.022,.056,.254),(.060,.118,.170),(.066,.128,.060),(.082,.13,-.060),(.052,.14,-.190),(.092,.15,-.320),(.056,.15,-.450),(.084,.17,-.585)],.050,'mecha'),
            ([(.080,.020,.170),(.120,.040,.090),(.132,.056,.020),(.120,.07,-.040),(.184*vol,.085,-.110),(.160*vol,.10,-.190),(.212*vol,.11,-.270),(.184*vol,.12,-.345)],.034,'azulc' if s<0 else 'mecha'),([(.070,.060,.120),(.098,.080,.030),(.112,.09,-.060),(.150*vol,.10,-.160),(.190*vol,.11,-.250),(.165*vol,.12,-.350),(.205*vol,.13,-.430)],.036,'fundo'))
-        for i,(P,w,cl) in enumerate(L[:4 if cheio else 2]): P=N._tras(c,[(x*s,y,z_(z)) for x,y,z in P],off-(.016 if cl=='fundo' else 0)); f(P if topo else P[1:],w,cl)
-    P=N._tras(c,[(.0,.050,.252),(-.006,.126,.165),(.012,.138,.040),(-.014,.14,-.080),(.016,.14,-.220),(-.014,.15,z_(-.370)),(.012,.16,z_(-.520)),(-.004,.18,z_(-.650))],off+.012); f(P if topo else P[1:],.050,'cabelo')
+        for i,(P,w,cl) in enumerate(L[:4 if cheio else 2]): P=N._tras(c,[(x*s,y,z_(z)) for x,y,z in P],off-(.016 if cl=='fundo' else 0)); P=onda(P,.012,1.7*i+s,2.2,len(P)*2-1,.05); f(P,w,{'mecha':'topo2'}.get(cl,cl) if i==1 else cl,len(P))
+    P=N._tras(c,[(.0,.050,.252),(-.006,.126,.165),(.012,.138,.040),(-.014,.14,-.080),(.016,.14,-.220),(-.014,.15,z_(-.370)),(.012,.16,z_(-.520)),(-.004,.18,z_(-.650))],off+.012); P=onda(P,.014,.5,2.4,15,.05); f(P,.050,'cabelo',15)
     for x in(-.10,-.035,.035,.10): P=N._tras(c,[(x*.8,.088,.10),(x,.105,-.02),(x*1.1,.11,-.18),(x*1.05,.12,z_(-.36)),(x*1.25,.13,z_(-.47))],off-.020); c.fio(P,.050,.018,'fundo',n=9,perfil=(.8,1.,1.,.9,.45),W=COST(P),topo=1.)
 def cabelo(c,off=.05,**k): calota(c); moldura(c,off); solto(c,off,**k)
 # ================================================= pano abaixo da cintura
 def peso_pano(V):
     """so depende do angulo em volta do quadril e da altura"""
-    V=np.asarray(V,float); z=V[:,2]; a=np.arctan2(V[:,0],-(V[:,1]-.010)); s,c=np.sin(a),np.cos(a); e=sm((1.095-z)/.28); le=sm(.5+s*1.05); cx=.52*e; k=.74*sm((.68-z)/.32); W={'pelvis':1-e}
+    V=np.asarray(V,float); z=V[:,2]; a=np.arctan2(V[:,0],-(V[:,1]-.010)); s,c=np.sin(a),np.cos(a); e=sm((1.095-z)/.28); le=sm(.5+s*1.05); cx=(.52+.28*np.clip(c,0,1))*e; k=.74*sm((.68-z)/.32); W={'pelvis':1-e}
     for l,q in(('l',le),('r',1-le)): W['thigh_'+l]=cx*q*(1-k); W['calf_'+l]=cx*q*k
     m=e-cx
     for b,q in(('saiaF',np.clip(c,0,1)**2),('saiaT',np.clip(-c,0,1)**2),('saiaE',np.clip(s,0,1)**2),('saiaD',np.clip(-s,0,1)**2)): W[b]=m*q
@@ -185,12 +190,12 @@ def penas_saia(g,filas,cl,z0=ZS,abre=.20,ponta_=None,arco=.04):
             t=abs(a-(a0+a1)/2)/max(1e-6,abs(a1-a0)/2); L=l0+(l1-l0)*t; d=A(S(rad(a)),-Co(rad(a)),0); cz=centro(g,z); zq=J['pelvis'][2]-.055; r_=[np.linalg.norm(g.c.raio(centro(g,q),d,off+o_)[0]-centro(g,q)) for q,o_ in((ZS,0),(zq,.012))]; r_[1]=max(r_); m=5; P=[]
             for i in range(m+1): zz=z-L*i/m; r=r_[0]+(r_[1]-r_[0])*float(sm(np.clip((ZS-zz)/(ZS-zq),0,1))); P.append(A(cz[0],cz[1],0)+d*(r+raio_saia(zz,abre)+.010*(j%2))+A(0,0,zz))
             P=np.array(P[::-1]); x=un(np.cross(Z_,d)); ww=np.array([.45,.85,1.,.92,.62,.04])[::-1]*w; V=np.vstack([np.stack([p-x*q-d*q*.22,p+d*.004,p+x*q-d*q*.22]) for p,q in zip(P,ww)]); F=[(i*3+k,i*3+k+1,i*3+k+4,i*3+k+3) for i in range(m) for k in(0,1)]; f=F[0]; F=F if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])@d>0 else [q[::-1] for q in F]; c=cl if isinstance(cl,str) else cl[j%len(cl)]; g.poe(V,F,c,peso_pano(V),[(1.10,.90)[k]*(1.04,.97)[j%2]*(.83+.04*i) for i in range(m) for k in(0,1)])
-def drape(g,l,x0,x1,sag,larg,cl,fora=0.,tom=1.,n=10):
-    """pano solto em barriga preso no cotovelo e no pulso. Osso asa_l/asa_r: anim_sylveth.py o deixa sempre pendurado do antebraco"""
-    s=1 if l=='l' else -1; a=J['lowerarm_'+l]; R=[]
+def drape(g,a0,a1,z0,sag,larg,cl,off=.075,abre=.285,n=10,tom=1.):
+    """pano em barriga preso no cinto dos dois lados do quadril; anda com a saia"""
+    zq=J['pelvis'][2]-.055; rb=lambda d:max(np.linalg.norm(g.c.raio(centro(g,q),d,off)[0]-centro(g,q)) for q in(ZS,zq)); R=[]
     for i in range(n+1):
-        u=i/n; k=1-abs(2*u-1)**2.4; x=x0+(x1-x0)*(.5+(u-.5)*(1+.10*k)); c=A(s*x,a[1],a[2]-.030-sag*k); t=un(A(s*1.,0,-sag*3*np.sign(.5-u)*abs(2*u-1)**1.4/(x1-x0)*.5)); nn=A(-t[2],0,t[0])*s; w=larg*(.5+.5*k**.6); f_=Y_*fora*k; R.append([c+nn*w*.5+f_-Y_*w*.30,c+f_+Y_*.012,c-nn*w*.5+f_+Y_*w*.42])
-    V,F=grade(np.array(R)); g.poe(V,F,cl,{'asa_'+l:1.},[tom*(1.05,.88)[i%2]*(1.03 if (i//2)%2 else .97) for i in range(len(F))])
+        u=i/n; k=1-abs(2*u-1)**2.3; a=rad(a0+(a1-a0)*(.5+(u-.5)*(1+.06*k))); d=A(S(a),-Co(a),0); w=larg*(.45+.55*k**.6); z=z0-sag*k; r=rb(d); R.append([A(0,centro(g,ZS)[1],0)+d*(r+raio_saia(zz,abre)+h)+Z_*zz for zz,h in((z+w*.5,-.004),(z,.022),(z-w*.5,-.004))])
+    V,F=grade(np.array(R)); f=F[len(F)//2]; F=F if np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]])@(V[f[0]]*A(1,1,0))>0 else [q[::-1] for q in F]; g.poe(V,F,cl,peso_pano(V),[tom*(1.05,.88)[i%2]*(1.03 if (i//2)%2 else .97) for i in range(len(F))])
 def coxa_lisa(g,l,z0,z1,cl,off=.010): s=1 if l=='l' else -1; g.casca(lambda C:(C[:,2]<z1)&(C[:,2]>z0)&(C[:,0]*s>0),off,cl)
 def boca_bota(g,l,z,cl='prata',bico=.05,larg=.022,off=.020):
     """friso em bico na boca da bota (na frente sobe ou desce)"""
@@ -290,7 +295,7 @@ def sylg():
         volutas(g,Q(66,-78,.030),nn(66,-78),Zn,.030,'prata',W,-s); volutas(g,Q(64,30,.030),nn(64,30),Zn,.034,'prata',W,s); friso(g,np.array([Q(f,-10+t,.032) for f,t in((8,-95),(24,-80),(36,-60))]),o,'prata',.022,W,h=.010)
         cano(g,l,'ante',.22,.97,.012,lambda *_:'x','prata2',.016,abre=.012) if 0 else cano(g,l,'ante',.22,.97,.012,'prata','prata2',.016,abre=.012); a,b=J['lowerarm_'+l],J['hand_'+l]
         for e in(-1,1): P=[g.c.raio(a+(b-a)*t,(0,y*e,1),.020,mx=.2)[0] for t,y in((.30,.7),(.48,-.3),(.66,.6),(.86,-.2))]; P=curva(np.array(P),2)[0]; V,F=fita(P,[(0,0,1)]*len(P),np.cross((0,0,1),np.gradient(P,axis=0)),.014,.007); g.poe(V,F,'azulg',{'lowerarm_'+l:1.})
-        for x0,x1,sg,la,fo_ in((.400,.690,.640,.095,.110),(.420,.685,.500,.090,.085),(.440,.680,.350,.085,.060),(.460,.670,.200,.075,.030)): drape(g,l,x0,x1,sg,la,'branco',fo_)
+        manga_(g,l,[(.80,.060,0),(.95,.070,.015),(1.10,.078,.045),(1.24,.084,.085)],'branco','prata',.014,12,forro='lilasC')
     # cauda de penas lilas, forro azul; placas nos quadris; fralda
     R,W=vest(g,lambda a:.05+.30*(1-min(1,abs(((a+360)%360)-180)/120*.9)) if 0 else .06,'azulf',abre=.24,ang=((66,294),(60,300)),n=20,m=9,off=.018,prega=.010)
     for k_,(a0,a1,n,z,L0,L1,w,of,cl) in enumerate(((62,298,17,ZS-.02,1.06,1.04,.070,.030,('lilas','lilasC','lilas2')),(56,304,15,ZS-.02,.72,.62,.060,.044,('lilasC','lilas')),(40,320,15,ZS-.02,.42,.34,.046,.056,('lilas','lilas2','lilasC')))): penas_saia(g,[(a0,a1,n,z,L0,L1,w,of)],cl,abre=.275)
@@ -300,6 +305,7 @@ def sylg():
         for a0,a1,z0_,z1_,of,cl in((20,92,1.020,.900,.064,'azulg'),(14,76,1.075,.985,.074,'prata')): bico(g,*((a0,a1,z0_,z1_) if s>0 else (-a1,-a0,z1_,z0_)),cl,'prata' if cl!='prata' else 'prata2',abre=.19,n=7,m=4,off=of,ll=.026)
         q,d=na_cintura(g,ZS-.085,s*52,.092); volutas(g,q,d,Z_,.036,'prata',PV_,s,.015)
     cinto(g,ZS+.006,.050,'prata',.018,.030); cinto(g,ZS-.022,.018,'prata2',.018,.046); q,_=na_cintura(g,ZS-.030,0,.072); chapa(g,q,(0,-1,0),Z_,[(-.070,.055),(0,.075),(.070,.055),(.045,-.030),(0,-.105),(-.045,-.030)],'prata',.014,PV_); N.joia3(g,q+A(0,-.014,0),(0,-1,0),.024,.036,'gelo','prata2',PV_,.018)
+    for s in(-1,1): [drape(g,s*a0,s*a1,ZS-.075,sg,la,'branco',of) for a0,a1,sg,la,of in((36,132,.52,.120,.078),(46,122,.35,.115,.085),(57,111,.18,.100,.092))]
     # botas compridas de prata
     for l in 'lr':
         coxa_lisa(g,l,.115,.68,'prata',.014); botas_(g,l,.30,'prata',bico='prata',lam=LAM,cll='prata2'); boca_bota(g,l,.665,'prata2',.075,.024,.022); W={'calf_'+l:1.}; a,b=J['calf_'+l],J['foot_'+l]
@@ -325,11 +331,11 @@ def sylg():
 # ================================================= 4. Viajante das Neves
 def rabo4(c,off,faixa_='azul'):
     """tudo puxado para tras num rabo alto com faixa; ondas ate o meio das costas; tranca do lado esquerdo"""
-    g=c.g; calota(c)
+    g=c.g; calota(c); f=lambda P,w,e,cl,a=.008,fs=0.,v=1.2,**k:mecha_(c,P,w,e,cl,a,fs,v,pf=(.5,1.,1.08,1.,.95,.7,.45),**k)
     for s in(-1,1):
-        f=lambda P,w,e,cl,n=8,pf=(.50,1.,1.05,1.,.80,.5):c.fio([(x*s,y,z) for x,y,z in P],w,e,cl,n=n,perfil=pf,topo=1.12)
-        f([(.030,-.090,.196),(.056,-.050,.232),(.050,.020,.258),(.014,.085,.252)],.030,.018,'cabelo'); f([(.066,-.070,.166),(.088,-.030,.196),(.076,.030,.226),(.020,.088,.246)],.030,.018,'mecha'); f([(.086,-.034,.122),(.100,.020,.160),(.078,.066,.196),(.020,.094,.238)],.030,.018,'cabelo'); f([(.082,.040,.070),(.082,.080,.120),(.050,.100,.180),(.014,.100,.235)],.030,.016,'mecha'); f([(.034,.100,.040),(.040,.116,.110),(.024,.112,.190),(.006,.104,.235)],.032,.016,'fundo')
-    c.fio([(.030,-.080,.208),(-.006,-.102,.232),(-.056,-.096,.212),(-.088,-.062,.160),(-.100,-.030,.105),(-.106,.005,.060)],.026,.022,'cabelo',n=12,perfil=(.4,1.,1.1,1.05,.95,.5),topo=1.12); c.fio([(.024,-.060,.236),(-.020,-.070,.258),(-.070,-.050,.226),(-.104,.0,.160)],.024,.020,'azulc',n=9,perfil=(.4,1.,1.05,1.,.6),topo=1.1); c.fio([(.030,-.080,.208),(.058,-.096,.190),(.082,-.072,.150),(.092,-.046,.110)],.020,.018,'mecha',n=8,perfil=(.5,1.,1.05,1.,.7),topo=1.12); c.fio([(-.004,-.080,.222),(.010,-.020,.272),(.004,.060,.264)],.034,.020,'mecha',n=8,topo=1.1)
+        h=lambda P,w,e,cl,a,fs:f([(x*s,y,z) for x,y,z in P],w,e,cl,a,fs+s)
+        h([(.030,-.088,.198),(.060,-.048,.236),(.048,.022,.264),(.012,.082,.254)],.028,.022,('cabelo','topo2')[s>0],.011,.3); h([(.064,-.070,.168),(.092,-.028,.196),(.072,.034,.232),(.020,.088,.246)],.028,.020,('topo2','cabelo')[s>0],.012,2.1); h([(.084,-.036,.120),(.104,.016,.156),(.082,.064,.202),(.020,.094,.238)],.028,.020,'cabelo',.012,4.); h([(.082,.036,.070),(.086,.078,.124),(.052,.102,.184),(.014,.100,.235)],.030,.018,'topo2',.012,1.1); h([(.034,.100,.040),(.042,.116,.110),(.022,.114,.190),(.006,.104,.235)],.032,.018,'mecha',.010,3.)
+    f([(.030,-.080,.210),(-.006,-.104,.236),(-.056,-.098,.214),(-.090,-.064,.160),(-.100,-.030,.105),(-.108,.005,.055)],.026,.024,'cabelo',.008,.6,n=13); f([(.022,-.064,.238),(-.022,-.074,.262),(-.072,-.056,.226),(-.106,-.008,.160)],.022,.024,'topo2',.012,2.2); f([(.010,-.078,.252),(-.034,-.086,.250),(-.078,-.066,.206)],.011,.028,'topo3',.009,.9); f([(.030,-.080,.210),(.060,-.098,.192),(.084,-.072,.150),(.094,-.044,.105)],.020,.020,'cabelo',.008,3.2); f([(-.004,-.078,.226),(.012,-.022,.278),(-.004,.056,.268)],.028,.023,'cabelo',.012,1.4)
     P=[(.004,.060,.236),(.002,.084,.268),(0,.106,.294)]; tuboo(g,[c.m(p) for p in P],[.042*c.k,.048*c.k,.040*c.k],faixa_,CABE,8)
     for i,(s,al,x,y,w,cl,fa) in enumerate(((0,.060,0,.29,.060,'cabelo',0),(-1,.050,.062,.27,.056,'mecha',1),(1,.050,.062,.27,.056,'cabelo',1),(-1,.025,.120,.20,.050,'cabelo',0),(1,.025,.120,.20,.050,'azulc',0),(-1,.010,.045,.17,.056,'fundo',1),(1,.010,.045,.17,.056,'mecha',1))):
         o=.026*(1 if fa else -1); fx=lambda a:s*(x+a) if s else a*.7
@@ -352,7 +358,7 @@ def sylp():
     for L in([(-.10,zk-.02),(-.02,zk-.110),(.085,ZS+.105)],[(.115,zk-.03),(.04,zk-.100),(-.05,ZS+.115)]): frente(g,L,'creme2',.012,.018,.006,3)
     for l in 'lr': manga_(g,l,[(.02,.064,0),(.35,.070,0),(.80,.068,.0),(1.12,.066,.0),(1.28,.070,.0)],'azul',None,n=10); cano(g,l,'ante',.16,.36,.036,'branco',None,abre=.006,m=2); cano(g,l,'ante',.42,.99,.010,'luva',None,abre=.008,m=2); [volta(g,J['lowerarm_'+l]+(J['hand_'+l]-J['lowerarm_'+l])*t,X_,.018,'couro',.005,.013,10,{'lowerarm_'+l:1.}) for t in(.50,.93)]
     # cinto, pelo na cintura, cinta cruzada, pano creme
-    R,W=tira(g,8,.40,'creme','creme2',.075,.050,.012,.060,n=4,m=9,z0=ZS-.02,cima=11); P=Pano(R,W); P.traco(g,[(u,.5) for u in np.linspace(.15,.9,6)],'creme2',.006,.003)
+    R,W=tabardo(g,ZS-.02,.080,.110,.725,'creme','creme2',.014,off=.050,abre=.050,ponta=.060,m=9); P=Pano(R,W); P.traco(g,[(u,.5) for u in np.linspace(.15,.9,6)],'creme2',.006,.003)
     for k in range(3): n=(22,20,18)[k]; PP=[];NN=[]; [(PP.append(na_cintura(g,ZS-.004-.016*k,360*(i+.5*(k%2))/n,.022+.010*(2-k))[0]),NN.append(na_cintura(g,ZS,360*(i+.5*(k%2))/n)[1])) for i in range(n)]; K.manta(g,PP,NN,(0,0,-1),.085-.012*k,.042,.018,('pelo2','pelo','pelo')[k],PV_,3+k,.75,1.)
     cinto(g,ZS+.034,.040,'couro',.014,.024); q,_=na_cintura(g,ZS+.034,8,.046); N.lua_frente(g,q,.036,PV_,'prata',.40,20,285)
     V_=[na_cintura(g,z,a_,.060)[0] for a_,z in((34,1.075),(10,1.045),(-16,1.010),(-44,.965),(-70,.935),(-100,.930),(-140,.955),(-180,1.000))]; Q=curva(np.array(V_),3)[0]; N_=[un(q*A(1,1,0)) for q in Q]; V,F=fita(Q,N_,np.cross(np.array(N_),np.gradient(Q,axis=0)),.044,.012); g.poe(V,F,'couro',{k:v for k,v in peso_pano(V).items()})
@@ -455,7 +461,7 @@ def coque7(c,off):
     """coque em rolos no alto, tranca em volta, ondas soltas ate o quadril"""
     g=c.g; calota(c); moldura(c,off,dir_=0); 
     for s in(-1,1):
-        f=lambda P,w,cl,n=8:c.fio([(x*s,y,z) for x,y,z in P],w,.020,cl,n=n,perfil=(.5,1.,1.05,1.,.8,.5),topo=1.12); f([(.060,-.066,.180),(.086,-.020,.205),(.068,.040,.240),(.020,.070,.262)],.030,'cabelo'); f([(.090,-.030,.125),(.102,.022,.165),(.078,.066,.205),(.024,.084,.245)],.030,'mecha')
+        f=lambda P,w,cl,n=8:mecha_(c,[(x*s,y,z) for x,y,z in P],w,.024,{'mecha':'topo2'}.get(cl,cl),.012,1.3+s+w*40*(cl=='mecha')); f([(.060,-.066,.180),(.086,-.020,.205),(.068,.040,.240),(.020,.070,.262)],.030,'cabelo'); f([(.090,-.030,.125),(.102,.022,.165),(.078,.066,.205),(.024,.084,.245)],.030,'mecha')
         c.fio(N._tras(c,[(.090*s,-.060,.130),(.108*s,-.046,.060),(.100*s,-.050,-.010),(.122*s,-.020,-.080),(.112*s,.02,-.150)],off),.020,.018,'cabelo' if s<0 else 'mecha',n=10,perfil=(.5,1.,1.05,1.,.9,.4),W=COST([(0,0,.05)]*2) if 0 else None,topo=1.12)
     solto(c,off,topo=1,vol=.95)
     o=A(0,.045,.300)

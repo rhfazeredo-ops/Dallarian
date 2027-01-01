@@ -4,7 +4,7 @@ from kazhra import *
 import thrakar as TH
 from lyandra_base import beira,_clip
 RACA=dict(ELFO,m=1.26,om=.056,qd=.030,cab=1.13,mao=1.27,pe=1.17,cin=.95,bra=1.04,per=1.05,tor=1.02,pes=1.04)
-PELE=dict(pele=(176,106,164),pele2=(128,68,122),labio=(132,54,104),iris=(255,206,40),cabelo=(20,29,68),mecha=(31,52,112),fundo=(15,20,48),barba=(18,24,54),risco=(20,18,34),cilio=(26,16,34),risca=(246,238,248),garra=(246,232,194),garra2=(208,176,126),ouro=(232,176,62),couro=(128,76,46),couro2=(88,52,34),luva=(74,46,34))
+PELE=dict(pele=(176,106,164),pele2=(128,68,122),labio=(146,76,128),iris=(255,206,40),cabelo=(20,29,68),mecha=(31,52,112),fundo=(15,20,48),barba=(18,24,54),risco=(20,18,34),cilio=(26,16,34),risca=(246,238,248),garra=(246,232,194),garra2=(208,176,126),ouro=(232,176,62),couro=(128,76,46),couro2=(88,52,34),luva=(74,46,34))
 BR=dict(iris=.7)
 def cores(**k): return dict(BASE,**{**PELE,**k})
 VAR={'pelo':('pelo','pelo2','pelo','pelo3','pelo2')}; _nt=[0]
@@ -55,15 +55,16 @@ def dedos_pe(g,l,cl='pele',unha='risco'):
 def rosto(g):
     c=Cara(g,'elfo',0,larg=1.02,queixo=1.10,nariz=1.05)
     def barba(q):
-        x,y,z=q; a=abs(x)
-        if z<.028 and a<.030 and y<-.055: return 'barba'
-        if y<-.080 and .0530<z<.0605 and a<.028: return 'barba'
-        if y<-.074 and .016<z<.054 and .0235<a<.034: return 'barba'
-    c.pele(pint=barba); c.olhos(giro=.24,alto=.0098,larg=.0225,z=.1030,x=.0335); c.sobrancelha('risco',grossa=1.9,z=.1140,sobe=.006,x0=.008,x1=.058); c.orelhas(comp=.24,abre=.215,sobe=.055)
-    for x,z0,z1,w in((0,.024,-.040,.019),(-.017,.026,-.022,.013),(.017,.026,-.022,.013)): y=c.sup(x,.018)[1]; c.fio([(x,y+.006,z0),(x,y-.008,(z0+z1)/2+.002),(x*.5,y+.002,z1)],w,.014,'barba',fora=(0,-1,0),n=5,perfil=(.7,1.,1.,.8,.25))
-    for s in(-1,1):   # bigode que desce ate o queixo
-        P=[c.sup(x*s,z,.002) for x,z in((.002,.0600),(.015,.0595),(.0275,.0500),(.0300,.0360),(.0270,.0200))]; c.fio(P,.0062,.0045,'barba',fora=(0,-1,0),n=7,perfil=(.5,1.,1.1,1.,.9,.5))
-        q=c.sup(.0150*s,.0455,.0015); espinho(g,c.m(q+A(0,.002,.002)),c.m(q+A(0,-.004,-.0165)),.0048*c.k,'dente',CABE,4,None,.1)   # presa de cima
+        x,y,z=q
+        if z<.013 and abs(x)<.026 and y<-.055: return 'barba'   # so o queixo: entre ele e o labio fica uma faixa de pele
+    c.pele(labio=None,pint=barba); c.olhos(giro=.24,alto=.0098,larg=.0225,z=.1030,x=.0335); c.sobrancelha('risco',grossa=1.9,z=.1140,sobe=.006,x0=.008,x1=.058); c.orelhas(comp=.24,abre=.215,sobe=.055)
+    for x,z0,z1,w in((0,.0135,-.030,.017),(-.015,.0135,-.016,.011),(.015,.0135,-.016,.011)): y=c.sup(x,.010)[1]; c.fio([(x,y+.005,z0),(x,y-.006,(z0+z1)/2+.002),(x*.5,y+.002,z1)],w,.012,'barba',fora=(0,-1,0),n=5,perfil=(.7,1.,1.,.8,.25))
+    faixa=lambda L,cl,t=1.:(lambda V,F:c.poe(V,F,cl,t))(*grade([[c.sup(x*e,z,o) for e,x,z,o in l] for l in L]))   # boca fechada: labio claro e um risco fino
+    X=((-1,.0190),(-1,.0090),(1,.0),(1,.0090),(1,.0190)); B=(.0440,.0430,.0424,.0430,.0440)
+    faixa([[(e,x,z+.0045*(1-(x/.021)**2),.0012) for (e,x),z in zip(X,B)],[(e,x,z,.0034) for (e,x),z in zip(X,B)]],'labio',.94); faixa([[(e,x,z,.0034) for (e,x),z in zip(X,B)],[(e,x,z-.0072*(1-(x/.021)**2),.0012) for (e,x),z in zip(X,B)]],'labio',1.06); faixa([[(e,x,z+.0009,.0042) for (e,x),z in zip(X,B)],[(e,x,z-.0009,.0042) for (e,x),z in zip(X,B)]],'risco')
+    for s in(-1,1):   # bigode curto, para no canto da boca
+        P=[c.sup(x*s,z,.002) for x,z in((.003,.0590),(.014,.0580),(.0245,.0510),(.0275,.0430))]; c.fio(P,.0042,.0040,'barba',fora=(0,-1,0),n=6,perfil=(.6,1.,1.,.8,.3))
+        q=c.sup(.0125*s,.0430,.0035); espinho(g,c.m(q+A(0,.001,.001)),c.m(q+A(0,-.0015,-.0075)),.0030*c.k,'dente',CABE,4,None,.1)   # pontinha da presa
     return c
 # ================================================ cabelo
 PF=(.50,1.,1.10,1.,1.06,.90,.16)
@@ -100,8 +101,9 @@ def cabelo(c,modo='solto',comp=1.,peito=1):
         for i,(a,zf,y) in enumerate(((-1.,.00,.27),(-.5,-.06,.285),(.0,-.03,.29),(.5,-.08,.285),(1.,.02,.265))): c.fio([(a*.050,.030,.262),(a*.076,.104,.256),(a*.096,.156,.196),(a*.118,.182,.110),(a*.130+.012*(-1)**i,.192,.040),(a*.172,y-.03,zf)],.042,.028,('mecha','cabelo')[i%2],n=12,perfil=PF,W=_mane,topo=1.24)
 def coque(c,laco='metal',k=1.):
     """no no alto: tufo em blocos"""
-    g=c.g; W={'head':.7,'cab1':.3}; tuboo(g,[c.m((0,.066,.252)),c.m((0,.080,.276)),c.m((0,.092,.298))],[.040*c.k,.046*c.k,.038*c.k],laco,W,8)
-    for i,(dx,dy,dz,w) in enumerate(((0,-.5,1.,.034),(-.75,-.1,1.,.034),(.75,-.1,1.,.034),(-.9,.7,.55,.036),(.9,.7,.55,.036),(0,1.,.9,.040),(-.45,1.3,.25,.034),(.45,1.3,.25,.034))): d=A(dx,dy,dz)*.060*k; p=A(0,.088,.290); c.fio([p,p+d*.75+A(0,0,.014),p+d*1.35+A(0,.010,-.004),p+d*1.55+A(0,.020,-.040)],w,.026,('mecha','cabelo')[i%2],n=7,fora=un(d)+A(0,0,.3),perfil=(.6,1.,1.1,.9,.55,.16),W=lambda u:{'head':1-sm(u*3),'cab1':sm(u*3)},topo=1.24)
+    g=c.g; W={'head':.8,'cab1':.2}; tuboo(g,[c.m((0,.040,.205)),c.m((0,.054,.236)),c.m((0,.066,.252))],[.082*c.k,.066*c.k,.046*c.k],'cabelo',CABE,9); tuboo(g,[c.m((0,.062,.240)),c.m((0,.072,.258)),c.m((0,.080,.274))],[.054*c.k,.060*c.k,.050*c.k],laco,W,8)
+    tuboo(g,[c.m((0,.068,.246)),c.m((0,.076,.268)),c.m((0,.088,.292)),c.m((0,.098,.308))],[.046*c.k,.058*c.k*k,.044*c.k*k,.018*c.k],'cabelo',{'head':.5,'cab1':.5},8)   # miolo cheio: o tufo nasce da liga
+    for i,(dx,dy,dz,w) in enumerate(((0,-.5,1.,.040),(-.75,-.1,1.,.040),(.75,-.1,1.,.040),(-.9,.7,.55,.042),(.9,.7,.55,.042),(0,1.,.9,.046),(-.45,1.3,.25,.040),(.45,1.3,.25,.040))): d=A(dx,dy,dz)*.060*k; p=A(0,.068,.244); c.fio([p,p+d*.75+A(0,0,.014),p+d*1.35+A(0,.010,-.004),p+d*1.55+A(0,.020,-.040)],w,.030,('mecha','cabelo')[i%2],n=7,fora=un(d)+A(0,0,.3),perfil=(.95,1.1,1.1,.9,.55,.16),W=lambda u:{'head':.8-.8*sm(u*3),'cab1':.2+.8*sm(u*3)},topo=1.24)
 def rabo_alto(c,laco='metal',comp=1.):
     """rabo de cavalo alto e cheio, em ondas"""
     g=c.g; W={'head':.8,'cab1':.2}; tuboo(g,[c.m((0,.070,.246)),c.m((0,.090,.272)),c.m((0,.110,.296))],[.042*c.k,.048*c.k,.040*c.k],laco,W,8)
@@ -474,7 +476,7 @@ def fenx():
     return g,cores(dente=(250,246,236),couro=(112,72,50),couro2=(78,50,38),pelo=(84,112,160),pelo2=(62,84,130),pelo3=(122,150,192),gelo=(96,214,246),gelo2=(40,150,214),azul1=(24,96,190),azul2=(30,150,190),azul3=(36,56,140),roxop=(72,44,140),pena_o=(222,136,40),panoe=(34,40,76),azulp=(30,62,160),azulp2=(20,40,118),branco=(214,216,226)),dict(METAL),dict(BR,gelo=.35,gelo2=.25)
 # ================================================ 8. Luar Selvagem, heroica (arte feral_luarh)
 def fenh():
-    J,zc,z3,zg=medidas2(); zb=.50; zk=J['calf_l'][2]; mei=lambda z:.060+.040*float(np.clip((z-zc)/(zg-zc),0,1)); g=base([alt(zc),alt(zg),perna(zb)],lambda x,y,z:'' if z<zc-.03 or (abs(x)<.185 and z<zg-.05 and (y>0 or abs(x)>mei(z)+.05)) else 'pele'); c=rosto(g); cabelo(c,'coque'); coque(c,'prata',.9); chapa_lua(g,c.m((0,.036,.292)),(0,-1,.5),Z_,.030*c.k,'prata',{'head':.7,'cab1':.3},.010,90); riscas_peito(g,z3+.02,1,.62)
+    J,zc,z3,zg=medidas2(); zb=.50; zk=J['calf_l'][2]; mei=lambda z:.060+.040*float(np.clip((z-zc)/(zg-zc),0,1)); g=base([alt(zc),alt(zg),perna(zb)],lambda x,y,z:'' if z<zc-.03 or (abs(x)<.185 and z<zg-.05 and (y>0 or abs(x)>mei(z)+.05)) else 'pele'); c=rosto(g); cabelo(c,'coque'); coque(c,'prata',.9); chapa_lua(g,c.m((0,.014,.262)),(0,-1,.5),Z_,.030*c.k,'prata',{'head':.7,'cab1':.3},.010,90); riscas_peito(g,z3+.02,1,.62)
     # colete aberto de escamas
     dentro=lambda C:(C[:,1]<0)&(np.abs(C[:,0])<.060+.040*np.clip((C[:,2]-zc)/(zg-zc),0,1)); peitoral(g,zc,zg+.010,'roxo2',.014,.225,fora=dentro)
     for s in(-1,1):
