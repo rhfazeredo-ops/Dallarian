@@ -97,7 +97,7 @@
   // =====================  INÍCIO
   // Imagens do dono. Começa em Aldren; vencer a raid do dragão troca para a do dragão, vencer a raid de Morgélia (conquista raid_gelo, na última parte) troca para a gélida. Em Opções dá para voltar a uma já ganha.
   // [arquivo, nome, largura, altura, lado que não pode ser cortado (0 esquerda, 1 direita), conquista]
-  const TELAS = [['titulo_aldren', 'Aldren', 1915, 821, 0, ''], ['titulo_dragao', 'Portão do Dragão', 1915, 821, .8, 'raid'], ['titulo_gelido', 'Cidadela Gélida', 1836, 857, .8, 'raid_gelo']];
+  const TELAS = [['titulo_aldren', 'Aldren', 1817, 866, 0, ''], ['titulo_dragao', 'Portão do Dragão', 1835, 857, .8, 'raid'], ['titulo_gelido', 'Cidadela Gélida', 1836, 857, .8, 'raid_gelo']];
   const ganhas = t => { const V = meus().map(save); return TELAS.map((_, i) => i).filter(i => !TELAS[i][5] || V.some(v => t && v.teste || (v.conq || {})[TELAS[i][5]])); };   // t: conta também o "Testar tudo", só para poder escolher em Opções
   // sem escolha feita, vale a última ganha de verdade; ao ganhar uma nova, ela aparece mesmo que o jogador tenha escolhido outra antes
   const tela = () => { const G = ganhas(), e = ler('pa_tela', null); return e && e[1] === G.length && ganhas(1).includes(e[0]) ? e[0] : G[G.length - 1]; };
@@ -105,7 +105,7 @@
     const L = meus(), u = ler('pa40_ultimo', null), c = L.includes(u) ? u : L[0], v = c && save(c), [arq, , tw, th, ld] = TELAS[tela()];
     T.innerHTML = `<img class="fundo px" src="${U}${arq}.jpg" alt=""><div class="veu ti"></div><img class="logo px" src="${E}logo.png" alt="Pequena Aventura">
       <div class="menu">${c ? `<button class="bi ouro" id="jg"><img class="bu" src="${U}${arte(c, v)}_busto.png" alt=""><span><b>Continuar</b><small>${HER[c].n}, nível ${v.lv}</small></span></button><button class="bi" id="go"><img class="px" src="${E}i_grupo.png" alt=""><b>Heróis</b></button>` : `<button class="bi ouro so" id="go"><b>Começar aventura</b></button>`}<button class="bi" id="cf"><img class="px" src="${E}i_engr.png" alt=""><b>Opções</b></button></div>`;
-    poe = () => { const L = VW + BL + BR, k = Math.max(L / tw, VH / th), w = tw * k, h = th * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(L - w) * ld - BL}px;top:${(VH - h) * .6}px`; $('.logo').style.width = Math.min(205, VW * .3) + 'px'; }; poe(); fagulhas('campo');
+    poe = () => { const L = VW + BL + BR, k = Math.max(L / tw, VH / th), w = tw * k, h = th * k; $('.fundo').style.cssText = `width:${w}px;height:${h}px;left:${(L - w) * ld - BL}px;top:${(VH - h) * .6}px`; $('.logo').style.width = Math.min(188, VW * .28) + 'px'; }; poe(); fagulhas('campo');
     if (c) $('#jg').onclick = () => { sel = c; joga(c); }; $('#go').onclick = () => L.length ? lista() : cria(); $('#cf').onclick = opcoes;
   }
   function opcoes() {

@@ -3,12 +3,16 @@ import os,glob,json
 from PIL import Image,ImageDraw,ImageFilter
 import numpy as np
 O='/home/claude/icones/out/'; J='/home/claude/dallarian/aventura/jogo/img/'; os.makedirs(J+'ic',exist_ok=True)
-def abre(n): return Image.open(O+n+'.png').convert('RGBA')
+C='/home/claude/icones/chat/'   # arte do ChatGPT (recorta.py) vale mais que a foto 3D
+def abre(n):
+    if os.path.exists(C+n+'.png'): return Image.open(C+n+'.png').convert('RGBA')
+    a=Image.new('RGBA',(276,276)); a.paste(Image.open(O+n+'.png').convert('RGBA'),(10,10)); q=Image.new('RGBA',a.size,(4,4,10,255)); q.putalpha(a.getchannel('A').filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(.8))); q.alpha_composite(a); return q   # contorno grosso, igual ao das folhas
+ESC={'hab2_18':.8,'hab2_21':.8}   # poção fraca é menor
 def justo(im,S,k=.98):
     b=im.getbbox(); im=im.crop(b); e=S*k/max(im.size); im=im.resize((max(1,round(im.width*e)),max(1,round(im.height*e))),Image.LANCZOS); o=Image.new('RGBA',(S,S)); o.alpha_composite(im,((S-im.width)//2,(S-im.height)//2)); return o
-T=[os.path.basename(f)[:-4] for f in sorted(glob.glob(O+'*.png'))]; L={}
+T=[os.path.basename(f)[:-4] for f in sorted({*glob.glob(O+'*.png'),*[O+os.path.basename(x) for x in glob.glob(C+'*.png') if os.path.basename(x) not in('logo.png','app.png')]})]; L={}
 for n in T:
-    justo(abre(n),176).save(J+f'ic/{n}.webp',quality=92,method=6,exact=False)
+    justo(abre(n),176,ESC.get(n,.98)).save(J+f'ic/{n}.webp',quality=92,method=6,exact=False)
     a=n.rsplit('_',1)
     if a[1:] and a[1].isdigit(): L.setdefault(a[0],[]).append(int(a[1]))
 # medalhão dos botões redondos: fundo noite, aro de ouro facetado e o objeto passando um pouco do aro
