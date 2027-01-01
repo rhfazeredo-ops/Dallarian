@@ -80,8 +80,8 @@ def camadas(p):
     def bola(P,x,a,b,r,e=(1,1,1)): A_,B_,X=cb(P); return r-np.sqrt(((X-x)/e[0])**2+((A_-a)/e[1])**2+((B_-b)/e[2])**2)
     y_=lambda P:P[:,1]; z_=lambda P:P[:,2]; rec=lambda P,f,a=.72:serra(y_(P)*f+np.sin(z_(P)*9)*.3,a)
     def ventre(P):
-        zb=np.interp(y_(P),[-.43,-.36,-.16,.10,.22,.33,.45],[.50,.44,.400,.440,.480,.49,.49])+.045*rec(P,17); v=zb-z_(P); v=np.where(y_(P)>.20,np.minimum(v,.062-ax(P)),v); v=np.where(y_(P)<-.175,np.minimum(v,.078-ax(P)),v); return np.where(z_(P)<.33,-1,v)
-    def perna(P): x=np.where(y_(P)<0,XF,XT); return np.where(z_(P)<.50,(x-.026+.010*serra(z_(P)*24))-ax(P)-.45*np.maximum(0,z_(P)-.34),-1)
+        zb=np.interp(y_(P),[-.43,-.36,-.16,.10,.22,.33,.45],[.50,.44,.400,.440,.480,.49,.49])+.045*rec(P,17); v=zb-z_(P); v=np.where(y_(P)>.06,np.minimum(v,np.interp(y_(P),[.06,.12,.17],[.16,.085,.050])-ax(P)),v); v=np.where(y_(P)<-.175,np.minimum(v,.078-ax(P)),v); return np.where(z_(P)<.33,-1,v)
+    def perna(P): x=np.where(y_(P)<0,XF,XT); return np.where(z_(P)<.50,(x-.026+.010*serra(z_(P)*24))-ax(P)-.45*np.maximum(0,z_(P)-.34)-1.1*np.maximum(0,z_(P)-.33)*sm((.30-y_(P))/.06)*(y_(P)>0),-1)
     def nadega(P): return np.where((y_(P)>.36)&(z_(P)>.36)&(z_(P)<.62),.050+.022*serra(z_(P)*19)-ax(P)+.5*(y_(P)-.42),-1)
     def garganta(P):
         I,h=pc.acha(P); t=pc.T[I]+h/4; L=pc.S[I]; v=((P[:,1:]-L[:,:2])*pc.N[I]).sum(1); r=np.where(t<.4,-1,np.where(y_(P)<-.28,-v/L[:,3]*.10-.030,-1)); r=np.where(cb(P)[0]>-.02,-1,r); return np.maximum(r,np.where((y_(P)<-.30)&(z_(P)<.60),.062-ax(P),-1))
@@ -154,7 +154,7 @@ def pelagem(p):
         # espadua sobre o braco
         for i,(y,z,l) in enumerate(((-.300,.500,.125),(-.255,.470,.115),(-.330,.440,.110))): R.append(dict(o=lado(p,y,z,s),d=(0,.50,-.90),l=l,w=.040,cl=(pc,'claro2' if not RAP else 'pelo',pc)[i],sobe=.014,mole=.16,e=.013)) if not RAP else None
         # franja do ventre
-        for i,y in enumerate((-.045,.045,.120,.185)): q=p.c.raio((0,y,.52),(s*.45,0,-1),0)[0]; R.append(dict(o=q,d=(s*.10,.80,-.55),l=.085,w=.044,cl=cla,sobe=.014,cola=.6,mole=.14,e=.012))
+        for i,y in enumerate((-.045,.045,.120,.185)): q=p.c.raio((0,y,.52),(s*.45,0,-1),0)[0]; R.append(dict(o=q,d=(s*.10,.80,-.55),l=.085,w=.044,cl=cla if y<.1 else pc if not RAP else 'pelo',sobe=.014,cola=.6,mole=.14,e=.012))
     for i,(y,l) in enumerate(((.245,.12),(.305,.12),(.365,.11))):      # crista do lombo ate a cauda
         for s in(-1,1): R.append(dict(o=p.c.raio((0,y,.58),(s*.40,0,1),0)[0],d=(s*.22,1,-.12),l=l,w=.036,cl=('crina' if i%2 else 'crina2') if not RAP and not NEVE else 'crina' if NEVE else 'pelo',sobe=.018,mole=.15,e=.013))
     pelos(p,R)
@@ -230,7 +230,7 @@ def armadura(p,m,n):
         for k,(y,z,w,h) in enumerate(((-.262,.420,.082,.062),(-.274,.492,.092,.066),(-.270,.566,.098,.066))):
             o=lado(p,y,z,s,.064+.012*k); placa(p,o,(s,-.16,.16+.10*k),(0,.10,1),w,h,'aco','couro',CHAPA,.026,W,.90,curvo=.020); 
             for dy in(-.066,.066): botao(p,o+A(s*(.018-.010),dy*w/.098,.010),(s,0,.2),.010,'metal',W)
-        saia(p,s,(-.055,.0,.055,.11,.165,.215),88,[.115,.125,.13,.13,.125,.115],('manta2','metal'),3,.018,bicos=.030)
+        saia(p,s,(-.055,-.015,.025,.065,.105,.145),88,[.115,.122,.122,.115,.105,.092],('manta2','metal'),3,.022,bicos=.024,vento=.75)
         o=lado(p,.330,.600,s,.026); placa(p,o,(s,.10,.45),(0,.10,1),.078,.074,'aco','couro',HEXA,.022,b=.88,curvo=.012); botao(p,o+un(A(s,.10,.45))*.034,(s,.1,.45),.014)
     q=m+A(0,-.062,-.006); placa(p,q,(0,-1,.02),(0,0,1),.092,.105,'aco','couro',ESCUDO,.028,W={'peito':1.},b=.86,curvo=.022); espinho(p,q+A(0,-.030,.006),q+A(0,-.135,.016),.032,'aco',{'peito':1.},n=4)
     c=p.c; R=[]      # testeira de aco com vinco

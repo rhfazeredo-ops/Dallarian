@@ -261,6 +261,16 @@ def pose(f,mo):
         C_,D_,bol=pe(tri,cen,TR,PT); q=yz(B['garupa'],TR['qua']); P,falta=tres(q,bol,LT,G.AT,G.kjar,mx=172); B['coxa'+L]=liga(TR['qua'],TR['sol'],P[0],P[1]); B['gaskin'+L]=liga(TR['sol'],TR['jar'],P[1],P[2]); B['metat'+L]=liga(TR['jar'],TR['bol'],P[2],bol); B['patat'+L]=C_@X(XT); B['dedot'+L]=D_@X(XT); inf['T'+L]=dict(p=[*P[:3],bol],falta=falta,ap=ap_,fase=p,tri=tri)
         for k in('coxa','gaskin','metat','patat','dedot'): B[k+L]=abre(B[k+L],s*kx,.56)
     B={k:np.diag([G.LARGO,1,1,1.])@v for k,v in B.items()}; B['cauda']=B['garupa']; B['_resp']=t.get('resp',1.); return B,inf
+def afasta(q,C,s,r=.066,folga=.014):
+    """o pano abre quando a coxa ou o cotovelo passa por baixo; o empurrao e alisado entre colunas e nunca volta para dentro na barra"""
+    from scipy.spatial import cKDTree
+    C=C[C[:,0]*s>.03]; t=cKDTree(C[:,1:3]); m,n=q.shape[:2]; e=np.zeros((m,n))
+    for i in range(1,m):
+        for j in range(n):
+            h=t.query_ball_point(q[i,j,1:3],r)
+            if h: e[i,j]=max(0,(C[h,0]*s).max()+folga-q[i,j,0]*s)
+        e[i]=np.maximum(e[i],e[i-1]*.95)
+    a=np.pad(e,((0,0),(1,1)),'edge'); e=np.maximum(e,(a[:,:-2]+a[:,1:-1]+a[:,2:])/3); q=q.copy(); q[...,0]+=s*np.minimum(e,.15); return q
 def quadro(p,f,mo):
     B,inf=pose(f,mo); c=mo=='corre'; w=TAU*f; nb=p.nb; H=np.c_[p.V[:nb],np.ones(nb)]; V=np.zeros((nb,3)); V0=p.V[:nb]
     for j,k in enumerate(p.ossos):
@@ -276,7 +286,7 @@ def quadro(p,f,mo):
         else: Q+=k*(N*(.12*np.sin(at)[:,None])+A(.10,.0,0)*np.sin(at+.8)[:,None])
         d=np.diff(Q,axis=0); l=np.linalg.norm(np.diff(P0,axis=0),axis=1); d*=(l/np.maximum(np.linalg.norm(d,axis=1),1e-9))[:,None]; Q=np.vstack([Q[:1],Q[:1]+np.cumsum(d,0)]); V[m['a']:m['b']]=veste(m['K'],Q,Lt,N)
     for m in p.panos:      # pano solto: abre, vai para tras e a barra chega atrasada
-        q=V[m['a']:m['b']].reshape(m['m'],m['n'],3); u=np.linspace(0,1,m['m'])[:,None]; j=np.arange(m['n'])[None]; at=w*(2 if c else 1)-1.6*u-.55*j-m['fase']; k=u*m['H']*m['vento']; q[...,0]+=m['s']*k*((.10+.16*np.sin(at)) if c else .04*np.sin(at)); q[...,1]+=k*(.26+.08*np.sin(at-.7) if c else .02*np.sin(at)); q[...,2]+=k*((.07+.05*np.sin(at)) if c else 0); V[m['a']:m['b']]=q.reshape(-1,3)
+        q=V[m['a']:m['b']].reshape(m['m'],m['n'],3); u=np.linspace(0,1,m['m'])[:,None]; j=np.arange(m['n'])[None]; at=w*(2 if c else 1)-1.6*u-.55*j-m['fase']; k=u*m['H']*m['vento']; q[...,0]+=m['s']*k*((.10+.16*np.sin(at)) if c else .04*np.sin(at)); q[...,1]+=k*(.26+.08*np.sin(at-.7) if c else .02*np.sin(at)); q[...,2]+=k*((.07+.05*np.sin(at)) if c else 0); V[m['a']:m['b']]=afasta(q,V[:p.nm],m['s']).reshape(-1,3)
     LC,C0=G.LC,G.CAU0; r=T(B['garupa'],C0[None])[0]; n0=33; n=48; P=[r]; l=LC/(n0-1); pg=math.degrees(math.atan2(B['garupa'][2,1],B['garupa'][1,1]))
     for k in range(n): el,az=G.rabo(k/(n0-1),w,c,pg); P.append(P[-1]+l*A(S(rad(az)),Co(rad(az))*Co(rad(el)),S(rad(el))))
     P=np.array(P); D=np.gradient(P,axis=0); D/=np.linalg.norm(D,axis=1,keepdims=True); X=A(1,0,0)-D*D[:,:1]; X/=np.linalg.norm(X,axis=1,keepdims=True); Y=np.cross(X,D)

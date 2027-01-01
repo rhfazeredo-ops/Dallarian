@@ -11,6 +11,7 @@ def folha(L,w,h,n,f,marca=0):
 if q in('vistas','t'): folha([(0,'para',g,e,l,al) for g,e,l,al in((90,4,2.3,(.10,0,top)),(0,4,1.75,(0,0,top)),(48,12,2.05,(0,0,top)),(180,8,1.8,(0,0,top)),(222,18,2.2,(0,0,top)),(48,40,2.2,(0,0,.52)))],700,560,3,f'/tmp/m6q_v_{CH}.png')
 if q in('galope','t'): folha([((i+.25)/8,'corre',90,2,3.1,(-.10,0,.62)) for i in range(8)],640,400,4,f'/tmp/m6q_g_{CH}.png',1)
 if q=='mini': folha([(.03,'corre',60,14,2.7,(-.05,0,.6)),(.531,'corre',60,14,2.7,(-.05,0,.6)),(.281,'corre',45,40,2.6,(0,0,.5)),(0,'para',0,40,2.,(0,0,.5)),(.78,'corre',0,14,2.,(0,0,.6)),(.40,'corre',180,30,2.2,(0,0,.6))],620,480,3,f'/tmp/m6q_m_{CH}.png')
+if q=='gal2': folha([((i+.25)/8,'corre',g,40,2.5,(0,0,.5)) for g in(45,90) for i in(2,3,4,5)],520,420,4,f'/tmp/m6q_x_{CH}.png')
 if q=='lados': folha([(0,'para',90,4,2.3,(.10,0,top)),(0,'para',45,40,2.2,(0,0,.52))],900,700,2,f'/tmp/m6q_l_{CH}.png')
 if q=='cab':
     w=h=640; W=Image.new('RGB',(w*3,h)); V,_,_=B.quadro(p,0,'para'); s.poe(V)

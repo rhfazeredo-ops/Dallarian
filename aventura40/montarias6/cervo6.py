@@ -14,7 +14,7 @@ def cores(ch=CHAVE):
     v=TAB[ch]; p,cl=v['pelo'],v['claro']; me=v.get('metal',OURO); esc_=sum(p)<330; cl_=sum(p)>640
     C=dict(pelo=p,pelo2=esc(p,.80) if not cl_ else mis(esc(p,.84),(120,130,200),.12),claro=cl,meio=mis(p,cl,.5),crina=v['crina'],crina2=esc(v['crina'],.82) if ch!='cervo_brasa' else esc(v['crina'],1.24),pata=v['pata'],casco=v['casco'],chifre=v['chifre'],chifre2=esc(v['chifre'],.74) if sum(v['chifre'])>300 else esc(v['chifre'],1.45),brilho=v['brilho'],focinho=(62,48,56) if not VERDE else (54,62,52),olho=v.get('olho',(30,20,26)),brilho_olho=(255,252,240),orelha=mis(cl,(196,120,116),.42),sela=COURO,sela2=esc(COURO,.72),couro=v.get('couro',(92,56,42)),manta=v['manta'],metal=me)
     if ch in('cervo_crepusculo','cervo_selvagem'): C|=dict(folha=v['folha'],flor=v['flor'],papel=v['papel'],fogo=v['fogo'],risco=(34,28,44)); C.pop('meio'); C['sela']=v['manta'] if ch=='cervo_crepusculo' else COURO; C['sela2']=esc(C['sela'],.72)
-    else: C|=dict(barra=me,gema=v['gema'])
+    else: C|=dict(barra=me if ch!='cervo_lua' else (104,122,178),gema=v['gema'])
     return C
 CORES=cores(); SELA=.839 if not MAGO else .858; YS=-.03; LARGO=1.22 if not MAGO else 1.24; G.SELA,G.YS,G.LARGO=SELA,YS,LARGO; Zm=SELA-.839
 z_=lambda z:z+Zm*sm((z-.30)/.25)      # o druida e um dedo mais alto de perna
@@ -230,11 +230,12 @@ def arreio(p):
     q,n=noface(p,(0,.02,0),(0,.052,.10),.004); placa(p,q,n,-FW,.026,.050,'metal','metal',LOSANGO,.010,K1); joia(p,q+n*.006,n,.013,K1,1.3,'brilho')
     cabecada(p,.146,-.032,((.090,-.028),(.030,-.034),(-.030,-.018),(-.064,.018)),((-.62,z_(1.0),.0),(-.52,z_(.955),-.002),(-.42,z_(.925),.062),(-.31,z_(.905),.056)),larg=.018,cl='couro')
 def rabo_(p):
+    """nucleo solido e cheio ate a ponta; as mechas deitam em cima dele e fecham em bico (nada de oco visto por tras)"""
     if not MAGO:
-        r=lambda t:np.interp(t,(0,.2,.6,1),(.030,.036,.030,.010)); cauda(p,r,lambda i,j:'pelo' if i<8 and j in(0,7,1) else 'claro',[dict(t0=.05,t1=.62,m=7,w=.030,r0=.030,r1=.052,cl=lambda i,c:'pelo' if c>.2 else 'claro',e=.016),dict(t0=.35,t1=1.08,m=7,w=.034,r0=.034,r1=.030,cl=lambda i,c:'pelo2' if c>.5 else ('claro','crina')[i%2],e=.016)])
+        r=lambda t:np.interp(t,(0,.15,.40,.70,.90,1),(.032,.042,.050,.042,.026,.008)); cauda(p,r,lambda i,j:'pelo' if i<7 and j in(0,7) else 'claro',[dict(t0=.04,t1=.58,m=8,w=.030,r0=.030,r1=.056,cl=lambda i,c:'pelo' if c>.2 else 'claro',e=.016),dict(t0=.30,t1=.92,m=8,w=.032,r0=.040,r1=.034,cl=lambda i,c:'pelo2' if c>.6 else ('claro','crina')[i%2],e=.016),dict(t0=.58,t1=1.20,m=6,w=.032,r0=.040,r1=.003,cl=lambda i,c:'pelo2' if c>.6 else ('crina','claro')[i%2],e=.017)])
     else:
-        r=lambda t:np.interp(t,(0,.2,.6,1),(.036,.034,.030,.010)); cl=('crina','folha') if VERDE else ('crina','brilho','folha')
-        cauda(p,r,lambda i,j:'pelo',[dict(t0=.18,t1=.70,m=7,w=.044,r0=.030,r1=.080,cl=('folha','crina'),e=.016),dict(t0=.40,t1=1.0,m=7,w=.050,r0=.036,r1=.088,cl=cl,e=.016),dict(t0=.62,t1=1.20,m=6,w=.052,r0=.034,r1=.004,cl=cl[::-1],e=.018)])
+        r=lambda t:np.interp(t,(0,.12,.35,.62,.85,1),(.036,.040,.066,.074,.046,.010)); cl=('crina','folha') if VERDE else ('crina','brilho','folha'); nu='crina' if VERDE else 'claro'
+        cauda(p,r,lambda i,j:'pelo' if i<2 else nu,[dict(t0=.16,t1=.66,m=8,w=.044,r0=.032,r1=.086,cl=('folha','crina'),e=.018),dict(t0=.38,t1=.95,m=8,w=.048,r0=.058,r1=.062,cl=cl,e=.018),dict(t0=.62,t1=1.24,m=7,w=.048,r0=.062,r1=.003,cl=cl[::-1],e=.020)])
 G.CAU0=A(0,.418,z_(.790)); G.LC=.185 if not MAGO else .27
 def monta(det=1.):
     p,nf=corpo(PecasQ,VOL,int(2700*det),ondedetalhe,'/home/claude/mont6/cache_cervo'); cabeca(p); cascos(p); pelagem(p); arreio(p); rabo_(p); p.fecha(); p.recorta(nf,camadas(p)); return p

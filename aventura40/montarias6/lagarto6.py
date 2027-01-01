@@ -68,7 +68,7 @@ def camadas(p):
         for v,sg in((braco,-1),(perna,1)):
             m=membro(P)&(P[:,1]*sg>-.02 if sg>0 else P[:,1]<-.05); Q=P[m].copy(); Q[:,0]=np.abs(Q[:,0]); I,h=v.acha(Q); t=v.T[I]+h/4; f=t*1.9+.3; u=np.abs(f-np.floor(f)-.5); L=v.S[I]*(1-h[:,None])+v.S[I+1]*h[:,None]; q=Q-L[:,:3]; fora=np.where(t<2.2,q[:,2],q[:,0])/L[:,3]; o[m]=np.where((t>.9)&(t<5.),(.30*np.clip((fora+.15)/.8,-1,1)-u)*.055,-1)
         return o
-    def cara(P): A_,B_,X=cb(P); return np.where(A_>-.13,-.052-B_-.012*np.cos(A_*TAU/.042)*(A_<.05),-1)
+    def cara(P): A_,B_,X=cb(P); return np.where((A_>-.13)&(P[:,2]>.55),-.052-B_-.012*np.cos(A_*TAU/.042)*(A_<.05),-1)
     def capuz(P): A_,B_,X=cb(P); return np.where((B_>.005)&(A_>-.13),np.minimum(np.interp(A_,[-.12,-.05,.02,.10,.16,.27],[.052,.060,.048,.022,.026,.004])-X,.02),-1)
     lac=[]
     for s in(-1,1):

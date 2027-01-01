@@ -47,8 +47,7 @@ VOL=[
  Elip((.142,.110,.480),(.046,.052,.090),{'gaskin#':1.},giro=26,k=.016),     # barriga da perna
  Elip((XT,.196,.340),(.018,.024,.034),{'metat#':1.},giro=-25,k=.014),
  Elip((XT,.054,.040),(.056,.050,.042),{'patat#':1.},k=.012),
- Elip((.168,-.075,.640),(.026,.016,.090),tira=1,giro=-24,k=.03),
- Elip((.092,-.305,.770),(.020,.013,.060),tira=1,giro=-44,k=.018)]
+ Elip((.168,-.075,.640),(.026,.016,.090),tira=1,giro=-24,k=.03)]
 ITA=2+len(CAB); YC,ZC=K.HC
 def ondedetalhe(P):
     if P is None: return 0
@@ -70,7 +69,7 @@ def camadas(p):
         x=np.abs(P[:,0]); f=(P[:,2]+.55*(P[:,1]-.05))/.075; u=np.abs(f-np.floor(f)-.5); tr=P[:,1]-np.interp(P[:,2],[.40,.55,.70],[.105,.045,.10]); return np.where((x>.09)&(P[:,2]>.40)&(P[:,2]<.735)&(Y(P)<.32),(.34*np.clip((tr+.02)/.11,-1,1)-u)*.075,-1)
     def bota(P): return np.where((P[:,2]<.62)&(P[:,1]>-.17),.400-.45*np.abs(P[:,1]-.12)-P[:,2],-1)
     def luva(P): return np.where((P[:,1]<-.17)&(P[:,2]<.60),.545+.30*(P[:,1]+.25)-P[:,2],-1)
-    def cara(P): A_,B_,X=cb(P); return np.where((A_>-.12)&(B_>-.17)&((A_>.0)|(B_>-.085)),-.048-B_-np.interp(A_,[0,.1,.26],[.0,.004,.0])*1.-.010*np.cos(A_*TAU/.05)*(A_<.05)-.24*np.maximum(0,A_-.03)*(0 if 0 else 1)*0,-1)
+    def cara(P): A_,B_,X=cb(P); return np.where((A_>-.06)&(B_>-.17)&((A_>.0)|(B_>-.085)),-.048-B_-np.interp(A_,[0,.1,.26],[.0,.004,.0])*1.-.010*np.cos(A_*TAU/.05)*(A_<.05)-.24*np.maximum(0,A_-.03)*(0 if 0 else 1)*0,-1)
     def mascara(P):    # mancha que sai do olho para a nuca e desce pelo focinho
         A_,B_,X=cb(P); a=np.where((A_<.075)&(A_>-.12),.024-np.abs(B_-.012+.25*(A_-.05))-.12*np.maximum(0,-.02-A_),-1); b=np.where((A_>.06)&(B_>.0),np.interp(A_,[.06,.12,.20,.31],[.034,.020,.026,.004])-X,-1); return np.where((X>.030)|(A_>.06),np.maximum(np.where(X>.03,a,-1),b),-1)
     lac=[]
