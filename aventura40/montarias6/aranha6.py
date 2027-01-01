@@ -32,7 +32,8 @@ for q in PER:
     q['u']=un((q['t']-q['h'])*A(1,1,0)); q['w']=q['t']-q['u']*TC+Z3*TA; q['d0']=float(np.linalg.norm((q['w']-q['h'])*A(1,1,0))); q['P'],q['n'],_=cadeia(q['h'],q['w'],q['l'],q['d0'])
 # ---------------------------------------------------------------- corpo
 AB=[(.875,.560,.045,.040,.050),(.815,.572,.118,.100,.135),(.715,.590,.180,.160,.214),(.600,.604,.214,.204,.262),(.480,.606,.220,.216,.270),(.365,.594,.190,.198,.238),(.270,.570,.130,.140,.165),(.205,.545,.060,.060,.070)]
-PRO=[(.155,.520,.060,.050,.080),(.105,.512,.108,.090,.150),(.02,.506,.140,.115,.196),(-.10,.502,.146,.120,.214),(-.21,.502,.142,.115,.200),(-.31,.510,.150,.108,.172),(-.395,.518,.150,.104,.158),(-.450,.518,.118,.088,.132)]
+FY=A(0,-.060,0)      # a cabeca sai para a frente, para aparecer no jogo
+PRO=[(.155,.520,.060,.050,.080),(.105,.512,.108,.090,.150),(.02,.506,.140,.115,.196),(-.10,.502,.146,.120,.214),(-.21,.502,.142,.115,.200),(-.31,.512,.152,.110,.176),(-.420,.522,.158,.108,.182),(-.505,.524,.130,.094,.158)]
 LA=Loft(AB,['abd2',(3.2,3.,'abd')],k=.02,pot=2.1,cap=.6); LP=Loft(PRO,['peito'],k=.02,pot=2.3,cap=.45)
 VOL=[LP,Loft([(.255,.548,.050,.050,.056),(.200,.535,.046,.046,.052),(.120,.515,.050,.050,.060)],['abd',(1.,.9,'peito')],k=.02),LA,
  *[Elip(q['h']*A(.90,1,1),(.066,.066,.062),dict(PE),k=.022) for q in PER],
@@ -47,14 +48,14 @@ def camadas(p):
     mask=lambda P:np.where((Y(P)<-.30)&(P[:,2]>.47),np.minimum(.046-np.abs(P[:,2]-.556),.5),-1)      # faixa escura dos olhos
     testa=lambda P:np.where((Y(P)<-.24)&(P[:,2]>.55),.030+.12*np.maximum(0,-Y(P)-.30)-np.abs(P[:,0]),-1)
     L+=[('claro',ventre,None)]
-    if ZEB: L+=[('pelo',lambda P:ab(P,banda(P,.118,-.62,.27,.30,.030)),('abd','abd2')),('lista',lambda P:ab(P,np.where((Y(P)>.30)&(Y(P)<.80),.012+.040*tri(Y(P)/.118+.25)*np.interp(Y(P),(.3,.6,.8),(1.,.9,.45))-lat(P),-1)),None),('crina',mask,None),('lista',testa,None)]
+    if ZEB: L+=[('pelo',lambda P:ab(P,banda(P,.118,-.62,.27,.30,.030)),('abd','abd2')),('lista',lambda P:ab(P,np.where((Y(P)>.30)&(Y(P)<.80),.012+.040*tri(Y(P)/.118+.25)*np.interp(Y(P),(.3,.6,.8),(1.,.9,.45))-lat(P),-1)),None),('lista',testa,None)]
     if RUI: L+=[('crina',lambda P:ab(P,np.interp(Y(P),(.24,.45,.62,.82),(.10,.155,.13,.02))+.016*np.cos(Y(P)*TAU/.085)-lat(P)),None),('lista',lambda P:ab(P,banda(P,.085,-.75,.21,.118)),('crina',)),('pelo',lambda P:ab(P,.026-np.abs(lat(P)-.255-.02*np.cos(Y(P)*TAU/.085))),None),('crina',mask,None),('claro',testa,None)]
     if VIO:
         ram=lambda P:np.minimum(banda(P,.105,-.95,.17,.225),np.interp(Y(P),(.25,.42,.60,.82),(.10,.23,.20,.02))-lat(P))
         L+=[('lista',lambda P:ab(P,np.maximum(ram(P),np.where(Y(P)<.82,.016-lat(P),-1))),None),('lista2',lambda P:ab(P,.011-np.abs(lat(P)-np.interp(Y(P),(.24,.45,.62,.84),(.17,.275,.25,.06)))),None),('crina',mask,None),('lista',testa,None)]
     if REAL:
         w=lambda P:np.interp(Y(P),(.24,.45,.62,.84),(.15,.240,.21,.04))+.016*np.cos(Y(P)*TAU/.098)
-        L+=[('crina',lambda P:ab(P,w(P)-lat(P)),None),('lista',lambda P:ab(P,.0125-np.abs(lat(P)-w(P))),None),('claro',lambda P:ab(P,np.where(Y(P)<.80,.088*tri(Y(P)/.140+.1)*np.interp(Y(P),(.3,.5,.8),(1.,1.,.5))-lat(P),-1)),('crina',)),('lista',lambda P:ab(P,np.where(Y(P)<.80,.052*tri(Y(P)/.140+.1)*np.interp(Y(P),(.3,.5,.8),(1.,1.,.5))-lat(P),-1)),('claro',)),('lista',lambda P:ab(P,banda(P,.049,0,.24,.345,.322)),('abd','abd2')),('crina',mask,None),('lista',testa,None)]
+        L+=[('crina',lambda P:ab(P,w(P)-lat(P)),None),('lista',lambda P:ab(P,.0125-np.abs(lat(P)-w(P))),None),('claro',lambda P:ab(P,np.where(Y(P)<.80,.088*tri(Y(P)/.140+.1)*np.interp(Y(P),(.3,.5,.8),(1.,1.,.5))-lat(P),-1)),('crina',)),('lista',lambda P:ab(P,np.where(Y(P)<.80,.052*tri(Y(P)/.140+.1)*np.interp(Y(P),(.3,.5,.8),(1.,1.,.5))-lat(P),-1)),('claro',)),('lista',lambda P:ab(P,banda(P,.049,0,.24,.345,.322)),('abd','abd2')),('claro',mask,None),('lista',testa,None)]
     return L
 # ---------------------------------------------------------------- gomos e punhos de pelo
 def gomo(p,a,b,n,prof,cl,W,lados=7):
@@ -94,7 +95,7 @@ def pernas(p):
                 g=up(K1_,K2); placa(p,(K1_+K2)/2+g*.064,g,d2,.064,.092,'metal','lista2',HEXA,.020,nm('patela'),.74,curvo=.034); joia(p,(K1_+K2)/2+g*.098,g,.018,nm('patela'),1.25,'brilho','metal')
                 o=(K2+J)/2-d3*.03; g=un(up(K2,J)+u*.9-d3*((up(K2,J)+u*.9)@d3)); placa(p,o+g*.060,g,-d3,.050,.088,'metal','lista2',ESCUDO,.016,nm('tibia'),.76,curvo=.026)
 # ---------------------------------------------------------------- cara
-OC=A(0,-.33,.535)
+OC=A(0,-.38,.540)
 def olhoa(p,q,r,ir=1,aro='claro'):
     """olho redondo de vidro: aro, cupula escura, meia lua de cor embaixo e brilho"""
     d=un(q-OC); o=p.c.raio(OC,d,0)[0]; n=un(p.c.normal(o[None])[0]*.45+d*.55+Z3*.14); u=un(np.cross(Z3,n)); w=np.cross(n,u); m=8 if r>.03 else 6; R=[[o+n*h*r+(u*Co(a)+w*S(a))*k*r for a in(TAU*(j+.5)/m for j in range(m))] for h,k in((-.5,1.40),(.12,1.22),(.10,1.),(.50,.88),(.84,.50))]
@@ -103,18 +104,18 @@ def olhoa(p,q,r,ir=1,aro='claro'):
 def cara(p):
     for s in(-1,1):
         L='E' if s>0 else 'D'; m=A(s,1,1)
-        for q,r in((A(.070,-.5,.560),.053),(A(.160,-.440,.590),.036),(A(.150,-.345,.690),.025),(A(.172,-.255,.668),.029)): olhoa(p,q*m,r,1,'claro' if not VIO else 'pelo')
+        for q,r in((A(.078,-.56,.566),.066),(A(.185,-.500,.604),.043),(A(.160,-.400,.700),.028),(A(.185,-.300,.680),.031)): olhoa(p,q*m,r,1,'claro' if not (VIO or RUI) else 'pelo')
         # queliceras: base forte, sulco e presa curva
-        W={'quel'+L:1.}; P=np.array([(.060,-.405,.470),(.066,-.480,.440),(.068,-.512,.370),(.062,-.508,.302),(.056,-.492,.268)])*m; cq=dict(aranha_zebra=('claro','claro','crina','crina'),aranha_ruiva=('crina','pelo','pelo','crina'),aranha_violeta=('lista','lista','crina','crina'),aranha_real=('crina','claro','claro','lista'))[CHAVE]
+        W={'quel'+L:1.}; P=np.array([(.060,-.405,.470),(.066,-.480,.440),(.068,-.512,.370),(.062,-.508,.302),(.056,-.492,.268)])*A(1.12,1,1)*m+FY; cq=dict(aranha_zebra=('claro','claro','crina','crina'),aranha_ruiva=('crina','pelo','pelo','crina'),aranha_violeta=('lista','lista','crina','crina'),aranha_real=('crina','claro','claro','lista'))[CHAVE]
         galho(p,P,[.046,.058,.057,.045,.030],[.052,.060,.056,.046,.030],cq,W,(1,0,0),7); a=P[-1]+A(-s*.002,-.008,-.006); espinho(p,a,a+A(-s*.022,.050,-.118),.0225,'garra',{'presa'+L:1.},6,curva=a+A(s*.016,-.046,-.066),ponta=.08)
-        for x,y,z,l in((.034,-.520,.345,.088),(.066,-.548,.350,.098),(.098,-.515,.350,.085)): folha(p,A(s*x,y,z),(s*(x-.066)*2,-.16,-1),(s*(x-.066)*9,-1,.1),l,.021,'claro' if not VIO else 'lista',W,.12,1.02)
+        for x,y,z,l in((.034,-.520,.345,.088),(.066,-.548,.350,.098),(.098,-.515,.350,.085)): folha(p,A(s*x*1.12,y,z)+FY,(s*(x-.066)*2,-.16,-1),(s*(x-.066)*9,-1,.1),l,.021,'claro' if not VIO else 'lista',W,.12,1.02)
         # pedipalpos: bracinhos dobrados com a ponta grossa
-        H,Kp,M_,T=[A(*q)*m for q in((.118,-.385,.445),(.176,-.545,.535),(.172,-.665,.420),(.150,-.690,.275))]; n=un(np.cross(Kp-H,T-Kp)); n=n*np.sign(n[0]); c1,c2=('pelo','crina') if not VIO else ('crina','pelo')
+        H,Kp,M_,T=[A(*q)*A(1.14,1,1)*m+FY for q in((.118,-.385,.445),(.176,-.545,.535),(.172,-.665,.420),(.150,-.690,.275))]; n=un(np.cross(Kp-H,T-Kp)); n=n*np.sign(n[0]); c1,c2=('pelo','crina') if not VIO else ('crina','pelo')
         gomo(p,H,Kp,n,[(0,.034),(.25,.043),(.8,.043),(1,.032)],(c1,c1,c2),{'palpa'+L:1.},6); gomo(p,Kp,M_,n,[(0,.031),(.2,.042),(.8,.040),(1,.030)],(c2,c1,c1),{'palpb'+L:1.},6); gomo(p,M_,T,n,[(0,.029),(.25,.044),(.62,.048),(.92,.032),(1,.014)],(c2,c2,c1,'claro'),{'palpc'+L:1.},6)
         punho(p,H+(Kp-H)*.50,Kp-H,n,.042,.085,c1,{'palpa'+L:1.},1.25,7); punho(p,Kp+(M_-Kp)*.42,M_-Kp,n,.041,.090,'claro',{'palpb'+L:1.},1.30,7,.5); punho(p,M_+(T-M_)*.20,T-M_,n,.040,.085,c1,{'palpc'+L:1.},1.35,7)
     # topete: seis plumas viradas para tras, a marca da montaria atual
     for x,l in((.026,.135),(.080,.120),(.128,.095)):
-        for s in(-1,1): q=p.c.raio((s*x,-.405,.52),(s*x*.8,-.12,1),0)[0]; folha(p,q-A(0,0,.008),(s*x*3.2,.34,1),(s*x*2,-1,.3),l,.026,'lista' if not REAL else 'claro',PE,.16,1.04); folha(p,q+A(s*.012,.030,-.008),(s*x*3.8,.70,1),(s*x*2,-1,.5),l*.80,.024,'lista2' if not REAL else 'crina',PE,.16)
+        for s in(-1,1): q=p.c.raio((s*x,-.420,.53),(s*x*.8,-.02,1),0)[0]; folha(p,q-A(0,0,.008),(s*x*3.2,.62,1),(s*x*2,-1,.5),l*.86,.024,'lista' if not REAL else 'claro',PE,.16,1.04); folha(p,q+A(s*.012,.030,-.008),(s*x*3.8,1.0,1),(s*x*2,-1,.8),l*.70,.024,'lista2' if not REAL else 'crina',PE,.16)
 def pelagem(p):
     R=[]; g=np.random.default_rng(4)
     # saia do abdomen: lascas grandes do lado para tras, as costas ficam limpas para o desenho
@@ -140,8 +141,8 @@ def arreio(p):
     o=A(0,-.345,.515); d=[A(S(rad(a)),.10,Co(rad(a))) for a in np.linspace(-112,112,13)]; P,N=anel_c(p,o,d,A(0,1,0),.030,'couro',.008,0,PE)
     for i in(1,3,9,11): V,F=caixa6(P[i]+N[i]*.010,un(np.cross(N[i],(0,1,0)))*.013,A(0,.016,0),N[i]*.004); p.poe(V,F,'metal',PE)
     for s in(-1,1):
-        q=P[-1] if s>0 else P[0]; L='E' if s>0 else 'D'; q=A(s*.128,-.462,.405); W={'quel'+L:1.}; V,F=tubo([q+(A(0,1,0)*S(a)+Z3*Co(a))*.020 for a in(TAU*k/8 for k in range(8))],.0062,5,1); p.poe(V,F,'metal',W); e=P[-1] if s>0 else P[0]; V,F=fita([e,(e+q)/2+A(s*.010,0,0),q+Z3*.016],[(s,0,0)]*3,[(0,1,0)]*3,.022,.006); p.poe(V,F,'couro',PE)
-        R=np.array([q,(s*.190,-.420,.500),(s*.205,-.330,.610),(s*.150,-.245,.735),(s*.040,-.176,.818)]); R=curva(R,2)[0]; n=len(R); V,F=fita(R,np.tile(A(s,0,.35),(n,1)),[(0,-.3,1)]*n,.018,.006); u=np.repeat(np.linspace(0,1,n),4); p.poe(V,F,'couro',{'quel'+L:np.clip(1-u*3,0,1),'peito':1-np.clip(1-u*3,0,1)})
+        q=P[-1] if s>0 else P[0]; L='E' if s>0 else 'D'; q=A(s*.138,-.462,.405)+FY; W={'quel'+L:1.}; V,F=tubo([q+(A(0,1,0)*S(a)+Z3*Co(a))*.020 for a in(TAU*k/8 for k in range(8))],.0062,5,1); p.poe(V,F,'metal',W); e=P[-1] if s>0 else P[0]; V,F=fita([e,(e+q)/2+A(s*.010,0,0),q+Z3*.016],[(s,0,0)]*3,[(0,1,0)]*3,.022,.006); p.poe(V,F,'couro',PE)
+        R=np.array([q,(s*.205,-.445,.500),(s*.218,-.340,.610),(s*.150,-.245,.735),(s*.040,-.176,.818)]); R=curva(R,2)[0]; n=len(R); V,F=fita(R,np.tile(A(s,0,.35),(n,1)),[(0,-.3,1)]*n,.018,.006); u=np.repeat(np.linspace(0,1,n),4); p.poe(V,F,'couro',{'quel'+L:np.clip(1-u*3,0,1),'peito':1-np.clip(1-u*3,0,1)})
     # bagagem presa no abdomen: rolo, pergaminhos, cinta
     y0=.305; z0=zt(y0)[2]; rolo(p,A(0,y0,z0+.050),(1,0,0),.165,.056,'manta' if not REAL else 'sela',(-.55,.55),AW,'couro','papel')
     O=A(0,.385,.595); ds=[A(S(rad(a)),0,Co(rad(a))) for a in np.linspace(0,360,18,endpoint=False)]; anel_c(p,O,ds,A(0,1,0),.032,'couro',.009,1,AW,.002); q=p.c.raio(O,(0,0,1),.012)[0]
@@ -152,7 +153,7 @@ def arreio(p):
     bagulho(p)
 def cristal(p,a,d,r,l,W,cl='brilho'):
     """ponta de cristal de seis lados, com engaste"""
-    d=un(d); V,F=tubo([a-d*.05,a,a+d*.014],[r*.55,r*.80,r*.55],6); p.poe(V,F,'metal',W); V,F=tubo([a+d*.008,a+d*l*.42,a+d*l],[r*.52,r,r*.05],6); p.poe(V,F,cl,W,[1.15,.92,1.05,.85,1.1,.95]*2+[1,1])
+    d=un(d); V,F=tubo([a-d*.05,a,a+d*.014],[r*.55,r*.80,r*.55],6); p.poe(V,F,'metal',W); V,F=tubo([a+d*.008,a+d*l*.42,a+d*l],[r*.52,r,r*.05],6); p.poe(V,F,[cl if i%3 else 'iris' for i in range(len(F))],W,[1.15,.92,1.05,.85,1.1,.95]*2+[1,1])
     x=un(np.cross(d,(1,0,.1))); y=np.cross(d,x)
     for k in range(3): c=x*Co(TAU*k/3)+y*S(TAU*k/3); espinho(p,a+c*r*.6,a+c*r*.85+d*l*.50,r*.24,'metal',W,4,curva=a+c*r*1.5+d*l*.20)
 def bagulho(p):
@@ -168,7 +169,7 @@ def bagulho(p):
             for j,(dx,dy,l) in enumerate(((0,.1,.105),(.25,.5,.090),(.25,-.4,.090))): q=zt(.330,s*.150,.01); folha(p,A(s*.175,.300+.02*j,q[2]+.030),(s*(.9+dx),dy,.25),(0,.1,1),l,.032,'sela',AW,.25,(1.,1.1,.92)[j])
         for s in(-1,1): q=p.c.raio((0,-.215,.52),(s*.9,0,.35),.022)[0]; V,F=tubo([q,q-Z3*.012,q-Z3*.030,q-Z3*.075,q-Z3*.088],[.012,.012,.026,.028,.016],6); p.poe(V,F,['metal']*12+['brilho']*12+['metal']*(len(F)-24),PE)
     if VIO:           # cristais que nascem nas costas e correntinha
-        for x,y,h,r,dx in((0,.560,.150,.032,0),(-.070,.600,.105,.025,-.5),(.072,.590,.115,.026,.5),(.02,.660,.095,.023,.1),(-.045,.505,.085,.020,-.4)): q=zt(y,x,-.006); W=pesa(p,q); d=un(A(dx,.45,1)); V,F=tubo([q,q+d*h*.55,q+d*h],[r,r*1.05,r*.06],5); p.poe(V,F,'brilho',W,[1.15,.9,1.,.85,1.05]*2+[1,1]); V,F=tubo([q-d*.006,q+d*.018],[r*1.5,r*1.15],6); p.poe(V,F,'crina2',W)
+        for x,y,h,r,dx in((0,.560,.150,.032,0),(-.070,.600,.105,.025,-.5),(.072,.590,.115,.026,.5),(.02,.660,.095,.023,.1),(-.045,.505,.085,.020,-.4)): q=zt(y,x,-.006); W=pesa(p,q); d=un(A(dx,.45,1)); V,F=tubo([q,q+d*h*.55,q+d*h],[r,r*1.05,r*.06],5); p.poe(V,F,['brilho','iris','brilho','iris','brilho']*2+['iris']*2,W,[1.3,1.,1.,.85,1.05]*2+[1,1]); V,F=tubo([q-d*.006,q+d*.018],[r*1.5,r*1.15],6); p.poe(V,F,'crina2',W)
     if REAL:
         # coroa na testa, peitoral de ouro, manta do abdomen com franja e borlas, estandarte de pluma
         o=p.c.raio((0,-.300,.50),(0,0,1),.004)[0]
@@ -205,8 +206,8 @@ def pose(f,mo):
     else: ab=(1.8*S(w-.5),1.6*S(w-1.)); a2=(1.6*S(w-1.1),2.*S(w-1.5)); k=1+.016*S(w)
     B['abd']=B['peito']@em(pv,rx(ab[0])@rz(ab[1])@ry(-rol*1.3)@np.diag([k,k,k,1.])); B['abd2']=B['abd']@em((0,.520,.590),rx(a2[0])@rz(a2[1]))
     for s,L in((1,'E'),(-1,'D')):
-        m=A(s,1,1); x=(1.5*S(2*w+s*.5)) if c else 3*max(0,S(w*1.+s*1.2)); B['quel'+L]=B['peito']@em(A(.060,-.400,.480)*m,rx(x)@rz(s*(x*.5))); B['presa'+L]=B['quel'+L]@em(A(.056,-.500,.262)*m,rx((-4+5*S(2*w+s*.4)) if c else -12*max(0,S(w+s*.6))))
-        u=s*1.57; q=(8*S(2*w+u),9*S(2*w+u-.9),9*S(2*w+u-1.7)) if c else (7*S(w+u*.8),8*S(w+u*.8-.9),6*S(w+u*.8-1.6)); B['palpa'+L]=B['peito']@em(A(.118,-.385,.445)*m,rx(-q[0]*.8)@rz(s*q[0]*.4)); B['palpb'+L]=B['palpa'+L]@em(A(.176,-.545,.535)*m,rx(q[1])); B['palpc'+L]=B['palpb'+L]@em(A(.172,-.665,.420)*m,rx(q[2]))
+        m=A(s,1,1); x=(1.5*S(2*w+s*.5)) if c else 3*max(0,S(w*1.+s*1.2)); B['quel'+L]=B['peito']@em(A(.060,-.400,.480)*m+FY,rx(x)@rz(s*(x*.5))); B['presa'+L]=B['quel'+L]@em(A(.063,-.500,.262)*m+FY,rx((-4+5*S(2*w+s*.4)) if c else -12*max(0,S(w+s*.6))))
+        u=s*1.57; q=(8*S(2*w+u),9*S(2*w+u-.9),9*S(2*w+u-1.7)) if c else (7*S(w+u*.8),8*S(w+u*.8-.9),6*S(w+u*.8-1.6)); B['palpa'+L]=B['peito']@em(A(.1345,-.385,.445)*m+FY,rx(-q[0]*.8)@rz(s*q[0]*.4)); B['palpb'+L]=B['palpa'+L]@em(A(.2006,-.545,.535)*m+FY,rx(q[1])); B['palpc'+L]=B['palpb'+L]@em(A(.196,-.665,.420)*m+FY,rx(q[2]))
         for i,Q in enumerate(PER):
             n_=L+str(i+1); n0=Q['n']*A(1,s,1); u0=Q['u']*m
             if c: ph=(2*f-T0[n_])%1; y,z,a=trilha_(ph); x=(-.045 if i in(1,2) else -.02)*z; z*=LIFT[i]; ap=ph<D
@@ -219,6 +220,6 @@ def pose(f,mo):
 G.pose=pose
 def junta(inf,L): return inf['jun']       # joelho para cima, perna para fora, metatarso em pe
 def ponta(p,L): a=p.M[:p.nb,p.ossos.index('pata'+L[1]+L[0])]>.99; return a&(p.V[:p.nb,2]<.004),a
-FOTO=(216,.66); VISTAS=[(0,'para',g,e,l,al) for g,e,l,al in((90,4,2.9,(.02,0,.58)),(0,4,2.6,(0,0,.60)),(48,14,2.9,(0,0,.50)),(180,12,2.6,(0,0,.58)),(222,20,2.9,(0,0,.50)),(45,40,2.9,(0,0,.45)))]; VTAM=(700,500,3)
+FOTO=(216,.66); VISTAS=[(0,'para',g,e,l,al) for g,e,l,al in((90,4,2.9,(.02,0,.58)),(0,4,2.6,(0,0,.60)),(48,14,2.9,(0,0,.50)),(180,12,2.6,(0,0,.58)),(222,20,2.9,(0,0,.50)),(45,40,3.3,(0,0,.40)))]; VTAM=(700,500,3)
 ANIM=[(f,m,45,40,2.9,(0,0,.45)) for f,m in lista()[:4]]+[(f,m,90,3,2.9,(0,0,.55)) for f,m in lista()[:4]]+[(f,m,0,40,2.7,(0,0,.45)) for f,m in lista()[4:8]]; ATAM=(520,380,4)
 CABV=[(.25,'para',90,4,1.25,(.62,0,.60)),(0,'para',0,6,1.10,(0,0,.56)),(0,'para',42,20,1.25,(.40,0,.58))]

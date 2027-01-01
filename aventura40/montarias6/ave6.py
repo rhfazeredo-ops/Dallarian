@@ -46,7 +46,7 @@ def camadas(p):
 # ---------------------------------------------------------------- plumas que ondulam
 class Plumas(Folhas):
     """como Folhas, com penas compridas (p), de olho na ponta (o), de raquete (r) e uma onda que corre pela haste"""
-    ST=Folhas.ST|{'p':((0,.28),(.16,.68),(.36,.95),(.58,1.),(.78,.90),(.92,.58)),'o':((0,.20),(.30,.34),(.54,.50),(.66,1.02),(.80,1.28),(.93,.84)),'r':((0,.34),(.45,.24),(.66,.30),(.76,1.),(.90,.96)),'s':((0,.30),(.30,.85),(.62,1.),(.86,.66))}
+    ST=Folhas.ST|{'p':((0,.28),(.16,.68),(.36,.95),(.58,1.05),(.80,1.02),(.93,.74)),'o':((0,.20),(.30,.34),(.54,.50),(.66,1.02),(.80,1.28),(.93,.84)),'r':((0,.34),(.45,.24),(.66,.30),(.76,1.),(.90,.96)),'s':((0,.30),(.30,.85),(.62,1.),(.86,.66))}
     def pontos(s,L):
         o=[]
         for Kk,q in zip(s.K,L):
@@ -83,19 +83,19 @@ def crista(p):
         for r_,(m,l0,w,e0) in enumerate(((7,.34,.040,78),(6,.27,.038,48),(5,.20,.034,22))):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*.030,.010-.040*r_,.066-.012*r_,e0-abs(u)*10,u*40,l0*(1-.14*abs(u)),w,'g',('crina','crina','asa','ponta') if k%2==0 else ('claro','claro','claro','ponta'),.30))
     if RUB:    # labareda deitada para tras: vermelho, laranja e ponta de ouro
-        for r_,(m,l0,w,e0) in enumerate(((3,.44,.034,50),(5,.46,.034,32),(6,.38,.032,12),(5,.28,.030,-10))):
+        for r_,(m,l0,w,e0) in enumerate(((3,.40,.042,50),(5,.42,.042,32),(6,.35,.038,12),(5,.27,.034,-10))):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*.036,.040-.034*r_,.070-.012*r_,e0-abs(u)*8,u*26,l0*(1-.20*abs(u)),w,'p',('asa','pelo','pelo','claro','ponta','crina') if (k+r_)%2==0 else ('pelo','claro','ponta','ponta','crina','crina'),.20))
     if TUR:    # capacete de osso na testa e coroa de raquetes
         R=[]
         for a,b,h,w in((.150,.062,.016,.012),(.104,.060,.058,.024),(.046,.060,.100,.033),(-.016,.056,.120,.034),(-.066,.050,.096,.024),(-.100,.040,.050,.010)): R.append([h3(x*w,a-.16*t*h*3*(t>.5),b+h*t) for x,t in((-1.,0),(-.86,.55),(-.30,1.),(.30,1.),(.86,.55),(1.,0))])
         V,F=grade(R); F+=[tuple(range(6)),tuple(range(30,36))]; p.poe(V,vira(V,F,h3(0,.02,.05)),['bico2' if i<5 else 'crina' if i<15 else 'bico' for i in range(len(F))],K1,[(.90,1.04,1.08,1.0,.90)[i%5] for i in range(len(F))])
         for r_,(m,l0,e0) in enumerate(((5,.33,56),(6,.30,30),(5,.22,8))):
-            for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*.040,-.062-.018*r_,.060-.022*r_,e0-abs(u)*8,u*44,l0*(1-.10*abs(u)),.032 if r_<2 else .028,'r' if r_<2 else 'g',('asa','asa','claro','crina','gema') if r_<2 else ('pelo','pelo','claro','claro'),.14))
+            for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*.040,-.062-.018*r_,.060-.022*r_,e0-abs(u)*8,u*44,l0*(1-.10*abs(u)),.032 if r_<2 else .028,'r' if r_<2 else 'g',('asa','asa','claro','crina','crina') if r_<2 else ('pelo','pelo','claro','claro'),.14))
     if VIO:    # topete branco curto e duas fitas compridas que correm pelo pescoco
         for r_,(m,l0,w,e0) in enumerate(((5,.22,.034,46),(6,.24,.034,18),(5,.20,.032,-8))):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*.040,.020-.046*r_,.068-.014*r_,e0-abs(u)*8,u*34,l0*(1-.12*abs(u)),w,'g',('crina','crina','membr','ponta') if (k+r_)%2==0 else ('claro','claro','ponta','ponta'),.26))
         for s in(-1,1):
-            for j,(l,e) in enumerate(((.62,10),(.50,-8))): N.append((s*.046,-.070-.01*j,.030-.02*j,e,s*(16+10*j),l,.026,'p',('crina','crina','membr','membr','ponta','ponta'),.34))
+            for j,(l,e) in enumerate(((.46,-4),(.36,-20))): N.append((s*.046,-.070-.01*j,.030-.02*j,e,s*(13+7*j),l,.036,'p',('crina','crina','membr','membr','ponta','ponta'),.34))
     G_=Plumas(p); [G_.nova(t,c,(1.,.94)[i%2]) for i,(_,_,_,_,_,_,_,t,c,_) in enumerate(N)]
     def fn(B,f,mo):
         M=B['cabeca'] if B else np.eye(4); R=M[:3,:3]; w=TAU*f; c=mo=='corre'; o=[]
@@ -151,7 +151,7 @@ def plumagem(p):
     pelos(p,R)
 # ---------------------------------------------------------------- asas dobradas que abrem na corrida
 def asas(p):
-    C_=dict(ave_marfim=dict(prim=[['asa2','asa2','asa2','asa2'],['asa','asa2','asa2','asa2']],sec=[['asa','asa','asa','ponta'],['membr','asa','asa','ponta']],cob=[['membr','membr','ponta']],med=[['claro','claro','asa']],peq=[['claro']*3,['pelo']*3]),
+    C_=dict(ave_marfim=dict(prim=[['asa','asa','asa','asa2'],['membr','asa','asa','asa2']],sec=[['asa','asa','asa','ponta'],['membr','asa','asa','ponta']],cob=[['membr','membr','ponta']],med=[['claro','claro','asa']],peq=[['claro']*3,['pelo']*3]),
             ave_rubra=dict(prim=[['asa2','asa2','asa2','asa2'],['asa','asa','asa2','asa2']],sec=[['asa','asa','asa','ponta']],cob=[['ponta','ponta','membr']],med=[['pelo','pelo','asa'],['pelo']*3],peq=[['pelo']*3,['claro']*3]),
             ave_turquesa=dict(prim=[['asa2']*4],sec=[['asa','asa','asa','ponta'],['asa','asa','asa2','ponta']],cob=[['pelo','pelo','membr']],med=[['claro','claro','asa'],['pelo','pelo','asa']],peq=[['pelo']*3,['asa']*3]),
             ave_violeta=dict(prim=[['asa2','asa2','asa2','ponta']],sec=[['asa','asa','asa','membr']],cob=[['claro','claro','membr']],med=[['pelo','pelo','asa']],peq=[['pelo']*3,['claro']*3]))[CHAVE]
@@ -190,7 +190,7 @@ def asa_(p,s,cor,top=.778,alt=.245,y0=-.300,off=.016,yq=.32):
         if B is not None: base=max(base,folga(g_)+(rad(2.+2.*S(2*w-1.)) if g_ else 0))
         p._ro[s]=base
         for q,d,l,wd,cam,v,at in L:
-            ex=(rad(5.*at)+rad(4.5*at)*S(2*w-1.-1.3*at)) if g_ else rad(.5*at)*S(w-at) if B else 0.; ro=-s*(base+max(0,ex)); co,si=Co(ro),S(ro); q=q-pv; q=A(q[0]*co-q[1]*si,q[0]*si+q[1]*co,q[2])+pv
+            ex=(rad(3.5*at)+rad(3.5*at)*S(2*w-1.-1.3*at)) if g_ else rad(.5*at)*S(w-at) if B else 0.; ro=-s*(base+max(0,ex)); co,si=Co(ro),S(ro); q=q-pv; q=A(q[0]*co-q[1]*si,q[0]*si+q[1]*co,q[2])+pv
             if g_: cai=rad((2.5+6.*S(2*w-1.4-at))*at*(.3+.7*v)); d=un(A(d[0],d[1],d[2]-S(cai)))       # o leque abre para baixo e fecha
             d=A(d[0]*co-d[1]*si,d[0]*si+d[1]*co,d[2]); n=A(s,0,.26+.25*(1-v)); ar=-.03+((.06*S(2*w-1.9-2*l)) if g_ else .008*S(w-1)); o.append((P3(M,q),M[:3,:3]@d,M[:3,:3]@n,l,wd,.010,ar))
         return o
@@ -204,17 +204,17 @@ def cauda_(p):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*(1.,1.1,.7)[r_],.046,r_,e-17*abs(u)**1.5,l*(1-.14*abs(u)),w*1.18,'p',cl[k%len(cl)],(-.20,-.20,-.30)[r_],0.))
     if RUB:       # foices de galo: sobem e caem, duas bem compridas
         LQ=30
-        for r_,(m,l,w,e,ar) in enumerate(((7,.66,.042,52,-.62),(8,.58,.042,34,-.46),(7,.48,.042,14,-.28),(5,.30,.040,46,-.35))):
+        for r_,(m,l,w,e,ar) in enumerate(((7,.64,.052,52,-.62),(8,.58,.052,34,-.46),(7,.48,.050,14,-.28),(5,.30,.046,46,-.35))):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); lo=1.20 if r_==0 and k in(2,4) else 1.; N.append((u*(.8,1.,1.1,.7)[r_],.042,r_,e-8*abs(u),l*lo*(1-.14*abs(u)),w,'p',((('pelo','claro','ponta','ponta','crina','crina'),('asa','pelo','pelo','claro','ponta','crina')),(('asa','asa','pelo','pelo','ponta','ponta'),('asa2','asa','asa','asa','pelo','crina')),(('asa2','asa2','asa','asa','pelo','ponta'),),(('pelo','pelo','claro','claro','ponta','ponta'),))[r_][k%(2 if r_<2 else 1)],ar,u*.10))
     if TUR:       # manto comprido com olho na ponta de cada pluma
         LQ=34
-        for r_,(m,l,w,e) in enumerate(((9,.76,.040,15),(8,.62,.040,22),(6,.46,.038,30),(7,.30,.042,36))):
-            for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*(1.,.95,.8,.9)[r_],.044,r_,e-9*abs(u),l*(1-.16*abs(u)),w,'o' if r_<3 else 'p',(('asa','asa','ponta','crina','gema','crina') if k%2==0 else ('asa2','asa','ponta','claro','gema','claro')) if r_<3 else ('pelo','pelo','claro','claro','asa','asa'),-.20,0.))
+        for r_,(m,l,w,e) in enumerate(((8,.76,.046,15),(7,.60,.044,23),(6,.44,.038,31),(7,.30,.042,37))):
+            for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*(1.,.95,.8,.9)[r_],.044,r_,e-9*abs(u),l*(1-.16*abs(u)),w,'o' if r_<3 else 'p',(('asa','asa','pelo','ponta','gema','ponta'),('asa2','asa','pelo','crina','gema','crina'),('asa','pelo','claro','claro','asa2','claro'))[r_] if r_<3 else ('pelo','pelo','claro','claro','asa','asa'),-.20,0.))
     if VIO:       # lira: duas plumas brancas que abrem para fora, leque roxo no meio
         LQ=34
         for s in(-1,1):
-            for j,(l,e,u,cu) in enumerate(((.78,40,.45,.34),(.64,28,.80,.30))): N.append((s*u,.046,0,e,l,.046,'p',('crina','crina','membr','membr','crina','ponta'),-.34,-s*cu if 0 else s*cu))
-        for r_,(m,l,w,e) in enumerate(((7,.56,.046,26),(8,.48,.048,10),(6,.32,.044,36))):
+            for j,(l,e,u,cu) in enumerate(((.74,31,.34,.22),(.60,24,.66,.20))): N.append((s*u,.046,0,e,l,.064,'p',('crina','crina','membr','membr','crina','ponta'),-.34,-s*cu if 0 else s*cu))
+        for r_,(m,l,w,e) in enumerate(((7,.56,.052,26),(8,.48,.054,10),(6,.32,.048,36))):
             for k in range(m): u=(k-(m-1)/2)/((m-1)/2); N.append((u*(.8,1.1,.8)[r_],.044,r_+1,e-9*abs(u),l*(1-.14*abs(u)),w,'p',(('asa','pelo','pelo','claro','ponta','membr') if k%2==0 else ('asa2','asa','asa','pelo','claro','membr')) if r_<2 else ('crina','crina','membr','membr','ponta','ponta'),-.20,0.))
     G_=Plumas(p); [G_.nova(q[6],q[7],(1.,.93)[i%2]) for i,q in enumerate(N)]
     def fn(B,f,mo):
