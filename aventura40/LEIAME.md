@@ -514,3 +514,12 @@ Os 26 tipos de gente (moradores, lojistas, guardas de cada raça, vendedor ambul
 - `musica.js`: passagem suave entre mapas, volume `MV`, luta comum `MCOMB` (`MCOMB2` nos mapas que já tocam a mesma faixa).
   `final_stand` só com chefe. No iPhone o volume passa por WebAudio.
 - Testes: `cenarios/ferramentas/luta12.py` (12 heróis) e `mus5.py`.
+
+## História nova (jan/2027)
+- `hist.js`: dados do pacote (missões, gente, itens, bichos) e a conversão do progresso antigo (`histMigra`, cópia em `<save>_bk1`). Carrega antes de `dados.js`.
+- `hist2.js`: mecânicas das cenas: aliados (`aliado`, `ALI`), perseguição, pegadas em sequência (`o.seq`), escolhas (`q.es`), noite/chuva, objetos de colher (`PROP`, `o.pc`), gente que aparece na hora certa (`HG`), página "O que está faltando" (`pistaF`).
+- `din.js`: as 6 regras do jogo dinâmico, só nos mapas de `DINM`.
+- `abertura.js`: abertura jogável em 5 cenas (`AB` = estado). Nada é salvo no meio; dá para rever em Menu, História.
+- Objetivos novos: `fale` (conversas em corrente, `o.ps`) e `pega` (perseguir). Lugar maior que 1 = ponto exato do mapa em px.
+- `q.nvm` = nível dos inimigos da missão quando for diferente de `q.lv`.
+- Robô de teste que joga sozinho: `/aventura40/cenarios/ferramentas/robo.js`, com `joga_abertura.py` e `joga_missoes.py`.

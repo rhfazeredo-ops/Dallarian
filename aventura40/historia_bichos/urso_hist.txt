@@ -1,0 +1,23 @@
+CB.update(dentecego=dict(pelo=(124,82,54),claro=(184,158,130),pelo2=(92,60,42),gris=(146,112,84),pata=(84,56,42),garra=(214,200,172),nariz=(40,32,36),olho=(255,190,70),cego=(236,240,244),dente=(244,232,196),boca=(132,52,58),cica=(190,132,116),risco=(48,34,32)))
+PXS.update(dentecego=208); Z2.update(dentecego=.65)
+#---MODELO
+GELO.update(dentecego=1.5)
+BICHO2=BICHO2+('dentecego',)
+def dentecego(f,mo):   # urso pardo velho: corcova grisalha, olho esquerdo cego com cicatriz, presa quebrada
+    i4=min(3,int(f*3.99)); er=(.30,.78,.2,0)[i4] if mo=='bate' else 0; m=(0,.05,-.26,-.12)[i4] if mo=='bate' else 0; b,ti=passo(f,'corre') if mo=='corre' else (0,0); H,L,W=.52,.42,.245; c=lambda x,y,z:V3(x,y+(m if y<.2 else 0)+er*max(0,.35-y)*.12,z+b*.6+er*max(0,.38-y)*.75)
+    tronco(c,H,L,W,1.14,1.16); eli(c(0,-L*.50,H+.215),(.19,.21,.17),'pelo'); pernas(f,'corre' if mo=='corre' else 'para',c,H,L,W,'pata',(.15,.125,.105,.108),(.175,.135,.105,.105),.68,('pelo','pata'))
+    h=c(0,-L-.235,H+.145-(.08 if m<-.2 else 0)+.02*ti*2); cap(c(0,-L*.72,H+.10),h+V3(0,.04,0),.215,.165,'pelo'); eli(h,(.180,.165,.158),'pelo'); [eli(h+V3(s*.10,-.01,-.055),(.085,.10,.085),'pelo') for s in(-1,1)]
+    ab=.085 if mo=='bate' else .012; cap(h+V3(0,-.10,-.035),h+V3(0,-.245,-.055),.092,.068,'claro'); cap(h+V3(0,-.08,-.095),h+V3(0,-.205,-.112-ab),.064,.046,'claro'); eli(c(0,L*1.10,H+.08),(.06,.065,.06),'pelo')
+    def pin(p,n,t): t=t.astype('<U8').copy(); e=t=='pelo'; t[e&(n[:,2]<-.35)]='pelo2'; t[e&(p[:,2]>H+.19)&(p[:,1]<.02)&(n[:,2]>.25)&(p[:,1]>-L-.10)]='gris'; t[e&(np.sin(p[:,0]*19+p[:,2]*7)*np.sin(p[:,1]*15)>.72)]='pelo2'; return t
+    funde(pin,.06,.023); E(h+V3(0,-.318,-.030),(.046,.030,.034),'nariz'); C(h+V3(0,-.10,.085),h+V3(0,-.25,.012),.050,.034,'claro',6)
+    for s in(-1,1): k=1 if s<0 else .78; E(h+V3(s*.135,.035,.135*k),(.062,.040,.066*k),'pelo2'); E(h+V3(s*.135,.006,.132*k),(.036,.02,.040*k),'gris')
+    # olhos: direito âmbar, esquerdo branco com a cicatriz de cima a baixo
+    for s in(-1,1): E(h+V3(s*.086,-.128,.040),(.034,.030,.034),'risco'); E(h+V3(s*.088,-.146,.040),(.024,.022,.025) if s<0 else (.036,.034,.036),'olho' if s<0 else 'cego'); C(h+V3(s*.030,-.160,.072),h+V3(s*.135,-.105,.092 if s<0 else .082),.026,.018,'pelo2',6)
+    fio([h+V3(.050,-.095,.135),h+V3(.078,-.150,.092),h+V3(.096,-.172,.060),h+V3(.112,-.154,.010),h+V3(.124,-.130,-.050)],.0110,'cica',5); C(h+V3(.052,-.138,.080),h+V3(.106,-.118,.096),.009,.007,'cica',5)
+    ab>.05 and E(h+V3(0,-.18,-.100),(.052,.08,.032),'boca')
+    C(h+V3(-.050,-.262,-.075),h+V3(-.054,-.270,-.172),.021,.002,'dente',6); C(h+V3(.050,-.262,-.075),h+V3(.053,-.268,-.112),.021,.015,'dente',6); C(h+V3(.060,-.266,-.110),h+V3(.061,-.268,-.128),.008,.002,'dente',5)   # presa esquerda partida
+    [C(h+V3(s*.036,-.205,-.118-ab),h+V3(s*.036,-.212,-.052-ab),.014,.002,'dente',5) for s in(-1,1)]
+    # pelo comprido de velho: pescoço, ombro, barriga e coxa, mechas largas
+    [tufo(c(S(a)*.215,-L*.90+.13*r_,H+.10+Co(a)*(.20+.03*r_)),V3(S(a)*.55,.9,Co(a)*.20-.30),.17,.062,('gris','pelo','pelo2')[(k+r_)%3],50+(k+r_)%3,.40) for r_ in range(3) for k,a in enumerate((-2.1,-1.55,-1.0,-.5,0,.5,1.0,1.55,2.1))]
+    [tufo(c(s*W*.98,-.12+.12*k,H-.10),V3(s*.22,.45,-1),.15,.056,'pelo2' if k%2 else 'pelo',54+k%2,.0) for k in range(5) for s in(-1,1)]; [tufo(h+V3(s*.15,.03,-.05-.03*j),V3(s*.5,.7,-.6),.12,.05,'gris' if j else 'pelo',56+j,.1) for s in(-1,1) for j in(0,1)]
+    [fio([c(W*1.00,y,H+.10),c(W*1.055,y+.05,H-.04)],.013,'cica',4) for y in(.06,.14,.22)]

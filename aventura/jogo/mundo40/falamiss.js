@@ -61,7 +61,7 @@ function falaMissao(q,fim){const F=FALAM[CLASSE];if(!F||!q||!q.o)return'';const 
 // ---------- balões em letra nítida: ficam em HTML, por cima do desenho do jogo ----------
 const BOL=new Map();let bolC=null;
 function bolha(ch,t,x,y,k,cor){if(!bolC){bolC=el('div');bolC.id='bols';$('app').insertBefore(bolC,$('hud'))}let b=BOL.get(ch);if(!b){const e=el('div','bol'),s=el('span');e.append(s);bolC.append(e);b={e,s,t:null};BOL.set(ch,b)}if(b.t!==t){b.t=t;b.s.textContent=t;b.e.style.setProperty('--cb',cor||'#ffcf5a');b.w=b.e.offsetWidth;b.h=b.e.offsetHeight}
- const u=AW/VW,X=x*u,Y=y*u,l=Math.max(8,Math.min(AW-b.w-8,X-b.w/2)),tp=Math.max(8,Y-b.h-9);b.e.style.transform=`translate(${Math.round(l)}px,${Math.round(tp)}px)`;b.e.style.opacity=Math.max(0,Math.min(1,k));b.e.style.setProperty('--bx',Math.max(16,Math.min(b.w-16,X-l))+'px');b.v=1;b.r=[l,tp,l+b.w,tp+b.h]}
+ const u=AW/VW,X=x*u,Y=y*u,l=Math.max(8,Math.min(AW-b.w-8,X-b.w/2)),tp=Math.max((!$('alvo').hidden&&$('alvo').style.display!=='none'&&$('alvo').offsetHeight&&l+b.w>AW/2-110&&l<AW/2+110)?60:l<206?64:8,Y-b.h-9);b.e.style.transform=`translate(${Math.round(l)}px,${Math.round(tp)}px)`;b.e.style.opacity=Math.max(0,Math.min(1,k));b.e.style.setProperty('--bx',Math.max(16,Math.min(b.w-16,X-l))+'px');b.v=1;b.r=[l,tp,l+b.w,tp+b.h]}
 // some quem não foi desenhado neste quadro; se dois balões se cobrem, o que veio depois espera
 function bolFim(){const R=[];for(const[c,b]of [...BOL].sort((a,z)=>(z[0]===P)-(a[0]===P))){if(!b.v){b.e.remove();BOL.delete(c);continue}b.v=0;const q=b.r,ch=R.some(r=>q[0]<r[2]&&q[2]>r[0]&&q[1]<r[3]&&q[3]>r[1]);b.e.style.visibility=ch?'hidden':'visible';if(!ch)R.push(q)}}
 const tBal=s=>Math.min(8.5,3.6+s.length*.085);   // tempo na tela: dá para ler com calma
