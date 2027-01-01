@@ -52,3 +52,13 @@ Captura disponível (30 por segundo): Idle_Loop, Jog_Fwd_Loop, Sprint_Loop, Walk
 - Erro que já aconteceu: mexer em `g.W[-3:]` contando com 3 peças; guarde `n0=len(g.W)` antes e use a partir dele.
 - Gere a animação (`anim_<heroi>.py`) antes da prova do `heroi.py` quando o herói ainda não tem .p3.
 - Espadão do Thrakar: corre com uma mão, lâmina apoiada no ombro. Martelo do Dallarian: corre com as duas mãos, uma na haste e outra perto da ponta do cabo. (pedido do dono)
+
+## Feras, totens e invocações (fera.py)
+Mesmo motor dos heróis, esqueleto livre (até 60 ossos). `fera.py` explica `malha`, `poses`, `testa` e `folha`. Frente = -y, metros, pé no chão z=0, meio do corpo em x=0,y=0. Um arquivo de poses por espécie; uma malha por skin (mesmo esqueleto). Corpos prontos de alta qualidade para partir deles: `/home/claude/mont6` (felino6 tigre, urso6, canino6 lobo, cervo6; passada, pelo em mechas, cabeça, patas) e `/home/claude/mobs5`. Copie para o seu arquivo; nunca altere os originais nem os comuns do her6. Quando a pose de um osso do mont6 vier em outro formato, converta para a matriz de pele 4x4.
+Nada de sela, arreio ou cilha: são feras, não montarias. Animação com peso de bicho de verdade: antecipação, impacto, coluna que dobra, cauda com atraso.
+
+## Efeitos lisos e feras dentro do jogo (jan/2027)
+- `mundo40/efl.js`: efeitos das magias dos 10 heróis fora Dallarian/Lyandra (esses no `lp.js`), um bloco por herói com `chao()` e `ar()`. Peças prontas: dardo, cauda, chama, orbe, espigao, folha, estouro, circulo, caveira, sol, garras, nuvem, fita. O rastro de arma (`EFL.rastro`) passa por uma curva pelos quadros do golpe; sem ela sai com quinas.
+- `mundo40/feras3.js`: formas do Fenric, totem/lobos da Kazhra, cervo/planta da Lunara, elemental da Sylveth. Invocações usam quadros guardados (72, giro de 15 em 15 graus): cada desenho 3D extra por quadro custa caro no celular. A forma do Fenric é desenhada na hora.
+- Cor das skins conquistadas: `COR_SK` no `corskin.js`. Facetas grandes pedem cor mais clara que efeito de pixel.
+- Testes: `fxt.py classe roupa mapa [forma]` (todas as magias), `asas.py` (asas nas 8 direções), `lento.py classe roupa` (ms por quadro).

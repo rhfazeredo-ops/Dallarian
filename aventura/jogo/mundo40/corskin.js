@@ -1,7 +1,7 @@
 // Regra do dono: em toda skin Carmesim as magias saem em vermelho vivo; em toda skin Estelar, em azul-marinho vivo.
 // Vale sozinho para qualquer herói: basta a skin estar em SKIN_CONQ como 'raid' (Carmesim) ou 'estelar'. Só mexe nas magias do herói: monstros, chão e roupa ficam como são.
 // Carrega antes do motor.js. Troca a matiz de tudo o que as funções de efeito desenham (cor, folha de quadros e partículas).
-const COR_SK={raid:[355,.8],estelar:[228,.76]};
+const COR_SK={raid:[356,.9],estelar:[213,.97]};
 // skins de fragmento com cor própria nas magias
 const COR_ART={paladina_eclipse:[284,.8],sacerdotisa_cristal:[318,.84]};
 let CSK=null,CSN=0;const CSM=new Map();let CSI=new WeakMap();

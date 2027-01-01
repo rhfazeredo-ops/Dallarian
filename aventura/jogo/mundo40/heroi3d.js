@@ -33,16 +33,16 @@ const h3Velho=(G,a,b,c)=>{const o={sp:G.sp,po:G.po,f:0},C=H3.POS[G.po].c,x=a/c|0
  const q=y%2*14+x,[n,i,t]=q<4?['parado',q,4]:q<12?['correr',q-4,8]:q<20?['g1',q-12,8]:['g2',q-20,8];o.cl=C[n]?n:'parado';o.f=i/t*C[o.cl][1];return o};
 const H3R=2.5,H3W=230;let h3U='',h3Cv=null;
 function h3Pinta(x,o,X,Y,s,al){ // X,Y = pé na tela
- const tint=al?[.47,.75,1,.62]:P.fl>0&&H3L===o?[1,.25,.2,.25]:null,k=[o.sp,o.cl,(+o.f).toFixed(2),(+o.g).toFixed(1),o.cl2||'',(o.w||0).toFixed(2),(o.pw||0).toFixed(2),o.pw?(+o.pf).toFixed(1):'',tint?tint.join():''].join('|');
+ const tint=o.tint||(al?[.47,.75,1,.62]:P.fl>0&&H3L===o?[1,.25,.2,.25]:null),k=[o.sp,o.cl,(+o.f).toFixed(2),(+o.g).toFixed(1),o.cl2||'',(o.w||0).toFixed(2),(o.pw||0).toFixed(2),o.pw?(+o.pf).toFixed(1):'',tint?tint.join():''].join('|');
  if(k!==h3U){const S=Math.round(H3W*H3R);h3Cv=H3.desenha({...o,k:H3K*H3R,tam:S,ax:.5,ay:.64,tint});h3U=h3Cv?k:''}if(!h3Cv)return;
  const v=x.imageSmoothingEnabled;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(h3Cv,X-H3W/2*s,Y-H3W*.64*s,H3W*s,H3W*s);x.imageSmoothingEnabled=v}
 {const K=CanvasRenderingContext2D.prototype,f=K.drawImage;K.drawImage=function(i,a,b,c,d,e,h,l,m){const G=i.g3;if(!G)return f.apply(this,arguments);if(l===undefined||H3M)return;const s=l/c,o=H3L||h3Velho(G,a,b,c);h3Pinta(this,o,e+(c===160?80:69)*s,h+(c===160?109:91)*s,s,G.al)}}
 // ---- rastro: cópias pequenas tiradas do próprio herói, em vez de desenhar de novo ----
-const H3B=[];let h3Tr=0;function h3Foto(dt){if(!h3V()||!h3Cv||FL&&P.forma)return;const at=correndo()||P.esq>0||P.st==='atk'&&P.s===5;if(at&&(h3Tr-=dt)<=0){h3Tr=.05;let q=H3B.length<6?(H3B.push({c:document.createElement('canvas')}),H3B[H3B.length-1]):H3B.reduce((a,b)=>a.t>b.t?a:b);const n=H3W;if(q.c.width!==n){q.c.width=q.c.height=n}const x=q.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(h3Cv,0,0,n,n);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(120,190,255,.62)';x.fillRect(0,0,n,n);q.t=0;q.x=P.x;q.y=P.y-altoAv()}}
+const H3B=[];let h3Tr=0;function h3Foto(dt){if(!h3V()||!h3Cv||FL&&P.forma&&!EFL.forma3())return;const at=correndo()||P.esq>0||P.st==='atk'&&P.s===5;if(at&&(h3Tr-=dt)<=0){h3Tr=.05;let q=H3B.length<6?(H3B.push({c:document.createElement('canvas')}),H3B[H3B.length-1]):H3B.reduce((a,b)=>a.t>b.t?a:b);const n=H3W;if(q.c.width!==n){q.c.width=q.c.height=n}const x=q.c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(h3Cv,0,0,n,n);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(120,190,255,.62)';x.fillRect(0,0,n,n);q.t=0;q.x=P.x;q.y=P.y-(FL&&P.forma?altoF():altoAv())}}
 const h3Rastro=()=>{const v=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;for(const q of H3B)if(q.t<.26){g.globalAlpha=.34*(1-q.t/.26);g.drawImage(q.c,q.x-cx-H3W/2,q.y-cy-H3W*.64)}g.globalAlpha=1;g.imageSmoothingEnabled=v};
 // ligado no fim da página, quando o resto do jogo já existe
 addEventListener('DOMContentLoaded',()=>{
- const d0=desCorre;desCorre=()=>{if(!h3V()||FL&&P.forma)return d0();H3M=1;try{d0()}finally{H3M=0}h3Rastro()};
+ const d0=desCorre;desCorre=()=>{if(!h3V()||FL&&P.forma&&!EFL.forma3())return d0();H3M=1;try{d0()}finally{H3M=0}h3Rastro()};
  const c0=desHabChao;desHabChao=()=>{const r=RAS;if(h3V())RAS=[];try{c0()}finally{if(h3V())RAS=r}};
  const u0=upd;upd=dt=>{u0(dt);for(const q of H3B)q.t+=dt;h3Foto(dt)};
  const s0=desSentado;desSentado=()=>{h3Ao('senta');s0();H3L=null};

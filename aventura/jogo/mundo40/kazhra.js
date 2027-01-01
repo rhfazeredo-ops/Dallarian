@@ -30,7 +30,7 @@ function raioSaltador(){const[vx,vy]=DV[P.d];let x=P.x+vx*22,y=P.y-26+vy*14,k=HA
 if(KZ){magia1=raioSaltador;
 habComeca=(b,al)=>{P.al=al;if(b===5){let x=al?al.x-P.x:P.mx||DV[P.d][0],y=al?al.y-P.y:P.my||DV[P.d][1];const h=Math.hypot(x,y)||1;P.dj={x:x/h,y:y/h,ja:new Set()};P.d=dirDe(x,y);som_(420,.5,.12,'triangle',1.6);tr=2}if(b===3)som_(70,.8,.14,'sawtooth',1.5);if(b===6){som_(220,.7,.14,'triangle',2.2);setTimeout(()=>som_(330,.8,.12,'triangle',1.7),260)}};
 habEfeito=b=>{
- if(b===2){const[vx,vy]=DV[P.d],[x,y]=perto(P.x+vx*34,P.y+vy*26+4);TOT={x,y,t:0,m:totT(),k:.4,z:1};efx('anel',x,y,20,1);tr=6;som_(95,.4,.22,'square',.5);for(let i=0;i<18;i++)pt(x,y,2,i%2?'#a08468':'#6ff0e4',120)}
+ if(b===2){const[vx,vy]=DV[P.d],[x,y]=perto(P.x+vx*52,P.y+vy*44+4);TOT={x,y,t:0,m:totT(),k:.4,z:1};efx('anel',x,y,20,1);tr=6;som_(95,.4,.22,'square',.5);for(let i=0;i<18;i++)pt(x,y,2,i%2?'#a08468':'#6ff0e4',120)}
  if(b===3){const a=P.al&&P.al.hp>0?P.al:{x:P.x+DV[P.d][0]*95,y:P.y+DV[P.d][1]*70};TEM={x:a.x,y:a.y,al:a.B?a:null,t:0,n:nRaios(),k:0}}
  if(b===4){P.esr={t:9,k:.3};efx('anel',P.x,P.y,22,1);zap(.8);tr=3}
  if(b===6){P.av=14;P.avm=14;efx('anel',P.x,P.y,14,1);efx('raio',P.x,P.y,12);tr=7;zap(.6);const n=tl('matilha')?4:2;LOB=[];for(let i=0;i<n;i++){const a=i/n*TAU+.6,[x,y]=perto(P.x+Math.cos(a)*50,P.y+Math.sin(a)*36);LOB.push({x,y,d:P.d,t:rnd(0,1),cd:.3+i*.2,a});for(let j=0;j<10;j++)pt(x,y,rnd(0,30),j%2?'#bff4ff':'#5cc8ff',70)}for(const m of mobsPerto(P,110)){const a=Math.atan2(m.y-P.y,m.x-P.x);fere(m,poder(),Math.cos(a)*240,Math.sin(a)*180);atorda(m,.6)}}};

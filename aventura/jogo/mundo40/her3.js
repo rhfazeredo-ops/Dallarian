@@ -51,4 +51,4 @@ precision mediump float;flat in vec4 k;out vec4 o;void main(){o=vec4(1.);}`;
   const poe=(p,u,A)=>{gl.useProgram(p);gl.uniform4fv(u.B,BU.subarray(0,m.h.o.length*12));gl.uniformMatrix4fv(u.M,false,A);gl.uniformMatrix4fv(u.S,false,SM);gl.uniformMatrix3fv(u.G,false,G)};
   gl.bindTexture(gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);poe(P1,U1,SM);gl.drawArrays(gl.TRIANGLES,0,m.n);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);poe(P2,U2,M);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sh);gl.uniform1i(U2.sm,0);gl.uniform3fv(U2.L,L);gl.uniform3fv(U2.E,E);gl.uniform4fv(U2.T,o.tint||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,m.n);gl.bindVertexArray(null);return cv}
- return{malha,poses,desenha,larga,MAL,POS,liga,Q,le}})();
+ return{monta,malha,poses,desenha,larga,MAL,POS,liga,Q,le}})();
