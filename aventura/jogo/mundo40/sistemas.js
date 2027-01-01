@@ -191,7 +191,7 @@ function voaUpd(dt){VOO.t+=dt;const v=VOO;if(v.f===0&&v.t>1.5){v.f=1;v.t=0;v.T=l
 const altoSela=(b,n,q)=>{const v=/_v$/.test(b);if(b.startsWith('mt_')){const t=b.slice(3),c=q<8,f=c?(q+.25)/8:[0,.25,.75][q-8],s=Math.sin;return Math.round(51.3*(/^(ave|raptor)/.test(t)?c?(t[0]==='a'?.045:.05)*s(f*TAU*2):.01*s(f*TAU):/^aranha/.test(t)?c?.02*s(f*TAU*2):.012*s(f*TAU):/^vassoura/.test(t)?(c?.045:.035)*s(f*TAU):c?.035*s(f*TAU*2+.6)+.01:.011*s(f*TAU)))}if(!v&&q>5)return 0;const f=(q+(v?.5:.25))/6;return Math.round(49.6*(v?.05*Math.sin(f*TAU):b==='ave'?.04*Math.sin(f*TAU*2):.035*Math.sin(f*TAU*2+.6)+.01))};
 function cavaleiro(k,cel,pe,q,d,x,y,alt,b){const[s]=cel,X=Math.round(x-s/2),Y=Math.round(y-pe-alt);g.drawImage(I[k],q*s,d*s,s,s,X,Y,s,s);const L=dirSela(b),oy=Math.round(y-alt-L-91)-altoSela(k.split('|')[0],0,q);g.drawImage(I[SP()+'_sela'],0,d*138,138,138,Math.round(x-69),oy,138,138);
  // por cima do cavaleiro, só a cabeça, o pescoço e as patas da frente do bicho
- const F=I[deFrente(k)],r=[0,1,-1,-1,-1,-1,-1,2][d];if(F&&r>=0)g.drawImage(F,q*s,r*s,s,s,X,Y,s,s)}
+ const F=I[deFrente(k)],r=[0,1,3,4,-1,5,6,2][d];if(F&&r>=0)g.drawImage(F,q*s,r*s,s,s,X,Y,s,s)}
 const deFrente=k=>{const[a,c]=k.split('|');return a+'_f'+(c?'|'+c:'')};
 const dirSela=b=>(b.startsWith('mt_')?(MTS[b.split('|')[0].slice(3)]||[0,0,0,12])[3]:0)||({cavalo:12,tigre:9,lobog:10,raposag:8,ave:14,varano:9,galhado:15,grifo:12,hipogrifo:14,manticora:12}[b.split('_')[0]]||11);
 function desVoo(){const v=VOO,c=CEL[v.b+'_v'];if(v.f===0){const u=Math.min(1,v.t/1.4),h=u*u*(VH*.8);somb(P.x,P.y,22*(1-u*.6));cavaleiro(v.k,c,c[2],Math.floor(v.t*9)%6,2,P.x-cx+u*u*160,P.y-cy,h,v.b);return}

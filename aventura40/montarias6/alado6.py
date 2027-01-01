@@ -219,7 +219,7 @@ def rabo_(p):
         for i,(u,l,c) in enumerate(N): G_.nova('q' if c<3 else 'c',CL[c],(1.,.94)[i%2])
         def fn(B,f,mo):
             M=B['garupa'] if B else np.eye(4); w=TAU*f; g_=mo is None or mo=='para'; o=[]; R=M[:3,:3]@np.diag([1/LARGO if B else 1,1,1])
-            el=-52+3*S(w) if g_ else (-22+13*S(2*w-1.2) if mo=='corre' else -6-14*S(w-.9)); lq=.42 if g_ else .50 if mo=='corre' else .62+.16*S(w-.9); az=(0 if g_ else 7)*S(w-.6)+(4*S(w) if g_ else 0)
+            el=-52+3*S(w) if g_ else (-22+5*S(2*w-1.2) if mo=='corre' else -6-14*S(w-.9)); lq=.42 if g_ else .50 if mo=='corre' else .62+.16*S(w-.9); az=(0 if g_ else 7)*S(w-.6)+(4*S(w) if g_ else 0)
             for i,(u,l,c) in enumerate(N): a=rad(u*62*lq+az); e=rad(el+(10 if c==3 else 0)-6*abs(u)+(3*S(w-abs(u)) )); d=A(S(a)*Co(e),Co(a)*Co(e),S(e)); q=P3(M,A(u*.030,.450+(-.02 if c==3 else 0),.650+(.020 if c==3 else .0)-.010*abs(u))); n=un(A(-S(a)*.25,-S(e),Co(e))); ar=(.20 if g_ else .10*S(w*(2 if mo=='corre' else 1)-2.)-.02)-(.0 if g_ else .06); o.append((q,R@d,R@n,l,.043 if c<3 else .038,.012,ar if not g_ else -.24))
             return o
         G_.poe(fn,{'garupa':1.}); return

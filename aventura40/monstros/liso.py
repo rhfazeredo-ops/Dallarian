@@ -32,6 +32,9 @@ def corte(R,yc):
     if not m:
         m=bpy.data.materials.new('fre_'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); N=t.nodes.new; g=N('ShaderNodeNewGeometry'); d=N('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; d.name='D'; c=N('ShaderNodeMath'); c.operation='LESS_THAN'; c.name='C'; e=N('ShaderNodeEmission'); o=N('ShaderNodeOutputMaterial'); t.links.new(g.outputs['Position'],d.inputs[0]); t.links.new(d.outputs['Value'],c.inputs[0]); t.links.new(c.outputs[0],e.inputs[0]); t.links.new(e.outputs[0],o.inputs[0])
     b=np.array(R.matrix_world.inverted())[1]; m.node_tree.nodes['D'].inputs[1].default_value=b[:3]; m.node_tree.nodes['C'].inputs[1].default_value=yc-b[3]; return m
+ASAF=os.environ.get('ASAF'); SOASA=os.environ.get('SOASA')   # voo: recorte da asa de perto (|x| > ASAF do lado da camera); SOASA=so esse recorte
+def corteasa(R,d,x):
+    m=corte(R,0); s=1 if np.array(R.matrix_world)[1,0]<0 else -1; b=np.array(R.matrix_world.inverted())[0]; m.node_tree.nodes['D'].inputs[1].default_value=-s*b[:3]; m.node_tree.nodes['C'].inputs[1].default_value=-x+s*b[3]; return m
 def leve5(sc,PX,CORES=None,BR=(),ss=4,idm=None,tmp=None,**k):
     _PT['n']=_PT['u']=0
     if os.environ.get('SOPINT'): print('SOPINT',len(_PT.get('c',{})),flush=True); os._exit(0)
@@ -42,7 +45,7 @@ def leve5(sc,PX,CORES=None,BR=(),ss=4,idm=None,tmp=None,**k):
     if SO is not None and not n and os.path.exists(SAI+'/cl.json'): E_['pre']=json.load(open(SAI+'/cl.json'))['cl']
     global KR; KR=KR or (2.5 if PX<=176 else 2.2)
     f=f'{SAI}/{n}'
-    if os.path.exists(f+'_m.png') and SO is None: return vazio
+    if os.path.exists(f+'_m.png') and SO is None and not SOASA: return vazio
     os.makedirs(SAI,exist_ok=True); luzes(sc); inv={}; [inv.__setitem__(m.name,q) for q,m in G.get('M',{}).items() if m.name not in inv or q in G.get('CR',{}) and inv[m.name] not in G.get('CR',{})]
     vl=bpy.context.view_layer; vl.material_override=None; vl.update(); cam=sc.camera; MI=np.array(cam.matrix_world.inverted()); lado=cam.data.ortho_scale; Q=[]; zz=0
     ob=[o for o in sc.objects if o.type=='MESH' and not o.hide_render]
@@ -57,7 +60,10 @@ def leve5(sc,PX,CORES=None,BR=(),ss=4,idm=None,tmp=None,**k):
     if SO is not None and n not in SO: return vazio
     Q=np.vstack(Q)/lado+.5; a,b=np.clip(Q.min(0)-.012,0,1),np.clip(Q.max(0)+.012,0,1); r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_min_y=map(float,a); r.border_max_x,r.border_max_y=map(float,b)
     r.resolution_x=r.resolution_y=round(PX*KR); V=grupo().nodes['V'].outputs[0]; cy=sc.cycles; cy.pixel_filter_type='BLACKMAN_HARRIS'
-    V.default_value=0.; cy.samples=AM; cy.filter_width=1.4; r.filepath=f+'.png'; bpy.ops.render.render(write_still=True); V.default_value=1.; cy.samples=1; cy.filter_width=.01; r.filepath=f+'_m.png'; bpy.ops.render.render(write_still=True); V.default_value=0.
+    if SOASA: V.default_value=1.; cy.samples=1; cy.filter_width=.01
+    else: V.default_value=0.; cy.samples=AM; cy.filter_width=1.4; r.filepath=f+'.png'; bpy.ops.render.render(write_still=True); V.default_value=1.; cy.samples=1; cy.filter_width=.01; r.filepath=f+'_m.png'; bpy.ops.render.render(write_still=True); V.default_value=0.
+    if ASAF and n%8 not in(0,4): vl.material_override=corteasa(G['R'],n%8,float(ASAF)); r.filepath=f+'_w.png'; bpy.ops.render.render(write_still=True); vl.material_override=None
+    if SOASA: return vazio
     if FRE and n%8 in(0,1,7):   # o que fica na frente do cavaleiro: pontos do bicho com y < FRE
         vl.material_override=corte(G['R'],float(FRE)); r.filepath=f+'_f.png'; bpy.ops.render.render(write_still=True); vl.material_override=None
     json.dump(dict(cl=E_['cl'],cor={q:list(c) for q,c in G.get('CR',{}).items()} or {q:list(map(int,c)) for q,c in zip(G.get('M',{}),CORES or [])},PX=PX,KR=KR),open(SAI+'/cl.json','w')); return vazio

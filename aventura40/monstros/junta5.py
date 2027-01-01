@@ -30,9 +30,9 @@ def junta(b):
             n=int(f.split('_')[0]); q,d=divmod(n,8); q=q+base if base else q if q<11 else q+4 if not g else q
             v=le(p,n,ay)
             if v: a,m,ox,oy,e=v; cort|={(q,x) for x in e}; k=classe(m,len(J['cl'])); a=limpa(a,k); F[q*8+d]=(a,mp[k],int(round(ox)),int(round(oy)))
-            if v and G[b]=='m' and d in(0,1,7) and os.path.exists(f'{p}/{n}_f.png'):   # cópia só com o que passa na frente do cavaleiro
-                z=np.array(Image.open(f'{p}/{n}_f.png').convert('RGBA')); C=z.shape[0]; x0,y0=int(round(ox+C/2)),int(round(oy+ay)); z=z[y0:y0+a.shape[0],x0:x0+a.shape[1]]; w_=(z[...,0]>127)&(z[...,3]>40); w_=binary_dilation(w_)&(a[...,3]>0)
-                if w_.any(): b_=a.copy(); b_[~w_]=0; ys,xs=np.where(w_); s_=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; F[(11+q)*8+(0,1,7).index(d)]=(b_[s_],mp[k][s_],int(round(ox))+int(xs.min()),int(round(oy))+int(ys.min()))
+            if v and G[b]=='m' and any(os.path.exists(f'{p}/{n}_{s}.png') for s in 'fw'):   # cópia só com o que passa na frente do cavaleiro
+                Z_=[np.array(Image.open(f'{p}/{n}_{s}.png').convert('RGBA')) for s in 'fw' if os.path.exists(f'{p}/{n}_{s}.png')]; z=Z_[0]; z[(Z_[-1][...,0]>127)&(Z_[-1][...,3]>40)]=255; C=z.shape[0]; x0,y0=int(round(ox+C/2)),int(round(oy+ay)); z=z[y0:y0+a.shape[0],x0:x0+a.shape[1]]; w_=(z[...,0]>127)&(z[...,3]>40); w_=binary_dilation(w_)&(a[...,3]>0)
+                if w_.any(): b_=a.copy(); b_[~w_]=0; ys,xs=np.where(w_); s_=np.s_[ys.min():ys.max()+1,xs.min():xs.max()+1]; F[(11+q)*8+(0,1,7,2,3,5,6).index(d)]=(b_[s_],mp[k][s_],int(round(ox))+int(xs.min()),int(round(oy))+int(ys.min()))
     # caído: as mesmas trocas de direção da receita (de lado parecia em pé)
     if G[b]=='c':
         if r not in BICHO or r in('cervov','caoret','couraca','cavalosem','mastim'):
