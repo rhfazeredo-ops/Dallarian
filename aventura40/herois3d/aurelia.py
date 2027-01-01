@@ -6,14 +6,14 @@ from lyandra_base import *
 import dallarian as D
 from dallarian import leao,manto
 RACA=dict(MULHER,per=1.055,om=-.004,qd=.018,bus=.86,cab=1.15,mao=1.10,pe=1.0,bra=.97,cin=.86,pes=.78,m=.78)
-CP=dict(pele=(255,212,176),pele2=(232,162,130),labio=(226,128,112),risco=(150,70,58),iris=(52,142,226),iris2=(22,70,140),brancoo=(252,250,246),cilio=(84,50,34),sobra=(184,128,50),bochecha=(252,186,152),cabelo=(246,194,70),cabc=(255,216,112),cabs=(218,156,52),metal=(232,176,58),ouro=(246,192,76),ouro2=(190,128,40),brilho=(255,244,190),couro=(126,76,46),couro2=(92,54,34),bota=(124,74,44),sola=(62,42,32),papel=(244,230,196),madeira=(140,86,48),pupila=(24,22,40))
+CP=dict(pele=(252,202,160),pele2=(232,156,120),labio=(226,128,112),risco=(150,70,58),iris=(52,142,226),iris2=(22,70,140),brancoo=(252,250,246),cilio=(84,50,34),sobra=(184,128,50),bochecha=(252,186,152),cabelo=(246,194,70),cabc=(255,216,112),cabs=(226,164,56),metal=(232,176,58),ouro=(246,192,76),ouro2=(190,128,40),brilho=(255,244,190),couro=(126,76,46),couro2=(92,54,34),bota=(124,74,44),sola=(62,42,32),papel=(244,230,196),madeira=(140,86,48),pupila=(24,22,40))
 MT=dict(metal=.85,ouro=.8,ouro2=.7,ferro=.6)
 class GA(GL):
     """rosto, maos e cabelo nao levam a sombra pintada forte (mancha em cima de triangulo pequeno)"""
     def sombra(s,n=40,**k):
         super().sombra(n,**k); m=np.array([1 if c.startswith('cab') else 0 for c in s.C]); s.T=np.where(m==1,np.maximum(s.T,.62),s.T)
 def cor(**k): return dict(BASE,**{**CP,**k})
-AR={'arma':1.}; ZS=1.085
+AR={'arma':1.}; ZS=1.085; S3=juntas(RACA)['spine_03'][2]   # cintura e peito
 def w4(W,n,ult=1):
     """pesos da ultima (ou primeira) volta de n pontos, para friso fechado"""
     return {k:np.repeat(np.r_[q,q[:1]],4) for k,v in W.items() for q in [np.asarray(v)[-n:] if ult else np.asarray(v)[:n]]}
@@ -54,7 +54,7 @@ def fio(c,P,w,e,cl='cabelo',W=None,n=None,**k):
     if W is not None:
         Q,_=curva(np.asarray(P,float),8); T=np.linspace(0,1,len(Q)); f=W; W=lambda u:f(np.array([[np.interp(t,T,Q[:,i]) for i in range(3)] for t in np.atleast_1d(u)]))
     c.fio(P,w,e,cl,W=W,n=n or max(6,len(P)*2-1),perfil=k.pop('perfil',PF),**k)
-def couro_cab(c): c.calota('cabs',lambda C:(C[:,2]>.166+.25*np.maximum(0,-C[:,1]-.04))&(C[:,1]<.02)|((C[:,1]>.015)&(C[:,2]>.040)),.009,.95)
+def couro_cab(c,tras=1): c.calota('cabs',lambda C:(tras|(C[:,1]<.0))&((C[:,2]>.166+.25*np.maximum(0,-C[:,1]-.04))&(C[:,1]<.02)|((C[:,1]>.015)&(C[:,2]>.040))),.009,.98)
 def franja(c,ate=.02,cheio=1,curto=0):
     """moldura do rosto igual em todas as roupas: risca quase no meio, duas ondas de cada lado"""
     for s in(-1,1):
@@ -169,7 +169,7 @@ def bracel(g,l,cl,barra,t0=.45,t1=.95,off=.014,abre=.010): cano(g,l,'ante',t0,t1
 def gola_alta(g,cl,barra=None,alt_=.060):
     """gola de pe, aberta para cima, um pouco mais baixa na frente"""
     R=np.array([[(a*S(t),.012-b*Co(t),z-i*Co(t)) for t in(TAU*k/16 for k in range(16))] for z,a,b,i in((1.512,.092,.088,.016),(1.540,.070,.070,.012),(1.528+alt_,.074,.078,.012))]); V,F=grade(R,1); F=vira_(V,F+[tuple(range(16))[::-1],tuple(32+k for k in range(16))])[:32]; W={'spine_03':[.8]*16+[.5]*16+[.35]*16,'neck_01':[.2]*16+[.5]*16+[.65]*16}; g.poe(V,F,cl,W,[TT(k//16,k) for k in range(32)]); c=A(0,.012,1.5)
-    if barra: friso(g,R[2],c,barra,.015,{'spine_03':.35,'neck_01':.65},1); friso(g,R[0],c,barra,.013,{'spine_03':.8,'neck_01':.2},1)
+    if barra: friso(g,R[2],c,barra,.015,{'spine_03':.35,'neck_01':.65},1)
 def livro2(g,ang,z,capa_,met='metal',w=.072,h=.092,e=.030,off=.040,emb='sol',gema=None,z_r=None):
     """livro fechado pendurado no cinto: capas grossas, paginas, cantoneiras e emblema"""
     d=A(S(rad(ang)),-Co(rad(ang)),0); q=g.c.raio(centro(g,z),d,off+e)[0]; W={'pelvis':.72,('thigh_l' if d[0]>0 else 'thigh_r'):.28}; u=un(A(0,0,1)+d*-.16); d=un(d-u*(d@u)); x=un(np.cross(u,d))
@@ -200,6 +200,10 @@ def murca(g,cl,barra=None,z0=1.580,comp=.20,rx=(.062,.298),ry=(.060,.20),n=24,bi
         if corte: beira(g,R,W,barra,lb,.007)
         else: friso(g,R[-1],(0,0,z0-.1),barra,lb,w4(W,nc),1)
     return R,W
+def M_murca(R,W,i,ang):
+    """M encostado na murca, na fileira i e no angulo ang (0 = frente)"""
+    R=np.array(R); nl,nc=R.shape[:2]; j=int(round((ang%360)/360*nc))%nc; p=R[i,j]; a,b=R[min(i+1,nl-1),j]-R[max(i-1,0),j],R[i,(j+1)%nc]-R[i,j-1]; n=un(np.cross(a,b)); n=n if n@A(p[0],p[1],.25)>0 else -n; return no_corpo(g_(R),p,n,W={k:float(np.asarray(v).reshape(nl,nc)[i,j]) for k,v in W.items()})
+g_=lambda R:None
 def botas(g,cl='bota',zb=.46,barra=None,tiras=(),bico=None,cll='couro2',sola='sola'):
     for l in 'lr':
         s=1 if l=='l' else -1; g.casca(lambda C:(C[:,2]<zb)&(C[:,2]>.10)&(C[:,0]*s>0),.013,cl); sapato_(g,l,cl,bico,sola); a,b=g.J['calf_'+l],g.J['foot_'+l]; tz=lambda z:(a[2]-z)/(a[2]-b[2]); cano(g,l,'canela',tz(zb+.01),tz(zb-.045),.020,barra or cll,None,abre=.004,m=1)
@@ -259,7 +263,7 @@ def aur0():
     capuz(g,c,'creme','ouro','cremee',sol_='ouro'); murca(g,'azul','azule',z0=1.580,comp=.24,fr=.03); M=no_corpo(g,(0,-.168,1.435),(0,-1,.35)); sol(g,M,(0,0),.040); [g.poe(*caixa6((s*.018,-.160,1.385),(.011,0,s*.002),(0,.004,0),(s*.006,-.004,.045)),'azul',{'spine_03':1.},1.1) for s in(-1,1)]
     for l in 'lr':
         manga(g,l,[(.10,.070,0),(.45,.064,0),(.85,.062,.008),(1.10,.072,.030),(1.36,.082,.060),(1.52,.060,.030),(1.56,.046,.004)],'creme','ouro',.014); faixas(g,l,.58,.96,5)
-    vest(g,.17,'creme',.185,prega=.014,barra=(('creme',.030),('ouro',.016)))
+    vest(g,.17,'creme',.205,prega=.010,off=.030,barra=(('creme',.030),('ouro',.016)))
     R,W=avental(g,15,.24,'azul','ouro',.185,.040,.016); M=M_pano(R,W); sol(g,M,(0,.36),.062)
     cinto2(g,fiv='quadro',cl='couro'); livro2(g,-52,.96,'couro',emb=None); botas(g,cll='couro2')
     haste(g,'madeira',.56,.0175,ponta=0); copa(g,.50,h=.07); raios3(g,.70,.155,.078,'metal',alt=.82,e=.030); disco3(g,.70,.066,'ouro',.030)
@@ -293,20 +297,20 @@ def aur():
     g=corpo([alt(ZS),perna(.46)]+braco(.60),NUV); c=rosto(g,'ouro'); couro_cab(c); franja(c,-.03); maos(g); blusa(g,'azul')
     tranca_(c,[(-.100,-.010,.060),(-.120,-.030,-.030),(-.128,-.088,-.130),(-.112,-.130,-.240),(-.108,-.140,-.33)],.030,8,amarra='metal',W=lambda t:(lambda k:{'head':1-k,'tra_r':.45*k,'spine_03':.55*k})(float(sm((t-.05)/.5))))
     R=D.painel(g,(1.44,1.34,1.22,1.11),(.088,.100,.072,.046),'creme','metal',.026,.016); M=lambda x,z,h:(D.meio(R,z,.004+h,x),{'spine_03':.5,'spine_02':.5}); estrela(g,(0,1.315),[(0,.045),(.020,.010),(.034,.022),(.010,-.050),(0,-.07),(-.010,-.050),(-.034,.022),(-.020,.010)],M,'ouro',.010)
-    capuz(g,c,'creme','metal','cremee',sol_='ouro'); murca(g,'azul','metal',z0=1.575,comp=.255,fr=.02,lb=.030); murca(g,'creme','metal',z0=1.592,comp=.150,rx=(.064,.252),ry=(.064,.215),fr=.055,lb=.020,off=.058,lado=.50); M=no_corpo(g,(0,-.226,1.425),(0,-1,.30)); sol(g,M,(0,0),.066,h=.014)
+    capuz(g,c,'creme','metal','cremee',sol_='ouro'); Rm,Wm=murca(g,'azul','metal',z0=1.575,comp=.255,fr=.02,lb=.030); murca(g,'creme','metal',z0=1.592,comp=.150,rx=(.064,.225),ry=(.064,.215),fr=.055,lb=.020,off=.058,lado=.50); M=no_corpo(g,(0,-.226,1.425),(0,-1,.30)); sol(g,M,(0,0),.066,h=.014)
     for l in 'lr':
-        manga(g,l,[(.10,.072,0),(.45,.072,0),(.85,.074,.010),(1.10,.084,.034),(1.32,.088,.052),(1.45,.066,.024),(1.50,.050,.004)],'creme','metal',.022); bracel(g,l,'marinho','metal',.54,.98,.016,.012); sol(g,no_ombro(g,l,.268,-.060,1.425,(.80,-.50,.35)),(0,0),.058)
+        manga(g,l,[(.10,.072,0),(.45,.072,0),(.85,.074,.010),(1.10,.084,.034),(1.32,.088,.052),(1.45,.066,.024),(1.50,.050,.004)],'creme','metal',.022); bracel(g,l,'marinho','metal',.54,.98,.016,.012); sol(g,M_murca(Rm,Wm,4,62 if l=='l' else -62),(0,0),.062,h=.012)
         s=1 if l=='l' else -1; a,b=g.J['lowerarm_'+l],g.J['hand_'+l]; p=g.c.raio(a+(b-a)*.76,(0,0,1),.022,mx=.2)[0]; estrela(g,(0,0),pontas(4,.034,.009),lambda x,z,h:(p+A(x*s,z,h),{'lowerarm_'+l:1.}),'ouro',.008,n=(0,0,1))
     vest(g,lambda a:.165+.025*(int(round(a/11.25))%4<2),lambda a,u,j:'azul' if (j//2)%2 else 'creme',.235,prega=.016,barra=(('metal',.042),))
     for s in(-1,1): R,W=vest(g,lambda a,s=s:.40+.24*(1-sm((s*a-26)/56)),'creme',.250,tuple(sorted((s*26,s*100))),6,6,.034,.010,(('metal',.030),)); beira(g,R,W,'metal',.020,.005,'ed')
     R,W=vest(g,lambda a:.36+.05*abs(a-180)/46,'creme',.250,(134,226),8,6,.034,.012,(('metal',.030),)); beira(g,R,W,'metal',.018,.005,'ed')
     R,W=avental(g,13.5,.42,'creme','metal',.250,.052,.024,.10); M=M_pano(R,W); sol(g,M,(0,.50),.078); estrela(g,(0,.62),[(0,.055),(.016,0),(0,-.06),(-.016,0)],M,'ouro',.010)
     cinto2(g,1.055,.040,'couro2',None,.040); cinto2(g,1.095,.048,'couro','metal',.026,'losango',k=1.05); livro2(g,-50,.93,'grafite',w=.092,h=.112,e=.034,off=.060); borla(g,-20,1.03,.26,off=.070); botas(g,cll='couro2',tiras=(.17,))
-    haste(g,'madeira',.50,.0165,aneis=((.42,1.9,.024),(-.95,1.6,.03)),); copa(g,.44,h=.12,ate=.645); aro3(g,.72,.092,.020,'metal'); raios3(g,.72,.205,.070,'metal',alt=.66,e=.022); disco3(g,.72,.066,'ouro',.034,miolo='brilho')
+    haste(g,'madeira',.50,.0165,aneis=((.42,1.9,.024),(-.95,1.6,.03)),); copa(g,.44,h=.12,ate=.645); aro3(g,.72,.092,.020,'metal'); raios3(g,.72,.215,.075,'metal',n=4,e=.028); raios3(g,.72,.150,.075,'metal',n=4,a0=45,e=.022); disco3(g,.72,.066,'ouro',.034,miolo='brilho')
     return g,cor(creme=(236,226,212),cremee=(198,180,160),azul=(58,80,146),marinho=(46,54,86),grafite=(78,70,66),metal=(240,180,54),madeira=(112,62,48)),MT,dict(brilho=1.)
 def aus():
     """arauta do sol: azul real e ouro, ombreiras com sol, saia drapeada, livro aberto na mao"""
-    g=corpo([alt(ZS),perna(.46)]+braco(.60),NUV); c=rosto(g,'ouro'); couro_cab(c); franja(c,-.04); solto(c,.22)
+    g=corpo([alt(ZS),alt(S3+.085),perna(.46)]+braco(.60),NUV); c=rosto(g,'ouro'); couro_cab(c); franja(c,-.04); solto(c,.22)
     for s in(-1,1): tranca_(c,[(s*.050,-.098,.232),(s*.106,-.045,.222),(s*.128,.030,.196),(s*.086,.118,.172),(s*.010,.150,.160)],.024,8,ponta=0,claro='cabs')
     maos(g); blusa(g,'azul'); J=g.J; s3=J['spine_03'][2]; torso(g,ZS,s3+.085,'azul','metal',.022,lb=.016); gola_alta(g,'azul','metal',.070)
     M=no_torso(g,1.440,0,.040); sol(g,M,(0,0),.062,h=.014); 
@@ -335,8 +339,8 @@ def dragao(g,M,x,z,k,cl='ouro',h=.008):
     for a,b,c_,d in((-.30,.34,-.52,.52),(-.42,.06,-.68,.14),(-.40,-.24,-.64,-.32),(-.20,-.50,-.34,-.72)): f([(a+.07,b+.07),(c_,d),(a-.02,b-.09)],.9)
 def auc():
     """carmesim: mitra alta, preto e vinho, capa rasgada, pernas de placa"""
-    def nu(x,y,z,p): return 'pele' if z>1.50 and abs(x)<.11 else '' if p in 'TB' else 'pele' if p=='A' else 'preto'
-    g=corpo([alt(ZS)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,-.05); solto(c,.52,1.10); mecha_peito(c,.27,.030,.128); maos(g); J=g.J; s3=J['spine_03'][2]
+    def nu(x,y,z,p): return 'pele' if z>1.50 and abs(x)<.11 else '' if p in 'TB' else 'preto'
+    g=corpo([alt(ZS),alt(S3+.095)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,-.05); solto(c,.52,1.10); mecha_peito(c,.27,.030,.128); maos(g); J=g.J; s3=J['spine_03'][2]
     blusa(g,'preto'); torso(g,ZS,s3+.095,'cinza','metal',.022,lb=.014); gola_alta(g,'preto','metal',.066); MT_=lambda x,z,h:no_torso(g,z,x,.026+h)(0,0,0)
     for s in(-1,1): traco(g,MT_,[(s*.006,1.275),(s*.060,1.30),(s*.115,1.275)],'metal',.016); traco(g,MT_,[(s*.052,1.296),(s*.040,1.20),(s*.030,1.12)],'metal',.014)
     M=no_torso(g,1.430,0,.036); estrela(g,(0,0),losango(.046,.056),M,'metal',.012); estrela(g,(0,0),losango(.030,.038),lambda x,z,h:M(x,z,h+.008),'rubi',.016,claro=1.25)
@@ -352,7 +356,7 @@ def auc():
     haste(g,'cinza',.50,.0185,an='metal',torcido=('metal',3.2)); copa(g,.43,h=.14,k=1.15,ate=.645); aro3(g,.74,.108,.020,'metal',n=14); pinos(g,.74,.118,.085,'metal',(0,45,135,180,225,315),.022); pinos(g,.74,.118,.130,'metal',(90,),.028); disco3(g,.74,.082,'rubib',.036,bojo=1.7)
     return g,cor(preto=(52,46,52),cinza=(74,68,76),cinzac=(112,106,118),vinho=(128,22,42),vinhoe=(96,18,36),rubi=(232,30,44),rubib=(236,20,34),couroe=(66,48,44),metal=(196,138,66),ouro=(214,156,78),ouro2=(150,100,46)),dict(MT,cinza=.35,cinzac=.5),dict(rubib=.85)
 def mitra(g,c):
-    SE=((.158,.118,.132,.004,0),(.200,.121,.136,.008,0),(.290,.126,.138,.022,0),(.375,.134,.142,.036,.045)); n=16; R=[]
+    SE=((.158,.118,.132,.004,0),(.200,.121,.136,.008,0),(.290,.126,.138,.020,0),(.350,.132,.141,.032,.045)); n=16; R=[]
     for z,rx,ry,y,b in SE: R.append([(rx*S(t),y-ry*Co(t)*(1 if Co(t)>0 else .96),z+b*max(0,Co(t))**2+b*.5*max(0,-Co(t))**2-(0.)) for t in(TAU*i/n for i in range(n))])
     R=np.array(R); P=c.m(R.reshape(-1,3)).reshape(R.shape); V,F=grade(P,1); cs=['vinho' if (j%4 in(0,3)) else 'vinhoe' for i in range(3) for j in range(n)]; g.poe(V,F,cs,CABE,[1.04 if j%2 else .95 for i in range(3) for j in range(n)]); ce=P[-1].mean(0)+A(0,0,-.03); g.poe(np.vstack([P[-1],[ce]]),[(i,(i+1)%n,n) for i in range(n)],'vinhoe',CABE,.9)
     o=c.m((0,.02,.28)); friso(g,P[0],o,'metal',.040,CABE,1,h=.010); friso(g,P[-1],o,'metal',.026,CABE,1,h=.008)
@@ -362,15 +366,15 @@ RUNAS=([(0,.30),(.09,.20),(0,.08),(-.09,.20)],[(0,.04),(.16,-.10),(.10,-.22),(0,
 def runas(g,M,x,z,k,cl='rubi',h=.004): [relevo(g,[(x+a*k,z+b*k) for a,b in P],M,cl,h) for P in RUNAS]
 def aui():
     """guardia das escrituras: rubi, ouro e preto, coques, correntes com selos, livro aceso"""
-    def nu(x,y,z,p): return 'pele' if z>1.545 and abs(x)<.11 else '' if p in 'TB' else 'pele' if p=='A' else 'preto'
-    g=corpo([alt(ZS),alt(1.545)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,curto=1); J=g.J; s3=J['spine_03'][2]
+    def nu(x,y,z,p): return 'pele' if z>1.545 and abs(x)<.11 else '' if p in 'TB' else 'preto'
+    g=corpo([alt(ZS),alt(S3+.095),alt(1.545)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,curto=1); J=g.J; s3=J['spine_03'][2]
     for s in(-1,1):   # coques com tranca em volta e cachos soltos
         o=(s*.088,.050,.232); V=[];
         for i in range(6): a=TAU*i/6; x=un(A(s*.55,.25,.80)); u=un(np.cross(x,(0,1,0))); w=np.cross(x,u); d=u*Co(a)+w*S(a); O=A(*o); fio(c,[O+d*.030,O+d*.064+x*.020,O+d*.056+x*.062,O+x*.086],.036,.022,('cabelo','cabc')[i%2],n=6,fora=tuple(d+x*.5),perfil=(.8,1.,1.,.5))
         tranca_(c,[A(*o)+(u*Co(a)+w*S(a))*.058+x*.006 for a in np.linspace(0,TAU*.96,9)],.020,8,ponta=0,claro='cabs')
         fio(c,[(s*.080,-.070,.160),(s*.104,-.072,.100),(s*.094,-.080,.040),(s*.112,-.082,-.015),(s*.094,-.092,-.065),(s*.108,-.096,-.105)],.017,.014,'cabc',W=_w(.0,-.3,-.5),n=12); fio(c,[(s*.100,.0,.120),(s*.116,.0,.060),(s*.104,.0,.0),(s*.124,-.004,-.055),(s*.108,-.006,-.11)],.016,.013,'cabelo',n=10); nuca(c,(s*.070,.060,.215),4)
     topo(c,lambda a,i:[(a*.080,.110,.150),(a*.060,.100,.080)],5,.040)
-    maos(g); blusa(g,'preto',zg=1.60); gola_alta(g,'preto',None,.056); torso(g,ZS,s3+.095,'rubi','metal',.022,lb=.016); R=D.painel(g,(1.44,1.34,1.22,1.11),(.092,.094,.066,.050),'branco','metal',.030,.016); M=lambda x,z,h:(D.meio(R,z,.004+h,x),{'spine_03':.6,'spine_02':.4}); estrela(g,(0,1.335),pontas(7,.066,.034,90),M,'rubi',.005); estrela(g,(0,1.335),CIR(.027),lambda x,z,h:M(x,z,h+.005),'branco',.004); estrela(g,(0,1.335),CIR(.018),lambda x,z,h:M(x,z,h+.008),'rubi',.006)
+    maos(g); blusa(g,'preto',zg=1.542); gola_alta(g,'preto',None,.056); torso(g,ZS,s3+.095,'rubi','metal',.022,lb=.016); R=D.painel(g,(1.44,1.34,1.22,1.11),(.092,.094,.066,.050),'branco','metal',.030,.016); M=lambda x,z,h:(D.meio(R,z,.004+h,x),{'spine_03':.6,'spine_02':.4}); estrela(g,(0,1.335),pontas(7,.066,.034,90),M,'rubi',.005); estrela(g,(0,1.335),CIR(.027),lambda x,z,h:M(x,z,h+.005),'branco',.004); estrela(g,(0,1.335),CIR(.018),lambda x,z,h:M(x,z,h+.008),'rubi',.006)
     for l in 'lr':
         s=1 if l=='l' else -1; lisos(g,l,r0=.066,r1=.042); r=(.134,.126,.098); o,X,Z,_=ombreira(g,l,2,r,'metal','ouro2',inc=14,desce=.046,lb=.016); L.asa_ombro(g,l,[(78,.120,6,-85,85,-.30),(56,.130,6,-78,78,-.02)],'metal',.040,r=(.120,.112,.088),cls=['ouro','metal']); _,q,n=em_ombreira(g,l,o,X,Z,r,40,-52,.004); placa(g,q,n,(0,0,1),.040,.044,'rubi','metal',LOSANGO,.016,{'clavicle_'+l:.62,'upperarm_'+l:.38})
         D.trapo(g,s*.140,1.455,.30,'papel',.060,None,ponta=.030); M=None
@@ -398,7 +402,7 @@ def aui():
 def aub():
     """valquiria de cristal: perola e rosa, saiote de petalas, pernas de malha roxa"""
     def nu(x,y,z,p): return 'pele' if z>1.555 and abs(x)<.11 else '' if p=='T' and z>1.24 else 'malha'
-    g=corpo([alt(ZS),alt(1.555),alt(1.24)]+braco(.60),nu); c=rosto(g,'gema'); couro_cab(c); franja(c,curto=1); J=g.J; s3=J['spine_03'][2]
+    g=corpo([alt(ZS),alt(1.555),alt(1.215),alt(S3+.085)]+braco(.60),nu); c=rosto(g,'gema'); couro_cab(c); franja(c,curto=1); J=g.J; s3=J['spine_03'][2]
     topo(c,lambda a,i:[(a*.110,.126-.035*abs(a),.110),(a*.104,.112-.03*abs(a),.045),(a*.118,.094-.02*abs(a),-.010)],6,.040)
     for s in(-1,1):
         fio(c,[(R0,.0,.244),(s*.056,-.030,.256),(s*.106,-.010,.206),(s*.122,.016,.130),(s*.112,.006,.060),(s*.104,-.018,.008)],.040,.026,'cabelo'); fio(c,[(s*.07,.09,.10),(s*.112,.05,.05),(s*.106,-.016,.004)],.034,.022,'cabs')
@@ -407,20 +411,20 @@ def aub():
     T=np.radians(np.linspace(-98,98,15)); P=np.array([c.m((.112*S(t),.0-.126*Co(t),.200+.034*Co(t))) for t in T]); V,F=fita(P,[(S(t),-Co(t),.2) for t in T],[(0,0,1)]*15,.022,.010); g.poe(V,F,'metal',CABE); q=c.m((0,-.134,.246)); M=no_corpo(g,q,(0,-1,.25),W=CABE); estrela(g,(0,0),[(0,.070),(.036,.004),(0,-.034),(-.036,.004)],M,'metal',.012); estrela(g,(0,.004),losango(.020,.036),lambda x,z,h:M(x,z,h+.008),'gema',.018,claro=1.2)
     for s in(-1,1):
         for x,h in((.030,.036),(.055,.026)): t=math.asin(x/.112); q=c.m((s*x,-.130*Co(t),.210+.034*Co(t))); folha(g,q,(s*.25,0,1),(s*x*4,-1,0),h*1.3,.011,'metal',CABE,.05)
-    maos(g,'malha','malha'); blusa(g,'malha',.010,1.60,z0=1.20); gola_alta(g,'malha2','metal',.050); torso(g,1.215,s3+.085,'perola','metal',.024,lb=.018,bico=.055); volta(g,centro(g,1.15),(0,0,1),.09,'malha2',.006,.006,20); M=no_torso(g,1.415,0,.056); estrela(g,(0,0),pontas(10,.090,.042,alt=.062),M,'metal',.010); joia(g,M(0,0,.012)[0],(0,-1,0),.028,M(0,0,0)[1],1.,'gema','metal'); MT_=lambda x,z,h:no_torso(g,z,x,.028+h)(0,0,0)
+    maos(g,'malha','malha'); blusa(g,'malha',.010,1.550,z0=1.20); gola_alta(g,'malha2','metal',.050); torso(g,1.215,s3+.085,'perola','metal',.024,lb=.018,bico=.055); volta(g,centro(g,1.15),(0,0,1),.09,'malha2',.006,.006,20); M=no_torso(g,1.415,0,.056); estrela(g,(0,0),pontas(10,.090,.042,alt=.062),M,'metal',.010); joia(g,M(0,0,.012)[0],(0,-1,0),.028,M(0,0,0)[1],1.,'gema','metal'); MT_=lambda x,z,h:no_torso(g,z,x,.028+h)(0,0,0)
     for s in(-1,1): traco(g,MT_,[(s*.010,1.305),(s*.050,1.275),(s*.100,1.300),(s*.122,1.36)],'metal',.018); traco(g,MT_,[(s*.030,1.275),(s*.045,1.225),(s*.03,1.18)],'rosa',.014)
     for l in 'lr':
         s=1 if l=='l' else -1; r=(.150,.138,.108); o,X,Z,_=ombreira(g,l,2,r,'perola','metal',inc=15,desce=.058,lb=.024,bico=.12,off=(.0,0,.010),cores=['perola','rosac']); WO={'clavicle_'+l:.62,'upperarm_'+l:.38}; _,q,n=em_ombreira(g,l,o,X,Z,r,34,-30,.0); placa(g,q,n,(0,-.3,1),.058,.050,'gema','metal',HEXA,.030,WO,vinco=1.9)
-        cano(g,l,'ante',.16,.95,.015,'perola','metal',.022,abre=.030,m=4,n=10); cano(g,l,'ante',.10,.34,.030,'perola','metal',.018,abre=.026,m=2,n=10)
+        cano(g,l,'ante',.16,.95,.015,'perola','metal',.022,abre=.018,m=4,n=10); cano(g,l,'ante',.10,.34,.026,'perola','metal',.018,abre=.014,m=2,n=10)
         perna_placa(g,l,.5,'perola','metal','perola','metal',2,None,cll='metal',t0=.06); joelho(g,l,'perola','metal','ouro',.070,.120,z=.02); cano(g,l,'coxa',.72,.93,.016,'perola','metal',.018,n=12,m=2); a,b=J['calf_'+l],J['foot_'+l]
         for t in(.30,.50): q=[g.c.raio(a+(b-a)*(t+.06*(1-abs(x))),(x,-1,0),.019,mx=.2)[0] for x in(-1.1,-.5,0,.5,1.1)]; V,F=fita(q,[(x,-1,0) for x in(-1.1,-.5,0,.5,1.1)],[(0,0,1)]*5,.022,.008); g.poe(V,F,'metal' if t<.4 else 'rosac',{'calf_'+l:1.})
         th,kn=J['thigh_'+l],J['calf_'+l]
         for i in range(4):   # losangos da malha acolchoada
             for sg in(-1,1): q=[g.c.raio(th+(kn-th)*(.30+.11*i+sg*.055*((k%2)*2-1)),(S(w),-Co(w),0),.002,mx=.2)[0] for k,w in enumerate(np.radians((-90,-54,-18,18,54,90)))]; V,F=fita(q,[(S(w),-Co(w),0) for w in np.radians((-90,-54,-18,18,54,90))],[(0,0,1)]*6,.007,.003); g.poe(V,F,'malha2',{'thigh_'+l:1.})
-    for k,(n_,a0,zf,la,of) in enumerate(((8,22.5,.735,25,.020),(8,0,.855,24,.036))):
+    for k,(n_,a0,zf,la,of) in enumerate(((8,22.5,.735,25,.008),(8,0,.855,24,.020))):
         for i in range(n_):
-            ac=a0+45*i; ff=lambda a,ac=ac,zf=zf,la=la:zf+.115*(abs(a-ac)/la)**1.15; R,W=vest(g,ff,lambda a,u,j,ac=ac,k=k:'rosa' if u>.28 and .0<(abs(a-ac)/la) and ((u+abs(a-ac)/la*.35)*3.2)%1<.42 else ('perola' if k else 'rosac'),.47-.05*k,(ac-la,ac+la),6,6,of,0.,alterna=0); beira(g,R,W,'metal',.018,.007,'bed'); M=M_pano(R,W); k==0 and botao(g,M(0,zf+.075,.004)[0],un(M(0,zf+.075,.05)[0]-M(0,zf+.075,0)[0]),.012,'metal',M(0,zf+.075,0)[1])
-    volta(g,centro(g,1.088),(0,0,1),.050,'metal',.014,.024,22,inc=0); volta(g,centro(g,1.088),(0,0,1),.022,'rosac',.019,.024,22); q,_=xyz(g,0,1.080,.058); WP={'pelvis':.8,'spine_01':.2}; placa(g,q,(0,-1,0),(0,0,1),.062,.076,'perola','metal',ESCUDO,.018,WP); [traco(g,no_corpo(g,q+A(0,-.024,0),(0,-1,0),W=WP),[(x*.3,-.04),(x,.040)],'ouro',.007,.004) for x in(-.030,-.011,.011,.030)]
+            ac=a0+45*i; ff=lambda a,ac=ac,zf=zf,la=la:zf+.115*(abs(a-ac)/la)**1.15; R,W=vest(g,ff,lambda a,u,j,ac=ac,k=k:'rosa' if u>.28 and .0<(abs(a-ac)/la) and ((u+abs(a-ac)/la*.35)*3.2)%1<.42 else ('perola' if k else 'rosac'),.47,(ac-la,ac+la),6,6,of,0.,alterna=0); beira(g,R,W,'metal',.018,.007,'bed'); M=M_pano(R,W); k==0 and botao(g,M(0,zf+.075,.004)[0],un(M(0,zf+.075,.05)[0]-M(0,zf+.075,0)[0]),.012,'metal',M(0,zf+.075,0)[1])
+    volta(g,centro(g,1.088),(0,0,1),.050,'metal',.014,.020,22,inc=0); volta(g,centro(g,1.088),(0,0,1),.022,'rosac',.019,.020,22); q,_=xyz(g,0,1.080,.058); WP={'pelvis':.8,'spine_01':.2}; placa(g,q,(0,-1,0),(0,0,1),.062,.076,'perola','metal',ESCUDO,.018,WP); [traco(g,no_corpo(g,q+A(0,-.024,0),(0,-1,0),W=WP),[(x*.3,-.04),(x,.040)],'ouro',.007,.004) for x in(-.030,-.011,.011,.030)]
     haste(g,'malha2',.40,.0175,aneis=((.22,1.7,.022),(-.22,1.7,.022),(-.56,1.7,.022),(-.98,1.8,.04)),ponta=0,z0=ZP+.13); cabo(g,-.14,.20,.021,'perola',n=8); cristal3(g,ZP-.01,ZP+.15,.030,'gema'); pinos(g,ZP+.15,0,.0,'metal',(0,)) if 0 else None
     V,F=tubo([(0,0,z) for z in(.38,.42,.46,.50,.54)],[.022,.030,.052,.046,.030],8); g.poe(V,vira_(V,F),'perola',AR,[1.06 if i%2 else .92 for i in range(len(F))]); [estrela(g,(0,0),losango(.022,.036),lambda x,z,h,e=e:(A(e*(.046+h),x,.465+z),AR),'gema',.014,n=(e,0,0)) for e in(-1,1)]
     cristal3(g,.50,.90,.066,'gemab'); aro3(g,.70,.120,.012,'metal',(-52,232),18); pinos(g,.70,.126,.070,'metal',(-45,-18,10,38,142,170,198,225),.016)
@@ -431,12 +435,12 @@ def rabo_alto(c,clipe='ouro'):
     no=A(0,.088,.232); g=c.g; W0={'head':.85,'cab1':.15}; V,F=tubo([c.m(no+A(0,-.022,-.016)),c.m(no+A(0,.010,.014)),c.m(no+A(0,.030,.036))],[.040,.046,.038],8); g.poe(V,vira_(V,F),'metal',W0)
     def W(P): a=sm((np.linalg.norm(P-no,axis=1)-.02)/.09); b=sm((.20-P[:,2])/.14)*sm((P[:,1]-.12)/.05); d=sm((-.02-P[:,2])/.20); return {'head':1-a,'cab1':a*(1-b),'cab2':a*b*(1-d),'cab3':a*b*d}
     for i,(x,y1,z1,y2,zf,w,cl) in enumerate(((0,.165,.300,.235,-.44,.040,'cabelo'),(-.040,.155,.290,.220,-.38,.036,'cabc'),(.040,.155,.290,.220,-.36,.036,'cabelo'),(-.066,.140,.262,.200,-.29,.032,'cabs'),(.066,.140,.262,.200,-.30,.032,'cabs'),(0,.130,.270,.180,-.36,.042,'cabs'),(.022,.172,.305,.248,-.32,.030,'cabc'),(-.022,.172,.305,.246,-.40,.030,'cabelo'))):
-        b=.022*(-1)**i; P=[no+A(x*.15,.010,.012),(x*.6,y1,z1),(x+b*.3,y2,.200),(x*1.05+b,y2+.020,.050),(x*.95-b,y2-.005,-.090),(x*1.05+b,y2+.015,zf*.62),(x*.9-b*.6,y2+.030,zf)]; fio(c,P,w,.032,cl,W=W,n=14,fora=(x*4,.8,.2),perfil=(.40,.95,1.1,1.,1.08,.85,.12))
+        b=.030; P=[no+A(x*.15,.010,.012),(x*.6,y1,z1),(x-b*.3,y2,.200),(x*1.15+b,y2+.020,.050),(x*1.1-b,y2+.000,-.090),(x*.95+b,y2+.020,zf*.62),(x*.5-b*.6,y2+.035,zf)]; fio(c,P,w,.032,cl,W=W,n=14,fora=(x*4,.8,.2),perfil=(.40,.95,1.1,1.,1.08,.85,.12))
     M=no_corpo(g,c.m((-.050,.050,.262)),(-.55,-.60,.45),W=CABE); sol(g,M,(0,0),.044,h=.010) if clipe else None
 def auk():
     """peregrina do sol: branco com fio de ouro, corpete de couro, fenda na saia, botas altas"""
     def nu(x,y,z,p): return 'pele' if z>1.50 and abs(x)<.11 else '' if p in 'TB' else 'pele' if p=='A' or (.50<z<.96) else 'bota' if z<.5 else ''
-    g=corpo([alt(ZS),perna(.50),perna(.96)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,curto=1,cheio=0); J=g.J
+    g=corpo([alt(ZS),alt(1.265),perna(.50),perna(.96)]+braco(.60),nu); c=rosto(g); couro_cab(c); franja(c,curto=1,cheio=0); J=g.J
     topo(c,lambda a,i:[(a*.040,.090,.232)],7,.034); nuca(c,(0,.082,.226),9,.032); rabo_alto(c)
     for s in(-1,1): fio(c,[(s*.082,-.040,.168),(s*.098,-.010,.172),(s*.064,.050,.215),(0,.085,.232)],.026,.014,'cabelo',perfil=(.5,1.,1.,.6)); fio(c,[(s*.078,-.078,.170),(s*.100,-.074,.110),(s*.090,-.078,.050),(s*.106,-.076,.0),(s*.092,-.084,-.045),(s*.104,-.084,-.080)],.014,.012,'cabc',n=11)
     maos(g); blusa(g,'branco'); gola_alta(g,'branco','ouro',.064); murca(g,'branco','ouro',z0=1.572,comp=.250,fr=.0,lb=.012,corte=5,off=.030); murca(g,'branco','ouro',z0=1.584,comp=.175,rx=(.064,.262),ry=(.062,.19),fr=.0,lb=.012,corte=5,off=.046,lado=.6,tom=.98); M=no_corpo(g,(0,-.158,1.475),(0,-1,.35)); sol(g,M,(0,0),.052,h=.012); joia(g,M(0,0,.016)[0],(0,-1,.35),.014,M(0,0,0)[1],1.,'ciano','ouro')
@@ -477,7 +481,7 @@ def auh():
 def aum():
     """santa do sol partido: vestido menta, corpete de ouro velho, veu e sobretudo cinza, halo quebrado"""
     def nu(x,y,z,p): return 'pele' if (z>1.50 and abs(x)<.11) or p=='A' or (p=='B' and abs(x)>.30) else '' if p in 'TB' else '' if z>.5 else 'metal'
-    g=corpo([alt(ZS),perna(.46)]+braco(.30),nu); c=rosto(g); couro_cab(c); franja(c,-.06); mecha_peito(c,.29,.032,.120); mecha_peito(c,.20,.024,.098,'cabc',.012,y=-.006); maos(g); J=g.J; s3=J['spine_03'][2]
+    g=corpo([alt(ZS),alt(1.295),perna(.46)]+braco(.30),nu); c=rosto(g); couro_cab(c,0); franja(c,-.06); mecha_peito(c,.29,.032,.120); mecha_peito(c,.20,.024,.098,'cabc',.012,y=-.006); maos(g); J=g.J; s3=J['spine_03'][2]
     blusa(g,'menta',.020); [traco(g,lambda x,z,h:no_torso(g,z,x,.021+h)(0,0,0),[(x,1.45),(x*1.15,1.31)],'mentae',.007,.003) for x in(-.09,-.055,-.02,.02,.055,.09)]
     for i,(dz,a,b,rr,inc) in enumerate(((0,.118,.104,.026,.050),(.030,.100,.096,.024,.030),(.056,.086,.086,.020,.012))): V,F=tubo([(a*S(t),.010-b*Co(t),1.512+dz-inc*Co(t)) for t in(TAU*j/16 for j in range(16))],rr,6,1); g.poe(V,vira_(V,F),'cinza',{'spine_03':.75,'neck_01':.25},[1.1 if (k+i)%2 else .88 for k in range(len(F))])
     torso(g,ZS-.01,1.295,'metal','ouro2',.030,lb=.018,bico=.0); MT_=lambda x,z,h:no_torso(g,z,x,.034+h)(0,0,0); [traco(g,MT_,[(-.090,z+.055),(0,z),(.090,z+.055)],'ouro2',.014,.006) for z in(1.10,1.16)]; M=no_torso(g,1.255,0,.040); estrela(g,(0,0),losango(.026,.046),M,'marrom',.012); [traco(g,MT_,[(s*.058,1.285),(s*.066,1.19)],'ouro2',.012,.006) for s in(-1,1)]
@@ -489,8 +493,8 @@ def aum():
     for s in(-1,1): vest(g,lambda a:.56-.08*sm((s*a-15)/50),'menta',.215,tuple(sorted((s*14,s*84))),8,5,.030,.014,(('mentae',.012),),tom=1.03)
     R,W=vest(g,.105,'cinza',.245,(33,327),30,8,.040,.018,(('ouro',.040),)); beira(g,R,W,'ouro',.030,.007,'ed')
     for s in(-1,1):
-        R,W=avental(g,20,.72,'metal','ouro2',.225,.050,.020,.0,s*42,n=4,m=4); R,W=vest(g,lambda a:.66+.10*(s*a-12)/18,'metal',.225,tuple(sorted((s*12,s*30))),3,5,.062,0,alterna=0); beira(g,R,W,'ouro2',.016,.006); vest(g,.93,'metal',.18,tuple(sorted((s*30,s*112))),7,2,.062,0,(('ouro2',.014),))
-    R,W=avental(g,9.5,.52,'marrom','ouro2',.225,.064,.014,.10); M=M_pano(R,W); [estrela(g,(0,z),losango(.020,.032),M,'metal',.014) for z in(.96,.85,.74,.63,.52)]
+        R,W=avental(g,20,.72,'metal','ouro2',.225,.050,.020,.0,s*42,n=4,m=4,z0=ZS); R,W=vest(g,lambda a:.66+.10*(s*a-12)/18,'metal',.225,tuple(sorted((s*12,s*30))),3,5,.062,0,alterna=0); beira(g,R,W,'ouro2',.016,.006); vest(g,.93,'metal',.18,tuple(sorted((s*30,s*112))),7,2,.062,0,(('ouro2',.014),))
+    R,W=avental(g,9.5,.52,'marrom','ouro2',.225,.064,.014,.10,z0=ZS); M=M_pano(R,W); [estrela(g,(0,z),losango(.020,.032),M,'metal',.014) for z in(.96,.85,.74,.63,.52)]
     botas(g,'metal',cll='ouro2',bico='ouro2')
     # diadema, halo partido e veu
     for z,h,y in((.176,.030,-.112),(.206,.026,-.110)): T=np.radians(np.linspace(-112,112,17)); P=np.array([c.m((.112*S(t),-.004+(y-.016)*Co(t)*(1 if Co(t)>0 else .5)*1.,z+.014*Co(t)+.022*max(0,Co(t))**8)) for t in T]); V,F=fita(P,[(S(t),-Co(t),.2) for t in T],[(0,0,1)]*17,h*1.15,.011); g.poe(V,F,'metal' if h>.027 else 'ouro',CABE)
@@ -509,13 +513,13 @@ def aum():
     return g,cor(menta=(176,220,210),mentae=(128,178,170),cinza=(82,76,90),marrom=(88,56,40),veu=(70,62,76),metal=(212,150,48),ouro=(240,186,72),ouro2=(150,98,34),brilho=(255,250,226),aura=(255,214,110)),dict(MT,marrom=.2),dict(brilho=1.,aura=.8)
 def veu(g,c):
     """veu que nasce no alto da cabeca e cai pelas costas"""
-    J=g.J; SE=[(.196,-.050,.113,.262),(.120,.060,.135,.240),(.02,.150,.150,0),(-.10,.175,.175,0),(-.20,.190,.215,0),(-.34,.205,.25,0),(-.50,.225,.28,0),(-.66,.245,.30,0),(-.80,.260,.32,0)]; n=14; R=[]; W=[]; k0=c.k
+    J=g.J; SE=[(.196,-.050,.113,.262),(.120,.060,.135,.240),(.06,.158,.148,0),(-.08,.178,.170,0),(-.20,.190,.215,0),(-.34,.205,.25,0),(-.50,.225,.28,0),(-.66,.245,.30,0),(-.80,.260,.32,0)]; n=14; R=[]; W=[]; k0=c.k
     for i,(z,y,w,h) in enumerate(SE):
         L_=[]
         for j in range(n+1):
             a=rad(-90+180*j/n); x=w*S(a)
             if i==0: p=(w*S(a),-.060+.012*Co(a),.150+(.262-.150)*Co(a)**.8)
-            elif i==1: p=(w*S(a),.045+.060*Co(a),.110+(.262-.110)*Co(a)**.7)
+            elif i==1: p=(w*1.06*S(a),.045+.088*Co(a)**.6,.110+(.266-.110)*Co(a)**.6)
             else: p=(x*(1+.03*(-1)**j),y-.10*(1-Co(a))*(1 if i<5 else .7)+.016*(-1)**j*min(1,i/5),z-(.07*(1-Co(a)) if i>6 else 0))
             L_.append(c.m(p))
         R.append(L_)

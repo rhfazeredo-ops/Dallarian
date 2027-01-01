@@ -44,3 +44,11 @@ Captura disponível (30 por segundo): Idle_Loop, Jog_Fwd_Loop, Sprint_Loop, Walk
 - `Rig.mao` muitas vezes seguidas acumula erro: reortogonalize (`limpa()` em anim_dallarian.py).
 - Cabelo: modelos bons = Dallarian (ondas em blocos), Kazhra (rabo de cavalo), Thrakar (mechas puxadas).
 - Pelo de manto: mechas de tamanhos e ângulos variados, em 2 ou 3 tons; fileiras iguais parecem escama.
+
+## Situação (1/jan/2027): os 12 heróis prontos, 92 skins
+- `prontos.txt` = heróis liberados para o jogo; `instala.sh` só leva esses.
+- `junta.py` (roda dentro do instala.sh) grava no .p3 a junta e o pai de cada osso; o her3.js interpola cada osso preso ao pai, então 30 quadros por segundo bastam.
+- `solta.py [skins]` acha peça presa ao osso errado. `heroi.py` já prega na barra do pano o aplique solto (`prega`) e dá um pouco de luz própria à pele (`CLARA`), senão o cabelo sombreia o rosto na câmera do jogo.
+- Erro que já aconteceu: mexer em `g.W[-3:]` contando com 3 peças; guarde `n0=len(g.W)` antes e use a partir dele.
+- Gere a animação (`anim_<heroi>.py`) antes da prova do `heroi.py` quando o herói ainda não tem .p3.
+- Espadão do Thrakar: corre com uma mão, lâmina apoiada no ombro. Martelo do Dallarian: corre com as duas mãos, uma na haste e outra perto da ponta do cabo. (pedido do dono)

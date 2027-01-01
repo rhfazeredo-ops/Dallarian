@@ -215,11 +215,11 @@ def greva_atras(g,l,cl,barra,t0=.28,t1=.84,off=.020): cano(g,l,'canela',t0,t1,of
 import roupa as _ro
 def saia(g,z0,comp,cl,*a,coxa=.9,**k):
     """saia do roupa.py com a frente presa mais cedo a coxa (perna erguida nao fura o pano)"""
-    R,W=_ro.saia(g,z0,comp,cl,*a,coxa=coxa,**k); cm=.24
-    for i in range(-3,0):
+    n0=len(g.W); R,W=_ro.saia(g,z0,comp,cl,*a,coxa=coxa,**k); cm=.24
+    for i in range(n0,len(g.W)):
         V=g.V[i]; e=sm(np.clip((z0-V[:,2]+.02)/cm,0,1)*1.35); x=np.arctan2(V[:,0],-V[:,1]); le=np.clip(.5+np.clip(np.sin(x)*1.5,-1,1)*.9,0,1); fr,tr=np.clip(np.cos(x),0,1),np.clip(-np.cos(x),0,1); es,di=np.clip(np.sin(x),0,1),np.clip(-np.sin(x),0,1); s=fr+tr+es+di; cx=(.97*(1-.55*tr))*e; m=e-cx
         g.W[i]={'pelvis':1-e,'thigh_l':cx*le,'thigh_r':cx*(1-le),'saiaF':m*fr/s,'saiaT':m*tr/s,'saiaE':m*es/s,'saiaD':m*di/s}
-    return R,{q:np.ravel(v)[:R.shape[0]*R.shape[1]] for q,v in g.W[-3].items()}
+    return R,{q:np.ravel(v)[:R.shape[0]*R.shape[1]] for q,v in g.W[n0].items()}
 # ================================================================ armas (gume para +x)
 AR={'arma':1.}
 def espiral2(g,c,r,cl,y,larg=.014,giro=0.,voltas=1.35):

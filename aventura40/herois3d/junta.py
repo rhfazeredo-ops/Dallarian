@@ -8,7 +8,8 @@ for l in 'lr': PAI|={'clavicle_'+l:'spine_03','upperarm_'+l:'clavicle_'+l,'lower
 for f in ([os.path.basename(sys.argv[1]) + ('' if sys.argv[1].endswith('.p3') else '.p3')] if len(sys.argv)>1 else sorted(os.listdir(M))):
     if not f.endswith('.p3'): continue
     h=f[:-3]; b=open(M+f,'rb').read(); n=struct.unpack('<I',b[4:8])[0]; j=json.loads(b[8:8+n]); J=juntas(importlib.import_module(h).RACA); D=moles(J); pai={**PAI,**{k:v['pai'] for k,v in D.items()}}
-    ord_=[]; 
+    if h=='elarion': pai['tra_r']='arma_l'   # o meio da corda anda com o arco
+    ord_=[]
     def poe(o):
         if o in ord_: return
         if o!='pelvis': poe(pai[o])

@@ -21,7 +21,7 @@ import corpo as _C
 _vol=_C.volumes
 def _volumes(B,J):
     """enche embaixo do peitoral: a roupa caia da quina e parecia busto"""
-    z=J['spine_03'][2]; return _vol(B,J)+[Elip((.058,-.070,z-.040),(.098,.055,.095),{'spine_03':.6,'spine_02':.4},k=.03),Elip((.030,-.090,z+.035),(.085,.034,.080),{'spine_03':1},k=.03)]
+    z=J['spine_03'][2]; V=_vol(B,J); V[2]=Elip((.086,-.072,z+.050),(.092,.030,.060),{'spine_03':1},k=.03,yaw=-14,giro=6); return V+[Elip((.058,-.064,z-.045),(.098,.048,.095),{'spine_03':.6,'spine_02':.4},k=.03),Elip((.030,-.080,z+.030),(.085,.030,.080),{'spine_03':1},k=.03)]
 def corpo_g(cortes,classe):
     _C.volumes=_volumes
     try: J,zc=medidas(); g=GE(RACA,cache='ela',cortes=cortes)
@@ -241,10 +241,12 @@ def ela():
         for i in(-1,1): P=[g.c.raio(k+A(0,0,-.02+i*x*.055),(y,-1,0),.030,mx=.2)[0] for x,y in((-1,-1.5),(-.5,-.6),(.5,.6),(1,1.5))]; V,F=fita(P,[(y,-1,0) for y in(-1.5,-.6,.6,1.5)],[(0,0,1)]*4,.022,.010); g.poe(V,F,'metal',{'calf_'+l:.65,'thigh_'+l:.35})
         sapato_m(g,l,'bota',None,lam=((-.020,.030),))
     k=Arco(g); k.pega(.085); H=[(.0,.095),(.030,.15),(.090,.215),(.135,.30),(.130,.39),(.070,.48),(-.010,.55),(-.090,.60),(-.125,.635)]; k.haste(H,[.026,.034,.040,.042,.040,.036,.032,.028,.020],[.020,.022,.024,.024,.022,.020,.018,.016,.012],['metal','verm','verm','verm','metal','metal','ouro','metal']); k.corda(-BR,.625)
-    k.losa(.050,.170,.020,.036,'gema',y=.024); asa_bow(k,H[1:8],['metal','ouro'],6,[.20,.26,.24,.18],.036,.42,.018,0,.85); asa_bow(k,H[2:7],['ouro','metal'],4,[.15,.17,.14],.028,.16,.032,0,.8)
-    k.dois=0; zt=.690   # cabeca da fenix na ponta de cima, cauda na de baixo
-    for y in(-1,1): relevo(k,[(-.155,zt-.06),(-.060,zt-.075),(.0,zt-.045),(.060,zt-.030),(.078,zt-.052),(.070,zt-.008),(.030,zt+.030),(-.040,zt+.050),(-.110,zt+.036),(-.150,zt)],lambda u,v,h,y=y:(A(u,y*(.016+h),v),AL_),'metal',.014,base=-.014,n=(0,y,0)); relevo(k,[(.030,zt+.018),(.078,zt-.052),(.070,zt-.008)],lambda u,v,h,y=y:(A(u,y*(.016+h),v),AL_),'ouro',.016,n=(0,y,0)); relevo(k,[(-.035,zt+.012),(-.005,zt+.022),(.012,zt+.008),(-.010,zt+.002)],lambda u,v,h,y=y:(A(u,y*(.016+h),v),AL_),'gema',.020,n=(0,y,0))
-    k.penas([(-.09,zt+.01,-112+i*26,l) for i,l in enumerate((.11,.13,.13,.11))],['ouro','metal'],.024,.012); k.haste([(-.125,-.625),(-.165,-.69),(-.235,-.745),(-.320,-.765)],[.022,.026,.020,.003],[.014,.012,.010,.003],'metal')
+    k.losa(.050,.170,.020,.036,'gema',y=.024); asa_bow(k,H[1:8],['metal','ouro'],6,[.20,.25,.22,.13],.036,.42,.018,0,.74); asa_bow(k,H[2:7],['ouro','metal'],4,[.15,.17,.12],.028,.16,.032,0,.70)
+    k.dois=0; zt=.700   # cabeca da fenix na ponta de cima, cauda na de baixo
+    for y in(-1,1):
+        Mf=lambda u,v,h,y=y:(A(u,y*(.020+h),v),AL_); r_=lambda P,cl,h:relevo(k,P,Mf,cl,h,base=-.018,n=(0,y,0))
+        r_([(-.160,zt-.075),(-.090,zt-.100),(-.030,zt-.070),(.030,zt-.050),(.066,zt-.020),(.060,zt+.030),(.020,zt+.062),(-.060,zt+.070),(-.130,zt+.040),(-.165,zt-.010)],'metal',.014); r_([(.050,zt+.036),(.110,zt+.022),(.150,zt-.018),(.158,zt-.062),(.130,zt-.038),(.085,zt-.026),(.050,zt-.030)],'ouro',.010); r_([(-.060,zt+.048),(.000,zt+.046),(.062,zt+.018),(.062,zt+.034),(.010,zt+.070),(-.060,zt+.078)],'ouro',.022); r_([(-.030,zt+.018),(.006,zt+.032),(.034,zt+.012),(.004,zt+.002)],'gema',.022)
+    k.penas([(-.11,zt+.01,-118+i*25,l) for i,l in enumerate((.13,.16,.17,.16,.13))],['ouro','metal'],.027,.014); k.haste([(-.125,-.625),(-.165,-.69),(-.235,-.745),(-.320,-.765)],[.022,.026,.020,.003],[.014,.012,.010,.003],'metal')
     aljava(g,'couro2','metal','pena','ouro','ouro')
     return g,dict(BASE,**PELE,**OURO_,verm=(172,24,40),verm2=(116,20,34),rubro=(206,30,42),vinho=(88,34,40),couro=(112,60,42),couro2=(84,42,36),bota=(112,56,46),gema=(24,190,72),corda=(250,232,160),haste=(240,190,80),pena=(206,34,40),escuro=(36,24,24)),dict(MET),dict(gema=.3,iris=.9)
 def elac():
@@ -313,7 +315,7 @@ def elaf():
     for z in(s3-.06,s3-.15): fio(g,[(-.165,z+.030),(-.11,z),(-.05,z-.012)],.014,'metal',.016)
     d=un(A(-.30,-1,.15)); q=noC(g,(-.085,0,s3+.085),(-.08,-1,0),.040); W=pesa(g,q); placa(g,q,d,(0,0,1),.046,.056,'metal','ouro',HEXA,.014,W); joia(g,q+d*.014,d,.026,W,1.3,'gema','metal',8); [folha(g,q+A(0,-.004,-.04),A(S(rad(a)),-.1,-Co(rad(a))),(0,-1,0),l,.016,'metal',W,.02) for a,l in((0,.10),(28,.075),(-28,.075))]
     # tatuagem: cabeca e asa de fogo no peito esquerdo, cauda roxa no braco
-    Mp=no_peito(g,0,0,.0015); tt=lambda P,cl,h=.0012:relevo(g,P,Mp,cl,h,base=-.003,xs=(.06,.10,.14),zs=(s3+.03,s3+.07))
+    Mp=no_peito(g,0,0,.0015); tt=lambda P,cl,h=.0012:relevo(g,[(.105+(x-.105)*1.28,s3+.045+(z-s3-.045)*1.35) for x,z in P],Mp,cl,h,base=-.003,xs=(.06,.10,.14),zs=(s3+.03,s3+.07))
     tt([(.045,s3+.085),(.070,s3+.100),(.095,s3+.092),(.120,s3+.105),(.160,s3+.080),(.172,s3+.030),(.150,s3-.010),(.145,s3+.030),(.125,s3+.005),(.120,s3+.045),(.095,s3+.030),(.090,s3+.060),(.066,s3+.050),(.070,s3+.075)],'fogo'); tt([(.085,s3+.084),(.120,s3+.092),(.150,s3+.070),(.155,s3+.040),(.130,s3+.060),(.110,s3+.058)],'fogo2',.0025)
     a,b=J['upperarm_l'],J['lowerarm_l']; WU={'upperarm_l':1.}
     for i,(t,an,l,w,cl) in enumerate(((.16,-60,.13,.026,'fogo'),(.20,-15,.14,.026,'fogo2'),(.22,-105,.13,.024,'fogo'),(.40,-75,.14,.024,'roxo'),(.44,-35,.15,.024,'fogo'),(.58,-58,.14,.020,'roxo'),(.14,20,.10,.022,'roxo'))):
@@ -333,9 +335,9 @@ def elaf():
     calca(g,zb,'vinho',.010,.024)
     for l in 'lr': escamas(g,J['thigh_'+l]+A(0,0,-.19),J['calf_'+l]+A(0,0,.10),9,4,.095,.066,.006,('quilt','vinho'),'thigh_'+l,.011)
     # ombreira da aguia no ombro direito
-    W={'clavicle_r':.62,'upperarm_r':.38}; ombreira(g,'r',2,(.146,.136,.104),'vinho','metal',desce=.050,lb=.022,inc=18,off=(.004,0,.006)); asa_omb(g,'r',['rubro','azul','vinho2'],7,.265,.0,(-112,112),.132,.036,3,-.03,-26,.74); o=J['upperarm_r']+A(-.030,-.095,.085); dn=un(A(.45,-.80,.10))
+    W={'clavicle_r':.62,'upperarm_r':.38}; ombreira(g,'r',2,(.146,.136,.104),'vinho','metal',desce=.050,lb=.022,inc=18,off=(.004,0,.006)); asa_omb(g,'r',['rubro','azul','vinho2'],7,.265,.0,(-112,112),.132,.036,3,-.03,-26,.74); o=J['upperarm_r']+A(-.010,-.128,.092); dn=un(A(.25,-.95,-.05))
     for y in(-1,1):   # cabeca de aguia: bico para a frente
-        X=dn; Yv=un(np.cross((0,0,1),X)); Mq=lambda u,v,h,y=y:(o+X*u+Yv*y*(.020+h)+A(0,0,1)*v,W); relevo(g,[(-.120,.020),(-.060,.052),(.0,.056),(.050,.036),(.088,.0),(.082,-.040),(.060,-.018),(.020,-.026),(-.030,-.040),(-.090,-.030)],Mq,'metal',.018,base=-.020,n=Yv*y); relevo(g,[(.045,.036),(.088,.0),(.082,-.040),(.060,-.018)],Mq,'ouro',.021,n=Yv*y); relevo(g,[(-.010,.012),(.022,.022),(.034,.010),(.008,.002)],Mq,'gema',.024,n=Yv*y)
+        X=dn; Yv=un(np.cross((0,0,1),X)); Mq=lambda u,v,h,y=y:(o+X*u*1.45+Yv*y*((.036*(1-.72*min(1,max(0,(u+.02)/.10)))*(1-.55*min(1,max(0,v/.050)))+h*.8)*(1 if h>-.02 else 0)+min(0,h)*.0)+A(0,0,1)*v*1.45,W); relevo(g,[(-.120,.020),(-.060,.052),(.0,.056),(.050,.036),(.088,.0),(.082,-.040),(.060,-.018),(.020,-.026),(-.030,-.040),(-.090,-.030)],Mq,'metal',.010,base=-.030,n=Yv*y); relevo(g,[(.045,.036),(.088,.0),(.082,-.040),(.060,-.018)],Mq,'ouro',.014,n=Yv*y); relevo(g,[(-.010,.012),(.022,.022),(.034,.010),(.008,.002)],Mq,'gema',.018,n=Yv*y)
     for i in range(3): folha(g,o+A(.0,.02,.03)-dn*.03,-dn+A(-.3*(i-1),.1,.35),(0,0,1),.16,.026,'metal' if i%2 else 'ouro',W,.05)
     volta(g,J['neck_01']+A(0,-.006,.006),(0,-.25,1),.028,'metal',.012,.014,14,{'spine_03':.7,'neck_01':.3},mx=.10) if 0 else None
     # bracadeiras: direita alta com gema, esquerda de tiras

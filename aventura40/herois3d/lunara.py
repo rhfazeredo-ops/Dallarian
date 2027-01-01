@@ -225,7 +225,7 @@ def lun():
     tronco(g,zc-.05,zt,'mato',.012,.19,lambda c_:'couro' if c_[1]<.0 and abs(c_[0])<m_(c_[2]) and c_[2]<z3+.03 else 'couro' if c_[1]<.0 and abs(c_[0])>.115 and c_[2]<z3-.06 else 'folhaC' if c_[1]<-.05 and z3-.05<c_[2]<z3+.065 and abs(c_[0])<.14 else 'mato')
     risca(g,[(.030,zc+.03),(.040,z3-.11),(.064,z3-.035),(.030,z3+.05),(.0,z3+.09)],'metal',.013,.016); risca(g,[(.118,zc+.04),(.108,z3-.10),(.130,z3-.045)],'metal',.012,.016); risca(g,[(.064,z3-.045),(.110,z3-.055),(.140,z3-.01)],'metal',.011,.016)
     for i in range(3): z=zc+.06+i*.040; risca(g,[(.0,z-.018),(.030,z+.012)],'couro2',.012,.014,.004,1)
-    gola(g,'mato','metal',.074,24); q=noC(g,A(0,0,z3+.118),(0,-1,0),.046); W={'spine_03':.8,'neck_01':.2}; chapa_lua(g,q,(0,-1,.12),Z_,.042,'lua',W,.016,90); chapa(g,q+A(0,-.004,.020),(0,-1,.1),Z_,losango(.010,.016),'gema',.012,W)
+    gola(g,'mato','metal',.074,24); q=noC(g,A(0,0,z3+.118),(0,-1,0),.046); W={'spine_03':.8,'neck_01':.2}; lua_frente(g,q,.044,W,'lua',.42,90,280); chapa(g,q+A(0,-.004,.020),(0,-1,.1),Z_,losango(.010,.016),'gema',.012,W)
     for l in 'lr':
         s=1 if l=='l' else -1; o,X,Zn,Q,nn,W=ombro_folhas(g,l,[(86,7,.175,.042,'folhaC','metal'),(62,6,.165,.042,'mato','metal'),(36,5,.145,.042,'folhaC','metal')],'mato2',100,.60,r=(.116,.118,.090))
         b=Q(22,-20); chifre(g,[b-X*.05+A(0,-.02,-.012),b+X*.010+Zn*.022,b+X*.085+Zn*.030,b+X*.135+Zn*.085,b+X*.130+Zn*.150],.027,'pau','pau2',W,[(.45,X*.7-Zn*.1+A(0,-.3,0),.060),(.20,Zn+A(0,-.5,0),.055)]); gema3(g,Q(34,-62,.018),nn(34,-62),.018,.026,'gema','metal',W); folha(g,b-X*.03+Zn*.02,Zn+X*.3+A(0,.4,0),(0,-1,.2),.075,.020,'folhinha',W,.1)
@@ -328,7 +328,7 @@ def lunb():
     R,W=petala(g,zc+.004,0,25,.52,'verde','verde2',.052,.085,6,6,.020,.10); P=Pano(R,W); P.linha(g,.52,.5,[(x,z) for x,z in((-.050,.02),(-.045,-.10),(0,-.155),(.045,-.10),(.050,.02))],'verde2',.010)
     for e in(-1,1): P.linha(g,.40,.5+.20*e,espiral(.026,1.1,9,90,e),'verde2',.011); P.linha(g,.68,.5+.16*e,espiral(.026,1.1,9,-90,-e),'verde2',.011); P.linha(g,.54,.5,[(e*.006,-.055),(e*.020,.0),(e*.012,.055)],'verde2',.010)
     # manto de folhas
-    R,W=capa(g,'mata',1.29,.215,.56,None,m=9,n=10,z0=z3+.120,off=.050,pregas=.004,abraca=.55,tom=.8); P=Pano(R,W); CL=('mato','folhaC','mato2','mata')
+    R,W=capa(g,'mata',1.29,.215,.47,None,m=9,n=10,z0=z3+.120,off=.050,pregas=.004,abraca=.55,tom=.8); P=Pano(R,W); CL=('mato','folhaC','mato2','mata')
     nl=12
     for i in range(nl):
         u=.035+.925*i/nl; n=int(7+i*.55)
@@ -358,7 +358,7 @@ def lunb():
     for a in(50,97,140,182): d=A(Co(rad(a+18)),0,S(rad(a+18))); chapa2(g,A(.020,0,.800)+d*.155,[(.016*Co(TAU*i/6),.016*S(TAU*i/6)) for i in range(6)],'verde2',.030)
     for z,i_ in((.60,1),(.64,-1),(.50,1)): tuboo(g,[(-.02-.25*(z-.5),0,z-.014),(-.02-.25*(z-.5),0,z+.014)],[.031,.031],'verde',AR,7)
     for dx,L,y in((-.055,.34,-.018),(-.030,.27,.018)): P=curva(np.array([(-.03,y,.60),(-.03+dx*1.3,y*1.5,.52),(-.03+dx*.7,y*2.,.60-L*.62),(-.03+dx*1.5,y*2.,.60-L)]),3)[0]; V,F=fita(P,[(0,-1,0)]*len(P),np.cross((0,-1,0),np.gradient(P,axis=0)),.040,.004); g.poe(V,F,'verde',AR,[1.08 if (i//3)%2 else .9 for i in range(len(F))])
-    cervo3(g,A(-.155,0,.52),.82); tuboo(g,[(-.150,0,.69),(-.155,0,.615)],[.003,.003],'osso',AR,4)
+    cervo3(g,A(-.155,0,.52),.82); tuboo(g,[(-.148,0,.745),(-.158,0,.535)],[.004,.004],'osso',AR,4)
     return g,dict(BASE,**PELE,ameixa=(96,40,70),ameixa2=(122,54,86),madeira=(142,90,52),musgo=(96,118,40),broto=(150,178,56),lilas=(178,96,196),lilas2=(138,70,164),flor=(232,112,206),gema=(250,70,200),opala=(196,232,248),contas=(40,160,130),linho=(226,208,180),linhoE=(192,152,88),dobra=(232,200,132),casca=(130,78,46),casca2=(104,58,38),verde=(18,106,78),verde2=(72,176,96),mata=(14,70,58),mato=(44,120,56),mato2=(24,90,62),folhaC=(112,172,60),jade=(28,122,80),ouro=(222,176,72),livro=(140,60,150),agua=(70,190,220),pau=(160,108,58)),dict(metal=.8,fita=.45,jade=.25),dict(iris=.9,gema=.55,opala=.15)
 def cervo3(g,o,k=1.,cl='osso',W=AR):
     """cervinho branco empinado, pendurado"""
@@ -387,7 +387,7 @@ def lune():
             if cp>.4: P=Pano(R,W); constela(P,g,.62,.5,s if i%2 else -s,k=.95)
         petala(g,zc+.002,s*25,15,.26,'azul2','metal',.054,.075,4,3,.014,.08)
     R,W=petala(g,zc+.004,0,19,.60,'azul','metal',.060,.095,6,6,.024,.10); P=Pano(R,W); constela(P,g,.62,.5,1,k=1.05)
-    cinto(g,zc+.042,.018,'metal',.016,.032); cinto(g,zc+.014,.044,'azul2',.016,.050); cinto(g,zc-.016,.020,'metal',.016,.064); pv={'pelvis':1.}; q=noC(g,centro(g,zc+.010),(0,-1,0),.096); chapa(g,q+A(0,.006,-.055),(0,-1,0),Z_,[(-.050,.045),(.050,.045),(.030,-.030),(0,-.100),(-.030,-.030)],'metal',.014,{'pelvis':.8,'tab1':.2}); chapa(g,q+A(0,-.004,-.055),(0,-1,0),Z_,[(-.032,.030),(.032,.030),(.018,-.022),(0,-.070),(-.018,-.022)],'azul2',.014,{'pelvis':.8,'tab1':.2}); chapa_lua(g,q+A(0,-.010,.004),(0,-1,0),Z_,.060,'ouro',pv,.020,0)
+    cinto(g,zc+.042,.018,'metal',.016,.032); cinto(g,zc+.014,.044,'azul2',.016,.050); cinto(g,zc-.016,.020,'metal',.016,.064); pv={'pelvis':1.}; q=noC(g,centro(g,zc+.010),(0,-1,0),.096); chapa(g,q+A(0,.006,-.055),(0,-1,0),Z_,[(-.050,.045),(.050,.045),(.030,-.030),(0,-.100),(-.030,-.030)],'metal',.014,{'pelvis':.8,'tab1':.2}); chapa(g,q+A(0,-.004,-.055),(0,-1,0),Z_,[(-.032,.030),(.032,.030),(.018,-.022),(0,-.070),(-.018,-.022)],'azul2',.014,{'pelvis':.8,'tab1':.2}); lua_frente(g,q+A(.006,-.012,.004),.060,pv,'ouro',.46,25,265)
     for s in(-1,1):
         for i in range(5): an=s*(20+13*i); d=A(S(rad(an)),-Co(rad(an)),0); q=g.c.raio(centro(g,zc+.006),d,.072)[0]; t_=A(Co(rad(an))*s,S(rad(an))*s*1.,0); [folha(g,q,t_*.9+Z_*e,d,.062,.018,'metal',pesa(g,q),.10) for e in(.55,-.55)]
     for l in 'lr':
@@ -432,7 +432,7 @@ def lunh():
         for i,(an,la,cp,cl,of,ab) in enumerate(((138,30,.88,'roxo2',.030,.185),(106,30,.80,'roxo',.033,.180),(72,28,.72,'roxoC',.037,.160),(42,20,.56,'roxo',.041,.120),(122,32,.54,'roxo',.046,.140),(88,30,.48,'roxoC',.050,.130),(56,26,.38,'roxo',.053,.100),(100,34,.26,'roxoC',.060,.085))): petala(g,zc+.004,s*an,la,cp,cl,'prata',of,ab,6,5,.018,.17 if cp>.3 else .09,.55,.25 if cp>.6 else 0.,'prata' if cp>.45 else None)
     petala(g,zc+.004,0,22,.42,'roxoC','prata',.062,.090,6,5,.022,.13,.5,0.,'prata')
     for s in(-1,1): petala(g,zc+.004,s*24,15,.27,'roxo','prata',.066,.075,4,3,.014,.09)
-    cinto(g,zc+.032,.036,'couro2',.016,.036); cinto(g,zc-.006,.034,'couro',.016,.066,inc=.020); pv={'pelvis':1.}; q=noC(g,centro(g,zc+.012),(0,-1,0),.096); chapa_lua(g,q,(0,-1,0),Z_,.062,'lua',pv,.022,0)
+    cinto(g,zc+.032,.036,'couro2',.016,.036); cinto(g,zc-.006,.034,'couro',.016,.066,inc=.020); pv={'pelvis':1.}; q=noC(g,centro(g,zc+.012),(0,-1,0),.096); lua_frente(g,q+A(.006,-.004,0),.060,pv,'lua',.46,25,265)
     q,d,x,W=K.bolsa_xama(g,-44,zc-.105,1,'couro',1.2,'fita'); [folha(g,q+Z_*.06+x*e*.022,x*e*.6+Z_,d,.085,.022,'erva',W,.1) for e in(-1.5,0,1.5)]; [tuboo(g,[q+Z_*.06+x*e*.020+d*.018,q+Z_*.10+x*e*.030+d*.022,q+Z_*.135+x*e*.034+d*.022],[.008,.013,.004],'lilas',W,5) for e in(-1,.3,1.3)]; chapa_lua(g,q+d*.066-Z_*.030,d,Z_,.026,'lua',W,.010,0)
     d=A(S(rad(-18)),-Co(rad(-18)),0); q=g.c.raio(centro(g,zc-.03),d,.112)[0]; W={'pelvis':.5,'tab1':.3,'thigh_r':.2}; tuboo(g,[q+Z_*.02,q-Z_*.075],[.007,.007],'fita',W,5); gema3(g,q-Z_*.115,d,.020,.036,'gema','prata',W)
     for l in 'lr':

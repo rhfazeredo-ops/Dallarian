@@ -2,7 +2,7 @@
  Tabela do jogo ANH: h2 .42/.16 (teleporte), h3 .62/.30 (fenda), h4 .56/.30 (barreira), h5 1.5 (raio, laco), h6 1.0/.32 (ascensao); golpe comum e misseis .64/.30"""
 import sys; from acao import *; import vaelor,heroi
 B=vaelor.RACA; r=Rig(B); MO=moles(r.J,saia=.66,capa=1.20,cab=.56,tra=.34); a=Acao(r,MO,heroi.OSSOS); S_,C_=math.sin,math.cos; HD=r.J['head']
-for n,k in(('capa1',dict(cai=.74,lim=70,k=75)),('capa2',dict(cai=.6,lim=36)),('capa3',dict(cai=.5,lim=34)),('cab2',dict(k=85,am=10,cai=.7,lim=34)),('cab3',dict(k=60,am=8,cai=.5,lim=28)),
+for n,k in(('capa1',dict(cai=.80,lim=40,k=95,am=12)),('capa2',dict(cai=.7,lim=24,k=70,am=10)),('capa3',dict(cai=.6,lim=24,k=60,am=9)),('cab2',dict(k=85,am=10,cai=.7,lim=34)),('cab3',dict(k=60,am=8,cai=.5,lim=28)),
   ('sol1',dict(pai='spine_03',p=(.43,.10,1.62),d=(0,0,-1),L=.95,k=55,am=8,cai=.85,lim=60)),('sol2',dict(pai='spine_03',p=(-.43,.10,1.62),d=(0,0,-1),L=.95,k=55,am=8,cai=.85,lim=60))): MO[n].update(k)
 for n,s in(('tra_l',1),('tra_r',-1)): MO[n].update(p=(.10*s,-.10,HD[2]+.05),k=110,am=12,cai=.8,lim=24)
 # ---- manto: saiaF acompanha a perna mais adiantada, saiaT a mais atrasada (tenda), E/D abrem para os lados
@@ -27,9 +27,9 @@ PC=A(*MO['capa1']['p'])
 def clipe(nome,f,dur,laco=0,vento=0.,**k):
     n=max(1,int(round(dur*a.fps))) if laco else int(round(dur*a.fps))+1; L=[]
     for i in range(n): r.ex={}; f(i/a.fps if not laco else i/n*dur); L.append(r.mat())
-    manto(L,laco,**k); molas(L,MO,n/dur if laco else a.fps,bool(laco),vento)
+    D=dict(MO); D.update({c:dict(MO[c],lim=14,am=24,k=150) for c in('capa1','capa2','capa3')}) if nome=='h2' else None; manto(L,laco,**k); molas(L,D,n/dur if laco else a.fps,bool(laco),vento)
     for m in L:   # a capa nunca entra na saia: se a saia de tras passou dela, ela sobe junto
-        q=max(math.degrees(math.atan2(y-PC[1],PC[2]-z)) for y,z in((m['saiaT']@A(0,y0,z0,1))[1:3] for y0,z0 in((.30,.36),(.26,.62),(.22,.88)))); d=m['capa1'][:3,:3]@A(0,0,-1); p=(m['spine_03']@np.r_[PC,1])[:3]; f=q+4-math.degrees(math.atan2(d[1],-d[2]))
+        q=max(math.degrees(math.atan2(y-PC[1],PC[2]-z)) for y,z in((m['saiaT']@A(0,y0,z0,1))[1:3] for y0,z0 in((.30,.36),(.26,.62),(.22,.88)))); d=m['capa1'][:3,:3]@A(0,0,-1); p=(m['spine_03']@np.r_[PC,1])[:3]; f=q-11-math.degrees(math.atan2(d[1],-d[2]))
         if f>0:
             R=np.eye(4); R[:3,:3]=gr('x',f); R[:3,3]=p-R[:3,:3]@p
             for b in('capa1','capa2','capa3'): m[b]=R@m[b]
@@ -71,7 +71,7 @@ def passo(w):
     """passada mais curta e de tronco erguido: quem corre de manto"""
     r.mistura(P0_,lambda b:w if b[:5] in('thigh','calf_') else .25 if b=='pelvis' else 0.); limpa(); a.chao(.02*abs(1))
 def correr(t):
-    u=t/.62; w=u*TAU; a.mo('Jog_Fwd_Loop',u*23); passo(.24); r.tronco(-5,0,0,1.); r.gira('head',gr('x',-10)); limpa(); b=S_(2*w)
+    u=t/.62; w=u*TAU; a.mo('Jog_Fwd_Loop',u*23); passo(.24); r.tronco(-11,0,0,.8); r.gira('head',gr('x',-13)); limpa(); b=S_(2*w)
     mao_('l',r.peito((.315,-.300+.012*S_(w),-.215+.010*b)),(.40,-.90,.12),(-.05,-.12,1)); p=r.p('hand_r',r.punho('r')); c=r.p('spine_03'); d=p-c; d[0]=min(d[0],-.33); d[2]=min(d[2],-.24); fa=un(r.p('hand_r')-r.p('lowerarm_r')); mao_('r',c+d,fa+A(0,-.15,-.25),(1,.15,-.05)); orbe((0,0,.012+.008*b),12*S_(w)); livro_mao(); astros(.6*b,-.6*b)
 # 1: mao recolhe ao lado da orelha e empurra a palma para a frente
 g1=golpe([(.12,dict(q=(-.01,.06,-.055),qz=-34,tz=-26,tx=-7,hz=48,hx=-5,pl=(.155,-.16,.03,10,-6),pr=(.16,.10,0,38,0),mr=(-.300,.060,.150),dr=(-.15,-.10,1),nr=(.1,-1,.1),ml=(.300,-.400,-.080),ol=(0,0,.08),og=30)),
@@ -121,12 +121,12 @@ def cai(t):
     a.mo('Death01',min(57,t*38),.35); limpa(); livro_mao(); astros(0,0,-.5*sm(t/1.)); orbe(); M,c=r.ex['arma_l']
     if t<=.3: cai.c=c.copy()
     else:   # o orbe escapa da mao, quica e rola
-        u=t-.3; z=cai.c[2]-4.9*u*u; t1=math.sqrt(max(cai.c[2]-.02,0)/4.9); v=u-t1; z=z if v<0 else max(.02,.02+.9*v-4.9*v*v); x=min(u,1.)*.30; r.ex['arma_l']=(gr('x',u*200),A(cai.c[0]+x*.5,cai.c[1]-x,z))
+        u=t-.3; z=cai.c[2]-4.9*u*u; t1=math.sqrt(max(cai.c[2]-.02,0)/4.9); v=u-t1; z=z if v<0 else max(.02,.02+.9*v-4.9*v*v); x=min(u,1.)*.30; r.ex['arma_l']=(gr('x',u*200),A(cai.c[0]+x*1.5,cai.c[1]-x*.6,z))
 def sela(t):
     b=S_(t/2.4*TAU); a.mo('Idle_Loop',t/2.4*60); pernas_sela(r,abre=.32); r.tronco(-3); limpa(); c=r.p('spine_03'); mao_('r',c+A(-.10,-.40,-.24+.005*b),(.35,-.8,-.3),(.7,.2,-.7)); mao_('l',c+A(.345,-.285,-.150+.008*b),(.42,-.88,.10),(-.05,-.14,1)); orbe((0,0,.010+.006*b),14*b); livro_mao(); astros(b,-b); r.gira('head',gr('x',-9))
 def senta(t):
     b=S_(t/2.4*TAU); a.mo('Sitting_Idle_Loop',t/2.4*40); limpa(); c=r.p('spine_03'); mao_('l',c+A(.28,-.34,-.190+.006*b),(.35,-.9,.10),(-.05,-.14,1)); orbe((0,0,.02+.012*b),14*b); livro_mao(); astros(b,-b)
 corpo_(dict(B0),0,1); _R,_t=r.T['pelvis']; _M,_c=r.ex['arma']; LIV=(_R.T@_M,_R.T@(_c-_t))
 if __name__=='__main__':
-    for n,f,d,l in(('parado',parado,2.4,1),('correr',correr,.62,1),('g1',g1,.64,0),('g2',g2,.64,0),('g3',g3,.64,0),('m1',m1,.64,0),('h2',h2,.42,0),('h3',h3,.62,0),('h4',h4,.56,0),('h5',raio,1.5,1),('h6',h6,1.,0),('rola',rola,.44,0),('cai',cai,1.5,0),('sela',sela,2.4,1),('senta',senta,2.4,1)): a.fps=60 if n=='h2' else 30; clipe(n,f,d,l,dict(correr=7.,h5=5.).get(n,0.),**dict(correr=dict(mexe=4.,arr=8.,teto=(50,52)),h5=dict(mexe=3.,arr=12.),sela=dict(teto=(48,40),lado=26),senta=dict(teto=(48,40))).get(n,{}))
+    for n,f,d,l in(('parado',parado,2.4,1),('correr',correr,.62,1),('g1',g1,.64,0),('g2',g2,.64,0),('g3',g3,.64,0),('m1',m1,.64,0),('h2',h2,.42,0),('h3',h3,.62,0),('h4',h4,.56,0),('h5',raio,1.5,1),('h6',h6,1.,0),('rola',rola,.44,0),('cai',cai,1.5,0),('sela',sela,2.4,1),('senta',senta,2.4,1)): a.fps=60 if n=='h2' else 30; clipe(n,f,d,l,dict(correr=3.,h5=3.).get(n,0.),**dict(correr=dict(mexe=4.,arr=7.,teto=(50,46)),h5=dict(mexe=3.,arr=12.),sela=dict(teto=(48,40),lado=26),senta=dict(teto=(48,40))).get(n,{}))
     print('quadros, bytes',a.grava(heroi.M_+'vaelor.p3'))
